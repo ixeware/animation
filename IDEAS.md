@@ -72,7 +72,15 @@ so we can confirm / prepare the integration!» Письмо-питч — в [HAN
 Музыка: в рекламном посте TikTok разрешает только Commercial Music Library или свой звук
 ([TikTok](https://ads.tiktok.com/resources/help/article/commercial-music-library?lang=en),
 [AspireIQ](https://intercom.help/aspireiq_elevate/en/articles/8136122-tiktok-branded-content)). Трендовые песни из эдитов
-(«I Got No Time», «Montagem polychrome») не берём; музыка у нас своя, по настроению.
+(«I Got No Time», «Montagem polychrome») в файл не вшиваем; музыка у нас своя, по настроению.
+
+**Песня для ролика 2 (просьба автора, 28.11, ночь):** «можно еще песню отсюда добавить» — про карусель
+[@lilychess_](https://www.tiktok.com/@lilychess_/photo/7711885322258337045) (Магнус на коленях, Фишер в столбе света). Звук там — «original sound», и TikTok сам сопоставил
+его с «I Got No Time» (The Living Tombstone, 2016; [Apple Music](https://music.apple.com/us/album/i-got-no-time/1506283605?i=1506283606)); тот же звук у первого референса автора. Ролик 2
+рекламный (#ad, Branded content, Spark Ads), поэтому песня возможна, только если она есть в Commercial Music Library.
+Проверяет автор поиском в библиотеке ([как искать](https://ads.tiktok.com/resources/help/article/how-to-use-the-commercial-music-library?lang=en)): отсюда страница библиотеки в Creative Center открывается
+пустой. Есть — песню автор ставит в приложении при публикации, а в файле — голос и звуки без нашей музыки. Нет — своя
+музыка в том же темпе и настроении, а песня — в ближайший ролик без рекламы (правило 80).
 
 **Что украсть для ролика 2 (принципы).** Предлагали три варианта: 1) «Fischer would never» — кадр из референса автора
 плюс сплит как у «Baby fisher»; 2) весь ролик в формате «Baby fisher»; 3) хоррор, где f3 скрипит дверью.
