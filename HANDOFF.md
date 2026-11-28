@@ -11,7 +11,7 @@
 - [business/youtube_copies.md](business/youtube_copies.md);
 - [memory/journal.md](memory/journal.md).
 
-### Сначала: 28.11 — идея ролика 2 для Chessigma (принципы): автор выбирает вариант, письмо Элиоту ждёт слова «отправь»
+### Сначала: 28.11 — идея ролика 2 для Chessigma (принципы): хук выбран (Магнус и Фишер в темноте), письмо Элиоту ждёт слова «отправь»
 
 - **Тема подтверждена.** Элиот, 28.11, 13:25 UTC (письмо `1a222550eb163f85`, ветка `1a1cd1a82e2a9623`, копия Мехди):
   «Thanks for reporting, the invoice is paid as well as the next half. Principles work well with us, yes please send the
@@ -26,9 +26,13 @@
   короткое письмо о сроках больше не нужно.
 - **Вечером 28.11 автор попросил взять формат у залетевших роликов:** «проанализировал недавние видео на тему шахмат, и
   посмотрел их хуки и их идею, какие залетают, чтобы ты спиздил примерную идею». Разбор и три варианта — в
-  [IDEAS.md](IDEAS.md), подраздел «Тренды 28.11, вечер»: 1) «Fischer would never» — тёмный кадр из его референса,
-  Магнус и Фишер-призрак; 2) формат «Baby fisher» (Elo 2785 и 278); 3) хоррор. Письмо ждёт выбора. При варианте 1 в
-  письме меняется только строка Hook, текст замены — там же.
+  [IDEAS.md](IDEAS.md), подраздел «Тренды 28.11, вечер».
+- **Ночью 28.11 автор выбрал хук из своего референса:** «я хочу короче момент чтобы как на скрине я кинул, а такой же
+  темноте стоял магнус и сказал свою цитату, потом резкий разворот , и фишер говорит». «Baby fisher» он отверг («какой
+  еще бейби фишер, не говори что добавить его хочешь»), хоррор не выбран. Хук: Магнус в темноте — «I didn't really
+  enjoy playing classical chess», камера рывком разворачивается на 180°, напротив Фишер-призрак — «I hate chess». Обе
+  цитаты проверены: Фишер сказал это на камеру в марте 2005-го, в самолёте в Исландию (раньше мы ошибочно писали, что
+  записи нет). Сценарий — в IDEAS.md; строка Hook в письме ниже уже заменена.
 - **Оплата на 28.11: к оплате ничего нет.** В 13:18 GMT пришла вторая половина 003, в 13:19 GMT — первая половина 004
   (аванс за ролик 2), обе по 57,08 €. По пакету получено $187.50 из $500. В счёте 004 ролик 2 — дебюты, а принципы —
   005, поэтому в письме ниже есть строка: 004 — за этот ролик, 005 — за дебюты.
@@ -39,9 +43,13 @@
   >
   > Thank you, both payments arrived. Here's the idea for video 2, Principles. Working title: "Magnus can afford it."
   >
-  > - Hook: Magnus Carlsen opened a final with 1.f3, the first move of the fastest checkmate in chess, and then walked
-  >   his king out with 2.Kf2. His opponent in that final (chess24 Banter Series, 2020) was Wesley So, who had beaten
-  >   him for the Fischer Random world title the year before.
+  > - Hook, in the style of this week's viral Bobby Fischer edits: a dark frame, Magnus Carlsen alone in the dark: "I
+  >   didn't really enjoy playing classical chess." The camera whips around, and Bobby Fischer sits across the board like
+  >   a ghost: "I hate chess." Both are their real words (Magnus at Norway Chess 2025, Fischer on camera in 2005).
+  > - Then the story: Fischer hated chess so much that he invented his own. Magnus just breaks the rules. He opened a
+  >   final with 1.f3, the first move of the fastest checkmate in chess, and then walked his king out with 2.Kf2. His
+  >   opponent in that final (chess24 Banter Series, 2020) was Wesley So, who had beaten him in Fischer's own chess,
+  >   Fischer Random, the year before.
   > - One image for the whole video: every principle you break has a price, paid in winning chances. A receipt prints
   >   as he plays: about 9% for f3, about 9% for the king walk, 52% down to 35% in two moves (our engine check). He still
   >   crushed So, who called it "so humiliating".
@@ -844,7 +852,7 @@ python3 tools/sheet.py <файл>.mp4 sheet.jpg 9.7 10.0 27.8 --cols 4   # от�
   2 ноября 2008-го, через десять месяцев после его смерти. Эдит-байт — прозвище The Fisherman.
 - Сценарий, задание автора и раскадровка — `episodes/biggerfish/SCENARIO.md`, факты — `SOURCES.md`.
 - Внешность Фишера — вариант A с листа `reference/fischer_look_v1.jpg`, губы потоньше (решение автора). Фраза
-  «I hate chess» — его слова по решению автора; первоисточника с точной записью не нашли, это записано в SOURCES.
+  «I hate chess» — его слова: он сказал это на камеру в марте 2005-го, в самолёте в Исландию (нашли 28.11, в SOURCES).
 - Что есть в коде (`scenes.js`): окно поверхности снизу с силуэтом рыбака (`surfaceUp`), подводное море (`sea`),
   озеро с причалом в четырёх настроениях (`lake`), стоящий рыбак с удочкой или с поднятой рукой (`fisher`), кадр
   наполовину под водой (`overUnder`), красная советская машина (`machine`), серая комната с фото (`greyRoom`,

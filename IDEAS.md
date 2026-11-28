@@ -15,8 +15,9 @@ chess principles and wins because of it»; весь ролик — про фун
 ничья, счёт 2 : 2, матч идёт до 12.12. Идея доделана по партиям 1–4: бит 8 остаётся за 1-й партией, в 3-й и 4-й момента
 лучше нет (факты ниже). Тему Элиот подтвердил 28.11 в 13:25 UTC: «Principles work well with us, yes please send the idea
 so we can confirm / prepare the integration!» Письмо-питч — в [HANDOFF](HANDOFF.md), раздел 0. Вечером 28.11 автор
-попросил взять формат у залетевших роликов. Разбор и три варианта — в следующем подразделе. Письмо ждёт, какой
-вариант он выберет.
+попросил взять формат у залетевших роликов. Разбор и три варианта — в следующем подразделе. Ночью автор выбрал
+хук — момент из своего референса: Магнус в темноте, резкий разворот, Фишер. Сценарий с этим хуком — там же; письмо с
+новой строкой Hook ждёт «отправь».
 
 ### Тренды 28.11, вечер: что залетает, хуки и что украсть
 Автор: «мне нужно чтобы ты проанализировал недавние видео на тему шахмат, и посмотрел их хуки и их идею, какие
@@ -73,52 +74,52 @@ so we can confirm / prepare the integration!» Письмо-питч — в [HAN
 [AspireIQ](https://intercom.help/aspireiq_elevate/en/articles/8136122-tiktok-branded-content)). Трендовые песни из эдитов
 («I Got No Time», «Montagem polychrome») не берём; музыка у нас своя, по настроению.
 
-**Что украсть для ролика 2 (принципы).** Рекомендую вариант 1.
+**Что украсть для ролика 2 (принципы).** Предлагали три варианта: 1) «Fischer would never» — кадр из референса автора
+плюс сплит как у «Baby fisher»; 2) весь ролик в формате «Baby fisher»; 3) хоррор, где f3 скрипит дверью.
 
-**Вариант 1 — «Fischer would never»: референс автора плюс волна Фишера.** От карусели берём кадр и приём: тьма, Магнус
-со спины, Фишер-призрак напротив, у каждого героя одна строка. От «Baby fisher» — сплит с одной позой и двумя рейтингами.
-История, цены и факты — из сценария выше; меняются вид и хук, факты остаются.
-1. **0,0 — кадр референса.** Магнус со спины за доской, напротив в темноте — Фишер. У каждого героя своя строка:
-   - у Фишера — «"1.e4 — best by test." – Bobby Fischer»;
-   - у Магнуса вместо цитаты его ходы: «1.f3. 2.Kf2. – Magnus Carlsen».
+**Выбор автора (28.11, ночь): хук — момент из его референса, «Baby fisher» убран.** Автор: «так Фишер реально говорил
+i hate chess, и какой еще бейби фишер, не говори что добавить его хочешь, я хочу короче момент чтобы как на скрине я
+кинул, а такой же темноте стоял магнус и сказал свою цитату, потом резкий разворот , и фишер говорит». Сплитов «Baby
+fisher» нет нигде, хоррор не выбран. Обе цитаты настоящие (факты ниже).
 
-   Подпись поста — тезис для спора: «Fischer would never.» Голос с 0,0: «Bobby Fischer called 1.e4 "best by test".
-   Magnus Carlsen opened a final with this.» На 1.f3 — ценник «−9%».
-2. **~4 с.** «Then he walked his king out.» 2.Kf2, чек «52% → 35%». Фишер-призрак поднимает глаза.
-3. **~8 с — эдит-байт.** «Magnus can afford to break the rules. You can't.»
-4. **~11 с.** «His opponent had beaten him in Fischer's own chess.» Со с кубком Fischer Random 2019: эти шахматы
-   придумал Фишер. «Magnus crushed him.» — «That's so humiliating.»
-5. **~18 с — партия 1 матча.** «Every rule says: keep your king safe. Gukesh walked it toward the attack.» 27...Kf6!,
-   цена — ноль (как в бите 8 выше).
-6. **~30 с — ты, сплит как у «Baby fisher».** Одна поза, два рейтинга, в цифрах та же шутка, что 2785 и 278:
-   - сверху «Magnus, 2863: 1.f3 → won the final» — APPROVED;
-   - снизу «You, 286: 1.f3 → mated in 2» — мат дурака, DECLINED.
-7. **~36 с — мост и реклама**, как в битах 10–11 выше: чек становится разбором принципов Chessigma на телефоне.
-8. **Конец.** Вопрос «Fischer or Magnus: who's right about the rules?» — спор о GOAT тянет комментарии. Петля в первый
-   кадр.
+**Хук, 0–4 с: кадр карусели в движении.**
+1. **0,0.** Темнота, как на скрине. Магнус стоит один, лицо едва видно в контровом свете. Его строка — тем же мелким
+   белым шрифтом, что в карусели: «"I didn't really enjoy playing classical chess." - Magnus Carlsen». Звук — низкий
+   гул, голоса нет.
+2. **~1,8 с — резкий разворот.** Камера рывком облетает Магнуса на 180° (смаз, свист) и встаёт ровно в кадр скриншота:
+   Магнус со спины, напротив за доской в той же темноте — Фишер-призрак в костюме.
+3. **~2,4 с.** Строка Фишера: «"I hate chess." - Bobby Fischer». Удар, потом тишина.
+4. **~3,5 с — вступает голос.** «Fischer hated it so much, he invented his own chess. Magnus just breaks the rules.»
 
-Фишер и Магнус — только в истории. Логотип Chessigma — только у «тебя», как в сценарии выше.
+Годов на экране нет, как в карусели: они в `SOURCES.md` и в закреплённом комментарии. Фишер в кадре молодой, как на
+скриншоте, а слова его — 2005 года. Голоса Магнуса и Фишера не подделываем: TikTok не пускает синтетические копии
+публичных людей в рекламу ([TikTok](https://www.tiktok.com/community-guidelines/en/integrity-authenticity/)), а у записи
+Фишера есть владелец, он снимает копии (факты ниже). Поэтому строки идут текстом, как на скрине, а голос рассказчика
+вступает только после разворота.
 
-**Вариант 2 — весь ролик в формате «Baby fisher».** 20–30 с из трёх сплитов, в каждом одна поза:
-- Фишер, 2785, и ты, 278: 1.e4 против 1.f3;
-- Магнус, 2863, и ты, 286: 1.f3 2.Kf2 выиграл финал, 1.f3 2.g4 — мат;
-- Гукеш, чемпион мира, и ты: король идёт в атаку — у Гукеша цена ноль, у тебя мат.
+**Дальше — история из сценария ниже, без сплитов:**
+5. **~6 с.** «In a final, he opened with this.» 1.f3, ценник «−9%»; вспышкой мат дурака: «The first move of the fastest
+   checkmate in chess.»
+6. **~10 с.** «Then he walked his king out.» 2.Kf2 одним планом, чек «52% → 35%».
+7. **~13 с — эдит-байт.** «Magnus can afford to break the rules. You can't.» Терминал: APPROVED.
+8. **~16 с.** «His opponent had beaten him in Fischer's own chess.» Со с кубком Fischer Random 2019, за ним в темноте —
+   Фишер-призрак из хука. «Magnus crushed him.» — «That's so humiliating.»
+9. **~22 с — партия 1 матча.** «This week, the world champion broke the same rule.» 27...Kf6!, цена ноль (бит 8 ниже).
+10. **~35 с — ты.** f3, g4 — Qh4#, терминал DECLINED (бит 9 ниже).
+11. **~40 с — мост и реклама** (биты 10–11 ниже).
+12. **Конец.** «How many rules did you break in your last game? Comment your number.» Петля: последний кадр — снова
+    Магнус в темноте.
 
-В конце: «Same move. Different price.», и разбор Chessigma называет твою цену. Делать дёшево и быстро, ролик хорошо
-зацикливается. Минус: истории мало, реклама занимает половину.
+Около 66 с. Фишер и Магнус — только в истории, логотип Chessigma — только у «тебя».
 
-**Вариант 3 — хоррор, как «chess is a horror game sometimes».**
-- Ночь, твой король один в тёмном доме. 1.f3 — скрипит дверь: открылась диагональ e1–h4. 2.g4 — вторая дверь. Из-за
-  шторы выходит ферзь: Qh4#.
-- «Every rule you break opens a door.»
-- Магнус открыл ту же дверь (1.f3 2.Kf2) и выиграл: он знает цену. Ты — нет, и разбор Chessigma показывает цену.
-
-Декорация хоррора — своя, без кадров из фильма (правило 62).
-
-**Если автор возьмёт вариант 1**, в письме Элиоту меняется только строка Hook:
-> - Hook, in the style of this week's Bobby Fischer edits: a dark frame, Magnus at the board and Fischer across from him
->   like a ghost. Fischer's line: "1.e4 — best by test." Magnus's line: 1.f3, 2.Kf2, played in a final against Wesley
->   So, who had beaten him in Fischer's own chess, Fischer Random, the year before.
+**В письме Элиоту строка Hook меняется на эти две** (остальное письмо прежнее, текст — в [HANDOFF](HANDOFF.md), раздел 0):
+> - Hook, in the style of this week's viral Bobby Fischer edits: a dark frame, Magnus Carlsen alone in the dark: "I
+>   didn't really enjoy playing classical chess." The camera whips around, and Bobby Fischer sits across the board like
+>   a ghost: "I hate chess." Both are their real words (Magnus at Norway Chess 2025, Fischer on camera in 2005).
+> - Then the story: Fischer hated chess so much that he invented his own. Magnus just breaks the rules. He opened a
+>   final with 1.f3, the first move of the fastest checkmate in chess, and then walked his king out with 2.Kf2. His
+>   opponent in that final (chess24 Banter Series, 2020) was Wesley So, who had beaten him in Fischer's own chess,
+>   Fischer Random, the year before.
 
 **Факты для вариантов** (проверено 28.11):
 - Фишер в «My 60 Memorable Games» (1969) назвал 1.e4 «Best by test» и написал, что не начинал ферзевой пешкой «on
@@ -126,13 +127,32 @@ so we can confirm / prepare the integration!» Письмо-питч — в [HAN
 - Пик рейтинга Фишера — 2785, июль 1972. Шахматы Фишера (Chess960) придумал он
   ([Wikipedia](https://en.wikipedia.org/wiki/Bobby_Fischer)).
 - В партии с Со 29.09.2020 у Магнуса был рейтинг 2863 (факты выше).
-- Цитаты из референса как есть не берём:
-  - «I hate chess» Фишера есть в расшифровке его радиоинтервью о «старых шахматах» и заученных дебютах, но дату и
-    запись мы не нашли ([Qualia Computing](https://qualiacomputing.com/tag/gbg/),
-    [ChessBase, 2002](https://en.chessbase.com/post/i-m-finished-with-the-old-che-it-s-rotten-to-the-core-));
-  - Магнус говорил о классике: «I didn't really enjoy playing classical chess» после поражения Гукешу на Norway Chess
-    2025, и слова у изданий разные ([Outlook India](https://www.outlookindia.com/sports/others/d-gukesh-vs-magnus-carlsen-world-champion-was-blindly-pushing-claims-norwegian-maestro-after-defeat),
-    [Gameland](https://gameland.gg/magnus-carlsen-makes-it-clear-he-doesnt-like-classical-chess/)).
+- **«I hate chess» Фишер сказал на камеру.** Проверено 28.11 ночью; раньше мы ошибочно писали, что записи нет.
+  - Когда: март 2005 года, перелёт из Японии в Исландию сразу после японской тюрьмы. Выпустили его 23.03, в Рейкьявике
+    он приземлился ночью 24.03, через Копенгаген.
+  - Слова — его голосом в копии на TikTok (наша расшифровка Whisper): «No, I hate chess very much. No, I don't need the
+    money. No, I don't need it… I hate chess. I hate chess.»
+  - Дальше он объясняет: «It's all about memorization. It's all about pre-arrangement. Creativity is lower down on the
+    list.»
+  - Запись: три части по 8–9 минут, снятые в том полёте. Копию на YouTube сняли по жалобе Фридрика Гудмундссона
+    (исландский режиссёр, фильм «Me & Bobby Fischer», 2009). Поэтому клип и голос не берём, только слова.
+  - У The Fulcrum дата неверная, «2002, Reykjavík»: в 2002-м Фишер жил в Японии.
+  - Источники: [копия на TikTok](https://www.tiktok.com/@noir_of_night/video/7602279613842214152),
+    [форум Chess.com, 2012](https://www.chess.com/forum/view/off-topic/bobby-fischer-quothated-chessquot-must-see-video),
+    [The Fulcrum](https://thefulcrum.ca/sports/the-insanity-of-chess/),
+    [ChessBase, 25.03.2005](https://en.chessbase.com/post/tumultuous-welcome-for-fischer-in-iceland),
+    [Wikipedia, Me and Bobby Fischer](https://en.wikipedia.org/wiki/Me_and_Bobby_Fischer); дата освобождения —
+    [Wikipedia, Bobby Fischer](https://en.wikipedia.org/wiki/Bobby_Fischer) (Brady, 2011).
+- **Магнус на Norway Chess 2025 говорил о классике, и у изданий слова разные:**
+  - после поражения Гукешу (01.06): «I just don't enjoy (classical chess) that much» —
+    [Outlook India](https://www.outlookindia.com/sports/others/d-gukesh-vs-magnus-carlsen-world-champion-was-blindly-pushing-claims-norwegian-maestro-after-defeat);
+  - после партии с Накамурой: «Honestly, I don't like playing classical games anymore» —
+    [блог на Chess.com](https://www.chess.com/blog/jonahtcc/carlsen-leaves-the-door-open-to-retiring-from-classical-chess);
+  - после победы в турнире (06.06): «I didn't really enjoy playing classical chess… I enjoy other forms of chess more» —
+    [The Bridge](https://thebridge.in/chess/magnus-carlsen-gukesh-defeat-not-positive-memory-53458).
+
+  В хук берём последнюю, со словом «classical». В карусели это слово выкинули («I don't really enjoy playing chess»), и
+  цитата стала неправдой: другие виды шахмат Магнус любит.
 - «I don't believe in psychology. I believe in good moves.» — первоисточник не найден, не берём.
 
 **Что залетает сейчас** (`python3 tools/tiktok.py trends`, 28.11):
