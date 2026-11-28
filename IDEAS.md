@@ -14,7 +14,126 @@ chess principles and wins because of it»; весь ролик — про фун
 закончится, он все еще идет», в 17:37 — «все закончился»: речь была о 4-й партии, а не о всём матче. 4-я партия —
 ничья, счёт 2 : 2, матч идёт до 12.12. Идея доделана по партиям 1–4: бит 8 остаётся за 1-й партией, в 3-й и 4-й момента
 лучше нет (факты ниже). Тему Элиот подтвердил 28.11 в 13:25 UTC: «Principles work well with us, yes please send the idea
-so we can confirm / prepare the integration!» Письмо-питч — в [HANDOFF](HANDOFF.md), раздел 0.
+so we can confirm / prepare the integration!» Письмо-питч — в [HANDOFF](HANDOFF.md), раздел 0. Вечером 28.11 автор
+попросил взять формат у залетевших роликов. Разбор и три варианта — в следующем подразделе. Письмо ждёт, какой
+вариант он выберет.
+
+### Тренды 28.11, вечер: что залетает, хуки и что украсть
+Автор: «мне нужно чтобы ты проанализировал недавние видео на тему шахмат, и посмотрел их хуки и их идею, какие
+залетают, чтобы ты спиздил примерную идею». Перед этим он прислал тёмную карусель Магнус — Фишер («мне нравится это»,
+[референсы](memory/references.md)).
+
+Что собрано:
+- по 25 последних роликов @magnuscarlsen, @chess, @chessbrah, @annacramling и @alexandrabotez. У @gmhikaru последний
+  ролик — октябрь 2025, @gothamchess и @chessbaseindia данные не отдали;
+- самые залетевшие шахматные посты недели с [hooked.so](https://www.hooked.so/viral-videos/tiktok/chess) и ролики их
+  авторов;
+- 16 скачанных роликов: кадры первых секунд и расшифровка речи. Сетка первых кадров —
+  [reference/trends_2811/hooks.jpg](reference/trends_2811/hooks.jpg).
+
+**Что залетело, 9–28.11** (×N — во сколько раз больше медианы просмотров аккаунта):
+
+| Ролик | Просмотры | Первая секунда | Идея |
+|---|---|---|---|
+| @magnuscarlsen, 09.11, «Daddy pig's prep is finally revealed» | 5,9 млн, ×8 | Магнус в самолёте смеётся над «Свинкой Пеппой» на планшете; 6 с | звезда как обычный человек, шутка в подписи |
+| @magnuscarlsen, 13.11, «Time flies when you're having fun» (фото) | 2,1 млн | коллаж: GTA V и молодой Магнус в бассейне, GTA VI и Магнус сейчас с кубком | событие недели (GTA VI вышла 19.11) и «как летит время» |
+| @chess, 12.11, «Hikaru notices SO QUICKLY that the chess game is over» | 1,8 млн, ×25 | плашка «HIKARU'S REACTION WHEN HE REALIZED IT'S OVER», Хикару с чашкой у доски; 11 с | подпись говорит, куда смотреть, развязка — лицо |
+| фан-эдит, 24.11, «#bobbyfischer #elo» | 1,6 млн, ×300 | одна надпись на весь ролик: «how it genuinely feels reposting chess edits while having a crisp 300 elo», под ней ч/б фото Фишера под музыку; 15 с | легенда и самоирония про низкий рейтинг |
+| @duce_b, 26.11, «Damn kid, so close» | 1,4 млн, ×2000 | мальчик на турнире думает над доской с часами, в конце закрывает лицо руками; 30 с одним планом | ребёнок и эмоция, развязка в последней секунде |
+| @chess, 14.11, «NOBODY has been this close to Magnus in YEARS» | 1,4 млн, ×20 | сплит: Магнус сверху, Каруана снизу, «Can Fabi Become World No. 1?», живой рейтинг «2804 −19.0 / 2798.6 +15.6»; 6 с | два лица и два числа: корона под угрозой |
+| фан-эдит, ~22.11, «Magnus and Bobby Fischer» | 985 тыс. | обложка — новостная плашка «2800 ON THE LINE · 2801.2 −21.8 · One draw away from falling below 2800» и строка песни | Магнус «теряет прайм» рядом с Фишером |
+| фан-эдит, 23.11, «HE SACRIFICES THE ROOOOOOOK \| Levy Rozman Edit» | 884 тыс., ×2,7 | крик «ROOK!» на 0,0 с, Леви в доспехах с молотом, фонк, надписи капсом | одна фраза-крик звезды |
+| фан, 25.11, «Baby fisher» | 742 тыс., ×8 | неподвижный сплит на 10 с: ребёнок в кукольной маске в позе известного фото Фишера на полу, «Baby fisher: Elo 278» и «Bobby fisher: Elo 2785» | одна поза и два числа: 278 и 2785 |
+| @chess, 18.11, шахбокс: «WHEN YOU DON'T FALL FOR THE STALEMATE TRICK» | 501 тыс., ×7 | плашка с ловушкой, «STALEMATE = DRAW!», «SO HE MOVES HIS KING!» | ловушка и как её обошли |
+| @chess, 21.11, «Sindarov LOVES Counter Strike» | 471 тыс., ×6,6 | «Whenever I feel nervous, I just take 20 minutes and play» | претендент на корону как обычный парень |
+| @chessbrah, 23.11, «Bro thought it's a checkmate» | 443 тыс., ×3,5 | одна подпись, песня «What I've Done», в конце «DIRECTED BY MICHAEL BAY» | «bro»-мем про самоуверенного игрока |
+| @chess, 17.11, «We're FREEZING chess streaks…» | 379 тыс., репостов 22 % от лайков | «Your chess streak is in danger.», запись приложения | угроза «тебе» и GTA VI |
+| @chess, 23.11, «chess is a horror game sometimes» | 323 тыс., ×4,5 | сцена из фильма ужасов: на героине корона ферзя, из-за шторы выглядывает конь в кепке с пропеллером — вилка как скример | фигуры — персонажи знакомой сцены |
+| референс автора, ~21.11, «Magnus is starting to lose his prime.» (фото) | 35,9 тыс. лайков, 6 140 сохранений | темнота, Магнус со спины, напротив Фишер-призрак, у каждого своя цитата | две легенды и подпись-тезис для спора |
+
+**Что общего у хуков:**
+1. Одна строка или крик с кадра 0,0, читается за полсекунды. Эдит про Фишера ставит надпись даже на чёрный кадр, до фото.
+2. Число как хук: Elo 278 и 2785, «2804 −19.0», «2801.2 −21.8». Разницу в числах видно без звука.
+3. Подпись говорит, куда смотреть («…REACTION WHEN HE REALIZED IT'S OVER», «Bro thought it's a checkmate»). Развязка —
+   в лице или в последней секунде: ребёнок закрывает лицо руками.
+4. Длина: самые большие ролики @chess и Магнуса идут 6–11 с — их досматривают и пересматривают.
+5. Темы:
+   - миф Фишера: на нём три из пяти самых больших фан-постов недели;
+   - Магнус теряет корону и «прайм»: живой рейтинг, Каруана рядом
+     ([Telangana Today, 14.11](https://telanganatoday.com/carlsen-loses-15-8-rating-points-caruana-narrows-gap-to-7-2),
+     [ChessBase](https://en.chessbase.com/post/total-chess-budapest-2026-groups-4));
+   - низкий рейтинг зрителя: 300, 278, «676 elo»;
+   - звезда как обычный человек: Пеппа, Counter Strike;
+   - событие недели: GTA VI.
+6. Знакомая форма, но свои герои: поза с известного фото, сцена из хоррора, новостная плашка.
+7. Эдиты про Фишера и Магнуса — тёмные или ч/б, с музыкой и без голоса.
+
+Музыка: в рекламном посте TikTok разрешает только Commercial Music Library или свой звук
+([TikTok](https://ads.tiktok.com/resources/help/article/commercial-music-library?lang=en),
+[AspireIQ](https://intercom.help/aspireiq_elevate/en/articles/8136122-tiktok-branded-content)). Трендовые песни из эдитов
+(«I Got No Time», «Montagem polychrome») не берём; музыка у нас своя, по настроению.
+
+**Что украсть для ролика 2 (принципы).** Рекомендую вариант 1.
+
+**Вариант 1 — «Fischer would never»: референс автора плюс волна Фишера.** От карусели берём кадр и приём: тьма, Магнус
+со спины, Фишер-призрак напротив, у каждого героя одна строка. От «Baby fisher» — сплит с одной позой и двумя рейтингами.
+История, цены и факты — из сценария выше; меняются вид и хук, факты остаются.
+1. **0,0 — кадр референса.** Магнус со спины за доской, напротив в темноте — Фишер. У каждого героя своя строка:
+   - у Фишера — «"1.e4 — best by test." – Bobby Fischer»;
+   - у Магнуса вместо цитаты его ходы: «1.f3. 2.Kf2. – Magnus Carlsen».
+
+   Подпись поста — тезис для спора: «Fischer would never.» Голос с 0,0: «Bobby Fischer called 1.e4 "best by test".
+   Magnus Carlsen opened a final with this.» На 1.f3 — ценник «−9%».
+2. **~4 с.** «Then he walked his king out.» 2.Kf2, чек «52% → 35%». Фишер-призрак поднимает глаза.
+3. **~8 с — эдит-байт.** «Magnus can afford to break the rules. You can't.»
+4. **~11 с.** «His opponent had beaten him in Fischer's own chess.» Со с кубком Fischer Random 2019: эти шахматы
+   придумал Фишер. «Magnus crushed him.» — «That's so humiliating.»
+5. **~18 с — партия 1 матча.** «Every rule says: keep your king safe. Gukesh walked it toward the attack.» 27...Kf6!,
+   цена — ноль (как в бите 8 выше).
+6. **~30 с — ты, сплит как у «Baby fisher».** Одна поза, два рейтинга, в цифрах та же шутка, что 2785 и 278:
+   - сверху «Magnus, 2863: 1.f3 → won the final» — APPROVED;
+   - снизу «You, 286: 1.f3 → mated in 2» — мат дурака, DECLINED.
+7. **~36 с — мост и реклама**, как в битах 10–11 выше: чек становится разбором принципов Chessigma на телефоне.
+8. **Конец.** Вопрос «Fischer or Magnus: who's right about the rules?» — спор о GOAT тянет комментарии. Петля в первый
+   кадр.
+
+Фишер и Магнус — только в истории. Логотип Chessigma — только у «тебя», как в сценарии выше.
+
+**Вариант 2 — весь ролик в формате «Baby fisher».** 20–30 с из трёх сплитов, в каждом одна поза:
+- Фишер, 2785, и ты, 278: 1.e4 против 1.f3;
+- Магнус, 2863, и ты, 286: 1.f3 2.Kf2 выиграл финал, 1.f3 2.g4 — мат;
+- Гукеш, чемпион мира, и ты: король идёт в атаку — у Гукеша цена ноль, у тебя мат.
+
+В конце: «Same move. Different price.», и разбор Chessigma называет твою цену. Делать дёшево и быстро, ролик хорошо
+зацикливается. Минус: истории мало, реклама занимает половину.
+
+**Вариант 3 — хоррор, как «chess is a horror game sometimes».**
+- Ночь, твой король один в тёмном доме. 1.f3 — скрипит дверь: открылась диагональ e1–h4. 2.g4 — вторая дверь. Из-за
+  шторы выходит ферзь: Qh4#.
+- «Every rule you break opens a door.»
+- Магнус открыл ту же дверь (1.f3 2.Kf2) и выиграл: он знает цену. Ты — нет, и разбор Chessigma показывает цену.
+
+Декорация хоррора — своя, без кадров из фильма (правило 62).
+
+**Если автор возьмёт вариант 1**, в письме Элиоту меняется только строка Hook:
+> - Hook, in the style of this week's Bobby Fischer edits: a dark frame, Magnus at the board and Fischer across from him
+>   like a ghost. Fischer's line: "1.e4 — best by test." Magnus's line: 1.f3, 2.Kf2, played in a final against Wesley
+>   So, who had beaten him in Fischer's own chess, Fischer Random, the year before.
+
+**Факты для вариантов** (проверено 28.11):
+- Фишер в «My 60 Memorable Games» (1969) назвал 1.e4 «Best by test» и написал, что не начинал ферзевой пешкой «on
+  principle» ([Wikipedia](https://en.wikipedia.org/wiki/My_60_Memorable_Games)).
+- Пик рейтинга Фишера — 2785, июль 1972. Шахматы Фишера (Chess960) придумал он
+  ([Wikipedia](https://en.wikipedia.org/wiki/Bobby_Fischer)).
+- В партии с Со 29.09.2020 у Магнуса был рейтинг 2863 (факты выше).
+- Цитаты из референса как есть не берём:
+  - «I hate chess» Фишера есть в расшифровке его радиоинтервью о «старых шахматах» и заученных дебютах, но дату и
+    запись мы не нашли ([Qualia Computing](https://qualiacomputing.com/tag/gbg/),
+    [ChessBase, 2002](https://en.chessbase.com/post/i-m-finished-with-the-old-che-it-s-rotten-to-the-core-));
+  - Магнус говорил о классике: «I didn't really enjoy playing classical chess» после поражения Гукешу на Norway Chess
+    2025, и слова у изданий разные ([Outlook India](https://www.outlookindia.com/sports/others/d-gukesh-vs-magnus-carlsen-world-champion-was-blindly-pushing-claims-norwegian-maestro-after-defeat),
+    [Gameland](https://gameland.gg/magnus-carlsen-makes-it-clear-he-doesnt-like-classical-chess/)).
+- «I don't believe in psychology. I believe in good moves.» — первоисточник не найден, не берём.
 
 **Что залетает сейчас** (`python3 tools/tiktok.py trends`, 28.11):
 - Матч за корону Гукеш — Синдаров идёт (24.11–12.12, Фонд Мартина Бодмера, Колоньи; 2 : 2 после четырёх ничьих,
