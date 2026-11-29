@@ -133,7 +133,8 @@ fisher» нет нигде, хоррор не выбран. Обе цитаты 
 
 **Хук, 0–4 с: кадр карусели в движении.**
 1. **0,0.** Темнота, как на скрине. Магнус стоит один, лицо едва видно в контровом свете. Его строка — тем же мелким
-   белым шрифтом, что в карусели: «"I didn't really enjoy playing classical chess." - Magnus Carlsen». Звук — низкий
+   белым шрифтом и теми же словами, что в карусели: «"I don't really enjoy playing chess" - Magnus Carlsen» (слова
+   карусели — выбор автора 29.11, правило 83; версия 2 начинается из-за спины Фишера). Звук — низкий
    гул, голоса нет.
 2. **~1,8 с — резкий разворот.** Камера рывком облетает Магнуса на 180° (смаз, свист) и встаёт ровно в кадр скриншота:
    Магнус со спины, напротив за доской в той же темноте — Фишер-призрак в костюме.
@@ -162,9 +163,10 @@ fisher» нет нигде, хоррор не выбран. Обе цитаты 
 Около 66 с. Фишер и Магнус — только в истории, логотип Chessigma — только у «тебя».
 
 **В письме Элиоту строка Hook меняется на эти две** (остальное письмо прежнее, текст — в [HANDOFF](HANDOFF.md), раздел 0):
-> - Hook, in the style of this week's viral Bobby Fischer edits: a dark frame, Magnus Carlsen alone in the dark: "I
->   didn't really enjoy playing classical chess." The camera whips around, and Bobby Fischer sits across the board like
->   a ghost: "I hate chess." Both are their real words (Magnus at Norway Chess 2025, Fischer on camera in 2005).
+> - Hook, in the style of this week's viral Bobby Fischer edits: a dark room. Over Bobby Fischer's shoulder, Magnus
+>   Carlsen stands far off in the dark: "I don't really enjoy playing chess." The camera whips around the room, and
+>   now Fischer stands behind the board under a lamp: "I hate chess." Fischer said it on camera in 2005; Magnus said
+>   it about classical chess at Norway Chess 2025.
 > - Then the story: Fischer hated chess so much that he invented his own. Magnus just breaks the rules. He opened a
 >   final with 1.f3, the first move of the fastest checkmate in chess, and then walked his king out with 2.Kf2. His
 >   opponent in that final (chess24 Banter Series, 2020) was Wesley So, who had beaten him in Fischer's own chess,
@@ -200,8 +202,10 @@ fisher» нет нигде, хоррор не выбран. Обе цитаты 
   - после победы в турнире (06.06): «I didn't really enjoy playing classical chess… I enjoy other forms of chess more» —
     [The Bridge](https://thebridge.in/chess/magnus-carlsen-gukesh-defeat-not-positive-memory-53458).
 
-  В хук берём последнюю, со словом «classical». В карусели это слово выкинули («I don't really enjoy playing chess»), и
-  цитата стала неправдой: другие виды шахмат Магнус любит.
+  Сначала взяли последнюю, со словом «classical». В карусели это слово выкинули («I don't really enjoy playing
+  chess»), и цитата стала неточной: другие виды шахмат Магнус любит. 29.11 автор выбрал слова карусели: «да блять в
+  цитате сделай просто I don't really enjoy playing chess, убрав classical». В хуке теперь они; в письме Элиоту не
+  пишем, что это дословно, — пишем, что Магнус говорил это о классике.
 - «I don't believe in psychology. I believe in good moves.» — первоисточник не найден, не берём.
 
 **Что залетает сейчас** (`python3 tools/tiktok.py trends`, 28.11):

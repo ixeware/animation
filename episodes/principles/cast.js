@@ -113,6 +113,64 @@ CAST.fischerA = fischer();
 // biggerfish's expressions: the cold stare (and the same stare looking down)
 export const STARE = { ...EXPR.focus, lid: 0.22, look: [0, 0], curve: -0.08 };
 
+// Fischer from behind: the hook now opens over his shoulder (the author: «в начале нужно также как от лица магнуса сначала
+// от лица фишера», rule 83). In the rig's units, the middle of the face at 0, 0, the same head as fischerHair draws from
+// the front: his wavy hair combed back over the crown and ending in a soft line above the collar, the ears out from
+// under it, a short neck in the head's shadow (a long light neck made the first Magnus look stretched, rule 82).
+export function fischerBack(g, { turn = 0, t = 0 } = {}) {
+  const S = SKIN2, [fw, fh] = CAST.fischerA.face, w = 100 * fw, h = 125 * fh, dx = -turn * 8;
+  const np = new Path2D();
+  np.moveTo(-62 + dx, 16); np.bezierCurveTo(-60 + dx, 80, -50 + dx * 0.5, 116, -60, 172);
+  np.lineTo(60, 172); np.bezierCurveTo(50 + dx * 0.5, 116, 60 + dx, 80, 62 + dx, 16); np.closePath();
+  g.fillStyle = S.base; g.fill(np);
+  const ng = g.createLinearGradient(0, 60, 0, 170); ng.addColorStop(0, rgba(S.deep, 0.95)); ng.addColorStop(1, rgba(S.deep, 0.62));
+  g.fillStyle = ng; g.fill(np);
+  const sh = g.createLinearGradient(0, 100, 0, 160); sh.addColorStop(0, 'rgba(20,10,5,0.55)'); sh.addColorStop(1, 'rgba(20,10,5,0.2)');
+  g.fillStyle = sh; g.fill(np);   // the head's shadow on the neck
+  g.strokeStyle = rgba(S.deep, 0.45); g.lineWidth = 4; g.lineCap = 'round';   // the dip down the middle of the nape
+  g.beginPath(); g.moveTo(dx * 0.6, 116); g.quadraticCurveTo(dx * 0.4, 134, 0, 160); g.stroke();
+  for (const sd of [-1, 1]) {   // the ears (the backs of them), the near one showing more as he turns
+    const x = sd * (w + 4) - turn * 12, k = 1 - clamp(-sd * turn, 0, 1) * 0.55;
+    g.fillStyle = mix(S.base, S.deep, 0.4); g.beginPath(); g.ellipse(x + sd * 4 * k, 14, 16 * k, 30, sd * 0.16, 0, 7); g.fill();
+    g.strokeStyle = rgba(S.deep, 0.6); g.lineWidth = 4; g.beginPath(); g.ellipse(x - sd * 6 * k, 16, 8 * k, 23, sd * 0.16, sd > 0 ? 1.9 : -1.2, sd > 0 ? 4.4 : 1.2); g.stroke();
+  }
+  const hp = new Path2D();   // the outline: the front's crown and sides, then down the back of the head to the nape
+  hp.moveTo(-w - 10 + dx, 8);
+  hp.bezierCurveTo(-w - 28 + dx, -h * 0.66, -w * 0.72 + dx, -h - 44, dx, -h - 46);
+  hp.bezierCurveTo(w * 0.72 + dx, -h - 44, w + 28 + dx, -h * 0.66, w + 10 + dx, 8);
+  hp.bezierCurveTo(w + 4 + dx, 44, w * 0.86 + dx, 82, w * 0.6 + dx, 104);
+  hp.quadraticCurveTo(w * 0.3 + dx, 120, dx, 114); hp.quadraticCurveTo(-w * 0.3 + dx, 120, -w * 0.6 + dx, 104);
+  hp.bezierCurveTo(-w * 0.86 + dx, 82, -w - 4 + dx, 44, -w - 10 + dx, 8);
+  hp.closePath();
+  g.fillStyle = HAIR; g.fill(hp);
+  // the hair from behind as his front draws it: a flat dark mass, the crown catching the light, and long wavy strands
+  // combed down and a little to the side, dark ones in the troughs and light ones on the crests. Not a fan out of one
+  // point (that read as a melon, then as a spider)
+  g.save(); g.clip(hp); g.lineCap = 'round';
+  const cg = g.createRadialGradient(dx - 6, -h * 0.95, 8, dx, -h * 0.6, 140);
+  cg.addColorStop(0, rgba(HAIR_HI, 0.4)); cg.addColorStop(1, rgba(HAIR_HI, 0));
+  g.fillStyle = cg; g.fillRect(-200, -260, 400, 300);
+  const sw = Math.sin(t * 0.6) * 0.02;
+  const wave = (col, lw, ox, oy, n0) => {
+    g.strokeStyle = col; g.lineWidth = lw;
+    for (let i = n0; i < 7; i += 2) {
+      const x0 = -0.92 + i * 0.3, y0 = -1.02 + Math.abs(i - 3) * 0.06, x1 = x0 + 0.2 + sw, y1 = 0.5 + (i % 3) * 0.12;
+      g.beginPath(); g.moveTo(x0 * w + dx + ox, y0 * h + oy);
+      g.bezierCurveTo((x0 + 0.42) * w + dx + ox, (y0 + 0.42) * h + oy, (x1 - 0.36) * w + dx + ox, (y1 - 0.5) * h + oy, x1 * w + dx + ox, y1 * h + oy);
+      g.stroke();
+    }
+  };
+  wave(rgba(HAIR_LO, 0.8), 7, 0, 0, 0);
+  wave(rgba(HAIR_LO, 0.55), 5, 0, 0, 1);
+  wave(rgba(HAIR_HI, 0.55), 4, 9, -6, 0);
+  g.restore();
+  g.strokeStyle = HAIR; g.lineWidth = 6; g.lineCap = 'round';   // a few loose strands at the temples
+  for (const [x0, y0, cx, cy, x1, y1] of [[0.96, -0.5, 1.16, -0.5, 1.14, -0.28], [-0.98, -0.38, -1.18, -0.36, -1.12, -0.14]]) {
+    g.beginPath(); g.moveTo(x0 * w + dx, y0 * h); g.quadraticCurveTo(cx * w + dx, cy * h, x1 * w + dx, y1 * h); g.stroke();
+  }
+  return hp;
+}
+
 // a standing figure's jacket (biggerfish): the rig's bust narrowed to a standing torso down to the hips
 export function jacketClip(g) {
   g.beginPath(); g.moveTo(-700, -900); g.lineTo(700, -900); g.lineTo(700, 198); g.lineTo(160, 212);

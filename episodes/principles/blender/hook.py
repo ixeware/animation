@@ -4,8 +4,10 @@
 A lit 3D room (Cycles): a dark floor, a table with a board and its pieces, a chess clock, a lamp over the table, a faint
 haze in the air. Magnus and Fischer are our 2D drawings (cards.mjs paints them for every frame: colour, mask, normal
 map), each a card that turns to face the camera; the lights model them through the normal map, and the table lamp
-behind Magnus lays a rim along the edge of his hair and shoulders (a shader term toward the lamp, since a flat card
-cannot catch light from behind). The camera is the engine's (hook.js: camAt), written per quarter frame by cards.mjs.
+behind whoever stands near the camera lays a rim along the edge of his hair and shoulders (a shader term toward the
+lamp, since a flat card cannot catch light from behind): Fischer's in the first shot, over his shoulder, Magnus's in
+the slide's framing. The camera is the engine's (hook.js: camAt), written per quarter frame by cards.mjs, with the size
+of Magnus's card (cheated larger while he stands far off).
 
   /home/user/venv-bpy/bin/python episodes/principles/blender/hook.py --still 0,60,110 [--pct 50] [--samples 16]
       -> build/blender/stills/f0000.png ...           (test frames)
@@ -291,7 +293,7 @@ for u in (1.838, 1.912):
     bpy.context.active_object.data.materials.append(MAT['button'])
 
 # haze: a faint volume round the table lamp's cone (only that lamp lights the air; a smaller box renders much faster)
-hz = box('haze', -0.4, 3.6, 2.9, 7.2, 0.001, 2.78, None)
+hz = box('haze', -0.4, 3.6, 2.9, 6.4, 0.001, 2.78, None)   # the camera behind Fischer stays outside it
 hz.modifiers.clear()
 vm = bpy.data.materials.new('haze')
 vm.use_nodes = True
@@ -483,9 +485,8 @@ def card(who, mat):
     return o
 
 
-lamp_dir = tuple((LAMP - W(CARD['magnus']['at'])).normalized())
-MAG = card('magnus', card_material('magnus', rim=float(arg('rim', 9.0)), lamp_dir=lamp_dir, normal=float(arg('normal', 0.85))))
-FIS = card('fischer', card_material('fischer', normal=float(arg('normal', 0.85))))
+MAG = card('magnus', card_material('magnus', rim=float(arg('rim', 9.0)), lamp_dir=tuple((LAMP - W(CARD['magnus']['at'])).normalized()), normal=float(arg('normal', 0.85))))
+FIS = card('fischer', card_material('fischer', rim=float(arg('frim', 30.0)), lamp_dir=tuple((LAMP - W(CARD['fischer']['at'])).normalized()), normal=float(arg('normal', 0.85))))
 
 # lights on Magnus: over him (one a little in front, one a little behind, so his top is lit from whichever side the
 # camera is on), a warm key from the table's side and a faint cool fill from behind him (both for him alone)
@@ -496,9 +497,18 @@ spot('top_front', (0, 0.22, 3.0), (0, 0.05, 1.5), top, (1.0, 0.88, 0.74), 42, 0.
 spot('top_back', (0, -0.22, 3.0), (0, -0.05, 1.5), top, (1.0, 0.88, 0.74), 42, 0.75, only=[MAG, FLOOR])  # no column of light
 spot('key', (0.75, 2.2, 2.35), Mh, float(arg('key', 110)), (1.0, 0.82, 0.62), 30, 0.9, radius=0.3, only=[MAG])
 spot('fill', (-1.0, -1.7, 2.0), Mh, float(arg('fill', 12)), (0.62, 0.72, 1.0), 40, 0.9, radius=0.4, only=[MAG])
+# a pool of light on the floor round his feet (the floor alone, so it is strong: the floor is nearly black): far off in
+# the first shot, his dark trousers stand against it instead of the jacket floating in the black. It lies a little
+# behind him, so that its near edge stays off the first row of his caption.
+spot('pool', (0, -0.2, 3.2), (0, -0.3, 0), float(arg('pool', 1800)), (1.0, 0.86, 0.7), 24, 0.85, radius=0.2, only=[FLOOR])
 # Fischer stands at the edge of the table lamp's pool: its light on him alone, from the lamp, a little stronger
 Fh = W(CARD['fischer']['at'])
 spot('lamp_fischer', LAMP, Fh - Vector((0, 0, 0.35)), float(arg('fkey', 40)), (1.0, 0.8, 0.58), 34, 0.8, radius=0.06, only=[FIS])
+# from behind him (shot A): a faint cool light from over the camera's shoulder, so that his dark back has a shape against
+# the black (as Magnus's back has his fill)
+spot('fill_fischer', W([22.0, 24.0, 70.0]), Fh - Vector((0, 0, 0.3)), float(arg('ffill', 40)), (0.62, 0.72, 1.0), 40, 0.9, radius=0.4, only=[FIS])
+# and over him, a little behind (as Magnus's top_back): the top of his hair and his shoulders catch it from behind
+spot('top_fischer', Fh + Vector((0, 0.25, 1.3)), Fh + Vector((0, 0.05, -0.2)), float(arg('ftop', 18)), (1.0, 0.86, 0.7), 44, 0.75, only=[FIS])
 
 # ---------------------------------------------------------------- the camera, the engine's, a key every quarter frame
 cd = bpy.data.cameras.new('cam')
@@ -526,6 +536,8 @@ for c in CAMS['cams']:
     CAM.keyframe_insert('rotation_euler', frame=fr)
     cd.keyframe_insert('shift_x', frame=fr)
     cd.keyframe_insert('shift_y', frame=fr)
+    MAG.scale = (c['mk'] / CARD['magnus']['k'],) * 3   # Magnus's size for this frame (hook.js magnusK)
+    MAG.keyframe_insert('scale', frame=fr)
     for o in (MAG, FIS):   # each card turns about its upright to face the camera (unwrapped: no turn through 2π)
         d = E - o.location
         a = math.atan2(d.x, -d.y)
@@ -538,9 +550,9 @@ for c in CAMS['cams']:
 # ---------------------------------------------------------------- check, stills, frames
 if '--check' in ARGS:
     from bpy_extras.object_utils import world_to_camera_view
-    pts = {'M': M, 'card_M': W(CARD['magnus']['at']), 'F': W(CARD['fischer']['at']), 'board': Vector((BD['x'], BD['y'], bz)),
+    pts = {'M': M, 'card_M': W(CARD['magnus']['at']), 'M_feet': Vector((0, 0, 0)), 'F': W(CARD['fischer']['at']), 'board': Vector((BD['x'], BD['y'], bz)), 'lamp': LAMP,
            'table_front_l': Vector((TB['x0'], TB['y0'], z)), 'table_front_r': Vector((TB['x1'], TB['y0'], z)), 'table_back_l': Vector((TB['x0'], TB['y1'], z))}
-    for f in (0, 30, 58, 66, 75, 110, 143):
+    for f in (0, 30, 58, 62, 64, 66, 68, 75, 110, 143):
         sc.frame_set(f)
         row = []
         for k, p in pts.items():

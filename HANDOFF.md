@@ -45,10 +45,16 @@
   из Commercial Sounds, если найдётся. Замер записи: ~89 BPM (~178), до минор, без слов, тяжелее с ~0:32.
 - **29.11: хук собран — `episodes/principles`, 4,8 с.** Магнус в темноте со своей цитатой, разворот камеры на 180°,
   кадр как на скрине: его затылок, а вдали Фишер стоит за столом с доской под лампой. «I hate chess» появляется на ударе.
-  Без голоса и музыки (автор: «пусть не будет там никакой музыки»). Героев рисуем в нашем стиле (правила 81–82). Картинку
+  Без голоса и музыки (автор: «пусть не будет там никакой музыки»). Героев рисуем в нашем стиле (правила 81–83). Картинку
   считает Blender: автор сказал «а попробуй блендер для этого ролика, типо 2д интегрированное в 3д». Как пересчитать — в
   README, раздел «Blender»; кадры лежат в `photos/rec/hook.mp4`.
-  - Черновик `episodes/principles/build/The64Files_Principles_Hook_DRAFT.mp4` отправлен автору, ответа пока нет.
+  - Черновик `episodes/principles/build/The64Files_Principles_Hook_DRAFT.mp4` (версия 1) отправлен автору. Ответ: «сделай
+    цитату магнуса именно как на том скрине что я кидал, и в начале нужно также как от лица магнуса сначала от лица
+    фишера», следом — «в цитате сделай просто I don't really enjoy playing chess, убрав classical» (правило 83).
+  - Версия 2: начало из-за спины Фишера (его затылок близко, Магнус вдали в пятне света над своей цитатой), разворот
+    через стол под лампой — в кадр скрина. Обе подписи стоят ровно на местах со скрина и его словами: «"I don't really
+    enjoy playing chess" - Magnus Carlsen». Blender считает 144 кадра заново (около 2 ч 10 мин); потом сборка,
+    проверка и черновик v2 автору.
   - Ролик целиком автор собирает сам («через fable»). Если попросит, можно сделать чистую версию без метки:
     `node render.mjs principles --guard off`, сведение и кодирование как обычно.
 - **Оплата на 28.11: к оплате ничего нет.** В 13:18 GMT пришла вторая половина 003, в 13:19 GMT — первая половина 004
@@ -61,9 +67,10 @@
   >
   > Thank you, both payments arrived. Here's the idea for video 2, Principles. Working title: "Magnus can afford it."
   >
-  > - Hook, in the style of this week's viral Bobby Fischer edits: a dark frame, Magnus Carlsen alone in the dark: "I
-  >   didn't really enjoy playing classical chess." The camera whips around, and Bobby Fischer sits across the board like
-  >   a ghost: "I hate chess." Both are their real words (Magnus at Norway Chess 2025, Fischer on camera in 2005).
+  > - Hook, in the style of this week's viral Bobby Fischer edits: a dark room. Over Bobby Fischer's shoulder, Magnus
+  >   Carlsen stands far off in the dark: "I don't really enjoy playing chess." The camera whips around the room, and
+  >   now Fischer stands behind the board under a lamp: "I hate chess." Fischer said it on camera in 2005; Magnus said
+  >   it about classical chess at Norway Chess 2025.
   > - Then the story: Fischer hated chess so much that he invented his own. Magnus just breaks the rules. He opened a
   >   final with 1.f3, the first move of the fastest checkmate in chess, and then walked his king out with 2.Kf2. His
   >   opponent in that final (chess24 Banter Series, 2020) was Wesley So, who had beaten him in Fischer's own chess,
