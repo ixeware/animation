@@ -11,7 +11,13 @@
 - [business/youtube_copies.md](business/youtube_copies.md);
 - [memory/journal.md](memory/journal.md).
 
-### Сначала: 28.11 — идея ролика 2 для Chessigma (принципы): хук выбран (Магнус и Фишер в темноте), письмо Элиоту ждёт слова «отправь»
+### Сначала: 29.11 — ролик 2 для Chessigma (принципы): хук готов, сценарий ждёт решения автора, письмо Элиоту — по его слову
+
+- **29.11: сценарий всего ролика — [`episodes/principles/SCRIPT.md`](episodes/principles/SCRIPT.md)** (около 69 с,
+  19 строк голоса; факты — `SOURCES.md`, текст для озвучки — `script.json`, голос не записан). Автор после хука v2: «ну
+  теперь сделай все видео, а вот этот будет в хуке», и сразу: «хотя нет, сначала сценарий, и затем эллиоту по моему
+  усмотрению». Значит, порядок такой: сценарий автору → письмо Элиоту, когда автор скажет → сборка всего ролика у нас
+  (не на Fable), хук — готовый клип из Blender. Письмо ниже уже со сценарием.
 
 - **Тема подтверждена.** Элиот, 28.11, 13:25 UTC (письмо `1a222550eb163f85`, ветка `1a1cd1a82e2a9623`, копия Мехди):
   «Thanks for reporting, the invoice is paid as well as the next half. Principles work well with us, yes please send the
@@ -64,43 +70,52 @@
 - **Оплата на 28.11: к оплате ничего нет.** В 13:18 GMT пришла вторая половина 003, в 13:19 GMT — первая половина 004
   (аванс за ролик 2), обе по 57,08 €. По пакету получено $187.50 из $500. В счёте 004 ролик 2 — дебюты, а принципы —
   005, поэтому в письме ниже есть строка: 004 — за этот ролик, 005 — за дебюты.
-- **Письмо Элиоту с идеей — только по слову автора «отправь».** Ответом на его письмо `1a222550eb163f85` (ветка
-  `1a1cd1a82e2a9623`), Элиоту, копия Мехди. Текст:
+- **Письмо Элиоту со сценарием — только по слову автора** («затем эллиоту по моему усмотрению»). Ответом на его
+  письмо `1a222550eb163f85` (ветка `1a1cd1a82e2a9623`), Элиоту, копия Мехди. Текст (29.11, вместо прежнего питча):
 
   > Hi Eliot,
   >
-  > Thank you, both payments arrived. Here's the idea for video 2, Principles. Working title: "Magnus can afford it."
+  > Thank you, both payments arrived. Here's the script for video 2, Principles. Working title: "Magnus can afford
+  > it." About 69 seconds; your part starts at about 0:47.
   >
-  > - Hook, in the style of this week's viral Bobby Fischer edits: a dark room. Over Bobby Fischer's shoulder, Magnus
-  >   Carlsen stands far off in the dark: "I don't really enjoy playing chess." The camera whips around the room, and
-  >   now Fischer stands behind the board under a lamp: "I hate chess." Fischer said it on camera in 2005; Magnus said
-  >   it about classical chess at Norway Chess 2025.
-  > - Then the story: Fischer hated chess so much that he invented his own. Magnus just breaks the rules. He opened a
-  >   final with 1.f3, the first move of the fastest checkmate in chess, and then walked his king out with 2.Kf2. His
-  >   opponent in that final (chess24 Banter Series, 2020) was Wesley So, who had beaten him in Fischer's own chess,
-  >   Fischer Random, the year before.
-  > - One image for the whole video: every principle you break has a price, paid in winning chances. A receipt prints
-  >   as he plays: about 9% for f3, about 9% for the king walk, 52% down to 35% in two moves (our engine check). He still
-  >   crushed So, who called it "so humiliating".
-  > - Edit-bait: "Magnus can afford to break the rules. You can't."
-  > - This week's beat: in Game 1 of the World Championship, Sindarov set a trap with 27.Nxf5+, and Gukesh walked his
-  >   king toward the attack with 27...Kf6!, the best move on the board. Price: zero. "I thought I'm more than safe, even!"
-  > - Then the viewer tries it, breaks one rule too many and gets the fastest checkmate in chess. Card declined.
-  > - Integration, the last 20 seconds or so: the declined receipt becomes your Principles review on a phone, showing
-  >   which principles you broke and how much winning chance each one cost you. Your logo is on the viewer's receipt
-  >   and in the app, not in shots with Magnus or Gukesh.
-  > - Question: "How many rules did you break in your last game? Comment your number."
+  > Hook, no voice, in the style of this week's viral Bobby Fischer edits: a dark room. Over Bobby Fischer's shoulder,
+  > Magnus Carlsen stands far off in the dark: "I don't really enjoy playing chess." The camera whips around the room,
+  > and Fischer stands behind the board under a lamp: "I hate chess." (Fischer said it on camera in 2005; Magnus said
+  > it about classical chess at Norway Chess 2025. Both go in the pinned comment.)
   >
-  > It also fits your own line, "I know what's costing you rating."
+  > Voiceover:
+  > 1. Fischer hated it so much, he invented his own chess.
+  > 2. Magnus just breaks the rules.
+  > 3. In a final, he opened with this. (1.f3 against Wesley So, chess24 Banter Series final, 2020.)
+  > 4. The first move of the fastest checkmate in chess.
+  > 5. Then he walked his king out. (2.Kf2. A receipt prints: f3 -9%, Kf2 -9%, winning chance 52% to 35%, our engine
+  >    check.)
+  > 6. Magnus can afford to break the rules. You can't.
+  > 7. His opponent was the world champion of Fischer's chess.
+  > 8. Magnus still crushed him. ("That's so humiliating." Wesley So)
+  > 9. Now, at the World Championship, Gukesh broke the same rule.
+  > 10. Sindarov set a trap. (27.Nxf5+: take the knight, and it's a double check, -15%.)
+  > 11. Gukesh walked his king into the open. (27...Kf6!)
+  > 12. The best move on the board. Price: zero.
+  > 13. So you try it. f3, like Magnus. Then g4...
+  > 14. And... (Qh4#, the fastest checkmate. Card declined.)
+  > 15. Magnus knows the price of every rule. Do you? (The declined receipt becomes your Principles review on a
+  >     phone.)
+  > 16-18. Your part, our draft: "Chessigma's game review now checks your principles. It shows every rule you broke,
+  >     and how much winning chance it cost you. Try it on chessigma.com. Link in bio."
+  > 19. How many rules did you break in your last game? Comment your number. (Then back to the first frame.)
+  >
+  > Your logo is only with the viewer, on the receipt and in the app, not in shots with Magnus, Fischer, So or
+  > Gukesh. It also fits your own line, "I know what's costing you rating."
   >
   > Three questions:
-  > 1. Once you confirm, could you send B-roll and an exact script for Principles, like for video 1? We'll use them
-  >    word for word. If you don't have them, we'll record the review ourselves, signed in.
-  > 2. Is the Principles review live on every account? We'd import both games and record the review on ours.
-  > 3. Can we use the review's own numbers for these two games on the receipts? Otherwise we'll use Stockfish, as above.
+  > 1. Could you send B-roll and an exact script for your part (lines 16-18), like for video 1? We'll use them word
+  >    for word. If you don't have them, we'll record the review ourselves, signed in.
+  > 2. Is the Principles review live and free on every account? We'd import both games and record the review on ours.
+  > 3. Can we use the review's own numbers for these two games on the receipts? Otherwise we'll use Stockfish, as
+  >    above.
   >
   > If one of the next games in the match brings a decisive win with a broken principle, we'll swap it in for Game 1.
-  >
   > We'd like to post while the match is still on.
   >
   > One note on the invoices: INV-2026-004 says Openings and INV-2026-005 says Principles. We'll count 004 for this
