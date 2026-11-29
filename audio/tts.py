@@ -437,8 +437,12 @@ def similar(a, b):
 def main(ep):
     ep = Path(ep)
     script = json.loads((ep / 'script.json').read_text())
-    v = script['voice']
     build = ep / 'build'; build.mkdir(exist_ok=True)
+    if not script.get('phrases'):  # a moment with no voice (episodes/principles): only its length, mix.py mixes the SFX alone
+        (build / 'timings.json').write_text(json.dumps({'duration': script['duration'], 'phrases': []}, indent=1))
+        print(f"no phrases: {script['duration']} s, no narration")
+        return
+    v = script['voice']
     prov = v.get('provider', 'kokoro')
     need = {'fish': 'FISH_API_KEY', 'elevenlabs': 'ELEVENLABS_API_KEY'}.get(prov)
     cached = (build / 'tts_cache').exists() and any((build / 'tts_cache').glob(('el' if prov == 'elevenlabs' else prov) + '_*'))
