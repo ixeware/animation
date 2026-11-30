@@ -95,8 +95,11 @@
   - если откажут — оплата после выхода, но код Spark Ads после оплаты.
 
   Строка для ответа вместо «PayPal within 10 days of release works for me»: «Payment via PayPal: 50% once the script
-  is approved, 50% within 10 days of release.» Ждём решения автора.
-- Черновик ответа (не отправлен, ждём слова автора; отвечать в тред, на `1a22b576664148d3`):
+  is approved, 50% within 10 days of release.»
+- **30.11, 14:52 UTC — ответ отправлен** по слову автора «короче ответь им и скажи что предоплатой могу». Письмо
+  `1a22cf17e07f742d` ушло в тред `1a22b576664148d3`. Условия: $300, код на 60 дней, 50 % предоплаты после утверждения
+  сценария, 50 % в течение 10 дней после выхода. Ждём бриф и сроки. Если откажут в предоплате — решает автор; запасной
+  вариант — код Spark Ads после оплаты. Текст:
 
   > Hi,
   >
@@ -107,7 +110,10 @@
   > camera, and I post on TikTok only.
   >
   > You approve the script before production and the final video before it goes live. It goes out with #ad and
-  > TikTok's Branded content label. PayPal within 10 days of release works for me.
+  > TikTok's Branded content label.
+  >
+  > I work with a prepayment. Payment via PayPal: 50% upfront once the script is approved, 50% within 10 days of
+  > release.
   >
   > Could you send the brief and your timeline?
   >
