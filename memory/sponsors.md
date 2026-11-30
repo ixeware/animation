@@ -59,6 +59,43 @@
   не пускает взрослые продукты в рекламу (удаление, предупреждение, падение охватов всего канала), у канала много
   подростков, а откровенный ИИ-Фишер — это реальный человек в рекламе. Поднимать цену — честными способами: серия
   роликов, дольше право на рекламу, версия для YouTube Shorts.
+- 30.11: ответа нет с 17.11. Напоминание 24.11 не отправлялось: автор его не просил.
+
+## Amochiroom через Bioby, 30.11.2026
+- Письмо 30.11 в 07:24 UTC с того же `business@biobyai.cn`, тема «Paid Collab with Amochiroom» (тред
+  `1a22b576664148d3`), шаблон тот же, что у PolyBuzz:
+  - 1 TikTok-ролик и код Spark Ads на 60 дней;
+  - «The client's budget for this package is fairly lean» — просят назвать цену;
+  - оплата PayPal в течение 10 дней после выхода ролика, комиссию PayPal не покрывают;
+  - бриф (и адрес, если будет образец) — после подтверждения.
+
+  Ссылок на вход и файлов нет. Ссылку отписки (домен `sealosbja.site`) не открывать.
+- Что за бренд: мобильная головоломка Amochiroom Puzzle: Room Sort, «уборка»: раскладывать вещи по коробкам.
+  Бесплатная, с рекламой; Google Play `com.gamefactory.roomsort`. Студия из Сямыня (Xiamen Yinghuo). По китайской
+  прессе ([Huxiu](https://m.huxiu.com/article/4908717.html)) была №1 среди игр в США, около 3,4 млн загрузок. Не 18+,
+  для канала безопасна; тот же тип рекламодателя, что Block Blast.
+- Совет автору (30.11): ответить, $300 за ролик со вставкой 15–20 с и код на 60 дней. Агентство то же, которому 17.11
+  названо $600 за PolyBuzz. Меньшую цену объясняет меньший объём: нет ссылки в био, вставка, а не весь ролик о продукте;
+  прежняя цена так не обесценится. Если ответят своей ценой, решает автор. Нижняя граница — $150: столько он сам
+  назвал Block Blast.
+- Черновик ответа (не отправлен, ждём слова автора; отвечать в тред, на `1a22b576664148d3`):
+
+  > Hi,
+  >
+  > Thanks for thinking of me, I'm open to it.
+  >
+  > My rate is $300 for one TikTok video plus a 60-day Spark Ads code. Amochiroom would be built into one of my
+  > animated chess stories as a 15-20 s segment, in the channel's usual style. The channel is animated with no one on
+  > camera, and I post on TikTok only.
+  >
+  > You approve the script before production and the final video before it goes live. It goes out with #ad and
+  > TikTok's Branded content label. PayPal within 10 days of release works for me.
+  >
+  > Could you send the brief and your timeline?
+  >
+  > Best regards,
+  > The 64 Files
+  > tiktok.com/@the64files
 
 ## Chessigma (Eliot Hennebo)
 - **29.11.2026, 15:24 UTC — Элиоту отправлен сценарий ролика 2 (принципы)** по слову автора «отправляй» (письмо
