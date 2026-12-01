@@ -1,0 +1,303 @@
+{
+ "title": "The Soviets X-rayed Fischer's chair (The 64 Files × Amochiroom Puzzle: Room Sort)",
+ "channel": "THE 64 FILES",
+ "post": "The Soviets had Bobby Fischer's chair X-rayed 😳 What they found was not in the chair. How many moves would you last against Fischer? Comment your number 👇\nAmochiroom Puzzle: Room Sort is free to play.\n#ad #chess #bobbyfischer #chesshistory #coldwar #amochiroom #chesstok",
+ "pinned": "Reykjavik, August 1972: Spassky's second Efim Geller read a statement about letters claiming chemicals and electronic devices in the hall were affecting Spassky. Icelandic scientists X-rayed the chairs (especially Fischer's), ran scrapings through gas chromatography and inspected the lighting: nothing but two dead flies. Fischer won 12½–8½. Sources: New York Times (Harold Schonberg, 1972), BBC (2011).",
+ "_status": "1.12.2026: draft v1 for Bioby (Amochiroom). The readable script is SCRIPT.md, the facts SOURCES.md.",
+ "_note": "The Amochiroom part (you…free) is the sponsor's, always with 'you', never with Fischer or Spassky (rule 78). AD tag on screen from 'you' to 'free'.",
+ "lead_in": 0.05,
+ "tail": 1.6,
+ "voice": {
+  "provider": "elevenlabs",
+  "voice_id": "N2lVS1w4EtoT3dr4eOWO",
+  "model": "eleven_v3",
+  "stability": 0.5,
+  "similarity": 0.8,
+  "_name": "Callum (ElevenLabs premade), eleven_v3 with audio tags in \"say\"",
+  "fallback": {
+   "provider": "kokoro",
+   "name": "am_michael",
+   "speed": 0.84,
+   "pitch_semitones": -1.0
+  }
+ },
+ "voice_fx": {
+  "engine": 2,
+  "tempo": 1.28,
+  "max_gap": 0.16
+ },
+ "mix": {
+  "engine": "v2",
+  "music_gap": 11,
+  "music_air": -1,
+  "music_lp": 7500,
+  "sfx_gap": 5.0,
+  "reverb": 0.4,
+  "reverb_sec": 2.3,
+  "duck": 0.5
+ },
+ "phrases": [
+  {
+   "id": "hook",
+   "text": "The Soviets had Bobby Fischer's chair X-rayed.",
+   "say": "The Soviets had Bobby Fischer's chair X-rayed.",
+   "pause": 0.15,
+   "colors": {
+    "Soviets": "red",
+    "Bobby": "gold",
+    "Fischer's": "gold",
+    "chair": "gold",
+    "X-rayed.": "blue"
+   }
+  },
+  {
+   "id": "bait1",
+   "text": "They could X-ray his chair.",
+   "say": "[serious] They could X-ray his chair.",
+   "pause": 0.1,
+   "colors": {
+    "could": "lime",
+    "X-ray": "blue",
+    "chair.": "gold"
+   }
+  },
+  {
+   "id": "bait2",
+   "text": "They couldn't beat Bobby.",
+   "say": "They couldn't beat Bobby.",
+   "pause": 0.35,
+   "colors": {
+    "couldn't": "red",
+    "beat": "red",
+    "Bobby.": "gold"
+   }
+  },
+  {
+   "id": "place",
+   "text": "Reykjavik, 1972.",
+   "say": "Reykjavik, nineteen seventy-two.",
+   "pause": 0.1,
+   "colors": {
+    "Reykjavik,": "gold",
+    "1972.": "gold"
+   }
+  },
+  {
+   "id": "lead",
+   "text": "Fischer was three points up on the Soviet champion.",
+   "say": "Fischer was three points up on the Soviet champion.",
+   "pause": 0.2,
+   "colors": {
+    "Fischer": "gold",
+    "three": "lime",
+    "points": "lime",
+    "up": "lime",
+    "Soviet": "red",
+    "champion.": "red"
+   }
+  },
+  {
+   "id": "claim",
+   "text": "So Spassky's team made an accusation.",
+   "say": "So Spassky's team made an accusation.",
+   "pause": 0.1,
+   "colors": {
+    "Spassky's": "red",
+    "accusation.": "red"
+   }
+  },
+  {
+   "id": "s1",
+   "text": "Someone was using chemicals and electronics on Spassky.",
+   "say": "Someone was using chemicals and electronics on Spassky.",
+   "pause": 0.15,
+   "colors": {
+    "chemicals": "blue",
+    "electronics": "blue",
+    "Spassky.": "red"
+   }
+  },
+  {
+   "id": "s2",
+   "text": "They suspected Fischer's chair. And the lights.",
+   "say": "They suspected Fischer's chair. And the lights.",
+   "pause": 0.3,
+   "colors": {
+    "suspected": "red",
+    "Fischer's": "gold",
+    "chair.": "gold",
+    "lights.": "gold"
+   },
+   "hold": {
+    "after": "chair.",
+    "sec": 0.3
+   }
+  },
+  {
+   "id": "sci",
+   "text": "So Iceland called in two scientists.",
+   "say": "So Iceland called in two scientists.",
+   "pause": 0.1,
+   "colors": {
+    "Iceland": "blue",
+    "two": "lime",
+    "scientists.": "lime"
+   }
+  },
+  {
+   "id": "xray",
+   "text": "They X-rayed the chairs.",
+   "say": "They X-rayed the chairs.",
+   "pause": 0.1,
+   "colors": {
+    "X-rayed": "blue",
+    "chairs.": "gold"
+   }
+  },
+  {
+   "id": "scrape",
+   "text": "Tested scrapings for chemicals.",
+   "say": "Tested scrapings for chemicals.",
+   "pause": 0.1,
+   "colors": {
+    "scrapings": "lime",
+    "chemicals.": "blue"
+   }
+  },
+  {
+   "id": "lights",
+   "text": "Inspected the lights.",
+   "say": "Inspected the lights.",
+   "pause": 0.15,
+   "colors": {
+    "Inspected": "lime",
+    "lights.": "gold"
+   }
+  },
+  {
+   "id": "turn",
+   "text": "And up in the lights, they found something.",
+   "say": "And up in the lights, they found something.",
+   "pause": 0.55,
+   "colors": {
+    "lights,": "gold",
+    "found": "red",
+    "something.": "red"
+   }
+  },
+  {
+   "id": "you",
+   "text": "Your turn to search a room.",
+   "say": "Your turn to search a room.",
+   "pause": 0.1,
+   "colors": {
+    "Your": "blue",
+    "search": "lime",
+    "room.": "lime"
+   }
+  },
+  {
+   "id": "amo",
+   "text": "This is Amochiroom Puzzle: Room Sort.",
+   "say": "This is Amochiroom Puzzle: Room Sort.",
+   "pause": 0.15,
+   "colors": {
+    "Amochiroom": "gold",
+    "Puzzle:": "gold",
+    "Room": "gold",
+    "Sort.": "gold"
+   }
+  },
+  {
+   "id": "boxes",
+   "text": "Every basket needs something. Socks, cushions, plates.",
+   "say": "Every basket needs something. Socks, cushions, plates.",
+   "pause": 0.1,
+   "colors": {
+    "basket": "gold",
+    "Socks,": "blue",
+    "cushions,": "blue",
+    "plates.": "blue"
+   }
+  },
+  {
+   "id": "tap",
+   "text": "You find them in the mess and tap to sort them.",
+   "say": "You find them in the mess and tap to sort them.",
+   "pause": 0.1,
+   "colors": {
+    "You": "blue",
+    "find": "lime",
+    "mess": "red",
+    "tap": "lime",
+    "sort": "lime"
+   }
+  },
+  {
+   "id": "rooms",
+   "text": "Then the next room. And the next.",
+   "say": "Then the next room. And the next.",
+   "pause": 0.1,
+   "colors": {
+    "next": "lime",
+    "room.": "lime",
+    "next.": "lime"
+   }
+  },
+  {
+   "id": "free",
+   "text": "It's free to play.",
+   "say": "It's free to play.",
+   "pause": 0.3,
+   "colors": {
+    "free": "lime",
+    "play.": "lime"
+   }
+  },
+  {
+   "id": "what",
+   "text": "So, what was in the lights?",
+   "say": "So, what was in the lights?",
+   "pause": 0.7,
+   "colors": {
+    "what": "gold",
+    "lights?": "gold"
+   }
+  },
+  {
+   "id": "flies",
+   "text": "Two dead flies.",
+   "say": "Two dead flies.",
+   "pause": 0.45,
+   "colors": {
+    "Two": "red",
+    "dead": "red",
+    "flies.": "red"
+   }
+  },
+  {
+   "id": "won",
+   "text": "Fischer won the match, 12½ to 8½.",
+   "say": "Fischer won the match, twelve and a half to eight and a half.",
+   "pause": 0.3,
+   "colors": {
+    "Fischer": "gold",
+    "won": "lime",
+    "12½": "lime",
+    "8½.": "lime"
+   }
+  },
+  {
+   "id": "q",
+   "text": "How many moves would you last against Fischer? Comment your number.",
+   "say": "How many moves would you last against Fischer? Comment your number.",
+   "pause": 0.1,
+   "colors": {
+    "moves": "gold",
+    "you": "blue",
+    "Fischer?": "gold",
+    "number.": "lime"
+   }
+  }
+ ]
+}
