@@ -258,7 +258,7 @@ function mic(g, x, z, { h = 1.5, tilt = 0.25 } = {}) {
   cylinder(g, top, head, 0.2, '#3A3D44', { n: 12, spec: 0.5 });
   cylinder(g, head, [head[0], head[1] + 0.04, head[2] - 0.08], 0.25, '#14161A', { n: 12 });
 }
-function pressRoom(g, t, { e = 'focus', paper = 1 } = {}) {
+function pressRoom(g, t, { e = 'focus', paper = 1, geller = true } = {}) {
   const E = B.E;
   g.fillStyle = '#14171E'; g.fillRect(0, 0, W, H);
   tiled(g, [-30, FLOOR_Y, 16], [64, 0, 0], [0, 26, 0], { color: '#5B5F66', grout: 'rgba(0,0,0,0.1)', tu: 4.5, tv: 99, lw: 3,
@@ -269,7 +269,7 @@ function pressRoom(g, t, { e = 'focus', paper = 1 } = {}) {
     cylinder(g, [x0, FLOOR_Y, 14.5], [x0, 9.6, 14.5], 0.08, '#C9A869', { n: 10 });
     texQuad(g, img, [x0 + 0.1, 9.4, 14.5], [x0 + 3.6, 9.4, 14.5], [x0 + 0.1, 7.3, 14.5]);
   }
-  seated(g, B, 'geller', e, t, { x: 4, z: 9.3, face: -1 });
+  if (geller) seated(g, B, 'geller', e, t, { x: 4, z: 9.3, face: -1 });
   table(g, B, { table: ['#2E4470', '#1F2F50', '#18243E'] }, { x0: -5, x1: 13 });
   // his statement in his hands (up) or on the table (down)
   if (paper > 0) texQuad(g, STMT, [2.9, 1.35, 7.5], [5.1, 1.35, 7.5], [2.9, -0.2, 7.0]);
@@ -452,13 +452,14 @@ function yourRoom(g, t, { e = EXPR.happy, you = true, phone = true, glow = 1 } =
 const SW = 900, SH = 1844, SCR = makeCanvas(SW, SH);
 const fitOf = img => { const s = Math.max(SW / img.width, SH / img.height); return { s, dx: (SW - img.width * s) / 2, dy: (SH - img.height * s) / 2 }; };
 const toScr = (img, x, y) => { const f = fitOf(img); return [x * f.s + f.dx, y * f.s + f.dy]; };
-function paintScreen({ img, img2 = null, swipe = 0, rings = [], tap = null, fly = null, count = null, dim = 0 } = {}) {
+function paintScreen({ img, img2 = null, swipe = 0, rings = [], tap = null, fly = null, count = null, slots = null, dim = 0 } = {}) {
   const x = SCR.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0);
   x.fillStyle = '#F4DDBE'; x.fillRect(0, 0, SW, SH);
   const put = (im, ox) => { const f = fitOf(im); x.drawImage(im, ox + f.dx, f.dy, im.width * f.s, im.height * f.s); };
   const sw = ease.inOut(clamp(swipe));
   put(img, -sw * SW); if (img2 && sw > 0) put(img2, (1 - sw) * SW);
   const f = fitOf(img);
+  x.save(); x.translate(-sw * SW, 0);  // our marks belong to the first picture and slide out with it
   if (fly && fly.u > 0) {  // the item lifts out of the room and flies into its basket
     const [sx, sy] = toScr(img, fly.sx, fly.sy), [tx, ty] = toScr(img, fly.tx, fly.ty), r = fly.r * f.s, u = clamp(fly.u);
     const gr = x.createRadialGradient(sx, sy, 0, sx, sy, r * 1.15); gr.addColorStop(0, fly.fill || '#E2BE92'); gr.addColorStop(0.8, rgba(fly.fill || '#E2BE92', 0.9)); gr.addColorStop(1, rgba(fly.fill || '#E2BE92', 0));
@@ -490,11 +491,22 @@ function paintScreen({ img, img2 = null, swipe = 0, rings = [], tap = null, fly 
       if (u < 0.6) { x.save(); x.globalAlpha = 1 - u / 0.6; x.strokeStyle = LIME; x.lineWidth = 8; x.beginPath(); x.arc(cx, cy, 40 + u * 140, 0, 7); x.stroke(); x.restore(); }
     }
   }
+  if (slots && slots.u > 0) {  // our mark on the game's spare slots: they light up red one by one ("or the slots fill up")
+    const n = slots.xs.length;
+    for (let i = 0; i < n; i++) {
+      const v = clamp(slots.u * n - i); if (v <= 0) break;
+      const [cx, cy] = toScr(img, slots.xs[i], slots.y), r = slots.s * f.s / 2, k = lerp(1.35, 1, ease.back(clamp(v * 1.6)));
+      x.save(); x.translate(cx, cy); x.scale(k, k); x.globalAlpha = clamp(v * 3);
+      x.fillStyle = 'rgba(232,65,58,0.5)'; x.strokeStyle = RED; x.lineWidth = 9;
+      x.beginPath(); x.roundRect(-r, -r, 2 * r, 2 * r, 16); x.fill(); x.stroke(); x.restore();
+    }
+  }
   if (tap && tap.u > 0 && tap.u < 1) {  // the touch: a white ring that opens and fades
     const [cx, cy] = toScr(img, tap.x, tap.y), u = tap.u;
     x.save(); x.globalAlpha = 1 - u; x.fillStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.arc(cx, cy, 34 * (1 - u * 0.5), 0, 7); x.fill();
     x.strokeStyle = '#FFFFFF'; x.lineWidth = 10; x.beginPath(); x.arc(cx, cy, 40 + u * 120, 0, 7); x.stroke(); x.restore();
   }
+  x.restore();
   if (dim > 0) { x.fillStyle = `rgba(0,0,0,${dim})`; x.fillRect(0, 0, SW, SH); }
   return SCR;
 }
@@ -702,6 +714,42 @@ function iconCard(g, x, y, t, t0, { size = 300 } = {}) {
   badge(g, 'AMOCHIROOM PUZZLE', x, y + size / 2 + 92, { color: PEACH, size: 46, sub: 'ROOM SORT', a, scale: k });
 }
 
+// ======================= THE TITLE: 24 years of Soviet world champions (1948-1972) =======================
+// A gallery wall: five frames, one per Soviet champion, with the year he took the title. We do not draw their faces:
+// each frame holds a dark silhouette, the name plate says who (Wikipedia, WCC 1972: "a 24-year monopoly").
+const CHAMPS = [['BOTVINNIK', '1948'], ['SMYSLOV', '1957'], ['TAL', '1960'], ['PETROSIAN', '1963'], ['SPASSKY', '1969']];
+const GAL = { z: 12, x0: -3, dx: 4.6, y: 5.6, fw: 1.5, fh: 1.9 };
+const SIL_T = tex(300, 380, (x, w, h) => {
+  const gr = x.createRadialGradient(w / 2, h * 0.36, 20, w / 2, h * 0.45, h * 0.75); gr.addColorStop(0, '#6A7386'); gr.addColorStop(1, '#22262F'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#0E1015'; x.beginPath(); x.ellipse(w / 2, h * 0.37, 64, 80, 0, 0, 7); x.fill();
+  x.fillRect(w / 2 - 36, h * 0.5, 72, 70); x.beginPath(); x.ellipse(w / 2, h * 1.04, 150, 130, 0, Math.PI, 0); x.fill();
+});
+const NAME_T = ([n, y]) => once('champ:' + n, 400, 130, (x, w, h) => {
+  x.fillStyle = '#EFE6D2'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8A6A2A'; x.lineWidth = 8; x.strokeRect(4, 4, w - 8, h - 8);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#1E1A16'; x.font = `900 ${n.length > 8 ? 46 : 54}px Rubik`; x.fillText(n, w / 2, 50);
+  x.fillStyle = '#B3261E'; x.font = '800 34px Rubik'; x.fillText('USSR · ' + y, w / 2, 100);
+});
+function gallery(g, t, { lit = 5 } = {}) {
+  const E = B.E, z = GAL.z;
+  g.fillStyle = '#120F0E'; g.fillRect(0, 0, W, H);
+  if (E[2] < z) tiled(g, [-12, FLOOR_Y, z], [40, 0, 0], [0, 16, 0], { color: '#5A1F22', grout: 'rgba(0,0,0,0.12)', tu: 1.2, tv: 99, lw: 4 });
+  if (E[1] > FLOOR_Y) tiled(g, [-12, FLOOR_Y, -10], [40, 0, 0], [0, 0, z + 10], { color: '#3A2A20', grout: 'rgba(0,0,0,0.14)', tu: 30, tv: 1.0 });
+  ab(g, [-12, 1.6, z - 0.2], [28, 1.9, z], '#2B1214');                       // the dado rail
+  for (let i = 0; i < CHAMPS.length; i++) {
+    const cx = GAL.x0 + i * GAL.dx, cy = GAL.y, on = clamp(lit - i);
+    // the picture light's pool on the wall, the frame, the silhouette, the name plate
+    const q = B.project(cx, cy + 1.2, z - 0.05);
+    if (q.z > 0.5 && on > 0) { const gr = g.createRadialGradient(q.x, q.y, 4, q.x, q.y + q.s * 1.2, q.s * 3.4); gr.addColorStop(0, `rgba(255,214,150,${0.55 * on})`); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    ab(g, [cx - GAL.fw - 0.22, cy - GAL.fh - 0.22, z - 0.24], [cx + GAL.fw + 0.22, cy + GAL.fh + 0.22, z - 0.02], '#B08A3E');
+    texQuad(g, SIL_T, [cx - GAL.fw, cy + GAL.fh, z - 0.26], [cx + GAL.fw, cy + GAL.fh, z - 0.26], [cx - GAL.fw, cy - GAL.fh, z - 0.26]);
+    texQuad(g, NAME_T(CHAMPS[i]), [cx - 1.25, cy - GAL.fh - 0.55, z - 0.06], [cx + 1.25, cy - GAL.fh - 0.55, z - 0.06], [cx - 1.25, cy - GAL.fh - 1.36, z - 0.06]);
+    cylinder(g, [cx - 0.9, cy + GAL.fh + 0.55, z - 0.5], [cx + 0.9, cy + GAL.fh + 0.55, z - 0.5], 0.12, '#C9A869', { n: 10 });
+    ab(g, [cx - 0.06, cy + GAL.fh + 0.3, z - 0.5], [cx + 0.06, cy + GAL.fh + 0.6, z - 0.02], '#8E7444');
+  }
+  lowKey(g, { cy: H * 0.45, a: 0.3 });
+}
+
 // ======================= THE FILM =======================
 export async function build(T) {
   const s = id => T.s(id), en = id => T.e(id), w = (id, k) => T.w(id, k).s, we = (id, k) => T.w(id, k).e;
@@ -725,6 +773,7 @@ export async function build(T) {
   const b1A = s('bait1') - 0.05, b2A = s('bait2') - 0.05, cantT = w('bait2', 1), bobT = w('bait2', 3);
   const plA = s('place') - 0.05, yearT = w('place', 1);
   const leA = s('lead') - 0.05, threeT = w('lead', 2), upT = w('lead', 4), sovA = w('lead', 7) - 0.12;
+  const heA = s('held') - 0.05, titleT = w('held', 5), yearsT = w('held', 7);
   const clA = s('claim') - 0.05, accT = w('claim', 5);
   const s1A = s('s1') - 0.05, chemT = w('s1', 3), elecT = w('s1', 5), onSA = w('s1', 6) - 0.1;
   const s2A = s('s2') - 0.05, chairT = w('s2', 3), lightsA = w('s2', 4) - 0.1, lightsT = w('s2', 6);
@@ -742,6 +791,7 @@ export async function build(T) {
   const AD_END = en('free') + 0.3;
   const whA = s('what') - 0.05, wlightsT = w('what', 5);
   const flA = s('flies') - 0.08, deadT = w('flies', 1), fliesT = w('flies', 2);
+  const bgA = s('bugs') - 0.05, bugsT = w('bugs', 2);
   const woA = s('won') - 0.05, wonT = w('won', 1), scoreT = w('won', 4), score2T = w('won', 6);
   const qA = s('q') - 0.05, movesT = w('q', 2), youQT = w('q', 4), fiQT = w('q', 7), comT = w('q', 8);
   const LOOP = comT - 0.1;
@@ -804,6 +854,27 @@ export async function build(T) {
     matchTable(g, t, { eF: STARE, eS: EX.worried });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => nameTitle(g, lt, 'BORIS SPASSKY', 'WORLD CHAMPION · USSR', { y: 230, t0: 0.05, subColor: RED }) });
   cue(sovA + 0.05, 'heartbeat', 0.35);
+  // "The Soviets had held the title for 24 years.": the gallery of Soviet champions; the year rolls 1948 -> 1972 and
+  // each frame's light comes on in its year; 24 YEARS on "24"
+  const yrOf = t => lerp(1948, 1972, ease.inOut(clamp((t - heA - 0.1) / Math.max(0.3, yearsT + 0.3 - heA - 0.1))));
+  const litOf = t => CHAMPS.reduce((a, c) => a + clamp((yrOf(t) - +c[1]) / 1.2 + 0.25), 0);
+  const heHud = (g, lt, t) => {
+    counter(g, String(Math.round(yrOf(t))), 'SOVIET WORLD CHAMPIONS', { y: 290, size: 150, color: CREAM, labelColor: RED });
+    if (after(t, yearsT - 0.05)) plate(g, '24 YEARS', W / 2, 1580, { color: GOLD, size: 76, rot: -0.02, ...popW(t, yearsT - 0.05) });
+  };
+  // the first of them in front, the chain going away to the right; then the last (Spassky) in front, the chain behind him
+  shot(heA, (g, lt, t, sh) => {
+    cam(lt, t, sh, KE([-7.4, 5.0, 6.0], [-2.6, 4.6, 12], { cy: H * 0.33 }), KE([-6.9, 5.0, 6.6], [-2.4, 4.6, 12], { cy: H * 0.33 }));
+    gallery(g, t, { lit: litOf(t) });
+  }, { kb: 0, grade: 'neutral', trans: 'whip', hud: heHud });
+  const he2A = titleT - 0.1;
+  shot(he2A, (g, lt, t, sh) => {
+    cam(lt, t, sh, KE([20.0, 5.0, 6.0], [15.2, 4.6, 12], { cy: H * 0.33 }), KE([19.5, 5.0, 6.6], [15.0, 4.6, 12], { cy: H * 0.33 }));
+    gallery(g, t, { lit: litOf(t) });
+  }, { kb: 0, grade: 'neutral', hud: heHud });
+  cue(heA - 0.03, 'whoosh_fast', 0.3);
+  for (const [, y] of CHAMPS) { const tt = heA + 0.1 + (yearsT + 0.3 - heA - 0.1) * ((+y - 1948) / 24); cue(tt, 'lamp', 0.25); }
+  cue(yearsT - 0.05, 'hit', 0.4);
 
   // ======================= THE ACCUSATION: Geller reads the statement; flashes =======================
   shot(clA, (g, lt, t, sh) => {
@@ -812,13 +883,13 @@ export async function build(T) {
     photographers(g, t, [clA + 0.15, w('claim', 3), accT]);
   }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => {
     nameTitle(g, lt, 'EFIM GELLER', 'SPASSKY\'S SECOND', { y: 230, t0: 0.05, subColor: GOLD });
-    if (after(t, accT)) stamp(g, 'ACCUSATION', W / 2, 1060, t, accT, { color: RED, size: 104, rot: -0.06 });
+    if (after(t, accT)) stamp(g, 'ACCUSATION', W / 2, 640, t, accT, { color: RED, size: 104, rot: -0.06 });
   } });
   cue(clA + 0.15, 'camera', 0.45); cue(w('claim', 3), 'camera', 0.4); cue(accT, 'camera', 0.45); cue(accT + 0.02, 'stamp', 0.6);
   // "Someone was using chemicals and electronics": the statement on the table, the two phrases circled in red
   shot(s1A, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([4.2, 9.6, -1.2], [4.0, -0.3, 4.6]), KE([4.1, 7.6, 0.4], [4.0, -0.3, 4.9]));
-    pressRoom(g, t, { paper: 0 });
+    pressRoom(g, t, { paper: 0, geller: false });             // the close-up on the paper: his face would be cut by the top edge
     stmtTex(clamp((t - chemT + 0.05) / 0.45), clamp((t - elecT + 0.05) / 0.45));
     texQuad(g, STMT, [1.4, -0.33, 8.2], [6.6, -0.33, 8.2], [1.4, -0.33, 1.3]);
     cylinder(g, [6.0, -0.25, 2.2], [7.6, -0.25, 3.6], 0.09, '#1C2A44', { n: 8 });
@@ -924,11 +995,11 @@ export async function build(T) {
   cue(amA, 'swipe_card', 0.3); cue(amoT, 'sparkle_pop', 0.35); cue(playT, 'clack', 0.4);
   // "Every basket needs something. Socks, cushions, plates.": the baskets of two rooms, each one ringed as it is said
   shot(bxA, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([4.2, 2.4, -3.2], [4.1, 2.0, 1.0]), KE([4.15, 2.3, -2.4], [4.1, 2.0, 1.0]));
+    cam(lt, t, sh, KE([4.2, 3.0, -3.3], [4.1, 2.6, 1.0]), KE([4.15, 2.95, -2.6], [4.1, 2.7, 1.0]));
     yourRoom(g, t, { you: false });
     const sw = clamp((t - (cushT - 0.3)) / 0.25);
     const scr = sw < 1
-      ? paintScreen({ img: AMO.find, img2: AMO.kitchen, swipe: sw, rings: [[175, 274, 236, 200, (t - basketT) / 0.5, CREAM], [175, 274, 236, 200, (t - socksT) / 0.3, GOLD]] })
+      ? paintScreen({ img: AMO.find, img2: AMO.kitchen, swipe: sw, rings: [[312, 274, 534, 212, t < socksT - 0.05 ? (t - basketT) / 0.5 : 0, GOLD], [175, 274, 236, 200, (t - socksT) / 0.3, LIME]] })
       : paintScreen({ img: AMO.kitchen, rings: [[222, 236, 200, 180, (t - cushT) / 0.3, GOLD], [450, 236, 200, 180, (t - platesT) / 0.3, GOLD]] });
     phoneInHand(g, t, scr, [4.1, 2.0, 1.0], { rx: -0.06, ry: 0.03 });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => adHud(g, t) });
@@ -936,18 +1007,35 @@ export async function build(T) {
   // "You find them in the mess and tap to sort them.": the plate: the tap, the flight into its basket, 1/6
   const flyT = tapT + 0.12, landT = flyT + 0.55;
   shot(tpA, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([4.3, 2.3, -2.5], [4.1, 1.7, 1.0]), KE([4.2, 2.2, -2.1], [4.1, 1.9, 1.0]));
+    cam(lt, t, sh, KE([4.3, 2.9, -3.1], [4.1, 2.3, 1.0]), KE([4.2, 2.8, -2.7], [4.1, 2.45, 1.0]));
     yourRoom(g, t, { you: false });
     phoneInHand(g, t, paintScreen({ img: AMO.kitchen, rings: [[490, 1080, 150, 150, t < tapT ? (t - messT) / 0.3 : 0, GOLD]], tap: { x: 490, y: 1080, u: (t - tapT) / 0.4 },
       fly: { sx: 490, sy: 1080, tx: 450, ty: 205, r: 64, u: (t - flyT) / (landT - flyT), fill: '#E4C597' }, count: { x: 450, y: 288, text: '1/6', u: (t - landT) / 0.3 } }), [4.1, 2.0, 1.0], { rx: -0.06, ry: 0.02 });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => adHud(g, t) });
   cue(tapT, 'clack', 0.45); cue(flyT, 'whoosh_soft', 0.25); cue(landT, 'success', 0.4); cue(landT + 0.02, 'sparkle_pop', 0.3);
+  // "Think one move ahead, or the slots fill up.": closer on the top of the screen: the two baskets (gold, "ahead"), then
+  // the game's row of spare slots (red); the five empty ones light up red one by one on "fill up" (Google Play: "Items
+  // without a matching box wait in limited temporary slots"). The plate stays in its basket: 1/6, as in the shot before.
+  if (T.by.slots) {
+    const slA = s('slots') - 0.05, aheadT = w('slots', 3), slotsT = w('slots', 6), fillT = w('slots', 7);
+    shot(slA, (g, lt, t, sh) => {
+      cam(lt, t, sh, KE([4.3, 3.6, -2.9], [4.1, 3.1, 1.0]), KE([4.22, 3.56, -2.5], [4.12, 3.2, 1.0]));
+      yourRoom(g, t, { you: false });
+      phoneInHand(g, t, paintScreen({ img: AMO.kitchen,
+        fly: { sx: 490, sy: 1080, tx: 450, ty: 205, r: 64, u: 1, fill: '#E4C597' }, count: { x: 450, y: 288, text: '1/6', u: 1 },
+        rings: [[336, 240, 470, 190, t < slotsT - 0.05 ? (t - aheadT + 0.1) / 0.3 : 0, GOLD], [400, 390, 640, 128, (t - slotsT + 0.05) / 0.3, RED]],
+        slots: { xs: [145, 230, 315, 400, 486], y: 390, s: 78, u: (t - fillT + 0.02) / 0.55 } }), [4.1, 2.0, 1.0], { rx: -0.06, ry: 0.02 });
+    }, { kb: 0, grade: 'warm', hud: (g, lt, t) => adHud(g, t) });
+    cue(aheadT - 0.05, 'pluck', 0.35); cue(slotsT - 0.05, 'buzz', 0.3);
+    for (let i = 0; i < 5; i++) cue(fillT + 0.02 + i * 0.11, 'clack', 0.22 + i * 0.04);
+  }
   // "Then the next room. And the next.": the rooms slide by
   shot(roA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([4.6, 3.2, -4.6], [4.1, 2.0, 1.0]), KE([4.3, 2.8, -3.6], [4.1, 2.0, 1.0]));
     yourRoom(g, t, { you: false });
     const u1 = clamp((t - next1T + 0.15) / 0.3), u2 = clamp((t - next2T + 0.15) / 0.3);
-    const scr = u2 > 0 ? paintScreen({ img: AMO.sort, img2: AMO.rooms, swipe: u2 }) : paintScreen({ img: AMO.kitchen, img2: AMO.sort, swipe: u1 });
+    const done = { fly: { sx: 490, sy: 1080, tx: 450, ty: 205, r: 64, u: 1, fill: '#E4C597' }, count: { x: 450, y: 288, text: '1/6', u: 1 } };
+    const scr = u2 > 0 ? paintScreen({ img: AMO.sort, img2: AMO.rooms, swipe: u2 }) : paintScreen({ img: AMO.kitchen, img2: AMO.sort, swipe: u1, ...done });
     phoneInHand(g, t, scr, [4.1, 2.0, 1.0], { rx: -0.07, ry: 0.05 });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => adHud(g, t) });
   cue(next1T - 0.15, 'swipe_card', 0.35); cue(next2T - 0.15, 'swipe_card', 0.35);
@@ -966,7 +1054,8 @@ export async function build(T) {
   shot(whA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([9.2, 4.3, 4.6], [7.75, 11.4, 0.45]), KE([8.2, 8.3, 2.0], [7.75, 11.6, 0.45]), lin);
     stageRoom(g, t, { rows: false, dim: 0.3 }); lightBox(g, t, { open: lerp(0.45, 1, ease.inOut(clamp((t - whA) / 1.2))), on: 0.4, cones: false });
-    povTorch(g, t, [7.75, 11.7, 0.45]);
+    const k = ease.inOut(clamp((t - whA) / Math.max(0.4, wlightsT - whA)));  // the beam searches, then settles on the middle
+    povTorch(g, t, [7.75 + Math.sin(t * 2.3) * 0.9 * (1 - k), 11.7, 0.45 + Math.cos(t * 1.7) * 0.7 * (1 - k)]);
   }, { kb: 0, grade: 'neutral', trans: 'whip', hud: (g, lt, t) => {
     const k = clamp((t - wlightsT) / 0.25);
     lightsTag(g, 1, { a: 1 - k, scale: 1 + k * 0.3 });
@@ -978,15 +1067,15 @@ export async function build(T) {
     insideBox(g, t, { spot: ease.out(clamp((t - flA) / 0.3)) });
   }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => { if (after(t, fliesT)) stamp(g, '2 DEAD FLIES', W / 2, 330, t, fliesT, { color: RED, size: 100, rot: -0.07 }); } });
   cue(flA + 0.02, 'record_scratch', 0.45); cue(fliesT, 'stamp', 0.55); cue(fliesT + 0.35, 'ting', 0.3);
-  // the engineer's face (deadpan), if the pause leaves room for it
-  const dpA = en('flies') + 0.05;
-  if (s('won') - 0.05 - dpA >= 0.6) {
-    shot(dpA, (g, lt, t, sh) => {
-      cam(lt, t, sh, KE([11.3, 8.8, -3.8], [10.2, 10.2, -0.4], { cy: H * 0.4 }), KE([11.2, 8.9, -3.5], [10.2, 10.2, -0.4], { cy: H * 0.4 }));
-      stageRoom(g, t, { rows: false, dim: 0.35 }); lightBox(g, t, { open: 1, on: 0.4, cones: false });
-      engineerUp(g, t, { e: EX.deadpan });
-    }, { kb: 0, grade: 'neutral', qaAllow: ['face cut by frame'] });
-  }
+  // "The only bugs they found.": the engineer's face, deadpan; a snap in on "bugs"
+  shot(bgA, (g, lt, t, sh) => {
+    const sn = ease.out(clamp((t - bugsT + 0.05) / 0.18));
+    const k = lerp(1, 0.72, sn), A = KE([11.6, 8.6, -4.6], [10.2, 10.2, -0.4], { cy: H * 0.4 }), Bk = KE([11.4, 8.7, -4.2], [10.2, 10.2, -0.4], { cy: H * 0.4 });
+    cam(lt, t, sh, { ...A, dist: A.dist * k }, { ...Bk, dist: Bk.dist * k }, glide);
+    stageRoom(g, t, { rows: false, dim: 0.35 }); lightBox(g, t, { open: 1, on: 0.4, cones: false });
+    engineerUp(g, t, { e: EX.deadpan });
+  }, { kb: 0, grade: 'neutral', qaAllow: ['face cut by frame'] });
+  cue(bugsT - 0.05, 'whoosh_fast', 0.25); cue(bugsT + 0.12, 'ting', 0.3);
   // "Fischer won the match, 12½ to 8½.": the score; WORLD CHAMPION; confetti
   shot(woA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([0.3, 4.6, -3.9], [4, 3.2, 9.3]), KE([0.7, 4.4, -2.7], [4, 3.3, 9.3]), glide, { bump: kick(t, scoreT) * 0.4 });
@@ -1029,6 +1118,6 @@ export async function build(T) {
     { t0: whA, t1: fliesT - 0.02, kind: 'mute' }, { t0: fliesT, t1: woA, kind: 'lp', f: 1200 },
   ];
   shots.sort((a, b) => a.a - b.a);
-  const capBreaks = { won: [3], q: [7], boxes: [3] };
+  const capBreaks = { won: [3], q: [7], boxes: [1], slots: [6], held: [5], bugs: [2], tap: [2, 5, 7], you: [1], lead: [1, 4], turn: [1, 4] };
   return { shots, cues, music, musicFx, tvOff, duration: T.duration, autoWhoosh: false, jumpCut: { every: 1.4, zooms: [1, 1.08, 1.03], shift: 26 }, capBreaks };
 }

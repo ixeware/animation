@@ -11,6 +11,13 @@
 **«Fischer was three points up».** Счёт по партиям: после 13-й партии Фишер +3 (8 : 5, ChessBase, часть 11), дальше
 четыре ничьи подряд; 17-я партия — 22.08.1972 (ChessBase, часть 13). Обвинение Геллера — 22–23.08, когда счёт был 10 : 7.
 
+**«The Soviets had held the title for 24 years».** С 1948 по 1972 год чемпионами мира были только советские шахматисты:
+«The Soviet Chess School had a 24-year monopoly on the world championship, with Spassky the latest in an uninterrupted
+chain of Soviet world chess champions stretching back to the 1948 championship»
+([Wikipedia](https://en.wikipedia.org/wiki/World_Chess_Championship_1972), со ссылкой на Evans & Smith, 1973). В галерее —
+год, когда каждый впервые взял титул: Ботвинник 1948 (он же вернул титул в 1958 и 1961), Смыслов 1957, Таль 1960,
+Петросян 1963, Спасский 1969.
+
 **Обвинение и проверка.** Главный источник — репортаж Гарольда Шонберга в New York Times от 25.08.1972 (написан 24.08),
 его цитирует [ChessBase, «Bobby Fischer in Iceland — 45 years ago», часть 13](https://en.chessbase.com/post/bobby-fischer-in-iceland-45-years-ago-13):
 - «two Icelandic scientists were brought into Exhibition Hall to investigate the charges of electronic and chemical
@@ -40,6 +47,8 @@ were two dead flies.»
   «were brought into Exhibition Hall».
 - **«And up in the lights, they found something … Two dead flies».** Мух нашли в светильнике над сценой, не в кресле
   (так в NYT и BBC). Слов «полиция разобрала лампы» и «камер не было» в ролике нет.
+- **«The only bugs they found».** Шутка: bug — и насекомое, и «жучок» (подслушивающее устройство). По NYT рентген не
+  нашёл в креслах ничего необычного, химия — ничего, в светильнике — только две мёртвые мухи. Других находок не было.
 - **Чего мы не утверждаем.** Был ли в первом снимке «странный контур» (Шонберг и позднейшие версии расходятся), кто
   писал письма, на которые ссылался Геллер, — в ролик не входит.
 
@@ -57,12 +66,18 @@ were two dead flies.»
 - Игра: найти в комнате предметы, которые нужны корзинам, и разложить их по корзинам (тап). Тексты магазинов: «Find
   hidden objects», «Sort into matching baskets», «Explore cozy rooms», «Find, sort & relax», «160 cozy rooms»;
   бесплатная, с покупками внутри.
+- Google Play (описание, обновлено 29.11.2026, проверено 01.12): «Explore cozy rooms, find the items your boxes need, and
+  tap matching objects to pack them away… Items without a matching box wait in limited temporary slots, so a little
+  planning helps you keep making space», «Make thoughtful choices before they fill up», «Discover living rooms, kitchens,
+  pet corners, cafés», «Amochiroom Puzzle is free to play and contains ads». Отсюда строка «Think one move ahead, or the
+  slots fill up» и «It's free to play»; слов «no ads» в ролике нет.
 - **Картинки игры — арт магазинов как есть (правило 56)**, ничего не дорисовываем в интерфейсе:
   - App Store, 4 скриншота, вырезан экран игры: `photos/amo_find.jpg` (Socks 0/6, Puzzle Cubes), `amo_sort.jpg`
     (Soda, Paper Cups), `amo_rooms.jpg` (Cushions), `amo_home.jpg` (логотип, Play, Level 1);
   - Google Play, 2 скриншота: `amo_porch.jpg` (Hoses, Dog Leashes), `amo_kitchen.jpg` (Cushions 0/4, Plates 0/6);
   - иконка из Google Play — `photos/amo_icon.png`.
-  - Поверх арта только наши пометки: обводка корзины, касание, полёт тарелки в корзину и счёт «1/6» на её же вкладке.
+  - Поверх арта только наши пометки: обводка корзины, касание, полёт тарелки в корзину и счёт «1/6» на её же вкладке,
+    обводка ряда запасных ячеек и красная подсветка пяти пустых ячеек (их на скриншоте кухни пять, ещё две — за рекламу).
 - **Продавец в App Store и разработчик в Google Play — разные компании**, а ссылка на App Store на их сайте не работает.
   Какую ссылку давать — вопрос к Bioby (письмо — в `memory/sponsors.md`).
 - В ролике: метка AD с «Your turn» до «free to play»; в посте `#ad`; ссылки в био нет (только код Spark Ads). Спонсор —

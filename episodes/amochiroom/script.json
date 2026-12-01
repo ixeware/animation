@@ -59,7 +59,8 @@
     "could": "lime",
     "X-ray": "blue",
     "chair.": "gold"
-   }
+   },
+   "take": 1
   },
   {
    "id": "bait2",
@@ -80,7 +81,8 @@
    "colors": {
     "Reykjavik,": "gold",
     "1972.": "gold"
-   }
+   },
+   "take": 1
   },
   {
    "id": "lead",
@@ -95,6 +97,19 @@
     "Soviet": "red",
     "champion.": "red"
    }
+  },
+  {
+   "id": "held",
+   "text": "The Soviets had held the title for 24 years.",
+   "say": "The Soviets had held the title for twenty-four years.",
+   "pause": 0.2,
+   "colors": {
+    "Soviets": "red",
+    "title": "gold",
+    "24": "gold",
+    "years.": "gold"
+   },
+   "take": 2
   },
   {
    "id": "claim",
@@ -218,6 +233,10 @@
     "Socks,": "blue",
     "cushions,": "blue",
     "plates.": "blue"
+   },
+   "gain": {
+    "from": "Socks,",
+    "db": 2.5
    }
   },
   {
@@ -245,7 +264,8 @@
     "slots": "red",
     "fill": "red",
     "up.": "red"
-   }
+   },
+   "take": 1
   },
   {
    "id": "rooms",
@@ -256,6 +276,10 @@
     "next": "lime",
     "room.": "lime",
     "next.": "lime"
+   },
+   "gain": {
+    "from": "And",
+    "db": 2.5
    }
   },
   {
@@ -288,6 +312,17 @@
     "dead": "red",
     "flies.": "red"
    }
+  },
+  {
+   "id": "bugs",
+   "text": "The only bugs they found.",
+   "say": "The only bugs they found.",
+   "pause": 0.4,
+   "colors": {
+    "only": "gold",
+    "bugs": "lime"
+   },
+   "take": 1
   },
   {
    "id": "won",
