@@ -567,14 +567,18 @@ function crossMark(g, x, y, s, u) {  // the red X over a plate (rule 57), two st
   }
   g.restore();
 }
-// a suspect: the red crosshair over a thing in the set (screen point, radius), popping in at t0
+// a suspect: a thick red ring with four ticks over a thing in the set (screen point, radius), popping in at t0
 function suspect(g, x, y, r, t, t0, a = 1) {
   if (t < t0 || a <= 0) return;
-  const k = lerp(1.6, 1, ease.out(clamp((t - t0) / 0.22))), al = a * clamp((t - t0) / 0.1);
-  target(g, x, y, r * k, t, RED, al);
-  g.save(); g.globalAlpha *= al; g.strokeStyle = RED; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath();
-  for (let i = 0; i < 4; i++) { const an = i * PI / 2 + t * 0.5, c = Math.cos(an), sn = Math.sin(an); g.moveTo(x + c * r * k * 0.78, y + sn * r * k * 0.78); g.lineTo(x + c * r * k * 1.18, y + sn * r * k * 1.18); }
-  g.stroke(); g.restore();
+  const k = lerp(1.7, 1, ease.out(clamp((t - t0) / 0.22))), al = a * clamp((t - t0) / 0.1), R = r * k;
+  g.save(); g.globalAlpha *= al; g.lineCap = 'round';
+  for (const [col, lw] of [['rgba(10,10,16,0.55)', 20], [RED, 11]]) {
+    g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(x, y, R, 0, 7);
+    for (let i = 0; i < 4; i++) { const an = i * PI / 2 + PI / 4 + t * 0.4, c = Math.cos(an), sn = Math.sin(an); g.moveTo(x + c * R * 0.72, y + sn * R * 0.72); g.lineTo(x + c * R * 1.22, y + sn * R * 1.22); }
+    g.stroke();
+  }
+  const p = (t - t0) % 0.9 / 0.9; g.globalAlpha *= 1 - p; g.strokeStyle = RED; g.lineWidth = 5; g.beginPath(); g.arc(x, y, R * (1 + p * 0.5), 0, 7); g.stroke();
+  g.restore();
 }
 // the claim as a cartoon: "electronics" (cyan waves coming down from the lights) and "chemicals" (green fumes) on his head
 function wavesOn(g, t, hq) {
@@ -599,26 +603,20 @@ function wavesOn(g, t, hq) {
   }
   g.restore();
 }
-// "tested scrapings for chemicals": a macro of the arm pad of his chair: the blade scrapes along it, the flakes fall into a
-// vial held just past its edge (its bottom out of the frame)
-function scraping(g, t, t0) {
-  const u = clamp((t - t0 - 0.1) / 1.3), st = u >= 1 ? 1 : ease.inOut((u * 2) % 1), z = lerp(9.45, 10.35, st);
-  const vx = 5.72, vz = 9.9;
-  const vm = B.project(vx, 0.1, vz);
-  for (let i = 0; i < 18; i++) {  // the flakes
-    const d = t - t0 - 0.25 - i * 0.05; if (d < 0) continue;
-    const ph = (d * 1.5) % 1, sp = B.project(5.33, 0.36, lerp(9.5, 10.3, (i * 0.37) % 1));
-    if (sp.z < 0.5 || vm.z < 0.5) continue;
-    const x = lerp(sp.x, vm.x, ph) + Math.sin(i * 3 + ph * 6) * 8, y = lerp(sp.y, vm.y, ph * ph), r = 3 + (i % 3) * 2;
-    g.fillStyle = i % 2 ? '#3A302A' : '#5A4A3E'; g.fillRect(x - r, y - r * 0.6, r * 2, r * 1.2);
+// "tested scrapings for chemicals": the chemist holds up the vial with the scrapings from the chair (dark flakes at its
+// bottom) and looks at it; the frame cuts his bust (rule 82)
+function chemistVial(g, t, { e = EXPR.focus } = {}) {
+  actor(g, B, 'chemist', { x: 4.3, y: 4.8, z: 9.9, e, t, face: -1, follow: 0.3 });
+  const vx = 2.3, vy = 3.3, vz = 9.1;
+  lathe(g, vx, vz, [[vy - 0.75, 0.17, 0.17], [vy + 0.62, 0.17, 0.17], [vy + 0.7, 0.21, 0.21]], '#D5ECF3', { n: 18, a: 0.45 });
+  const qb = B.project(vx, vy - 0.58, vz);
+  if (qb.z > 0.5) {
+    const r = qb.s * 0.15, rr = rng(4);
+    g.fillStyle = 'rgba(58,46,38,0.9)'; g.beginPath(); g.ellipse(qb.x, qb.y, r, r * 1.1, 0, 0, 7); g.fill();
+    g.fillStyle = '#2A221D'; for (let i = 0; i < 9; i++) g.fillRect(qb.x + (rr() - 0.5) * r * 1.4, qb.y - r * 1.3 + rr() * r * 1.6, 4 + rr() * 5, 3 + rr() * 3);
+    const qt = B.project(vx + 0.08, vy + 0.4, vz - 0.1); g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(qt.x, qt.y, Math.max(3, qt.s * 0.04), qt.s * 0.6);
   }
-  lathe(g, vx, vz, [[-2.2, 0.2, 0.2], [0.02, 0.2, 0.2], [0.1, 0.25, 0.25]], '#D5ECF3', { n: 18, a: 0.42 });
-  { const q0 = B.project(vx, -0.25 + u * 0.2, vz), r = q0.s * 0.18; if (q0.z > 0.5) { g.fillStyle = 'rgba(58,48,42,0.85)'; g.beginPath(); g.ellipse(q0.x, q0.y, r, r * 0.35, 0, 0, 7); g.fill(); } }
-  // the scalpel: the blade on the pad, the steel handle up and away toward the light
-  const tip = [5.2, 0.39, z], heel = [5.36, 0.58, z + 0.06];
-  cylinder(g, heel, [5.75, 1.75, z + 0.42], 0.055, '#8C939B', { n: 10, spec: 0.7 });
-  quad(g, [tip, [5.3, 0.6, z - 0.06], [5.42, 0.58, z + 0.16]], '#EEF3F6');
-  const q = B.project(...tip); if (q.z > 0.5 && t > t0 + 0.3) glint(g, q.x, q.y, t, t0 + 0.3 + Math.floor((t - t0 - 0.3) / 0.65) * 0.65, { r: 90 });
+  const qh = B.project(vx, vy - 0.95, vz - 0.05); useSkin(g, 'chemist'); if (qh.z > 0.5) hand(g, qh.x, qh.y, qh.s * 0.3);
 }
 // the lab's verdict: a strip of chart paper, the pen draws a flat line (no peak: nothing found)
 function gcCard(g, t, t0, { y = 380 } = {}) {
@@ -635,7 +633,7 @@ function gcCard(g, t, t0, { y = 380 } = {}) {
   g.strokeStyle = '#1B2A6B'; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath();
   for (let xx = x0; xx <= px; xx += 6) { const yy = 55 + Math.sin(xx * 0.31) * 1.6 + Math.sin(xx * 0.07) * 1.4; xx === x0 ? g.moveTo(xx, yy) : g.lineTo(xx, yy); }
   g.stroke();
-  g.fillStyle = '#2A2E36'; g.fillRect(px - 5, -h / 2 - 26, 10, h / 2 + 26 + 47); g.beginPath(); g.moveTo(px - 8, 46); g.lineTo(px + 8, 46); g.lineTo(px, 58); g.fill();
+  if (u < 1) { g.fillStyle = '#2A2E36'; g.fillRect(px - 4, 14, 8, 30); g.beginPath(); g.moveTo(px - 8, 44); g.lineTo(px + 8, 44); g.lineTo(px, 56); g.fill(); }
   g.restore();
   plate(g, 'GAS CHROMATOGRAPHY', W / 2, y - h / 2 - 48, { color: BLUE, size: 40, rot: 0, a: k });
 }
@@ -834,11 +832,11 @@ export async function build(T) {
 
   // ======================= THE SUSPECTS: his chair (in its own light); then the light box over the table =======================
   shot(s2A, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([11.0, 2.4, 5.4], [4, 0.6, 9.9]), KE([10.2, 2.2, 6.3], [4, 0.6, 9.9]));
-    stageRoom(g, t, { rows: false, dim: 0.15 }); lightBox(g, t, { cones: false });
+    cam(lt, t, sh, KE([8.4, 5.2, 6.2], [4, -0.7, 10.0]), KE([7.7, 4.7, 6.9], [4, -0.7, 10.0]));
+    stageRoom(g, t, { rows: false }); lightBox(g, t, { cones: false });
     spotCone(g, B, { top: [4, 11.2, 9.9], base: [4, FLOOR_Y, 9.9], r0: 0.5, r1: 3.0, color: '#FFF0D6', a: 0.13, dust: 18, t });
     matchTable(g, t, { fischer: false, spassky: false, sChair: false, dof: 0.9 });
-    const q = B.project(4, 0.6, 10.1); if (q.z > 0.5) suspect(g, q.x, q.y, q.s * 2.7, t, chairT - 0.05);
+    const q = B.project(4, 0.2, 10.1); if (q.z > 0.5) suspect(g, q.x, q.y, q.s * 1.9, t, chairT - 0.05);
   }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => {
     if (after(t, chairT - 0.05)) plate(g, 'SUSPECT 1: HIS CHAIR', W / 2, 250, { color: RED, size: 54, rot: -0.02, ...popW(t, chairT - 0.05) });
   } });
@@ -847,7 +845,7 @@ export async function build(T) {
     cam(lt, t, sh, KE([14, 0.8, -11], [4, 9.0, 4]), KE([13, 1.3, -9.4], [4, 9.6, 4]));
     stageRoom(g, t, { rows: false }); lightBox(g, t, { cones: true });
     matchTable(g, t, { fischer: false, spassky: false });
-    const q = B.project(4, LF.y0, 4); if (q.z > 0.5) suspect(g, q.x, q.y, q.s * 4.4, t, lightsT - 0.05);
+    const q = B.project(4, LF.y0, 4); if (q.z > 0.5) suspect(g, q.x, q.y, q.s * 3.6, t, lightsT - 0.05);
   }, { kb: 0, grade: 'neutral', trans: 'whip', hud: (g, lt, t) => {
     if (after(t, lightsT - 0.05)) plate(g, 'SUSPECT 2: THE LIGHTS', W / 2, 250, { color: RED, size: 54, rot: 0.02, ...popW(t, lightsT - 0.05) });
   } });
@@ -867,7 +865,7 @@ export async function build(T) {
   cue(scA + 0.05, 'footsteps', 0.4); cue(w('sci', 1), 'sparkle_pop', 0.3);
   // "They X-rayed the chairs.": the X-ray unit at his chair; the flash; what the film shows, and NOTHING
   shot(xrA, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([-1.5, 3.2, 3.2], [5.2, 1.2, 10.2]), KE([-0.4, 3.0, 4.6], [5.2, 1.2, 10.2]), glide, { bump: kick(t, xr2T) * 0.6 });
+    cam(lt, t, sh, KE([-1.5, 3.2, 3.2], [5.0, 0.8, 11.4]), KE([-0.4, 3.0, 4.6], [5.0, 0.8, 11.4]), glide, { bump: kick(t, xr2T) * 0.6 });
     stageRoom(g, t, { rows: false }); lightBox(g, t, { cones: false });
     xrayUnit(g, t, 9.8, 12.4, { aim: 0.45, on: after(t, xr2T) ? 1 : 0 });
     eames(g, 4, 11.2, { face: -1, spin: 0.35 });
@@ -878,16 +876,14 @@ export async function build(T) {
   cue(xrA + 0.05, 'whirr', 0.35); cue(xr2T - 0.02, 'camera', 0.6); cue(xr2T, 'shutter', 0.4); cue(chairsT + 0.15, 'stamp', 0.5);
   // "Tested scrapings for chemicals.": a blade along the arm of his chair; the flakes go into a vial; NOTHING
   shot(scrA, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([7.0, 1.0, 8.1], [5.2, 0.3, 9.9]), KE([6.75, 0.9, 8.45], [5.2, 0.3, 9.95]));
-    stageRoom(g, t, { rows: false, flags: false });
-    spotCone(g, B, { top: [4, 11.2, 9.9], base: [4, FLOOR_Y, 9.9], r0: 0.5, r1: 3.0, color: '#FFF0D6', a: 0.1, dust: 14, t });
-    eames(g, 4, 9.8, { face: -1 });
-    scraping(g, t, scrA);
+    cam(lt, t, sh, KE([5.0, 4.6, 3.9], [3.7, 4.3, 9.9], { cy: H * 0.56 }), KE([4.8, 4.5, 4.7], [3.7, 4.3, 9.9], { cy: H * 0.56 }));
+    stageRoom(g, t, { rows: false }); lightBox(g, t, { cones: false });
+    chemistVial(g, t, { e: t < chem2T + 0.2 ? { ...EXPR.focus, look: [-0.7, 0.1] } : EX.deadpan });
   }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => {
     gcCard(g, t, w('scrape', 1) - 0.1, { y: 400 });
     if (after(t, chem2T + 0.2)) stamp(g, 'NOTHING', W / 2, 410, t, chem2T + 0.2, { color: '#8E97A3', size: 96, rot: 0.06 });
   } });
-  cue(scrA + 0.05, 'scribble', 0.4); cue(w('scrape', 2), 'glass', 0.35); cue(chem2T + 0.2, 'stamp', 0.5);
+  cue(scrA + 0.05, 'glass', 0.35); cue(w('scrape', 1), 'scribble', 0.35); cue(chem2T + 0.2, 'stamp', 0.5);
   // "Inspected the lights.": up the ladder; the torch into the light box
   shot(liA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([9.7, 3.3, 5.6], [7.75, 11.3, 0.45]), KE([9.2, 4.3, 4.6], [7.75, 11.3, 0.45]));
