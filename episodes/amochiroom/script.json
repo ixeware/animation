@@ -1,10 +1,10 @@
 {
  "title": "The Soviets X-rayed Fischer's chair (The 64 Files × Amochiroom Puzzle: Room Sort)",
  "channel": "THE 64 FILES",
- "post": "The Soviets had Bobby Fischer's chair X-rayed 😳 What they found was not in the chair. How many moves would you last against Fischer? Comment your number 👇\nAmochiroom Puzzle: Room Sort is free to play.\n#ad #chess #bobbyfischer #chesshistory #coldwar #amochiroom #chesstok",
+ "post": "Bobby Fischer was so strong, the Soviets had his chair X-rayed 😳 What they found was not in the chair. How many moves would you last against Fischer? Comment your number 👇\nAmochiroom Puzzle: Room Sort is free to play.\n#ad #chess #bobbyfischer #chesshistory #coldwar #amochiroom #chesstok",
  "pinned": "Reykjavik, August 1972: Spassky's second Efim Geller read a statement about letters claiming chemicals and electronic devices in the hall were affecting Spassky. Icelandic scientists X-rayed the chairs (especially Fischer's), ran scrapings through gas chromatography and inspected the lighting: nothing but two dead flies. Fischer won 12½–8½. Sources: New York Times (Harold Schonberg, 1972), BBC (2011).",
- "_status": "1.12.2026: draft v1 for Bioby (Amochiroom). The readable script is SCRIPT.md, the facts SOURCES.md.",
- "_note": "The Amochiroom part (you…free) is the sponsor's, always with 'you', never with Fischer or Spassky (rule 78). AD tag on screen from 'you' to 'free'. The slots line paraphrases the Google Play text ('limited temporary slots… a little planning helps').",
+ "_status": "1.12.2026: draft v2 for Bioby (Amochiroom): the story first, the answer right after 'they found something', the ad at the very end before the question (rule 61). The readable script is SCRIPT.md, the facts SOURCES.md.",
+ "_note": "The Amochiroom part (you…free) is the sponsor's, always with 'you', never with Fischer or Spassky (rule 78); it comes after the story ends ('Fischer won the match'). AD tag on screen from 'you' to 'free'. The slots line paraphrases the Google Play text ('limited temporary slots… a little planning helps').",
  "lead_in": 0.05,
  "tail": 1.6,
  "voice": {
@@ -39,28 +39,17 @@
  "phrases": [
   {
    "id": "hook",
-   "text": "The Soviets had Bobby Fischer's chair X-rayed.",
-   "say": "The Soviets had Bobby Fischer's chair X-rayed.",
-   "pause": 0.15,
+   "text": "Bobby Fischer was so strong, the Soviets had his chair X-rayed.",
+   "say": "Bobby Fischer was so strong, the Soviets had his chair X-rayed.",
+   "pause": 0.25,
    "colors": {
-    "Soviets": "red",
     "Bobby": "gold",
-    "Fischer's": "gold",
+    "Fischer": "gold",
+    "strong,": "lime",
+    "Soviets": "red",
     "chair": "gold",
     "X-rayed.": "blue"
    }
-  },
-  {
-   "id": "bait1",
-   "text": "They could X-ray his chair.",
-   "say": "[serious] They could X-ray his chair.",
-   "pause": 0.1,
-   "colors": {
-    "could": "lime",
-    "X-ray": "blue",
-    "chair.": "gold"
-   },
-   "take": 1
   },
   {
    "id": "bait2",
@@ -193,11 +182,45 @@
    "id": "turn",
    "text": "And up in the lights, they found something.",
    "say": "And up in the lights, they found something.",
-   "pause": 0.55,
+   "pause": 0.7,
    "colors": {
     "lights,": "gold",
     "found": "red",
     "something.": "red"
+   }
+  },
+  {
+   "id": "flies",
+   "text": "Two dead flies.",
+   "say": "Two dead flies.",
+   "pause": 0.45,
+   "colors": {
+    "Two": "red",
+    "dead": "red",
+    "flies.": "red"
+   }
+  },
+  {
+   "id": "bugs",
+   "text": "The only bugs they found.",
+   "say": "The only bugs they found.",
+   "pause": 0.4,
+   "colors": {
+    "only": "gold",
+    "bugs": "lime"
+   },
+   "take": 1
+  },
+  {
+   "id": "won",
+   "text": "Fischer won the match, 12½ to 8½.",
+   "say": "Fischer won the match, twelve and a half to eight and a half.",
+   "pause": 0.4,
+   "colors": {
+    "Fischer": "gold",
+    "won": "lime",
+    "12½": "lime",
+    "8½.": "lime"
    }
   },
   {
@@ -290,50 +313,6 @@
    "colors": {
     "free": "lime",
     "play.": "lime"
-   }
-  },
-  {
-   "id": "what",
-   "text": "So, what was in the lights?",
-   "say": "So, what was in the lights?",
-   "pause": 0.7,
-   "colors": {
-    "what": "gold",
-    "lights?": "gold"
-   }
-  },
-  {
-   "id": "flies",
-   "text": "Two dead flies.",
-   "say": "Two dead flies.",
-   "pause": 0.45,
-   "colors": {
-    "Two": "red",
-    "dead": "red",
-    "flies.": "red"
-   }
-  },
-  {
-   "id": "bugs",
-   "text": "The only bugs they found.",
-   "say": "The only bugs they found.",
-   "pause": 0.4,
-   "colors": {
-    "only": "gold",
-    "bugs": "lime"
-   },
-   "take": 1
-  },
-  {
-   "id": "won",
-   "text": "Fischer won the match, 12½ to 8½.",
-   "say": "Fischer won the match, twelve and a half to eight and a half.",
-   "pause": 0.3,
-   "colors": {
-    "Fischer": "gold",
-    "won": "lime",
-    "12½": "lime",
-    "8½.": "lime"
    }
   },
   {

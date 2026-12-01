@@ -1,9 +1,10 @@
 // "The Soviets had Bobby Fischer's chair X-rayed" (The 64 Files × Amochiroom Puzzle: Room Sort, December 2026).
 // Reykjavik 1972: Fischer three points up; Spassky's team (Efim Geller) says letters claim that chemicals and electronic
 // devices in the hall are affecting Spassky, and names Fischer's chair and the lights; two Icelandic scientists X-ray the
-// chairs, test scrapings by gas chromatography and inspect the lighting. The loop stays open through the sponsor's part
-// ("your turn to search a room": the viewer and the game on the phone, never Fischer or Spassky, rule 78), then the answer:
-// two dead flies in the light fixture; Fischer won 12½–8½. Facts and what is drawn: SOURCES.md; the beats: SCRIPT.md.
+// chairs, test scrapings by gas chromatography and inspect the lighting; "they found something": two dead flies in the
+// light fixture; Fischer won 12½–8½. Only then the sponsor's part (v2, rule 61: the ad at the very end): "your turn to
+// search a room": the viewer and the game on the phone, never Fischer or Spassky (rule 78); then the question and the
+// loop. Facts and what is drawn: SOURCES.md; the beats: SCRIPT.md.
 // Fischer is the house-style design of `biggerfish` (cast.js); the 3D toolkit is `nobrilliant`'s (kit.js).
 // Palette (rule 48): the stage of 1972 in warm light on blue-grey, the cyan of the X-ray on navy, the peach of the game.
 import { W, H, C, clamp, lerp, ease, seg, rgba, rng, mix, makeCanvas, qaRect } from '../../engine/js/core.js';
@@ -530,13 +531,6 @@ function phoneInHand(g, t, img, c, R, { night = false, keep = [] } = {}) {  // k
   obox(g, F(PHW - 0.02, -1.05, -0.1), [0.2, 0.5, 0.14], skin, { ...Rr, rz: (Rr.rz || 0) - 0.35 });
 }
 function adTag(g, a = 1) { plate(g, 'AD', 96, 146, { color: '#16161E', size: 26, a: a * 0.92, rot: 0 }); }
-// the open question through the sponsor's part: a small tag in the corner, its bar filling until the answer
-function lightsTag(g, u, { a = 1, scale = 1 } = {}) {
-  if (a <= 0) return;
-  const x = W - 236, y = 146;
-  plate(g, 'IN THE LIGHTS: ?', x, y, { color: CREAM, size: 26, a, rot: 0, scale });
-  g.save(); g.globalAlpha *= a; g.fillStyle = 'rgba(10,10,16,0.75)'; g.fillRect(x - 150, y + 34, 300, 12); g.fillStyle = GOLD; g.fillRect(x - 150, y + 34, 300 * clamp(u), 12); g.restore();
-}
 
 // ======================= THE COVER (rules 28, 10): Fischer in his chair, staring at us; the X-ray window over the seat, the
 // column and the base: what the scientists looked at. The last frame of the film is this one =======================
@@ -770,8 +764,10 @@ export async function build(T) {
     dizzy: { ...EXPR.worried, look: [0.4, -0.5], lid: 0.3 }, deadpan: { ...EXPR.tired, lid: 0.45, look: [0, 0], curve: -0.1 }, smug: { ...EXPR.smug, lid: 0.3 } };
 
   // ---------- the times (word marks of the narration) ----------
-  const xrT = w('hook', 6);
-  const b1A = s('bait1') - 0.05, b2A = s('bait2') - 0.05, cantT = w('bait2', 1), bobT = w('bait2', 3);
+  // the hook, the author's wish 1.12 («фишер настолько силен что пришлось заиксреить стул»):
+  // "Bobby Fischer was so strong, | the Soviets had his chair X-rayed." — a cut on "the Soviets", the X-ray on "X-rayed"
+  const strongT = w('hook', 4), h2A = w('hook', 5) - 0.08, xrT = w('hook', 10);
+  const b2A = s('bait2') - 0.05, cantT = w('bait2', 1), bobT = w('bait2', 3);
   const plA = s('place') - 0.05, yearT = w('place', 1);
   const leA = s('lead') - 0.05, threeT = w('lead', 2), upT = w('lead', 4), sovA = w('lead', 7) - 0.12;
   const heA = s('held') - 0.05, titleT = w('held', 5), yearsT = w('held', 7);
@@ -783,6 +779,12 @@ export async function build(T) {
   const scrA = s('scrape') - 0.05, chem2T = w('scrape', 3);
   const liA = s('lights') - 0.05;
   const tuA = s('turn') - 0.05, foundT = w('turn', 6), somethingT = w('turn', 7);
+  // the answer straight after "they found something": in the beat of silence the torch goes into the light box, then the flies
+  const whA = en('turn') - 0.12;
+  const flA = s('flies') - 0.08, deadT = w('flies', 1), fliesT = w('flies', 2);
+  const bgA = s('bugs') - 0.05, bugsT = w('bugs', 2);
+  const woA = s('won') - 0.05, wonT = w('won', 1), scoreT = w('won', 4), score2T = w('won', 6);
+  // the sponsor's part after the story (rule 61), from "Your turn to search a room." to "It's free to play."
   const ADA = s('you') - 0.06, roomT = w('you', 5);
   const amA = s('amo') - 0.05, amoT = w('amo', 2);
   const bxA = s('boxes') - 0.05, basketT = w('boxes', 1), socksT = w('boxes', 4), cushT = w('boxes', 5), platesT = w('boxes', 6);
@@ -790,33 +792,32 @@ export async function build(T) {
   const roA = s('rooms') - 0.05, next1T = w('rooms', 2), next2T = w('rooms', 5);
   const frA = s('free') - 0.05, freeT = w('free', 1);
   const AD_END = en('free') + 0.3;
-  const whA = s('what') - 0.05, wlightsT = w('what', 5);
-  const flA = s('flies') - 0.08, deadT = w('flies', 1), fliesT = w('flies', 2);
-  const bgA = s('bugs') - 0.05, bugsT = w('bugs', 2);
-  const woA = s('won') - 0.05, wonT = w('won', 1), scoreT = w('won', 4), score2T = w('won', 6);
   const qA = s('q') - 0.05, movesT = w('q', 2), youQT = w('q', 4), fiQT = w('q', 7), comT = w('q', 8);
   const LOOP = comT - 0.1;
 
-  // ======================= HOOK (rules 1, 28): the cover; the flash of the X-ray on "X-rayed" =======================
+  // ======================= HOOK (rules 1, 28): the cover; "so strong" lands on him, then the X-ray =======================
   const HK0 = { ...HOOK_K }, HK1 = { ...HOOK_K, dist: 10.2, target: [4, 0.75, 4.4] };
+  // "Bobby Fischer was so strong,": the cover; on "strong" a kick of the camera and his eyes narrow
   shot(0, (g, lt, t, sh) => {
-    cam(lt, t, sh, HK0, HK1, glide, { bump: kick(t, xrT) * 0.6 });
-    hookSet(g, t + 1, { e: t < xrT ? STARE : { ...STARE, brow: 0.6, lid: 0.3 }, flash: kick(t, xrT, 7) * 0.75 });
-    if (after(t, xrT)) { const R = hookRect(); shockwave(g, (R[0] + R[2]) / 2, (R[1] + R[3]) / 2, t, xrT, { r1: 560, color: XR, lw: 14 }); }
+    cam(lt, t, sh, HK0, HK1, glide, { bump: kick(t, strongT) * 0.6 });
+    hookSet(g, t + 1, { e: t < strongT ? STARE : { ...STARE, brow: 0.6, lid: 0.3 } });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => coverTitle(g, 'FISCHER\'S CHAIR', 'X-RAYED', 196, { c2: XR }) });
-  cue(0, 'static', 0.25); cue(0.05, 'riser', 0.25); cue(xrT - 0.02, 'camera', 0.7); cue(xrT, 'boom', 0.55);
+  cue(0, 'static', 0.25); cue(0.05, 'riser', 0.25); cue(strongT, 'hit', 0.45);
 
-  // "They could X-ray his chair.": the film slaps onto the lightbox on the stage; the first plate of the edit bait
-  shot(b1A, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([9.5, 4.6, -4.5], [12.4, 4.0, 6]), KE([10.6, 4.4, -1.8], [12.4, 4.1, 6]), glide, { bump: kick(t, s('bait1') + 0.1) * 0.5 });
+  // "the Soviets had his chair X-rayed.": the stage with the lightbox waiting; on "X-rayed" the film of his chair slaps
+  // onto it with the flash and the shockwave, and the first plate of the edit bait (no line says it: no X-ray line twice)
+  shot(h2A, (g, lt, t, sh) => {
+    cam(lt, t, sh, KE([9.5, 4.6, -4.5], [12.4, 4.0, 6]), KE([10.6, 4.4, -1.8], [12.4, 4.1, 6]), glide, { bump: kick(t, xrT) * 0.6 });
     stageRoom(g, t, { rows: false }); lightBox(g, t);
     matchTable(g, t, { fischer: false, spassky: false });
-    lightboxStand(g, t, 12.4, 6.3, { films: 1, t0: s('bait1') + 0.02 });
+    lightboxStand(g, t, 12.4, 6.3, { films: 1, t0: xrT - 0.16 });
     lowKey(g, { cy: H * 0.45, a: 0.18 });
+    if (after(t, xrT)) { const q = B.project(12.4, 4.2, 6.3); shockwave(g, q.x, q.y, t, xrT, { r1: 560, color: XR, lw: 14 }); }
+    const fl = kick(t, xrT, 7) * 0.6; if (fl > 0.01) flashTint(g, '#E8FDFF', fl);
   }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => {
-    if (after(t, w('bait1', 2))) { plate(g, 'X-RAY HIS CHAIR', W / 2 - 40, 250, { color: LIME, size: 62, rot: -0.02, ...popW(t, w('bait1', 2)) }); checkMark(g, W / 2 + 330, 250, 1, clamp((t - w('bait1', 2) - 0.1) / 0.2)); }
+    if (after(t, xrT)) { plate(g, 'X-RAY HIS CHAIR', W / 2 - 40, 250, { color: LIME, size: 62, rot: -0.02, ...popW(t, xrT) }); checkMark(g, W / 2 + 330, 250, 1, clamp((t - xrT - 0.1) / 0.2)); }
   } });
-  cue(s('bait1') + 0.04, 'slash', 0.4); cue(s('bait1') + 0.1, 'paper', 0.4); cue(w('bait1', 2), 'success', 0.35);
+  cue(h2A - 0.02, 'whoosh_fast', 0.25); cue(xrT - 0.02, 'camera', 0.7); cue(xrT, 'boom', 0.55); cue(xrT + 0.02, 'paper', 0.4); cue(xrT + 0.25, 'success', 0.3);
 
   // "They couldn't beat Bobby.": the music stops; his face; the second plate gets a red X (rule 57)
   shot(b2A, (g, lt, t, sh) => {
@@ -967,17 +968,53 @@ export async function build(T) {
     povTorch(g, t, [lerp(3.0, 7.75, u), 11.26, lerp(6.0, 0.45, u)]);
   }, { kb: 0, grade: 'neutral' });
   cue(liA + 0.02, 'lamp', 0.4); cue(liA + 0.45, 'creak', 0.45);
-  // "And up in the lights, they found something.": his face in the torchlight; the shock on "found"; the open question
+  // "And up in the lights, they found something.": his face in the torchlight; the shock on "found"
   shot(tuA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([12.0, 8.2, -5.6], [10.3, 10.0, -0.4], { cy: H * 0.42 }), KE([11.7, 8.4, -4.8], [10.3, 10.0, -0.4], { cy: H * 0.42 }), glide, { bump: kick(t, foundT) * 0.6 });
     stageRoom(g, t, { rows: false, dim: 0.35 }); lightBox(g, t, { open: 0.45, on: 0.4, cones: false });
     engineerUp(g, t, { e: t < foundT ? { ...EXPR.focus, look: [-0.5, -0.6] } : EX.shock });
-  }, { kb: 0, grade: 'neutral', qaAllow: ['face cut by frame'], hud: (g, lt, t) => { if (after(t, somethingT)) lightsTag(g, 0, { ...popW(t, somethingT) }); } });
-  cue(tuA, 'heartbeat', 0.4); cue(foundT, 'dun_dun', 0.55); cue(somethingT + 0.05, 'sparkle_pop', 0.25);
+  }, { kb: 0, grade: 'neutral', qaAllow: ['face cut by frame'] });
+  cue(tuA, 'heartbeat', 0.4); cue(foundT, 'dun_dun', 0.55);
 
-  // ======================= YOUR TURN (the sponsor's part, rule 78: you; AD from here to "free") =======================
-  const adHud = (g, t) => { adTag(g); lightsTag(g, clamp((t - ADA) / (whA - ADA))); };
-  // "Your turn to search a room.": your room by day, the phone in your hands
+  // ======================= THE ANSWER (rule 9: silence before the truth), straight after the shock =======================
+  // the beat of silence after "something.": his torch, the hatch swinging open, the beam going in and settling on the middle
+  shot(whA, (g, lt, t, sh) => {
+    cam(lt, t, sh, KE([9.2, 4.3, 4.6], [7.75, 11.4, 0.45]), KE([8.6, 6.6, 3.1], [7.75, 11.6, 0.45]), glide);
+    stageRoom(g, t, { rows: false, dim: 0.3 }); lightBox(g, t, { open: lerp(0.45, 1, ease.inOut(clamp((t - whA) / 0.55))), on: 0.4, cones: false });
+    const k = ease.inOut(clamp((t - whA) / 0.5));
+    povTorch(g, t, [7.75 + Math.sin(t * 2.3) * 0.9 * (1 - k), 11.7, 0.45 + Math.cos(t * 1.7) * 0.7 * (1 - k)]);
+  }, { kb: 0, grade: 'neutral' });
+  cue(whA + 0.02, 'creak', 0.45); cue(whA + 0.12, 'heartbeat', 0.45);
+  // "Two dead flies.": inside the light box, in the torch's circle
+  shot(flA, (g, lt, t, sh) => {
+    cam(lt, t, sh, K(0.15, 0.95, 7.6, [4, 0, 4]), K(0.12, 1.0, 6.1, [4, 0, 4.1]), glide, { bump: kick(t, fliesT) * 0.4 });
+    insideBox(g, t, { spot: ease.out(clamp((t - flA) / 0.3)) });
+  }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => { if (after(t, fliesT)) stamp(g, '2 DEAD FLIES', W / 2, 330, t, fliesT, { color: RED, size: 100, rot: -0.07 }); } });
+  cue(flA + 0.02, 'record_scratch', 0.45); cue(fliesT, 'stamp', 0.55); cue(fliesT + 0.35, 'ting', 0.3);
+  // "The only bugs they found.": the engineer's face, deadpan; a snap in on "bugs"
+  shot(bgA, (g, lt, t, sh) => {
+    const sn = ease.out(clamp((t - bugsT + 0.05) / 0.18));
+    const k = lerp(1, 0.72, sn), A = KE([11.6, 8.6, -4.6], [10.2, 10.2, -0.4], { cy: H * 0.4 }), Bk = KE([11.4, 8.7, -4.2], [10.2, 10.2, -0.4], { cy: H * 0.4 });
+    cam(lt, t, sh, { ...A, dist: A.dist * k }, { ...Bk, dist: Bk.dist * k }, glide);
+    stageRoom(g, t, { rows: false, dim: 0.35 }); lightBox(g, t, { open: 1, on: 0.4, cones: false });
+    engineerUp(g, t, { e: EX.deadpan });
+  }, { kb: 0, grade: 'neutral', qaAllow: ['face cut by frame'] });
+  cue(bugsT - 0.05, 'whoosh_fast', 0.25); cue(bugsT + 0.12, 'ting', 0.3);
+  // "Fischer won the match, 12½ to 8½.": the score; WORLD CHAMPION; confetti
+  shot(woA, (g, lt, t, sh) => {
+    cam(lt, t, sh, KE([0.3, 4.6, -3.9], [4, 3.2, 9.3]), KE([0.7, 4.4, -2.7], [4, 3.3, 9.3]), glide, { bump: kick(t, scoreT) * 0.4 });
+    stageRoom(g, t, { rows: false }); lightBox(g, t, { cones: true });
+    matchTable(g, t, { eF: t < wonT ? STARE : SMIRK, eS: EX.sad });
+    if (after(t, wonT)) confetti(g, t, wonT, { n: 140, seed: 4 });
+  }, { kb: 0, grade: 'warm', hud: (g, lt, t) => {
+    if (after(t, scoreT - 0.05)) score(g, 'FISCHER', 'SPASSKY', '12½', after(t, score2T - 0.05) ? '8½' : '', { y: 300, size: 110, lc: GOLD, rc: '#C9CED6', a: clamp((t - scoreT + 0.05) / 0.15) });
+    if (after(t, wonT)) badge(g, 'WORLD CHAMPION', W / 2, 1600, { color: GOLD, size: 52, sub: 'REYKJAVIK · 1 SEPTEMBER 1972', ...popW(t, wonT) });
+  } });
+  cue(wonT, 'applause', 0.4); cue(wonT + 0.02, 'confetti', 0.35); cue(scoreT, 'hit', 0.4); cue(score2T, 'hit', 0.3);
+
+  // ======================= YOUR TURN (the sponsor's part after the story, rules 61, 78: you; AD from here to "free") =======================
+  const adHud = (g, t) => adTag(g);
+  // "Your turn to search a room.": a whip from the champion's stage into your room by day, the phone in your hands
   shot(ADA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([6.6, 5.2, -5.6], [4, 2.6, 8.6]), KE([5.6, 4.6, -3.4], [4, 2.8, 8.8]));
     yourRoom(g, t, { e: t < roomT ? EX.focus : EX.happy });
@@ -1051,51 +1088,13 @@ export async function build(T) {
   } });
   cue(frA + 0.05, 'reveal_bell', 0.35); cue(freeT - 0.05, 'success', 0.4);
 
-  // ======================= THE ANSWER (rule 9: silence before the truth) =======================
-  shot(whA, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([9.2, 4.3, 4.6], [7.75, 11.4, 0.45]), KE([8.2, 8.3, 2.0], [7.75, 11.6, 0.45]), lin);
-    stageRoom(g, t, { rows: false, dim: 0.3 }); lightBox(g, t, { open: lerp(0.45, 1, ease.inOut(clamp((t - whA) / 1.2))), on: 0.4, cones: false });
-    const k = ease.inOut(clamp((t - whA) / Math.max(0.4, wlightsT - whA)));  // the beam searches, then settles on the middle
-    povTorch(g, t, [7.75 + Math.sin(t * 2.3) * 0.9 * (1 - k), 11.7, 0.45 + Math.cos(t * 1.7) * 0.7 * (1 - k)]);
-  }, { kb: 0, grade: 'neutral', trans: 'whip', hud: (g, lt, t) => {
-    const k = clamp((t - wlightsT) / 0.25);
-    lightsTag(g, 1, { a: 1 - k, scale: 1 + k * 0.3 });
-  } });
-  cue(whA - 0.03, 'whoosh_soft', 0.3); cue(whA + 0.2, 'heartbeat', 0.45); cue(wlightsT + 0.3, 'clock_tick', 0.3);
-  // "Two dead flies.": inside the light box, in the torch's circle
-  shot(flA, (g, lt, t, sh) => {
-    cam(lt, t, sh, K(0.15, 0.95, 7.6, [4, 0, 4]), K(0.12, 1.0, 6.1, [4, 0, 4.1]), glide, { bump: kick(t, fliesT) * 0.4 });
-    insideBox(g, t, { spot: ease.out(clamp((t - flA) / 0.3)) });
-  }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => { if (after(t, fliesT)) stamp(g, '2 DEAD FLIES', W / 2, 330, t, fliesT, { color: RED, size: 100, rot: -0.07 }); } });
-  cue(flA + 0.02, 'record_scratch', 0.45); cue(fliesT, 'stamp', 0.55); cue(fliesT + 0.35, 'ting', 0.3);
-  // "The only bugs they found.": the engineer's face, deadpan; a snap in on "bugs"
-  shot(bgA, (g, lt, t, sh) => {
-    const sn = ease.out(clamp((t - bugsT + 0.05) / 0.18));
-    const k = lerp(1, 0.72, sn), A = KE([11.6, 8.6, -4.6], [10.2, 10.2, -0.4], { cy: H * 0.4 }), Bk = KE([11.4, 8.7, -4.2], [10.2, 10.2, -0.4], { cy: H * 0.4 });
-    cam(lt, t, sh, { ...A, dist: A.dist * k }, { ...Bk, dist: Bk.dist * k }, glide);
-    stageRoom(g, t, { rows: false, dim: 0.35 }); lightBox(g, t, { open: 1, on: 0.4, cones: false });
-    engineerUp(g, t, { e: EX.deadpan });
-  }, { kb: 0, grade: 'neutral', qaAllow: ['face cut by frame'] });
-  cue(bugsT - 0.05, 'whoosh_fast', 0.25); cue(bugsT + 0.12, 'ting', 0.3);
-  // "Fischer won the match, 12½ to 8½.": the score; WORLD CHAMPION; confetti
-  shot(woA, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([0.3, 4.6, -3.9], [4, 3.2, 9.3]), KE([0.7, 4.4, -2.7], [4, 3.3, 9.3]), glide, { bump: kick(t, scoreT) * 0.4 });
-    stageRoom(g, t, { rows: false }); lightBox(g, t, { cones: true });
-    matchTable(g, t, { eF: t < wonT ? STARE : SMIRK, eS: EX.sad });
-    if (after(t, wonT)) confetti(g, t, wonT, { n: 140, seed: 4 });
-  }, { kb: 0, grade: 'warm', hud: (g, lt, t) => {
-    if (after(t, scoreT - 0.05)) score(g, 'FISCHER', 'SPASSKY', '12½', after(t, score2T - 0.05) ? '8½' : '', { y: 300, size: 110, lc: GOLD, rc: '#C9CED6', a: clamp((t - scoreT + 0.05) / 0.15) });
-    if (after(t, wonT)) badge(g, 'WORLD CHAMPION', W / 2, 1600, { color: GOLD, size: 52, sub: 'REYKJAVIK · 1 SEPTEMBER 1972', ...popW(t, wonT) });
-  } });
-  cue(wonT, 'applause', 0.4); cue(wonT + 0.02, 'confetti', 0.35); cue(scoreT, 'hit', 0.4); cue(score2T, 'hit', 0.3);
-
   // ======================= THE QUESTION (rules 26, 39) AND THE LOOP (rule 10) =======================
   shot(qA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([4, 3.3, -3.2], [4, 3.1, 9]), KE([4, 3.2, -1.8], [4, 3.15, 9]));
     stageRoom(g, t, { rows: false }); lightBox(g, t, { cones: false });
     matchTable(g, t, { eF: t < fiQT ? STARE : COLD, spassky: false, sChair: false, dof: 0.8 });
-  }, { kb: 0, grade: 'warm', hud: (g, lt, t) => { if (after(t, movesT)) plate(g, 'HOW MANY MOVES?', W / 2, 260, { color: GOLD, size: 64, rot: -0.02, ...popW(t, movesT) }); } });
-  cue(qA, 'whoosh_soft', 0.3); cue(movesT, 'pluck', 0.35);
+  }, { kb: 0, grade: 'warm', trans: 'whip', hud: (g, lt, t) => { if (after(t, movesT)) plate(g, 'HOW MANY MOVES?', W / 2, 260, { color: GOLD, size: 64, rot: -0.02, ...popW(t, movesT) }); } });
+  cue(qA - 0.03, 'whoosh_fast', 0.3); cue(movesT, 'pluck', 0.35);
   shot(LOOP, (g, lt, t, sh) => {
     cam(lt, t, sh, { ...HOOK_K, dist: 13.4, yaw: -0.32 }, HK0);
     hookSet(g, t - T.duration + 1, { e: STARE });  // the last frame is the first one
@@ -1110,15 +1109,14 @@ export async function build(T) {
   cue(tvOff, 'tvoff', 0.5);
   const music = [
     { t: 0, m: 'coldwar' }, { t: b2A, m: 'tension' }, { t: plA, m: 'coldwar' }, { t: clA, m: 'paranoia' }, { t: scA, m: 'clockwork' },
-    { t: tuA, m: 'void' }, { t: ADA, m: 'build' }, { t: whA, m: 'void' }, { t: woA, m: 'victory' }, { t: LOOP, m: 'coldwar' }, { t: T.duration, m: 'end' },
+    { t: tuA, m: 'void' }, { t: woA, m: 'victory' }, { t: ADA, m: 'build' }, { t: qA, m: 'coldwar' }, { t: T.duration, m: 'end' },
   ];
   const musicFx = [
     { t0: cantT - 0.3, t1: cantT - 0.02, kind: 'mute' }, { t0: cantT, t1: plA, kind: 'boost', db: 3 },
-    { t0: foundT - 0.05, t1: ADA - 0.02, kind: 'mute' },
-    { t0: ADA, t1: AD_END, kind: 'lp', f: 2600 },
-    { t0: whA, t1: fliesT - 0.02, kind: 'mute' }, { t0: fliesT, t1: woA, kind: 'lp', f: 1200 },
+    { t0: foundT - 0.05, t1: fliesT - 0.02, kind: 'mute' }, { t0: fliesT, t1: woA, kind: 'lp', f: 1200 },
+    { t0: ADA, t1: AD_END, kind: 'lp', f: 1200 },  // quieter under the ad (the mixer takes one cutoff for every 'lp'; v1 had 1200 too)
   ];
   shots.sort((a, b) => a.a - b.a);
-  const capBreaks = { won: [3], q: [7], boxes: [1], slots: [6], held: [5], bugs: [2], tap: [2, 5, 7], you: [1], lead: [1, 4], turn: [1, 4] };
+  const capBreaks = { hook: [1, 4, 7], won: [3], q: [7], boxes: [1], slots: [6], held: [5], bugs: [2], tap: [2, 5, 7], you: [1], lead: [1, 4], turn: [1, 4] };
   return { shots, cues, music, musicFx, tvOff, duration: T.duration, autoWhoosh: false, jumpCut: { every: 1.4, zooms: [1, 1.08, 1.03], shift: 26 }, capBreaks };
 }
