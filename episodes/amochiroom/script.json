@@ -4,7 +4,7 @@
  "post": "The Soviets had Bobby Fischer's chair X-rayed 😳 What they found was not in the chair. How many moves would you last against Fischer? Comment your number 👇\nAmochiroom Puzzle: Room Sort is free to play.\n#ad #chess #bobbyfischer #chesshistory #coldwar #amochiroom #chesstok",
  "pinned": "Reykjavik, August 1972: Spassky's second Efim Geller read a statement about letters claiming chemicals and electronic devices in the hall were affecting Spassky. Icelandic scientists X-rayed the chairs (especially Fischer's), ran scrapings through gas chromatography and inspected the lighting: nothing but two dead flies. Fischer won 12½–8½. Sources: New York Times (Harold Schonberg, 1972), BBC (2011).",
  "_status": "1.12.2026: draft v1 for Bioby (Amochiroom). The readable script is SCRIPT.md, the facts SOURCES.md.",
- "_note": "The Amochiroom part (you…free) is the sponsor's, always with 'you', never with Fischer or Spassky (rule 78). AD tag on screen from 'you' to 'free'.",
+ "_note": "The Amochiroom part (you…free) is the sponsor's, always with 'you', never with Fischer or Spassky (rule 78). AD tag on screen from 'you' to 'free'. The slots line paraphrases the Google Play text ('limited temporary slots… a little planning helps').",
  "lead_in": 0.05,
  "tail": 1.6,
  "voice": {
@@ -231,6 +231,20 @@
     "mess": "red",
     "tap": "lime",
     "sort": "lime"
+   }
+  },
+  {
+   "id": "slots",
+   "text": "Think one move ahead, or the slots fill up.",
+   "say": "Think one move ahead, or the slots fill up.",
+   "pause": 0.1,
+   "colors": {
+    "one": "gold",
+    "move": "gold",
+    "ahead,": "gold",
+    "slots": "red",
+    "fill": "red",
+    "up.": "red"
    }
   },
   {
