@@ -16,7 +16,7 @@ Optional post-processing of every phrase (script.json -> "voice_fx"):
   {"tempo": 1.1}                                   faster delivery, pitch kept (ffmpeg atempo)
 A phrase can hold its breath: "hold": {"after": "it,", "sec": 1.0} puts a second of silence after that word
 (a list of them for several). A phrase can have its own "tempo" and "max_gap", and "take": n asks ElevenLabs v3 for
-another reading of the same line.
+another reading of the same line; "gain": {"from" or "until": word, "db": x} evens out a sentence read louder than the rest.
   {"engine": 2}                                    pauses are cut only in true silence and cross-faded, a hold goes into
                                                    the silence between the two words, a take that stops while the voice
                                                    still sounds is faded out, every take is checked against the script
@@ -506,6 +506,13 @@ def main(ep):
             audio = audio.copy(); audio[max(0, n0 - f):n0] *= np.linspace(1, 0, n0 - max(0, n0 - f)); audio[n0:n0 + f] *= np.linspace(0, 1, len(audio[n0:n0 + f]))
             audio = np.concatenate([audio[:n0], np.zeros(int(hs * SR)), audio[n0:]])
             dur = len(audio) / SR
+        gains = p.get('gain') or []  # {"from"/"until": word, "db": x}: a sentence read louder than the rest of the line, evened out
+        for gn in [gains] if isinstance(gains, dict) else gains:  # in the pauses beside it (30 ms ramps), so no step is heard
+            i0 = caps.index(gn['from']) if gn.get('from') else None; i1 = caps.index(gn['until']) if gn.get('until') else None
+            a0 = 0 if i0 is None else int(((spans[i0 - 1][1] + spans[i0][0]) / 2 if i0 > 0 else spans[i0][0]) * SR)
+            a1 = len(audio) if i1 is None else int(((spans[i1][1] + spans[i1 + 1][0]) / 2 if i1 + 1 < len(spans) else spans[i1][1]) * SR)
+            k, f = 10 ** (gn['db'] / 20), int(0.03 * SR)
+            audio = audio * np.interp(np.arange(len(audio)), [a0 - f, a0, a1, a1 + f], [1, k, k, 1])
         words = [{'w': c, 's': round(t + s, 3), 'e': round(t + e, 3), 'c': p.get('colors', {}).get(c, 'lime')}
                  for c, (s, e) in zip(caps, spans)]
         phrases.append({'id': p['id'], 'text': p['text'], 's': round(t, 3), 'e': round(t + dur, 3), 'words': words})

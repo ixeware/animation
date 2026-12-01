@@ -13,10 +13,15 @@
 // hook.js. Its frames come in as photos/rec/hook.mp4 (tools/frames.py makes build/rec/hook). Here the lines go over them in
 // TikTok Sans, sized and placed as on the slide (its 1605 px tall frame sits 157 px down in ours), the heads are marked for
 // the guard and the layout check, and the hits are set.
-import { W, H, clamp, qaRect } from '../../engine/js/core.js';
+import { W, H, clamp, lerp, ease, qaRect } from '../../engine/js/core.js';
+import { CAM } from '../../engine/js/stage.js';
+import { BOOM_HIT, MOVE_HIT } from '../../engine/js/movefx.js';
 import { Board } from '../../engine/js/board.js';
 import { loadImage } from '../../engine/js/photo.js';
 import { DUR, WHIP, HATE, CARD, camAt, magnusK, magnusView, fischerView } from './hook.js';
+import * as K from './bong.js';
+import { story1 } from './story.js';
+import { story2 } from './story2.js';
 
 const RECI = await fetch('../episodes/principles/build/rec/index.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
 if (!RECI?.hook) throw new Error('principles: no build/rec/hook — run python3 tools/frames.py episodes/principles');
@@ -74,11 +79,30 @@ export async function build(T) {
   // leaves the blacks black, as on the slide; no push-in or jump of our own (the camera is Blender's)
   const grade = { con: 1.0, sat: 1.0, bri: 1.0, tone: ['#FFB27A', 0.04], lift: null, bloom: 0 };   // no bloom: on black it rings the frame with a warm edge
   const shots = [{ a: 0, b: DUR, draw: (g, lt) => draw(g, lt), hud: (g, lt) => hud(g, lt), grade, kb: 0, noJump: true, vig: 0.3, grain: 0.05 }];
-  const cues = [
-    { t: WHIP[0] - 0.02, id: 'whoosh_fast', gain: 0.9 },
-    { t: WHIP[0] + 0.11, id: 'whoosh_deep', gain: 0.7 },
-    { t: WHIP[1] - 0.02, id: 'thud', gain: 0.6 },
-    { t: HATE - 0.12, id: 'boom_cine', gain: 1.0 },
-  ];
-  return { shots, cues, duration: DUR, autoWhoosh: false, shake: 0.5 };
+  const cues = [];
+  const cue = (t, id, gain = 1) => cues.push({ t: +Math.max(0, t).toFixed(3), id, gain });
+  cue(WHIP[0] - 0.02, 'whoosh_fast', 0.9); cue(WHIP[0] + 0.11, 'whoosh_deep', 0.7); cue(WHIP[1] - 0.02, 'thud', 0.6); cue(HATE - 0.12, 'boom_cine', 1.0);
+  // the film after the hook: the toolkit of the Bongcloud and Nobrilliant episodes
+  const shot = (a, draw, o = {}) => shots.push({ a, draw, grade: 'neutral', trans: 'cut', noJump: true, ...o });
+  const len = sh => sh.b - sh.a + 0.35;
+  const Kc = (yaw, pitch, dist, target, o = {}) => ({ yaw, pitch, dist, fov: 1500, cy: H * 0.5, target, ...o });
+  const lin = x => x, glide = x => 0.35 * x + 0.65 * ease.inOut(x);
+  const popW = (t, t0) => ({ scale: lerp(1.2, 1, ease.back(clamp((t - t0) / 0.25))) });
+  const boom = (t, gain = 0.85) => cue(t - BOOM_HIT, 'boom_move', gain);
+  const landCue = (t, cap = false, gain = 0.7) => cue(t - MOVE_HIT, cap ? 'move_capture' : 'move', gain);
+  const kickAt = (t, t0, amt = 0.07, d = 0.45) => { const dt = t - t0; return dt < 0 ? 1 : 1 + amt * Math.min(1, dt / 0.04) * Math.exp(-3 * dt / d); };
+  const kicks = list => (lt, t) => list.reduce((z, [t0, amt, d]) => z * kickAt(t, t0, amt, d), 1);
+  // the frame of another scene on a screen: its rig() moves the shot's own camera, so the camera is put back after
+  const feedx = K.FEED.getContext('2d');
+  const feed = drawIt => {
+    const B = K.B, c = { yaw: B.yaw, pitch: B.pitch, dist: B.dist, fov: B.f, target: B.T, cx: B.cx, cy: B.cy }, px = CAM.px;
+    feedx.setTransform(1, 0, 0, 1, 0, 0); feedx.globalAlpha = 1; drawIt(feedx);
+    B.setCam(c); CAM.px = px;
+    return K.FEED;
+  };
+  const A = { shot, cue, Kc, len, lin, glide, popW, boom, landCue, kicks, feed, DUR, WHIP, hook: draw, hookHud: hud, hookGrade: grade };
+  story1(T, A);
+  story2(T, A);
+  shots.sort((a, b) => a.a - b.a);
+  return { shots, cues, duration: T.duration, autoWhoosh: false };
 }

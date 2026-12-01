@@ -3,16 +3,17 @@
 **Статус (1.12.2026):**
 - Сценарий отправлен Элиоту 29.11 в 15:24 UTC по слову автора «отправляй».
 - 30.11 Элиот его принял («Great script») и прислал B-roll на 22 с и свой текст рекламы — ниже, в «Рекламной части».
-- Голос не записан, сцены, кроме хука, не собраны. `script.json` ещё с нашим черновиком рекламы.
+- 1.12, по слову автора «сделай оба видео»: голос записан (Callum, `eleven_v3`), сцены собраны, реклама — шесть строк
+  Элиота слово в слово под их B-roll (`photos/rec/broll.mp4`). Черновик — автору; Элиоту — только по слову автора.
 
 Автор: «ну теперь сделай все видео, а вот этот будет в хуке», и сразу: «хотя нет, сначала сценарий, и затем эллиоту по
 моему усмотрению».
 
-**Как устроен ролик, около 69 с.**
+**Как устроен ролик, 72,4 с.**
 - 0–4,8 с: готовый хук из Blender, без голоса.
-- До ~46 с: история.
-- ~47–62 с: мост и реклама.
-- До ~69 с: вопрос зрителю и петля на первый кадр.
+- До 45 с: история.
+- 45–67,6 с: мост и реклама.
+- До 72,4 с: вопрос зрителю и петля на первый кадр.
 
 **Звук.** Голос — Callum (`eleven_v3`), как в ролике 1. Музыку в файл не кладём: при публикации автор ставит «I Got No
 Time - FNAF 4» из Commercial Sounds (HANDOFF, «Песня»). В файле только голос и звуки.
@@ -34,20 +35,25 @@ Time - FNAF 4» из Commercial Sounds (HANDOFF, «Песня»). В файле 
 | 6 | ≈18,8 | Magnus can afford to break the rules. *(пауза)* You can't. | **Эдит-байт.** Пауза, удар. Магнус прикладывает чёрную карту к терминалу: APPROVED. Плашка «YOU CAN'T.», терминал мигает красным DECLINED. |
 | 7 | ≈23,0 | His opponent was the world champion of Fischer's chess. | Со на сцене с кубком, плашка FISCHER RANDOM WORLD CHAMPION · 2019. За ним в темноте Фишер-призрак из хука. |
 | 8 | ≈26,8 | Magnus still crushed him. | Штамп 1–0. Со в окне камеры закрывает лицо руками. Его слова картинкой: «That's so humiliating.» |
-| 9 | ≈28,6 | Now, at the World Championship, Gukesh broke the same rule. | **Новый вопрос.** Библиотека Бодмера, Гукеш и Синдаров вместе за доской. Плашка WORLD CHAMPIONSHIP 2026 · GAME 1. |
-| 10 | ≈32,7 | Sindarov set a trap. | 27.Nxf5+, шах со вспышкой. Призрак взятия: Bxf5 Bg5+, две красные линии к королю, плашка DOUBLE CHECK, чек «−15%». |
-| 11 | ≈34,3 | Gukesh walked his king into the open. | 27...Kf6! одним планом: король идёт вперёд. Лицо Синдарова. |
-| 12 | ≈37,4 | The best move on the board. Price: zero. | Чек «Kf6 0%» со штампом BEST MOVE. Слова Гукеша картинкой: «I thought I'm more than safe, even!» |
-| 13 | ≈41,3 | So you try it. f3, like Magnus. Then g4... | Твоя комната ночью, ноутбук. f3 с наклейкой MAGNUS DID THIS, потом g4. На стене табличка NEVER PLAY f3 (пасхалка: так учит Бен Файнголд). |
-| 14 | ≈45,3 | And... | Тишина, потом удар: Qh4#, самый быстрый мат из бита 4. Штамп FOOL'S MATE, терминал DECLINED со звуком отказа карты. Подпись «Bro thinks he's Magnus.» |
-| 15 | ≈46,9 | Magnus knows the price of every rule. Do you? | **Мост.** Чек DECLINED выползает из терминала и ложится экраном телефона: разбор Chessigma, вкладка принципов. Это запись автора, сделанная со входом в аккаунт. С этого места метка AD. |
-| 16 | ≈51,0 | Chessigma's game review now checks your principles. | Запись приложения или их B-roll. |
-| 17 | ≈53,8 | It shows every rule you broke, and how much winning chance it cost you. | Нарушенные принципы, у каждого своя цена в шансах. |
-| 18 | ≈59,3 | Try it on chessigma.com. Link in bio. | Карточка Chessigma, плашка LINK IN BIO. |
-| 19 | ≈62,2 | How many rules did you break in your last game? Comment your number. | Разворот обратно в тёмную комнату: из-за спины Фишера, Магнус вдали со своей цитатой. Последний кадр совпадает с первым (правило 10). |
+| 9 | 27,6 | Now, at the World Championship, Gukesh broke the same rule. | **Новый вопрос.** Зал матча, LED-стены GUKESH и SINDAROV; камера опускается к Гукешу. Плашка WORLD CHAMPIONSHIP 2026 · GAME 1. Карточка GUARD YOUR KING, на «rule» её перечёркивает красная черта. |
+| 10 | 31,3 | Sindarov set a trap. | 27.Nxf5+, шах со вспышкой. Призрак взятия 27...Bxf5 28.Bg5+: ценник «−15%» на f5, две красные линии к королю, плашка IF 27...Bxf5?, штамп DOUBLE CHECK. |
+| 11 | 32,7 | Gukesh walked his king into the open. | 27...Kf6! одним планом, сверху: король идёт вперёд. Лицо Синдарова. |
+| 12 | 35,6 | The best move on the board. Price: zero. | Король на f6 горит зелёным, BEST MOVE. Слова Гукеша на тёмной карточке: «I thought I'm more than safe, even!» Крупно ценник «0%», плашка PRICE: 0%. |
+| 13 | 39,0 | So you try it. f3, like Magnus. Then g4... | Твоя комната ночью: тёмно-синие стены, фиолетовая подсветка, табличка NEVER PLAY f3 (пасхалка: так учит Бен Файнголд), плашка YOU. Твоя партия: f3 с наклейкой MAGNUS DID THIS, e5, g4, ферзь на d8 начинает мигать. |
+| 14 | 43,3 | And... | Твоё лицо в свете монитора, тишина. Потом удар: 2...Qh4#, штамп FOOL'S MATE, подпись «Bro thinks he's Magnus.» |
+| 15 | 45,0 | Magnus knows the price of every rule. Do you? | **Мост.** Твой чек: 1. f3 −9% · 2. g4 −44% · WIN CHANCE 52% → 0% · RULES BROKEN: 2; твоя карта — DECLINED. На «Do you?» перед терминалом поднимается твой телефон, на нём просыпается Chessigma, камера входит в экран. С этого места метка AD. |
+| 16 | 48,8 | Chessigma does know the price of every rule you break. | B-roll Chessigma, без затемнения и метки защиты: импорт партий, отчёт; обводка «2 broken principles». |
+| 17 | 52,1 | Its free game review grades every move you play. | Доска разбора, ход за ходом; обводка строки с оценкой хода. |
+| 18 | 55,1 | Now it checks your principles too. | Экран принципов: подчёркнут заголовок, красные обводки на −3 и −10. |
+| 19 | 57,3 | Queen out too early. Minus 3% winning chance. | Qa5, обводка DEVELOP PIECES, ценник «−3%». |
+| 20 | 60,8 | King left in the center. Minus 10%. | f6, обводка CASTLE EARLY, ценник «−10%». |
+| 21 | 63,8 | Find yours free on chessigma.com. Link in bio. | Их финальная карточка; плашки FREE и LINK IN BIO. |
+| 22 | 67,7 | How many rules did you break in your last game? Comment your number. | Хук задом наперёд до первого кадра: из-за спины Фишера, Магнус вдали со своей цитатой. Плашки RULES YOU BROKE: ?, COMMENT YOUR NUMBER, FOLLOW @THE64FILES. Последний кадр совпадает с первым (правило 10). |
 
-**Рекламная часть — текст Chessigma (Элиот, 30.11), слово в слово.** Шесть строк вместо наших 16–18 (у него —
-«your lines 16 to 21»), под их B-roll на 22 с:
+Строки 1–8 собраны, как в таблице; времена в строках 9–22 — по записанному голосу. Длина ролика — 72,4 с.
+
+**Рекламная часть — текст Chessigma (Элиот, 30.11), слово в слово.** Шесть строк вместо наших черновых 16–18 (у
+него — «your lines 16 to 21»; в таблице выше это строки 16–21), под их B-roll на 22 с:
 
 > Chessigma does know the price of every rule you break.
 > Its free game review grades every move you play.
@@ -76,7 +82,7 @@ Time - FNAF 4» из Commercial Sounds (HANDOFF, «Песня»). В файле 
   показать до байта. Сам хук — тоже эдит-момент: тёмный кадр с двумя легендами.
 - **Новый открытый вопрос (чемпионат мира) на ~29 с, а не к 20-й секунде.** Зато с 9-й секунды событие идёт каждые 2–4 с:
   f3, мат дурака, Kf2, байт, кубок Со, 1–0.
-- **Длина около 69 с, а не 62–66 с,** — из-за рекламы в конце. Ролик 1 длился 68 с, и Chessigma его приняла.
+- **Длина 72,4 с, а не 62–66 с,** — из-за рекламы в конце (шесть строк Элиота длиннее наших трёх). Ролик 1 длился 68 с, и Chessigma его приняла.
 
 ## Пост
 
