@@ -28,6 +28,35 @@
   - Черновик 1080p — автору. Элиоту — только по слову автора.
   - 4К и `proof.py` — после письменного OK Элиота.
 
+- **1.12, 17:10 UTC — черновик готов и отправлен автору.** Файлы лежат только в `episodes/principles/build/` (не в git):
+  - `The64Files_Magnus_Can_Afford_It_Chessigma_v1_DRAFT.mp4` — 1080×1920, 72,4 с, 31 МБ;
+  - `The64Files_Magnus_Can_Afford_It_Chessigma_v1_PREVIEW.mp4` — 720×1280 с пометками PREVIEW, 13 МБ, для Элиота.
+
+  Проверка: вёрстка без замечаний, `shortshots.py` — ни одного плана короче 0,6 с, −15,9 LUFS, пик −1,6 dBFS.
+- **Письмо Элиоту — только по слову автора.** Ответом на его «Great script» (`1a22d3b623c02b57`, ветка
+  `1a1cd1a82e2a9623`), копия Мехди. Превью — ссылкой на Drive канала. Заливает автор: коннектор Drive не берёт файлы
+  больше ~3 МБ. Вместо `[link]` — его ссылка. Текст:
+
+  > Hi Eliot,
+  >
+  > Here's the draft of video 2, "Magnus can afford it": [link]
+  >
+  > - It's 72 seconds. Your part runs from 0:48 to 1:08. On "Magnus knows the price of every rule. Do you?" the
+  >   viewer's phone wakes up with Chessigma on it, and the camera goes into the screen.
+  > - Your six lines are word for word, in the channel's voice, over your B-roll as delivered, with word-by-word
+  >   subtitles. On each line we highlight the matching part: "2 broken principles" in the report, the move grades,
+  >   the Principles screen, DEVELOP PIECES with a "-3%" price tag, CASTLE EARLY with "-10%", then your end card with
+  >   FREE and LINK IN BIO.
+  > - The AD label stays on screen for the whole integration. The post goes out with #ad and Branded content on. The
+  >   music is added in TikTok when posting, from its commercial sounds.
+  > - After your part, the closing question "How many rules did you break in your last game? Comment your number."
+  >   brings the comments, and the video loops back to its first frame.
+  >
+  > The PREVIEW marks are only on this copy. Once you OK it, I'll post within a day.
+  >
+  > Best,
+  > The 64 Files
+
 - **30.11, 16:13 UTC — Элиот принял сценарий** («Great script»). Подробности — `memory/sponsors.md`, Chessigma.
   - B-roll на 22 с — папка Drive `1IH9ZgsP9RI6wslmnrr7zvE30qKCBMJcQ`.
   - Текст рекламы — их, слово в слово, шесть строк вместо наших 16–18.

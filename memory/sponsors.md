@@ -139,6 +139,8 @@
   геймплей или ролики игры и ссылки на магазины.
 
 ## Chessigma (Eliot Hennebo)
+- **1.12.2026, 17:10 UTC — черновик ролика 2 собран и отправлен автору**: `…_v1_DRAFT.mp4` (1080p, 72,4 с) и
+  `…_v1_PREVIEW.mp4` (720p с PREVIEW) в `episodes/principles/build/`. Элиоту — по слову автора, текст письма в HANDOFF.
 - **30.11.2026, 16:13 UTC — Элиот принял сценарий ролика 2** (`1a22d3b623c02b57`, копия Мехди): «Great script, thank
   you!»
   - B-roll — папка Drive `1IH9ZgsP9RI6wslmnrr7zvE30qKCBMJcQ`:
