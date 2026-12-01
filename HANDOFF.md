@@ -11,6 +11,73 @@
 - [business/youtube_copies.md](business/youtube_copies.md);
 - [memory/journal.md](memory/journal.md).
 
+### Сначала: 1.12 — `amochiroom` для Bioby: черновик собран, письмо ждёт слова автора
+
+- **1.12 — черновик собран и отправлен автору** (автор: «сделай оба видео»). Сценарий как собран —
+  [`episodes/amochiroom/SCRIPT.md`](episodes/amochiroom/SCRIPT.md), факты — [`SOURCES.md`](episodes/amochiroom/SOURCES.md),
+  64,7 с.
+  - История: Рейкьявик 1972. Геллер заявляет, что против Спасского применяют химию и электронику. Исландцы
+    просвечивают кресла (особенно кресло Фишера), проверяют соскобы и светильник и находят две дохлые мухи. Хук: «The
+    Soviets had Bobby Fischer's chair X-rayed. They could X-ray his chair. They couldn't beat Bobby.»
+  - Реклама — 32,9–49,3 с (16,5 с, метка AD): «Your turn to search a room», игра на телефоне у «тебя», картинки —
+    скриншоты из App Store и Google Play без изменений. Ответ про мух — после рекламы: это отступление от правила 61,
+    решает автор.
+  - После сборки исправлено: за Фишером стоял советский флаг (хук, рентген кресла, финал). Флаги на сцене поменяли
+    местами.
+  - Голос — Callum, `eleven_v3`. Кэш озвучки лежит в git (`episodes/amochiroom/tts_cache/`). В новом контейнере:
+    `mkdir -p episodes/amochiroom/build && cp -r episodes/amochiroom/tts_cache episodes/amochiroom/build/`, потом
+    `./build.sh amochiroom` — кредиты не тратятся.
+  - Файлы лежат только в `episodes/amochiroom/build/` (не в git):
+    - `The64Files_Amochiroom_DRAFT.mp4` — 1080×1920, 64,7 с, 28 МБ;
+    - `The64Files_Amochiroom_PREVIEW.mp4` — 720×1280 с пометками PREVIEW, 12 МБ, для Bioby.
+  - Проверка: вёрстка без замечаний, ни одного плана короче 0,6 с, −16,0 LUFS, пик −1,8 dBFS.
+- **Письмо Bioby — только по слову автора.** Ответом в ветку «Paid Collab with Amochiroom» (`1a22b576664148d3`, на их
+  письмо `1a22d0f996b1a801`, `business@biobyai.cn`). Превью — ссылкой на Drive канала, заливает автор. Адрес PayPal
+  вписывает автор. Текст:
+
+  > Hi,
+  >
+  > You asked for a brief and a timeline. The video is already done, so here is the draft for your review: [link]
+  >
+  > It's a regular The 64 Files story, 65 seconds long. Reykjavik, 1972: the Soviet team claimed chemicals and
+  > electronics were being used on Spassky, so Fischer's chair was X-rayed and the lights above the stage were
+  > searched. Right before the answer, the story turns to the viewer: "Your turn to search a room." For about 16
+  > seconds, Amochiroom Puzzle: Room Sort is on the viewer's phone, with an AD label on screen. Then comes the answer
+  > and the end of the story. The game appears only with the viewer, never with the real people of 1972.
+  >
+  > What the voice says about the game:
+  > "Your turn to search a room. This is Amochiroom Puzzle: Room Sort. Every basket needs something. Socks, cushions,
+  > plates. You find them in the mess and tap to sort them. Think one move ahead, or the slots fill up. Then the next
+  > room. And the next. It's free to play."
+  >
+  > The game images are the screenshots from the App Store and Google Play pages, unchanged. We only add our own
+  > highlights: rings, a tap, the plate flying into its basket, the slots lighting up.
+  >
+  > Terms, as agreed: $300 for the video and a 60-day Spark Ads code. 50% via PayPal once you approve this draft, the
+  > other 50% within 10 days of release. PayPal: [address]
+  >
+  > Once the first 50% arrives, I post the video within 1-2 days with #ad and TikTok's Branded content label, and
+  > send the Spark Ads code the same day.
+  >
+  > Two questions before release:
+  > 1. Store links: the App Store seller and the Google Play developer are different companies, and the App Store
+  >    link on the game's website doesn't open. Which listings (and regions) should the campaign point to?
+  > 2. Is there anything the brand must have said or shown, or anything to avoid? If you have official gameplay
+  >    recordings, I can use them instead of the store screenshots.
+  >
+  > The PREVIEW marks are only on this review copy.
+  >
+  > Best regards,
+  > The 64 Files
+  > tiktok.com/@the64files
+- **Дальше:** их OK → первая половина ($150) → публикация в 1–2 дня:
+  - 4К: `node render.mjs amochiroom --workers 4 --scale 2 && python3 audio/mix.py episodes/amochiroom`, два прохода
+    `-b:v 12000k`;
+  - `tools/proof.py`, коммит и пуш;
+  - публикация с #ad и меткой Branded content, код Spark Ads в тот же день.
+
+  Вторая половина — через 10 дней после выхода.
+
 ### Сначала: 1.12 — ролик 2 для Chessigma (принципы): Элиот принял сценарий, прислал B-roll и текст рекламы
 
 - **1.12 — ролик собран целиком** (автор: «сделай оба видео»). Сценарий как собран — [`episodes/principles/SCRIPT.md`](episodes/principles/SCRIPT.md),
@@ -24,7 +91,9 @@
   - Реклама — шесть строк Элиота слово в слово под их B-roll (`photos/rec/broll.mp4`). B-roll идёт плоско, без метки
     защиты, с меткой AD; наши обводки и ценники «−3%» и «−10%» поверх.
   - Музыки в файле нет: «I Got No Time - FNAF 4» автор ставит при публикации.
-  - В новом контейнере перед рендером: `python3 tools/frames.py episodes/principles` (кадры `hook` и `broll`).
+  - В новом контейнере перед рендером: `python3 tools/frames.py episodes/principles` (кадры `hook` и `broll`) и
+    `mkdir -p episodes/principles/build && cp -r episodes/principles/tts_cache episodes/principles/build/` (голос из
+    кэша в git, без кредитов и тем же дублем).
   - Черновик 1080p — автору. Элиоту — только по слову автора.
   - 4К и `proof.py` — после письменного OK Элиота.
 

@@ -1,6 +1,7 @@
 # The 64 Files × Amochiroom Puzzle: Room Sort — «Fischer's chair X-rayed»: сценарий
 
-**Статус (1.12.2026):** черновик v1 собран (1080×1920): `build/The64Files_Amochiroom_DRAFT.mp4`. Bioby (агентство
+**Статус (1.12.2026):** черновик v1 собран (1080×1920): `build/The64Files_Amochiroom_DRAFT.mp4`, превью для Bioby —
+`build/The64Files_Amochiroom_PREVIEW.mp4` (720p с пометками PREVIEW). Bioby (агентство
 Amochiroom) его ещё не видели: письмо с черновиком — по слову автора. Условия (их письмо 30.11): $300 и код Spark Ads на
 60 дней; 50 % — когда они примут черновик, 50 % — через 10 дней после выхода; PayPal.
 

@@ -70,6 +70,9 @@
 - 30.11: ответа нет с 17.11. Напоминание 24.11 не отправлялось: автор его не просил.
 
 ## Amochiroom через Bioby, 30.11.2026
+- **1.12.2026, 18:00 UTC — черновик ролика собран и отправлен автору**: «Fischer's chair X-rayed», 64,7 с, реклама
+  16,5 с. Файлы `The64Files_Amochiroom_DRAFT.mp4` и `…_PREVIEW.mp4` в `episodes/amochiroom/build/`. Письмо Bioby с
+  превью — по слову автора, текст в HANDOFF. Публикуем после первой половины оплаты.
 - Письмо 30.11 в 07:24 UTC с того же `business@biobyai.cn`, тема «Paid Collab with Amochiroom» (тред
   `1a22b576664148d3`), шаблон тот же, что у PolyBuzz:
   - 1 TikTok-ролик и код Spark Ads на 60 дней;

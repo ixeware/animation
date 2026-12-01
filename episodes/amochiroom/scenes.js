@@ -88,7 +88,8 @@ function stageRoom(g, t, { dim = 0, flags = true, demo = true, rows = true } = {
       ab(g, [-3.4, 4.0, ST.back - 0.3], [11.4, 18.8, ST.back], '#111318', { spec: 0.2 });
       texQuad(g, DEMO_T, [-3, 18.4, ST.back - 0.32], [11, 18.4, ST.back - 0.32], [-3, 4.4, ST.back - 0.32]);
     }
-    if (flags) for (const [x0, img] of [[-12.5, FLAG_US], [15.5, FLAG_SU]]) {
+    // the US flag on the right: every close shot of Fischer looks past his right shoulder at it (the Soviet one stood there)
+    if (flags) for (const [x0, img] of [[-12.5, FLAG_SU], [15.5, FLAG_US]]) {
       cylinder(g, [x0 - 0.3, FLOOR_Y, ST.back - 1.5], [x0 - 0.3, 13.2, ST.back - 1.5], 0.09, '#C9A869', { n: 10 });
       const wv = Math.sin(t * 1.3 + x0) * 0.25;
       texQuad(g, img, [x0 - 0.2, 12.8, ST.back - 1.5], [x0 + 4.6, 12.8 + wv, ST.back - 1.6 + wv], [x0 - 0.2, 10.0, ST.back - 1.5]);
