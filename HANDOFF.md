@@ -1,10 +1,10 @@
-# Передача проекта (handoff), 8.11.2026, дополнено 9.11, 22.11, 24.11, 25.11, 27.11, 28.11, 29.11 и 1.12.2026
+# Передача проекта (handoff), 8.11.2026, дополнено 9.11, 22.11, 24.11, 25.11, 27.11, 28.11, 29.11, 1.12 и 2.12.2026
 
 Записка для модели или человека, который продолжит работу. Проект — шахматные шортсы для TikTok, сделанные кодом.
 Здесь: что прочитать, как поставить окружение, как собрать ролик, что уже сделано и на чём легко ошибиться.
 Правила работы живут в [CLAUDE.md](CLAUDE.md). Файл назван по Claude Code, но обязателен для любой модели.
 
-## 0. Состояние на 1.12.2026 — читать первым
+## 0. Состояние на 2.12.2026 — читать первым
 
 Здесь всё, что висит, и как продолжить в новом контейнере. Подробности:
 - [memory/sponsors.md](memory/sponsors.md) — Chessigma, Hungry Studio, PolyBuzz, Chessnut;
@@ -23,10 +23,10 @@
   убраны пароли, реквизиты, имена автора и родственников, личные почты, семья, город и переводы денег. Никогда не писать
   их ни в один файл. Автору предложено сделать репозиторий приватным (GitHub → Settings → Danger Zone → Change visibility).
 - **Утечка ключа ElevenLabs (1.12).** В первой выгрузке переписки остался ключ ElevenLabs, который автор прислал в чат
-  13.11: фильтр ловил пароли, но не ключи вида `sk_…`. Файлы ушли в публичный репозиторий в 19:15 UTC, в 19:33 UTC
-  сессия на компьютере автора ключ из файлов убрала (738642c), но в истории git он остался. Ключ надо отозвать в
-  ElevenLabs и завести новый: в настройках облачного окружения (секрет сети для `api.elevenlabs.io`) и в
-  `ELEVENLABS_API_KEY` на компьютере автора. Правило: перед пушем любой выгрузки из чата искать ещё и ключи
+  13.11: фильтр ловил пароли, но не ключи вида `sk_…`. Файлы были открыты с 19:15 до 19:59 UTC: сессия на
+  компьютере автора убрала из них ключ (738642c), но в истории git он остался. Ключ надо отозвать в ElevenLabs и завести
+  новый: в настройках облачного окружения (секрет сети для `api.elevenlabs.io`) и в `ELEVENLABS_API_KEY` на компьютере
+  автора. Автор сам сохранил ключ в переменную на компьютере (ночь на 2.12), он рабочий; отозван ли старый — не проверено. Правило: перед пушем любой выгрузки из чата искать ещё и ключи
   (`sk_`, `xi-api-key`, длинные токены), не только пароли.
 - **Последние просьбы автора (1.12) и что с ними:**
   - «может для bioby рекламу в конце сделать а то я бы за милисекунду пролистнул эту хуету» — Amochiroom v2: реклама в
@@ -268,30 +268,25 @@
 
 </details>
 
-### Сначала: 1.12 — `amochiroom` для Bioby: черновик собран, письмо ждёт слова автора
+### Сначала: 2.12 — `amochiroom` для Bioby: версия 2 собрана, письмо ждёт слова автора
 
-- **1.12, 20:10 UTC — v2 не достроен.** Автор остановил облачную сборку, дальше — на его компьютере. Что готово и что
-  осталось — строка «Статус» в [SCRIPT.md](episodes/amochiroom/SCRIPT.md). Последний коммит сборки — 525550e. Файлы v2 в
-  облачном `build/` неполные (DRAFT оборван), их надо собрать заново.
-
-- **1.12 — черновик собран и отправлен автору** (автор: «сделай оба видео»). Сценарий как собран —
+- **2.12 — версия 2 собрана на компьютере автора** (Windows, первая сессия там). Сценарий как собран —
   [`episodes/amochiroom/SCRIPT.md`](episodes/amochiroom/SCRIPT.md), факты — [`SOURCES.md`](episodes/amochiroom/SOURCES.md),
-  64,7 с.
-  - История: Рейкьявик 1972. Геллер заявляет, что против Спасского применяют химию и электронику. Исландцы
-    просвечивают кресла (особенно кресло Фишера), проверяют соскобы и светильник и находят две дохлые мухи. Хук: «The
-    Soviets had Bobby Fischer's chair X-rayed. They could X-ray his chair. They couldn't beat Bobby.»
-  - Реклама — 32,9–49,3 с (16,5 с, метка AD): «Your turn to search a room», игра на телефоне у «тебя», картинки —
-    скриншоты из App Store и Google Play без изменений. Ответ про мух — после рекламы: это отступление от правила 61,
-    решает автор.
-  - После сборки исправлено: за Фишером стоял советский флаг (хук, рентген кресла, финал). Флаги на сцене поменяли
-    местами.
-  - Голос — Callum, `eleven_v3`. Кэш озвучки лежит в git (`episodes/amochiroom/tts_cache/`). В новом контейнере:
-    `mkdir -p episodes/amochiroom/build && cp -r episodes/amochiroom/tts_cache episodes/amochiroom/build/`, потом
-    `./build.sh amochiroom` — кредиты не тратятся.
-  - Файлы лежат только в `episodes/amochiroom/build/` (не в git):
-    - `The64Files_Amochiroom_DRAFT.mp4` — 1080×1920, 64,7 с, 28 МБ;
-    - `The64Files_Amochiroom_PREVIEW.mp4` — 720×1280 с пометками PREVIEW, 12 МБ, для Bioby.
-  - Проверка: вёрстка без замечаний, ни одного плана короче 0,6 с, −16,0 LUFS, пик −1,8 dBFS.
+  61,6 с.
+  - Хук по слову автора: «Bobby Fischer was so strong, the Soviets had his chair X-rayed.» Перед «X-rayed» снимок кресла
+    проявляется сверху вниз (вместо мигающего пустого короба из облачной сборки).
+  - Реклама в самом конце, 40,1–56,5 с (16,5 с, метка AD), после ответа про мух и счёта матча (правило 61). Потом вопрос
+    HOW MANY MOVES? и петля.
+  - Исправлено при просмотре: подпись Геллера наезжала на синюю полосу; имя FISCHER в счёте терялось на светлой доске —
+    теперь счёт на тёмной плашке.
+  - Голос — Callum, `eleven_v3`, весь из `episodes/amochiroom/tts_cache/` (в git), кредиты не тратились. В новом
+    контейнере: `mkdir -p episodes/amochiroom/build && cp -r episodes/amochiroom/tts_cache episodes/amochiroom/build/`,
+    потом `./build.sh amochiroom`.
+  - Файлы лежат только в `episodes/amochiroom/build/` на компьютере автора (не в git):
+    - `The64Files_Amochiroom_v2_DRAFT.mp4` — 1080×1920, 61,6 с, 27 МБ;
+    - `The64Files_Amochiroom_v2_PREVIEW.mp4` — 720×1280 с пометками PREVIEW, 12 МБ, для Bioby.
+  - Проверка: вёрстка без замечаний, ни одного плана короче 0,6 с, −16,1 LUFS, пик −1,5 dBFS.
+  - v1 (64,7 с, реклама в середине) отправлена автору 1.12; Bioby её не видели.
 - **Письмо Bioby — только по слову автора.** Ответом в ветку «Paid Collab with Amochiroom» (`1a22b576664148d3`, на их
   письмо `1a22d0f996b1a801`, `business@biobyai.cn`). Превью — ссылкой на Drive канала, заливает автор. Адрес PayPal
   вписывает автор. Текст:
@@ -300,11 +295,11 @@
   >
   > You asked for a brief and a timeline. The video is already done, so here is the draft for your review: [link]
   >
-  > It's a regular The 64 Files story, 65 seconds long. Reykjavik, 1972: the Soviet team claimed chemicals and
+  > It's a regular The 64 Files story, about 61 seconds long. Reykjavik, 1972: the Soviet team claimed chemicals and
   > electronics were being used on Spassky, so Fischer's chair was X-rayed and the lights above the stage were
-  > searched. Right before the answer, the story turns to the viewer: "Your turn to search a room." For about 16
-  > seconds, Amochiroom Puzzle: Room Sort is on the viewer's phone, with an AD label on screen. Then comes the answer
-  > and the end of the story. The game appears only with the viewer, never with the real people of 1972.
+  > searched. When the story ends, it turns to the viewer: "Your turn to search a room." For about 16 seconds,
+  > Amochiroom Puzzle: Room Sort is on the viewer's phone, with an AD label on screen. After it comes one question for
+  > the comments, and the video loops. The game appears only with the viewer, never with the real people of 1972.
   >
   > What the voice says about the game:
   > "Your turn to search a room. This is Amochiroom Puzzle: Room Sort. Every basket needs something. Socks, cushions,
@@ -370,6 +365,8 @@
   - `The64Files_Magnus_Can_Afford_It_Chessigma_v2_PREVIEW.mp4` — 720×1280, 13 МБ, для Элиота (вместо v1).
 
   Проверка та же: вёрстка без замечаний, планов короче 0,6 с нет, −15,9 LUFS, пик −1,6 dBFS.
+- **1.12, поздно вечером — v2 пересобрана на компьютере автора** (оба файла в `episodes/principles/build/`): вёрстка без
+  замечаний, −15,9 LUFS, пик −1,5 dBFS, правки автора проверены по кадрам.
 - **Письмо Элиоту — только по слову автора.** Ответом на его «Great script» (`1a22d3b623c02b57`, ветка
   `1a1cd1a82e2a9623`), копия Мехди. Превью — ссылкой на Drive канала. Заливает автор: коннектор Drive не берёт файлы
   больше ~3 МБ. Вместо `[link]` — его ссылка. Текст:

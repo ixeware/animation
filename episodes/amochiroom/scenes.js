@@ -7,7 +7,7 @@
 // loop. Facts and what is drawn: SOURCES.md; the beats: SCRIPT.md.
 // Fischer is the house-style design of `biggerfish` (cast.js); the 3D toolkit is `nobrilliant`'s (kit.js).
 // Palette (rule 48): the stage of 1972 in warm light on blue-grey, the cyan of the X-ray on navy, the peach of the game.
-import { W, H, C, clamp, lerp, ease, seg, rgba, rng, mix, track, makeCanvas, qaRect } from '../../engine/js/core.js';
+import { W, H, C, clamp, lerp, ease, seg, rgba, rng, mix, makeCanvas, qaRect } from '../../engine/js/core.js';
 import { piecesAt, sqXZ } from '../../engine/js/board.js';
 import { EXPR, CAST, drawChar, exprAt, hand } from '../../engine/js/characters.js';
 import { badge, nameTitle, placeStamp, stamp, counter, score, plate, sans, mono, popIn } from '../../engine/js/hud.js';
@@ -265,7 +265,7 @@ function pressRoom(g, t, { e = 'focus', paper = 1, geller = true } = {}) {
   g.fillStyle = '#14171E'; g.fillRect(0, 0, W, H);
   tiled(g, [-30, FLOOR_Y, 16], [64, 0, 0], [0, 26, 0], { color: '#5B5F66', grout: 'rgba(0,0,0,0.1)', tu: 4.5, tv: 99, lw: 3,
     light: g2 => { const q = B.project(4, 5, 16); if (q.z > 1) { const gr = g2.createRadialGradient(q.x, q.y, 10, q.x, q.y, q.s * 16); gr.addColorStop(0, 'rgba(255,232,190,0.35)'); gr.addColorStop(1, 'rgba(255,232,190,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, W, H); } } });
-  texQuad(g, BANNER_T, [-5, 11.5, 15.9], [13, 11.5, 15.9], [-5, 8.9, 15.9]);
+  texQuad(g, BANNER_T, [-5, 10.6, 15.9], [13, 10.6, 15.9], [-5, 8.0, 15.9]);  // below Geller's name title, never behind its second line
   if (E[1] > FLOOR_Y) tiled(g, [-30, FLOOR_Y, -20], [64, 0, 0], [0, 0, 36], { color: '#3B3029', grout: 'rgba(0,0,0,0.12)', tu: 2.4, tv: 2.4 });
   for (const [x0, img] of [[-9, FLAG_US], [13.5, FLAG_SU]]) {
     cylinder(g, [x0, FLOOR_Y, 14.5], [x0, 9.6, 14.5], 0.08, '#C9A869', { n: 10 });
@@ -324,16 +324,27 @@ const FILM = (() => {
   x.fillStyle = 'rgba(143,241,255,0.75)'; x.font = '700 30px "Courier New", monospace'; x.fillText('R', 40, 70); x.fillText('1972', 560, 860);
   return c;
 })();
-// the lightbox on its stand with films on it (n films, the first one slaps on at t0)
-function lightboxStand(g, t, x, z, { films = 1, t0 = -9, w = 5.2, h = 6.4, y = 4.2, on = 1, fall = 0.18 } = {}) {
+// the lightbox on its stand with films on it (n films, the first one slaps on at t0; dev 0..1: how far it has developed)
+function lightboxStand(g, t, x, z, { films = 1, t0 = -9, w = 5.2, h = 6.4, y = 4.2, dev = 1 } = {}) {
   cylinder(g, [x, FLOOR_Y, z + 0.4], [x, y - h / 2, z + 0.4], 0.12, STEEL, { n: 10 });
   ab(g, [x - w / 2 - 0.25, y - h / 2 - 0.25, z], [x + w / 2 + 0.25, y + h / 2 + 0.25, z + 0.35], '#D7DBE0', { spec: 0.3 });
-  quad(g, [[x - w / 2, y + h / 2, z - 0.01], [x + w / 2, y + h / 2, z - 0.01], [x + w / 2, y - h / 2, z - 0.01], [x - w / 2, y - h / 2, z - 0.01]], on >= 1 ? '#F4FBFF' : mix('#2B3138', '#F4FBFF', clamp(on)));
+  quad(g, [[x - w / 2, y + h / 2, z - 0.01], [x + w / 2, y + h / 2, z - 0.01], [x + w / 2, y - h / 2, z - 0.01], [x - w / 2, y - h / 2, z - 0.01]], '#F4FBFF');
   const fw = films > 1 ? w / 2 - 0.2 : w - 0.6;
   for (let i = 0; i < films; i++) {
-    const u = ease.out(clamp((t - t0 - i * 0.35) / fall)); if (u <= 0) continue;
+    const u = ease.out(clamp((t - t0 - i * 0.35) / 0.18)); if (u <= 0) continue;
     const cx = films > 1 ? x - w / 4 + i * w / 2 : x, dy = (1 - u) * 2.5;
     texQuad(g, FILM, [cx - fw / 2, y + h / 2 - 0.3 + dy, z - 0.03], [cx + fw / 2, y + h / 2 - 0.3 + dy, z - 0.03], [cx - fw / 2, y - h / 2 + 0.3 + dy, z - 0.03], { a: u });
+    if (dev < 1) {  // not developed yet: dark film below the edge, which comes down from the top with a bright line and a glow
+      const yT = y + h / 2 - 0.3 + dy, yB = y - h / 2 + 0.3 + dy, yE = lerp(yT, yB, clamp(dev)), xl = cx - fw / 2, xr = cx + fw / 2;
+      const strip = (y1, y0, dz, c) => quad(g, [[xl, y1, z - dz], [xr, y1, z - dz], [xr, y0, z - dz], [xl, y0, z - dz]], c);
+      g.save(); g.globalAlpha *= u;
+      strip(yE, yB, 0.04, '#06121F');
+      if (dev > 0) {
+        for (let k = 0; k < 8; k++) { const y1 = Math.min(yT, yE + 0.9 * (k + 1) / 8), y0 = Math.min(yT, yE + 0.9 * k / 8); if (y1 > y0) strip(y1, y0, 0.05, `rgba(143,241,255,${(0.34 * (1 - k / 8) ** 2).toFixed(3)})`); }
+        strip(Math.min(yT, yE + 0.05), yE - 0.02, 0.06, '#D9FBFF');
+      }
+      g.restore();
+    }
   }
 }
 
@@ -810,16 +821,15 @@ export async function build(T) {
     cam(lt, t, sh, KE([9.5, 4.6, -4.5], [12.4, 4.0, 6]), KE([10.6, 4.4, -1.8], [12.4, 4.1, 6]), glide, { bump: kick(t, xrT) * 0.6 });
     stageRoom(g, t, { rows: false }); lightBox(g, t);
     matchTable(g, t, { fischer: false, spassky: false });
-    // the light box flickers on after the cut, like a tube lamp, and waits lit for the film
-    const on = track([[0.1, 0], [0.2, 0.75], [0.26, 0.45], [0.36, 1]], t - h2A);
-    lightboxStand(g, t, 12.4, 6.3, { films: 1, t0: xrT - 0.06, fall: 0.08, on });  // a fast slap, one change with the flash (rule 65)
+    // the dark film is on the box from the cut, and the chair develops on it till "X-rayed": no empty screen in the hook
+    lightboxStand(g, t, 12.4, 6.3, { films: 1, t0: h2A - 0.1, dev: clamp((t - h2A - 0.12) / Math.max(0.3, xrT - h2A - 0.12)) });
     lowKey(g, { cy: H * 0.45, a: 0.18 });
     if (after(t, xrT)) { const q = B.project(12.4, 4.2, 6.3); shockwave(g, q.x, q.y, t, xrT, { r1: 560, color: XR, lw: 14 }); }
     const fl = kick(t, xrT, 7) * 0.6; if (fl > 0.01) flashTint(g, '#E8FDFF', fl);
   }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => {
     if (after(t, xrT)) { plate(g, 'X-RAY HIS CHAIR', W / 2 - 40, 250, { color: LIME, size: 62, rot: -0.02, ...popW(t, xrT) }); checkMark(g, W / 2 + 330, 250, 1, clamp((t - xrT - 0.1) / 0.2)); }
   } });
-  cue(h2A - 0.02, 'whoosh_fast', 0.25); cue(h2A + 0.12, 'lamp', 0.35); cue(xrT - 0.02, 'camera', 0.7); cue(xrT, 'boom', 0.55); cue(xrT + 0.02, 'paper', 0.4); cue(xrT + 0.25, 'success', 0.3);
+  cue(h2A - 0.02, 'whoosh_fast', 0.25); cue(h2A + 0.04, 'paper', 0.4); cue(h2A + 0.15, 'static', 0.3); cue(xrT - 0.02, 'camera', 0.7); cue(xrT, 'boom', 0.55); cue(xrT + 0.25, 'success', 0.3);
 
   // "They couldn't beat Bobby.": the music stops; his face; the second plate gets a red X (rule 57)
   shot(b2A, (g, lt, t, sh) => {
@@ -887,7 +897,7 @@ export async function build(T) {
     photographers(g, t, [clA + 0.15, w('claim', 3), accT]);
   }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => {
     nameTitle(g, lt, 'EFIM GELLER', 'SPASSKY\'S SECOND', { y: 230, t0: 0.05, subColor: GOLD });
-    if (after(t, accT)) stamp(g, 'ACCUSATION', W / 2, 640, t, accT, { color: RED, size: 104, rot: -0.06 });
+    if (after(t, accT)) stamp(g, 'ACCUSATION', W / 2, 655, t, accT, { color: RED, size: 104, rot: -0.06 });
   } });
   cue(clA + 0.15, 'camera', 0.45); cue(w('claim', 3), 'camera', 0.4); cue(accT, 'camera', 0.45); cue(accT + 0.02, 'stamp', 0.6);
   // "Someone was using chemicals and electronics": the statement on the table, the two phrases circled in red
@@ -1009,7 +1019,13 @@ export async function build(T) {
     matchTable(g, t, { eF: t < wonT ? STARE : SMIRK, eS: EX.sad });
     if (after(t, wonT)) confetti(g, t, wonT, { n: 140, seed: 4 });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => {
-    if (after(t, scoreT - 0.05)) score(g, 'FISCHER', 'SPASSKY', '12½', after(t, score2T - 0.05) ? '8½' : '', { y: 300, size: 110, lc: GOLD, rc: '#C9CED6', a: clamp((t - scoreT + 0.05) / 0.15) });
+    if (after(t, scoreT - 0.05)) {
+      const a = clamp((t - scoreT + 0.05) / 0.15);
+      g.save(); g.globalAlpha *= a;                             // the demonstration board is behind the score: a dark plate under it
+      g.fillStyle = 'rgba(8,6,5,0.5)'; g.beginPath(); g.roundRect(W / 2 - 335, 194, 670, 190, 24); g.fill();
+      g.fillStyle = '#17141C'; g.beginPath(); g.roundRect(W / 2 - 335, 184, 670, 190, 24); g.fill(); g.restore();
+      score(g, 'FISCHER', 'SPASSKY', '12½', after(t, score2T - 0.05) ? '8½' : '', { y: 300, size: 110, lc: GOLD, rc: '#C9CED6', a });
+    }
     if (after(t, wonT)) badge(g, 'WORLD CHAMPION', W / 2, 1600, { color: GOLD, size: 52, sub: 'REYKJAVIK · 1 SEPTEMBER 1972', ...popW(t, wonT) });
   } });
   cue(wonT, 'applause', 0.4); cue(wonT + 0.02, 'confetti', 0.35); cue(scoreT, 'hit', 0.4); cue(score2T, 'hit', 0.3);
