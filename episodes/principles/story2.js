@@ -286,7 +286,8 @@ export function story2(T, A) {
     const r = runTo(FM, 0, [f3T, e5T, g4T], t), fx = fxOn(K.B, r), qa = t >= g4T + 0.25 ? 0.55 + 0.45 * Math.sin((t - g4T) * 9) : 0;
     yourBoard(g, t, { pieces: halo(r.pieces, ['q1'], RED, qa), under: fx.under, over: g2 => {
       fx.over(g2);
-      if (t >= likeT) { const p = K.B.project(...atG('f3', 1.5)); if (p.z > 0.8) sticker(g2, p.x + 30, p.y - 70, 0.8, t - likeT); }
+      // the sticker comes off as Black answers: the move tag of 1...e5 lands where it sits
+      if (t >= likeT && t < e5T) { const p = K.B.project(...atG('f3', 1.5)); if (p.z > 0.8) { g2.save(); g2.globalAlpha *= 1 - clamp((t - e5T + 0.15) / 0.15); sticker(g2, p.x + 30, p.y - 70, 0.8, t - likeT); g2.restore(); } }
     } });
   }, { trans: 'cut', kb: 0, zoom: kicks([[likeT, 0.04]]) });
   landCue(f3T, false, 0.55); boom(f3T, 0.4); cue(likeT - 0.02, 'stamp', 0.45); cue(likeT, 'sparkle_pop', 0.3); landCue(e5T, false, 0.35); landCue(g4T, false, 0.5);
