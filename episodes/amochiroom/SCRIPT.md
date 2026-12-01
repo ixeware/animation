@@ -20,7 +20,8 @@ Fischer's chair X-rayed.»); строка «They could X-ray his chair.» убр
 - 56,5–61,6 с: вопрос зрителю (HOW MANY MOVES?) и петля на первый кадр.
 
 **Звук.** Голос — Callum (`eleven_v3`), как в других роликах канала. Музыка процедурная (coldwar, tension, paranoia,
-clockwork, void, build, victory): перед «couldn't» и перед ответом она замолкает, под рекламой приглушена.
+clockwork, void, build, victory): перед «couldn't» и перед ответом она замолкает, под рекламой приглушена. Темы выровнены
+между собой (`music_even`), 8 LU под голосом (правило 86).
 
 **Откуда факты.** Факты, цитаты и что нарисовано — [SOURCES.md](SOURCES.md). Текст для озвучки и цвета субтитров —
 [script.json](script.json).

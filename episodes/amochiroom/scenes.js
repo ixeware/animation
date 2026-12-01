@@ -1131,8 +1131,8 @@ export async function build(T) {
   ];
   const musicFx = [
     { t0: cantT - 0.3, t1: cantT - 0.02, kind: 'mute' }, { t0: cantT, t1: plA, kind: 'boost', db: 3 },
-    { t0: foundT - 0.05, t1: fliesT - 0.02, kind: 'mute' }, { t0: fliesT, t1: woA, kind: 'lp', f: 1200 },
-    { t0: ADA, t1: AD_END, kind: 'lp', f: 1200 },  // quieter under the ad (the mixer takes one cutoff for every 'lp'; v1 had 1200 too)
+    { t0: foundT - 0.05, t1: fliesT - 0.02, kind: 'mute' }, { t0: fliesT, t1: woA, kind: 'lp', f: 2600 },
+    { t0: ADA, t1: AD_END, kind: 'lp', f: 2600 },  // softer under the ad; at 1200 a phone speaker plays no music at all (the mixer takes one cutoff for every 'lp')
   ];
   shots.sort((a, b) => a.a - b.a);
   const capBreaks = { hook: [1, 4, 7], won: [3], q: [7], boxes: [1], slots: [6], held: [5], bugs: [2], tap: [2, 5, 7], you: [1], lead: [1, 4], turn: [1, 4] };

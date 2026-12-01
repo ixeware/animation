@@ -102,6 +102,22 @@ def music_fx(m, fxs, n):
     return m * (gain * boost)[:, None]
 
 
+def even_sections(m, sections, meter):
+    """Bring every section of the music to the same loudness ('music_even' in the script's mix): the moods are written at
+    different levels, and one loud mood near the end otherwise pushes the quiet ones under hearing. Short ramps between."""
+    n = len(m); lv = []
+    for a, b in zip(sections, sections[1:]):
+        x = m[int(a['t'] * SR):min(n, int(b['t'] * SR))]
+        lv.append(meter.integrated_loudness(x) if len(x) > 0.45 * SR else -np.inf)
+    ref = np.median([v for v in lv if v > -60])
+    t, g = [], []
+    for (a, b), v in zip(zip(sections, sections[1:]), lv):
+        k = float(np.clip(ref - v, -14, 14)) if v > -60 else 0.0
+        r = min(0.12, (b['t'] - a['t']) / 3)
+        t += [a['t'] + r, b['t'] - r]; g += [k, k]
+    return m * 10 ** (np.interp(np.arange(n) / SR, t, g) / 20)[:, None]
+
+
 def mix_v2(b, meta, vv, n, dur, cfg, lv=None):
     """lv: the voice loudness the bus is set against; given when there is no voice (see main), measured otherwise."""
     import pyloudnorm as pyln
@@ -116,6 +132,8 @@ def mix_v2(b, meta, vv, n, dur, cfg, lv=None):
         m = m * (1 - cfg.get('duck', 0.45) * np.clip(envelope(vv[:, 0], 0.25) * 2.2, 0, 1))[:, None]
         # music EQ: 'music_air' dB of highs above 5 kHz (default +4), optional 'music_lp' low-pass to tame ringing tops
         m = ffilter(m, f"highshelf=f=5000:g={cfg.get('music_air', 4)},equalizer=f=250:t=q:w=1:g=-2.5" + (f",lowpass=f={cfg['music_lp']}" if cfg.get('music_lp') else ''))[:n]
+        if cfg.get('music_even'):
+            m = even_sections(m, meta['music'], meter)
         lm = meter.integrated_loudness(m)
         m *= 10 ** ((lv - cfg.get('music_gap', 8) - lm) / 20)
         m = music_fx(m, meta.get('musicFx', []), n)

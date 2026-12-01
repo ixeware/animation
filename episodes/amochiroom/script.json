@@ -28,7 +28,8 @@
  },
  "mix": {
   "engine": "v2",
-  "music_gap": 11,
+  "music_gap": 8,
+  "music_even": true,
   "music_air": -1,
   "music_lp": 7500,
   "sfx_gap": 5.0,
