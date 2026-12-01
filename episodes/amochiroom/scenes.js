@@ -388,14 +388,17 @@ function torch(g, x, y, s, rot) {  // the flashlight in a hand, screen space
   g.restore();
 }
 
-// ======================= YOU (rule 78: the sponsor's part is about the viewer): your room at night, your desk, your phone =======================
+// ======================= YOU (rule 78: the sponsor's part is about the viewer): your room by day, your desk, your phone =======================
 const YR = { x0: -9, x1: 17, z0: -16, back: 15, top: 12 };
-const NIGHT_T = tex(700, 900, (x, w, h) => {
-  const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0E1638'); gr.addColorStop(0.7, '#2A3260'); gr.addColorStop(1, '#4A3A62'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
-  const r = rng(12); x.fillStyle = '#FFFFFF'; for (let i = 0; i < 70; i++) { x.globalAlpha = 0.3 + r() * 0.7; x.fillRect(r() * w, r() * h * 0.6, 3, 3); } x.globalAlpha = 1;
-  x.fillStyle = '#F6EFD2'; x.beginPath(); x.arc(520, 170, 52, 0, 7); x.fill(); x.fillStyle = '#0E1638'; x.beginPath(); x.arc(548, 150, 46, 0, 7); x.fill();
-  for (let i = 0; i < 9; i++) { const bw = 60 + r() * 70, bh = 120 + r() * 260, bx = i * 80 - 20; x.fillStyle = '#141A30'; x.fillRect(bx, h - bh, bw, bh); x.fillStyle = '#F2C66A';
-    for (let k = 0; k < 10; k++) if (r() < 0.45) x.fillRect(bx + 8 + (k % 3) * 18, h - bh + 14 + Math.floor(k / 3) * 30, 9, 14); }
+const DAY_T = tex(700, 900, (x, w, h) => {  // the window by day (rule 63: a light room by default): sky, clouds, the town
+  const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6FB4EA'); gr.addColorStop(0.75, '#BFE2F6'); gr.addColorStop(1, '#E6F3F8'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+  const sg = x.createRadialGradient(560, 140, 10, 560, 140, 260); sg.addColorStop(0, 'rgba(255,250,220,0.95)'); sg.addColorStop(1, 'rgba(255,250,220,0)'); x.fillStyle = sg; x.fillRect(0, 0, w, h);
+  x.fillStyle = 'rgba(255,255,255,0.92)';
+  for (const [cx, cy, k] of [[160, 190, 1], [430, 300, 0.8], [250, 420, 0.6]]) for (const [dx, dy, r] of [[0, 0, 48], [46, -14, 40], [90, 4, 38], [-42, 8, 32]]) { x.beginPath(); x.arc(cx + dx * k, cy + dy * k, r * k, 0, 7); x.fill(); }
+  const r = rng(12);
+  for (let i = 0; i < 9; i++) { const bw = 60 + r() * 70, bh = 110 + r() * 230, bx = i * 80 - 20; x.fillStyle = ['#C9B8A6', '#B7C3CF', '#D8C7B2', '#A9B6C2'][i % 4]; x.fillRect(bx, h - bh, bw, bh); x.fillStyle = 'rgba(70,96,130,0.55)';
+    for (let k = 0; k < 10; k++) if (r() < 0.6) x.fillRect(bx + 8 + (k % 3) * 18, h - bh + 14 + Math.floor(k / 3) * 30, 9, 14); }
+  x.fillStyle = '#6E9A5A'; for (let i = 0; i < 7; i++) { x.beginPath(); x.arc(i * 110 + 30, h - 10, 60 + r() * 30, 0, 7); x.fill(); }
 });
 const POSTER_T = tex(500, 680, (x, w, h) => {
   x.fillStyle = '#F2E4C8'; x.fillRect(0, 0, w, h); x.fillStyle = '#E26A3E'; x.beginPath(); x.arc(w / 2, 300, 170, 0, 7); x.fill();
@@ -404,17 +407,17 @@ const POSTER_T = tex(500, 680, (x, w, h) => {
 });
 function yourRoom(g, t, { e = EXPR.happy, you = true, phone = true, glow = 1 } = {}) {
   const E = B.E;
-  g.fillStyle = '#100D18'; g.fillRect(0, 0, W, H);
-  if (E[2] < YR.back) tiled(g, [YR.x0, FLOOR_Y, YR.back], [YR.x1 - YR.x0, 0, 0], [0, YR.top - FLOOR_Y, 0], { color: '#2E3454', grout: 'rgba(255,255,255,0.04)', tu: 1.4, tv: 99, lw: 5,
-    light: g2 => { const q = B.project(9, 2, YR.back); if (q.z > 1) { const gr = g2.createRadialGradient(q.x, q.y, 10, q.x, q.y, q.s * 11); gr.addColorStop(0, 'rgba(255,196,120,0.45)'); gr.addColorStop(1, 'rgba(255,196,120,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, W, H); } } });
-  if (E[0] > YR.x0) tiled(g, [YR.x0, FLOOR_Y, YR.z0], [0, 0, YR.back - YR.z0], [0, YR.top - FLOOR_Y, 0], { color: '#272C48', grout: 'rgba(255,255,255,0.03)', tu: 1.4, tv: 99, lw: 5 });
-  if (E[0] < YR.x1) tiled(g, [YR.x1, FLOOR_Y, YR.back], [0, 0, YR.z0 - YR.back], [0, YR.top - FLOOR_Y, 0], { color: '#272C48', grout: 'rgba(255,255,255,0.03)', tu: 1.4, tv: 99, lw: 5 });
-  if (E[1] > FLOOR_Y) tiled(g, [YR.x0, FLOOR_Y, YR.z0], [YR.x1 - YR.x0, 0, 0], [0, 0, YR.back - YR.z0], { color: '#5A3E2C', grout: 'rgba(0,0,0,0.18)', tu: 30, tv: 1.0,
-    light: g2 => pool(g2, B, 6, FLOOR_Y + 0.02, 7, 8, '#FFC27A', 0.25) });
-  // the window (left of the desk) with the city at night, its frame and sill; the poster; the shelf with books and a plant
-  ab(g, [-6.2, 1.6, YR.back - 0.25], [1.2, 10.4, YR.back], '#E9E1D3');
-  texQuad(g, NIGHT_T, [-5.8, 10.0, YR.back - 0.27], [0.8, 10.0, YR.back - 0.27], [-5.8, 2.0, YR.back - 0.27]);
-  ab(g, [-2.62, 2.0, YR.back - 0.35], [-2.38, 10.0, YR.back - 0.28], '#E9E1D3'); ab(g, [-5.8, 5.9, YR.back - 0.35], [0.8, 6.1, YR.back - 0.28], '#E9E1D3');
+  g.fillStyle = '#E9DDCB'; g.fillRect(0, 0, W, H);
+  if (E[2] < YR.back) tiled(g, [YR.x0, FLOOR_Y, YR.back], [YR.x1 - YR.x0, 0, 0], [0, YR.top - FLOOR_Y, 0], { color: '#E4D3B8', grout: 'rgba(120,90,60,0.07)', tu: 1.4, tv: 99, lw: 5,
+    light: g2 => { const q = B.project(-2.5, 6, YR.back); if (q.z > 1) { const gr = g2.createRadialGradient(q.x, q.y, 10, q.x, q.y, q.s * 12); gr.addColorStop(0, 'rgba(255,250,232,0.55)'); gr.addColorStop(1, 'rgba(255,250,232,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, W, H); } } });
+  if (E[0] > YR.x0) tiled(g, [YR.x0, FLOOR_Y, YR.z0], [0, 0, YR.back - YR.z0], [0, YR.top - FLOOR_Y, 0], { color: '#D6C3A6', grout: 'rgba(120,90,60,0.06)', tu: 1.4, tv: 99, lw: 5 });
+  if (E[0] < YR.x1) tiled(g, [YR.x1, FLOOR_Y, YR.back], [0, 0, YR.z0 - YR.back], [0, YR.top - FLOOR_Y, 0], { color: '#D6C3A6', grout: 'rgba(120,90,60,0.06)', tu: 1.4, tv: 99, lw: 5 });
+  if (E[1] > FLOOR_Y) tiled(g, [YR.x0, FLOOR_Y, YR.z0], [YR.x1 - YR.x0, 0, 0], [0, 0, YR.back - YR.z0], { color: '#B8865A', grout: 'rgba(0,0,0,0.14)', tu: 30, tv: 1.0,
+    light: g2 => pool(g2, B, -2.5, FLOOR_Y + 0.02, 9, 7, '#FFF4DA', 0.35) });
+  // the window (left of the desk) with the town by day, its frame and sill; the poster; the shelf with books and a plant
+  ab(g, [-6.2, 1.6, YR.back - 0.25], [1.2, 10.4, YR.back], '#F4EEE4');
+  texQuad(g, DAY_T, [-5.8, 10.0, YR.back - 0.27], [0.8, 10.0, YR.back - 0.27], [-5.8, 2.0, YR.back - 0.27]);
+  ab(g, [-2.62, 2.0, YR.back - 0.35], [-2.38, 10.0, YR.back - 0.28], '#F4EEE4'); ab(g, [-5.8, 5.9, YR.back - 0.35], [0.8, 6.1, YR.back - 0.28], '#F4EEE4');
   ab(g, [-6.6, 1.3, YR.back - 1.1], [1.6, 1.6, YR.back], '#EFE7DA');
   texQuad(g, POSTER_T, [3.2, 9.6, YR.back - 0.05], [6.6, 9.6, YR.back - 0.05], [3.2, 5.0, YR.back - 0.05]);
   ab(g, [8.6, 6.0, YR.back - 1.4], [15.2, 6.3, YR.back], '#6B4A30');
@@ -430,7 +433,7 @@ function yourRoom(g, t, { e = EXPR.happy, you = true, phone = true, glow = 1 } =
   lathe(g, 8.2, 7.6, [[-0.35, 0.7, 0.7], [-0.2, 0.6, 0.6]], '#2B2B30', { n: 16 });
   cylinder(g, [8.2, -0.2, 7.6], [7.4, 2.6, 7.9], 0.08, '#2B2B30', { n: 8 });
   lathe(g, 7.2, 7.9, [[1.9, 0.9, 0.9], [2.7, 0.35, 0.35]], '#E8B24A', { n: 18 });
-  { const q = B.project(7.2, 1.85, 7.9); if (q.z > 0.5) rim(g, q.x, q.y + q.s * 0.6, q.s * 5, '#FFC27A', 0.55); }
+  { const q = B.project(7.2, 1.85, 7.9); if (q.z > 0.5) rim(g, q.x, q.y + q.s * 0.6, q.s * 4, '#FFE2B0', 0.3); }
   lathe(g, 0.4, 7.0, [[-0.35, 0.42, 0.42], [0.55, 0.45, 0.45]], '#E6E2DA', { n: 16 });
   if (you && phone) {  // your phone in your hands, its back to us; the screen lights your face
     const c = [4, 0.95, 7.9];
@@ -439,9 +442,9 @@ function yourRoom(g, t, { e = EXPR.happy, you = true, phone = true, glow = 1 } =
     useSkin(g, 'you');
     for (const sd of [-1, 1]) { const q = B.project(4 + sd * 0.72, 0.55, 7.75); if (q.z > 0.5) hand(g, q.x, q.y, q.s * 0.3); }
     const hp = B.project(4, 3.1, 9.6);
-    if (hp.z > 0.5) { g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(hp.x, hp.y + hp.s * 0.4, 10, hp.x, hp.y + hp.s * 0.4, hp.s * 2.6); gr.addColorStop(0, `rgba(255,214,170,${0.32 * glow})`); gr.addColorStop(1, 'rgba(255,214,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore(); }
+    if (hp.z > 0.5) { g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(hp.x, hp.y + hp.s * 0.4, 10, hp.x, hp.y + hp.s * 0.4, hp.s * 2.6); gr.addColorStop(0, `rgba(255,232,200,${0.16 * glow})`); gr.addColorStop(1, 'rgba(255,214,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore(); }
   }
-  lowKey(g, { cy: H * 0.45, a: 0.18 });
+  lowKey(g, { cy: H * 0.45, a: 0.08 });
 }
 
 // ---------- the phone screen: the game's art as it is, cover-fitted; our marks over it in our style (rule 56): a ring round
@@ -497,7 +500,7 @@ function paintScreen({ img, img2 = null, swipe = 0, rings = [], tap = null, fly 
 }
 // the phone held in your hand, first person (from `nobrilliant`): the sleeve from below, the palm, the fingers round the edge
 const PHW = 1.25, PHH = 2.56;
-function phoneInHand(g, t, img, c, R, { night = true, keep = [] } = {}) {  // keep: [u0, v0, u1, v1, kind, label] on the screen, 0..1
+function phoneInHand(g, t, img, c, R, { night = false, keep = [] } = {}) {  // keep: [u0, v0, u1, v1, kind, label] on the screen, 0..1
   const Rr = { rx: R.rx + Math.sin(t * 1.1) * 0.012, ry: R.ry + Math.sin(t * 0.8) * 0.018, rz: R.rz || 0 };
   const F = (x, y, z) => { const p = rot3([x, y, z], Rr); return [c[0] + p[0], c[1] + p[1], c[2] + p[2]]; };
   const skin = night ? '#C9A592' : SKIN2.base, skinD = night ? '#A9806E' : SKIN2.shade, sleeve = '#2A2D36';
@@ -902,7 +905,7 @@ export async function build(T) {
 
   // ======================= YOUR TURN (the sponsor's part, rule 78: you; AD from here to "free") =======================
   const adHud = (g, t) => { adTag(g); lightsTag(g, clamp((t - ADA) / (whA - ADA))); };
-  // "Your turn to search a room.": your room at night, the phone in your hands
+  // "Your turn to search a room.": your room by day, the phone in your hands
   shot(ADA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([6.6, 5.2, -5.6], [4, 2.6, 8.6]), KE([5.6, 4.6, -3.4], [4, 2.8, 8.8]));
     yourRoom(g, t, { e: t < roomT ? EX.focus : EX.happy });
