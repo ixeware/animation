@@ -472,7 +472,8 @@ function frontOf({ a, b }, x, y, z) {
 
 // ---------- people on their feet (the Rausis walker): the bust over trousers and shoes; walk swings the legs and
 // the hands, face is the way he faces (+z or -z), free leaves one hand out (that arm is drawn by the caller) ----------
-function standing(g, who, x, z, { e = 'neutral', t = 0, k = 1, walk = 0, phase = 0, y0 = FLOOR_Y, face = 1, free = null } = {}) {
+// hold: both hands are drawn by the caller (on a cup held in front of him), so neither arm hangs at his sides
+function standing(g, who, x, z, { e = 'neutral', t = 0, k = 1, walk = 0, phase = 0, y0 = FLOOR_Y, face = 1, free = null, hold = false } = {}) {
   const hy = y0 + 7.1 * k; if (depth(x, hy, z) < 0.8) return null;
   const c = CAST[who], sk = skinOf(who), p = B.project(x, hy, z), sc = p.s * k / 100 * 1.05 * HK, bob = walk ? -Math.abs(Math.cos(phase)) * 12 : 0;
   const ex = typeof e === 'string' ? EXPR[e] : e, dx = x - B.E[0], dz = z - B.E[2];
@@ -485,11 +486,11 @@ function standing(g, who, x, z, { e = 'neutral', t = 0, k = 1, walk = 0, phase =
   g.translate(0, bob);
   g.save(); jacketClip(g); drawChar(g, who, { e: ee, t });
   g.strokeStyle = 'rgba(0,0,0,0.24)'; g.lineWidth = 5;  // the arms along the sides, the hem
-  for (const sd of [-1, 1]) { if (sd === free) continue; g.beginPath(); g.moveTo(sd * 114, 236); g.quadraticCurveTo(sd * 120, 340, sd * 112, 444); g.stroke(); }
+  for (const sd of [-1, 1]) { if (sd === free || hold) continue; g.beginPath(); g.moveTo(sd * 114, 236); g.quadraticCurveTo(sd * 120, 340, sd * 112, 444); g.stroke(); }
   g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.moveTo(-150, 436); g.quadraticCurveTo(0, 460, 150, 436); g.lineTo(150, 480); g.lineTo(-150, 480); g.closePath(); g.fill();
   g.restore();
   for (const sd of [-1, 1]) {  // hands out of the sleeves, swinging against the legs when he walks
-    if (sd === free) continue;
+    if (sd === free || hold) continue;
     const sw = walk * Math.sin(phase + (sd > 0 ? Math.PI : 0));
     hand2(g, sd * (142 - sw * 4), 470 - sw * 10, 30, sk);
     g.fillStyle = mix(c.suitD, '#000000', 0.2); g.beginPath(); g.roundRect(sd * 128 - 26, 430, 52, 22, 8); g.fill();  // the cuff

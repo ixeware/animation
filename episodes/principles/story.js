@@ -121,23 +121,26 @@ function lampRoom(g, t, { pieces, under = null, over = null } = {}) {
   if (over) over(g);
   lowKey(g, { cy: H * 0.5, a: 0.32 });
 }
-// the back rank as slot reels: every square of ranks 1 and 8 rolls through the pieces until its file stops (stops[f]);
-// then the piece of our Fischer Random start drops into place with a bounce and a gold glow
+// the back rank rearranges itself into our Fischer Random start: on each wing the rook and the knight hop over each other,
+// in the middle the king and the queen; the bishops stay and bob. Every piece keeps its shape all the way, nothing blinks
+// (the author on the first draft: «момент где 960 там фигуры слишком странно подмигиваются» — the slot reel it replaced)
 export const FR960 = 'nrbkqbrn';   // a legal 960 start: bishops on opposite colours, the king between the rooks
-const REEL = ['r', 'n', 'b', 'q', 'k'];
-function reelPieces(t, t0, stops) {
+const TO = [1, 0, 2, 4, 3, 5, 7, 6];   // the piece on file f goes to file TO[f]: 'rnbqkbnr' becomes 'nrbkqbrn'
+const HOP = [0, 0, 1, 2, 2, 3, 4, 4];  // the order they land in: a-b together, then c, d-e, f, g-h
+function shufflePieces(t, land) {     // land(k): the time hop k lands
   const out = piecesAt(FM, 0).filter(p => p.t === 'p');
   for (let f = 0; f < 8; f++) for (const c of ['w', 'b']) {
-    const [x, z] = sqXZ('abcdefgh'[f] + (c === 'w' ? 1 : 8)), ts = stops[f] + (c === 'b' ? 0.04 : 0), id = `R${c}${f}`;
-    if (t < t0) { out.push({ id, t: 'rnbqkbnr'[f], c, x, z }); continue; }
-    if (t < ts) {
-      const v = (t - t0) * 12 + f * 0.61 + (c === 'b' ? 0.37 : 0), i = Math.floor(v), ph = v - i;
-      out.push({ id, t: REEL[(i + f) % 5], c, x, z, y: (1 - ph) * 1.4, alpha: Math.pow(Math.sin(Math.PI * ph), 0.6) * 0.92, sy: 1.22 });
+    const r = c === 'w' ? 1 : 8, [x0, z] = sqXZ('abcdefgh'[f] + r), [x1] = sqXZ('abcdefgh'[TO[f]] + r), id = `R${c}${f}`, type = 'rnbqkbnr'[f];
+    const stay = TO[f] === f, fly = stay ? 0.3 : 0.46, tl = land(HOP[f]) + (c === 'b' ? 0.05 : 0), t0 = tl - fly;
+    if (t < t0 - 0.12) { out.push({ id, t: type, c, x: x0, z }); continue; }
+    if (t < t0) { const k = Math.sin(Math.PI * (t - t0 + 0.12) / 0.12); out.push({ id, t: type, c, x: x0, z, sy: 1 - 0.1 * k, sx: 1 + 0.06 * k }); continue; }   // a crouch before the hop
+    if (t < tl) {
+      const u = (t - t0) / fly, dir = Math.sign(x1 - x0), h = stay ? 0.6 : dir > 0 ? 1.7 : 0.9;   // in a swap one goes high and one low, a little nearer to us, so they pass
+      out.push({ id, t: type, c, x: lerp(x0, x1, ease.inOut(u)), z: z - (dir < 0 ? 0.35 : 0) * Math.sin(Math.PI * u), y: h * 4 * u * (1 - u) });
       continue;
     }
-    const u = clamp((t - ts) / 0.2), land = clamp((t - ts - 0.2) / 0.16);
-    out.push({ id, t: FR960[f], c, x, z, y: 0.9 * (1 - u) * (1 - u), sy: 1 - 0.14 * Math.sin(Math.PI * land), sx: 1 + 0.08 * Math.sin(Math.PI * land),
-      halo: GOLD, haloA: 1 - clamp((t - ts - 0.25) / 0.7) });
+    const sq = clamp((t - tl) / 0.16);
+    out.push({ id, t: type, c, x: x1, z, sy: 1 - 0.14 * Math.sin(Math.PI * sq), sx: 1 + 0.08 * Math.sin(Math.PI * sq), halo: GOLD, haloA: 1 - clamp((t - tl - 0.05) / 0.7) });
   }
   return out;
 }
@@ -338,7 +341,7 @@ function cupStage(g, t, { e = 'happy', ghost = 0, conf = -9 } = {}) {
   }
   for (const [x, c] of [[-3, '#FFE2B0'], [11, '#FFE2B0'], [4, '#FFD08A']]) spotCone(g, B, { top: [x, 16, 2], base: [4, FLOOR_Y, 6], r0: 0.3, r1: 3.6, a: 0.07, dust: 22, t, seed: x + 20, color: c });
   pool(g, B, 4, FLOOR_Y + 0.02, 6, 5, '#FFE2B0', 0.3);
-  const p = standing(g, 'soStage', 4, 6, { e, t, k: 1.05, face: -1 });
+  const p = standing(g, 'soStage', 4, 6, { e, t, k: 1.05, face: -1, hold: true });   // hold: no hands hanging at his sides, only the two on the cup (the author: «убери ебанные 4 руки»)
   if (p) {   // the cup held up in front of his chest with both hands
     const s = p.s * 1.05 / 100 * 0.82, cx = p.x, cy = p.y + 470 * s, sk = skinOf('soStage');
     trophy(g, cx, cy, s * 1.45);
@@ -358,19 +361,23 @@ export function story1(T, A) {
   const s = id => T.s(id), w = (id, k) => T.w(id, k).s, PI = Math.PI;
   const cam = (lt, t, sh, a, b, e = glide, o = {}) => rig(B, lt, [[0, a], [len(sh), b]], { t, e, ...o });
 
-  // ---- 1. "Fischer hated it so much, he invented his own chess.": the back rank spins and stops in a 960 start ----
-  const SPIN0 = DUR + 0.12, STOP0 = w('fischer', 'invented') + 0.1, STOPS = Array.from({ length: 8 }, (_, f) => STOP0 + f * 0.12), LAST = STOPS[7] + 0.36;
+  // ---- 1. "Fischer hated it so much, he invented his own chess.": the back rank hops into a 960 start ----
+  // the hops land from the end of "invented" to "own"; the stamp comes on "chess."
+  const STOP0 = w('fischer', 'invented') + 0.35, land = k => STOP0 + k * 0.14, LAST = land(4) + 0.4;
   shot(DUR, (g, lt, t, sh) => {
     cam(lt, t, sh, Kc(0.14, 1.1, 15.8, [4, 0, 4.1]), Kc(0.04, 0.84, 12.6, [4, 0.3, 3.8]), glide, { bump: t > LAST - 0.1 && t < LAST + 0.2 ? 0.8 : 0 });
-    lampRoom(g, t, { pieces: reelPieces(t, SPIN0, STOPS), over: g2 => {
-      for (let f = 0; f < 8; f++) for (const r of [1, 8]) if (t >= STOPS[f] + 0.2) pieceRing(g2, B, 'abcdefgh'[f] + r, GOLD, 1 - clamp((t - STOPS[f] - 0.2) / 0.5), 1);
+    lampRoom(g, t, { pieces: shufflePieces(t, land), over: g2 => {
+      for (let f = 0; f < 8; f++) for (const r of [1, 8]) {
+        const tl = land(HOP[f]) + (r === 8 ? 0.05 : 0);
+        if (t >= tl) pieceRing(g2, B, 'abcdefgh'[TO[f]] + r, GOLD, 1 - clamp((t - tl) / 0.5), 1);
+      }
     } });
   }, { trans: 'whip', kb: 0, hud: (g, lt, t, sh) => {
     if (t >= LAST) placeStamp(g, lt, 'Fischer Random', '1996', { y: 200, t0: LAST - sh.a });
     if (t >= LAST + 0.35) badge(g, '960 STARTING POSITIONS', W / 2, 1470, { color: GOLD, size: 40, ...popW(t, LAST + 0.35) });
   } });
-  cue(SPIN0 - 0.05, 'ratchet', 0.4); cue(SPIN0, 'whirr', 0.3);
-  STOPS.forEach((ts, f) => cue(ts + 0.18, 'clack', 0.22 + f * 0.02));
+  cue(land(0) - 0.52, 'whoosh_soft', 0.25);
+  for (let k = 0; k < 5; k++) cue(land(k) - 0.02, 'clack', 0.24 + k * 0.03);
   cue(LAST - 0.02, 'reveal_bell', 0.4); cue(LAST, 'sparkle_pop', 0.3);
 
   // ---- 2. "Magnus just breaks the rules.": his room at night, the ring light; the RULES sign cracks on "breaks" ----
