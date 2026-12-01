@@ -7,7 +7,7 @@
 // loop. Facts and what is drawn: SOURCES.md; the beats: SCRIPT.md.
 // Fischer is the house-style design of `biggerfish` (cast.js); the 3D toolkit is `nobrilliant`'s (kit.js).
 // Palette (rule 48): the stage of 1972 in warm light on blue-grey, the cyan of the X-ray on navy, the peach of the game.
-import { W, H, C, clamp, lerp, ease, seg, rgba, rng, mix, makeCanvas, qaRect } from '../../engine/js/core.js';
+import { W, H, C, clamp, lerp, ease, seg, rgba, rng, mix, track, makeCanvas, qaRect } from '../../engine/js/core.js';
 import { piecesAt, sqXZ } from '../../engine/js/board.js';
 import { EXPR, CAST, drawChar, exprAt, hand } from '../../engine/js/characters.js';
 import { badge, nameTitle, placeStamp, stamp, counter, score, plate, sans, mono, popIn } from '../../engine/js/hud.js';
@@ -325,13 +325,13 @@ const FILM = (() => {
   return c;
 })();
 // the lightbox on its stand with films on it (n films, the first one slaps on at t0)
-function lightboxStand(g, t, x, z, { films = 1, t0 = -9, w = 5.2, h = 6.4, y = 4.2 } = {}) {
+function lightboxStand(g, t, x, z, { films = 1, t0 = -9, w = 5.2, h = 6.4, y = 4.2, on = 1, fall = 0.18 } = {}) {
   cylinder(g, [x, FLOOR_Y, z + 0.4], [x, y - h / 2, z + 0.4], 0.12, STEEL, { n: 10 });
   ab(g, [x - w / 2 - 0.25, y - h / 2 - 0.25, z], [x + w / 2 + 0.25, y + h / 2 + 0.25, z + 0.35], '#D7DBE0', { spec: 0.3 });
-  quad(g, [[x - w / 2, y + h / 2, z - 0.01], [x + w / 2, y + h / 2, z - 0.01], [x + w / 2, y - h / 2, z - 0.01], [x - w / 2, y - h / 2, z - 0.01]], '#F4FBFF');
+  quad(g, [[x - w / 2, y + h / 2, z - 0.01], [x + w / 2, y + h / 2, z - 0.01], [x + w / 2, y - h / 2, z - 0.01], [x - w / 2, y - h / 2, z - 0.01]], on >= 1 ? '#F4FBFF' : mix('#2B3138', '#F4FBFF', clamp(on)));
   const fw = films > 1 ? w / 2 - 0.2 : w - 0.6;
   for (let i = 0; i < films; i++) {
-    const u = ease.out(clamp((t - t0 - i * 0.35) / 0.18)); if (u <= 0) continue;
+    const u = ease.out(clamp((t - t0 - i * 0.35) / fall)); if (u <= 0) continue;
     const cx = films > 1 ? x - w / 4 + i * w / 2 : x, dy = (1 - u) * 2.5;
     texQuad(g, FILM, [cx - fw / 2, y + h / 2 - 0.3 + dy, z - 0.03], [cx + fw / 2, y + h / 2 - 0.3 + dy, z - 0.03], [cx - fw / 2, y - h / 2 + 0.3 + dy, z - 0.03], { a: u });
   }
@@ -810,14 +810,16 @@ export async function build(T) {
     cam(lt, t, sh, KE([9.5, 4.6, -4.5], [12.4, 4.0, 6]), KE([10.6, 4.4, -1.8], [12.4, 4.1, 6]), glide, { bump: kick(t, xrT) * 0.6 });
     stageRoom(g, t, { rows: false }); lightBox(g, t);
     matchTable(g, t, { fischer: false, spassky: false });
-    lightboxStand(g, t, 12.4, 6.3, { films: 1, t0: xrT - 0.16 });
+    // the light box flickers on after the cut, like a tube lamp, and waits lit for the film
+    const on = track([[0.1, 0], [0.2, 0.75], [0.26, 0.45], [0.36, 1]], t - h2A);
+    lightboxStand(g, t, 12.4, 6.3, { films: 1, t0: xrT - 0.06, fall: 0.08, on });  // a fast slap, one change with the flash (rule 65)
     lowKey(g, { cy: H * 0.45, a: 0.18 });
     if (after(t, xrT)) { const q = B.project(12.4, 4.2, 6.3); shockwave(g, q.x, q.y, t, xrT, { r1: 560, color: XR, lw: 14 }); }
     const fl = kick(t, xrT, 7) * 0.6; if (fl > 0.01) flashTint(g, '#E8FDFF', fl);
   }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => {
     if (after(t, xrT)) { plate(g, 'X-RAY HIS CHAIR', W / 2 - 40, 250, { color: LIME, size: 62, rot: -0.02, ...popW(t, xrT) }); checkMark(g, W / 2 + 330, 250, 1, clamp((t - xrT - 0.1) / 0.2)); }
   } });
-  cue(h2A - 0.02, 'whoosh_fast', 0.25); cue(xrT - 0.02, 'camera', 0.7); cue(xrT, 'boom', 0.55); cue(xrT + 0.02, 'paper', 0.4); cue(xrT + 0.25, 'success', 0.3);
+  cue(h2A - 0.02, 'whoosh_fast', 0.25); cue(h2A + 0.12, 'lamp', 0.35); cue(xrT - 0.02, 'camera', 0.7); cue(xrT, 'boom', 0.55); cue(xrT + 0.02, 'paper', 0.4); cue(xrT + 0.25, 'success', 0.3);
 
   // "They couldn't beat Bobby.": the music stops; his face; the second plate gets a red X (rule 57)
   shot(b2A, (g, lt, t, sh) => {
@@ -935,7 +937,7 @@ export async function build(T) {
     actor(g, B, 'chemist', { x: lerp(-4, 1.6, inn), y: 4.8, z: 9.9, e: t < twoT ? EX.focus : { ...EXPR.focus, brow: 0.4 }, t, face: -1 });
     actor(g, B, 'engineer', { x: lerp(12, 6.4, inn), y: 4.8, z: 9.9, e: EX.focus, t: t + 0.7, face: -1 });
     matchTable(g, t, { fischer: false, spassky: false, sChair: false });
-  }, { kb: 0, grade: 'neutral', hud: (g, lt, t) => {
+  }, { kb: 0, grade: 'neutral', qaAllow: ['face cut by frame'], hud: (g, lt, t) => {  // they slide in from the edges: cut in the first frames only
     if (after(t, w('sci', 1))) badge(g, 'ICELAND', W / 2, 250, { color: BLUE, size: 58, sub: '2 SCIENTISTS', ...popW(t, w('sci', 1)) });
   } });
   cue(scA + 0.05, 'footsteps', 0.4); cue(w('sci', 1), 'sparkle_pop', 0.3);
@@ -1109,7 +1111,7 @@ export async function build(T) {
   cue(tvOff, 'tvoff', 0.5);
   const music = [
     { t: 0, m: 'coldwar' }, { t: b2A, m: 'tension' }, { t: plA, m: 'coldwar' }, { t: clA, m: 'paranoia' }, { t: scA, m: 'clockwork' },
-    { t: tuA, m: 'void' }, { t: woA, m: 'victory' }, { t: ADA, m: 'build' }, { t: qA, m: 'coldwar' }, { t: T.duration, m: 'end' },
+    { t: tuA, m: 'void' }, { t: woA, m: 'victory' }, { t: ADA, m: 'build' }, { t: T.duration, m: 'end' },  // build runs on under the question: its swell is not cut at the whip
   ];
   const musicFx = [
     { t0: cantT - 0.3, t1: cantT - 0.02, kind: 'mute' }, { t0: cantT, t1: plA, kind: 'boost', db: 3 },
