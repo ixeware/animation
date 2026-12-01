@@ -778,7 +778,7 @@ export async function build(T) {
   const s1A = s('s1') - 0.05, chemT = w('s1', 3), elecT = w('s1', 5), onSA = w('s1', 6) - 0.1;
   const s2A = s('s2') - 0.05, chairT = w('s2', 3), lightsA = w('s2', 4) - 0.1, lightsT = w('s2', 6);
   const scA = s('sci') - 0.05, twoT = w('sci', 4);
-  const xrA = s('xray') - 0.05, xr2T = w('xray', 1), chairsT = w('xray', 3);
+  const xrA = s('xray') - 0.5, xr2T = w('xray', 1) + 0.06, chairsT = w('xray', 3);
   const scrA = s('scrape') - 0.05, chem2T = w('scrape', 3);
   const liA = s('lights') - 0.05;
   const tuA = s('turn') - 0.05, foundT = w('turn', 6), somethingT = w('turn', 7);
