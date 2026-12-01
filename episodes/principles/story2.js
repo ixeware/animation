@@ -237,15 +237,15 @@ export function story2(T, A) {
   cue(gh0, 'shimmer', 0.3); landCue(gh1, true, 0.3); cue(gh1 + 0.05, 'kaching', 0.25); landCue(gh2, false, 0.35); cue(gh2, 'sting', 0.4); cue(ghEnd - 0.05, 'revswell', 0.25);
 
   // ---- 11. "Gukesh walked his king into the open.": 27...Kf6 in one take, the king coming at us; Sindarov's face ----
-  const kGo = w('kf6', 'walked') + 0.02, kLand = w('kf6', 'king') + 0.3, openT = w('kf6', 'open'), sinA = openT + 0.2;
+  const kGo = w('kf6', 'walked') + 0.02, kLand = w('kf6', 'king') + 0.3, tagT = kLand + 0.05, sinA = w('kf6', 'the') - 0.02;   // Sindarov's face gets a full second (rule 65)
   shot(ghEnd, (g, lt, t, sh) => {
     camG(lt, t, sh, Kc(0.45, 0.62, 7.4, [5.4, 0.6, 5.6]), Kc(0.3, 0.56, 6.4, [5.5, 0.7, 5.6]));   // from the h-file side: the knight on f5 does not hide the king
     const r = runTo(G1, 53, [kLand], t, kLand - kGo), on = t >= kLand, fx = fxOn(GB, r, kLand - kGo, 0.4);
     genSet(g, t, { pieces: halo(r.pieces, ['k1'], GOLD, on ? 1 : 0.5), ew: 'focus', eb: 'focus',
       under: g2 => { fx.under(g2); if (on) ledGlow(g2, GB, 'f6', GOLD, t, kLand, { reach: 1 }); },
-      over: g2 => { fx.over(g2); if (t >= openT) G.tag3(g2, atG('f6')[0], 2.3, atG('f6')[2], '27...Kf6!', GOLD, clamp((t - openT) / 0.2)); } });
+      over: g2 => { fx.over(g2); if (t >= tagT) G.tag3(g2, atG('f6')[0], 2.3, atG('f6')[2], '27...Kf6!', GOLD, clamp((t - tagT) / 0.2)); } });
   }, { trans: 'cut', kb: 0, zoom: kicks([[kLand, 0.04]]) });
-  cue(ghEnd, 'whoosh_soft', 0.3); landCue(kLand, false, 0.6); boom(kLand, 0.5); cue(openT, 'reveal_bell', 0.35);
+  cue(ghEnd, 'whoosh_soft', 0.3); landCue(kLand, false, 0.6); boom(kLand, 0.5); cue(tagT, 'reveal_bell', 0.35);
   shot(sinA, (g, lt, t, sh) => {
     camG(lt, t, sh, Kc(PI + 0.24, 0.08, 5.6, [4, 3.25, -1.4]), Kc(PI + 0.2, 0.07, 4.9, [4, 3.25, -1.4]), lin);
     genSet(g, t, { pieces: piecesAt(G1, 54), ew: 'worried', eb: 'focus' });
@@ -274,7 +274,7 @@ export function story2(T, A) {
   // ---- 13. "So you try it. f3, like Magnus. Then g4...": your room at night under NEVER PLAY f3; your game: f3,
   //      the MAGNUS DID THIS sticker on it, e5, g4; the queen on d8 starts to glow ----
   const youA = s('you') - 0.05, tryT = w('you', 'try'), f3A = w('you', 'f3') - 0.22, f3T = w('you', 'f3') + 0.06, likeT = w('you', 'like'),
-    e5T = w('you', 'Magnus') + 0.42, g4T = w('you', 'g4') + 0.05;
+    e5T = w('you', 'Then'), g4T = w('you', 'g4') + 0.05;   // e5 on "Then": the sticker gets its time on "like Magnus"
   shot(youA, (g, lt, t, sh) => {
     camK(lt, t, sh, Kc(PI + 0.5, 0.2, 9.0, [4.3, 2.9, -1.8]), Kc(PI + 0.44, 0.19, 7.8, [4.2, 2.95, -1.7]));   // past the monitor's edge, not through it
     yourRoom(g, t, { e: t >= tryT ? 'smug' : 'focus' });
@@ -329,7 +329,8 @@ export function story2(T, A) {
   const A2 = s('ad2') - 0.05, A3 = s('ad3') - 0.07, A4 = s('ad4') - 0.1, A5 = s('ad5') - 0.11, A6 = s('ad6') - 0.1, qA = s('q') - 0.05;
   // the B-roll in its own time b against the film's time t: [t, b] or [t, b before the cut, b from the cut on]
   const BMAP = [[WAKE, 0], [A2, 3.44, 3.48], [A2 + 1.46, 4.94, 5.12], [A2 + 2.36, 6.45], [A3, 6.75, 9.0], [A3 + 0.7, 10.0], [A3 + 1.2, 10.5],
-    [A4, 11.4, 12.26], [A5, 15.25, 16.04], [A6, 19.02, 19.08], [A6 + 3.2, 22.05]];
+    [A4, 11.4, 12.26], [A5, 14.35, 16.04], [A6, 18.25, 19.08], [A6 + 3.2, 22.05]];
+  // (their DEVELOP PIECES tag goes at 14.6 and CASTLE EARLY at 18.45: each shot cuts before its tag goes, so our frame round it is never empty)
   const bAt = t => {
     let p = [BMAP[0][0], BMAP[0][1]];
     if (t < p[0]) return p[1];
@@ -370,10 +371,10 @@ export function story2(T, A) {
     } });
   const narrow = { up: 70, down: 45, scrim: 0.7 };
   // ad1 "Chessigma does know the price of every rule you break.": signing in, the games imported, the report: "2 broken principles"
-  const brkT1 = w('ad1', 'break');
-  flatShot(FILL, [[FILL, bview(1)], [brkT1 - 0.3, bview(1)], [brkT1 + 0.05, bview(1.3, 540, 1220), ease.out], [A2, bview(1.34, 540, 1225), lin]],
+  const brkT1 = w('ad1', 'break'), RPT = WAKE + 2.27 * (A2 - WAKE) / 3.44;   // the film's time of the B-roll's cut to the report
+  flatShot(FILL, [[FILL, bview(1)], [RPT + 0.03, bview(1)], [brkT1 + 0.05, bview(1.3, 540, 1220)], [A2, bview(1.34, 540, 1225), lin]],
     (g, t, V) => callout(g, V, [335, 1302, 410, 76], t, brkT1 + 0.02));
-  cue(brkT1 - 0.3, 'whoosh_fast', 0.2); cue(brkT1 + 0.02, 'reveal_bell', 0.4);
+  cue(RPT, 'whoosh_soft', 0.2); cue(brkT1 + 0.02, 'reveal_bell', 0.4);
   // ad2 "Its free game review grades every move you play.": the analysis board, move by move, each graded
   const grT = w('ad2', 'grades'), playT = w('ad2', 'play');
   flatShot(A2, [[A2, bview(1)], [A3, bview(1.06, 540, 900), lin]],
