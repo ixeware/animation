@@ -86,10 +86,13 @@ Time - FNAF 4» из Commercial Sounds (HANDOFF, «Песня»). В файле 
 
 ## Пост
 
+Окончательный вариант (2.12.2026, автор: «напиши описание для ролика magnus can afford it»): спонсор назван в
+самой строке, хэштегов шесть (правило автора — 2–3 строки, 5–6 хэштегов).
+
 > Magnus can afford to break the rules. You can't 💀 How many rules did you break in your last game? Comment your
 > number 👇
-> See what each one cost you on chessigma.com (link in bio).
-> #ad #chessigma #chess #magnuscarlsen #bobbyfischer #gukesh #worldchampionship #chesstok
+> Chessigma's free game review shows what each one cost you. Link in bio.
+> #ad #chessigma #chess #magnuscarlsen #gukesh #chesstok
 
 **Закреплённый комментарий** (годы и точные слова, которых нет на экране):
 
