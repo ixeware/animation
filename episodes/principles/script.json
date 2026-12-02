@@ -4,8 +4,8 @@
  "post": "Magnus can afford to break the rules. You can't 💀 How many rules did you break in your last game? Comment your number 👇\nChessigma's free game review shows what each one cost you. Link in bio.\n#ad #chessigma #chess #magnuscarlsen #gukesh #chesstok",
  "pinned": "Fischer said \"I hate chess\" on camera in 2005. Magnus said he doesn't really enjoy playing classical chess at Norway Chess 2025. Magnus vs Wesley So, Banter Series final, 2020: 1.f3 e5 2.Kf2, and Magnus won.",
  "_status": "30.11.2026: Eliot approved the script; ad1-ad6 are Chessigma's own text, word for word (his email of 30.11, 'your lines 16 to 21'). Played over their 22 s B-roll (photos/rec/broll.mp4). The readable script is SCRIPT.md, the facts SOURCES.md.",
- "_note": "The first 4.8 s are the Blender hook (photos/rec/hook.mp4), with the two quotes as on-screen text, never voiced; the narrator comes in at lead_in, over its last seconds. No music in the file: the author adds \"I Got No Time - FNAF 4\" from TikTok Commercial Sounds when posting.",
- "lead_in": 3.3,
+ "_note": "The first 4.8 s are the Blender hook (photos/rec/hook.mp4), with the two quotes as on-screen text, never voiced; the narrator comes in at lead_in, over its last seconds. v3 (2.12.2026): our own score is in the file (the author on v2: «у видео с магнус кан аффорд нет музыки»), levelled section by section (rule 86); the hook starts 0.6 s into the Blender shot (the author: «в начале пауза чуть большая слишком»).",
+ "lead_in": 2.6,
  "tail": 1.6,
  "voice": {
   "provider": "elevenlabs",
@@ -28,7 +28,8 @@
  },
  "mix": {
   "engine": "v2",
-  "music_gap": 11,
+  "music_gap": 8,
+  "music_even": true,
   "music_air": -1,
   "music_lp": 7500,
   "sfx_gap": 5.0,
@@ -53,11 +54,13 @@
   },
   {
    "id": "magnus",
-   "text": "Magnus just breaks the rules.",
-   "say": "Magnus... just breaks the rules.",
+   "text": "Magnus doesn't enjoy it either. So he just breaks the rules.",
+   "say": "Magnus doesn't enjoy it either... So he just breaks the rules.",
+   "_why": "v3: the bridge from Fischer's own chess to Magnus (the author on v2: «переход с 960 шахмат к магнусу выглядит слишком резким в плане сценария»); it answers Magnus's line in the hook.",
    "pause": 0.15,
    "colors": {
     "Magnus": "gold",
+    "either.": "gold",
     "breaks": "red",
     "rules.": "red"
    }

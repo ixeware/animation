@@ -23,6 +23,12 @@ import * as K from './bong.js';
 import { story1 } from './story.js';
 import { story2 } from './story2.js';
 
+// v3 (2.12.2026), the author on v2: «в начале пауза чуть большая слишком». The film starts CUT s into Blender's shot: Magnus's
+// line is still read before the whip, but the silent hold is shorter, and the narrator comes in sooner (lead_in 2.6).
+// Everything below the hook (the story, the reversed hook of the loop) takes the shortened times D0 and WHIP0.
+const CUT = 0.6, D0 = DUR - CUT, WHIP0 = [WHIP[0] - CUT, WHIP[1] - CUT];
+const hookAt = (g, lt) => draw(g, lt + CUT), hookHudAt = (g, lt) => hud(g, lt + CUT);
+
 const RECI = await fetch('../episodes/principles/build/rec/index.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
 if (!RECI?.hook) throw new Error('principles: no build/rec/hook — run python3 tools/frames.py episodes/principles');
 const SHOT = await Promise.all(Array.from({ length: RECI.hook.n }, (_, k) =>
@@ -78,10 +84,10 @@ export async function build(T) {
   // Blender has done the light, the blur of the whip and the colour: the grade only warms the highlights a touch and
   // leaves the blacks black, as on the slide; no push-in or jump of our own (the camera is Blender's)
   const grade = { con: 1.0, sat: 1.0, bri: 1.0, tone: ['#FFB27A', 0.04], lift: null, bloom: 0 };   // no bloom: on black it rings the frame with a warm edge
-  const shots = [{ a: 0, b: DUR, draw: (g, lt) => draw(g, lt), hud: (g, lt) => hud(g, lt), grade, kb: 0, noJump: true, vig: 0.3, grain: 0.05 }];
+  const shots = [{ a: 0, b: D0, draw: hookAt, hud: hookHudAt, grade, kb: 0, noJump: true, vig: 0.3, grain: 0.05 }];
   const cues = [];
   const cue = (t, id, gain = 1) => cues.push({ t: +Math.max(0, t).toFixed(3), id, gain });
-  cue(WHIP[0] - 0.02, 'whoosh_fast', 0.9); cue(WHIP[0] + 0.11, 'whoosh_deep', 0.7); cue(WHIP[1] - 0.02, 'thud', 0.6); cue(HATE - 0.12, 'boom_cine', 1.0);
+  cue(WHIP0[0] - 0.02, 'whoosh_fast', 0.9); cue(WHIP0[0] + 0.11, 'whoosh_deep', 0.7); cue(WHIP0[1] - 0.02, 'thud', 0.6); cue(HATE - CUT - 0.12, 'boom_cine', 1.0);
   // the film after the hook: the toolkit of the Bongcloud and Nobrilliant episodes
   const shot = (a, draw, o = {}) => shots.push({ a, draw, grade: 'neutral', trans: 'cut', noJump: true, ...o });
   const len = sh => sh.b - sh.a + 0.35;
@@ -100,9 +106,26 @@ export async function build(T) {
     B.setCam(c); CAM.px = px;
     return K.FEED;
   };
-  const A = { shot, cue, Kc, len, lin, glide, popW, boom, landCue, kicks, feed, DUR, WHIP, hook: draw, hookHud: hud, hookGrade: grade };
+  const A = { shot, cue, Kc, len, lin, glide, popW, boom, landCue, kicks, feed, DUR: D0, WHIP: WHIP0, hook: hookAt, hookHud: hookHudAt, hookGrade: grade };
   story1(T, A);
   story2(T, A);
+  // v3: our own score in the file (the author on v2: «у видео с магнус кан аффорд нет музыки»; until v2 the file had none and
+  // "I Got No Time - FNAF 4" was to go on in the app). The mix levels every section to one loudness (rule 86).
+  const s = id => T.s(id), w = (id, k) => T.w(id, k).s;
+  const cantT = w('bait', 'You'), mateT = T.e('and') + 0.12;   // "You can't." and the fool's mate on your board (story2)
+  const music = [
+    { t: 0, m: 'hook' }, { t: D0, m: 'intrigue' }, { t: s('final') - 0.05, m: 'digital' }, { t: cantT, m: 'slam' },
+    { t: s('so') - 0.05, m: 'tension' }, { t: w('crushed', 'crushed'), m: 'victory' }, { t: s('wch') - 0.05, m: 'coldwar' },
+    { t: s('zero') - 0.08, m: 'glory' }, { t: s('you') - 0.05, m: 'paranoia' }, { t: mateT, m: 'slam' },
+    { t: s('price') - 0.05, m: 'auction' }, { t: s('q') - 0.05, m: 'hook' }, { t: T.duration, m: 'end' },   // the loop ends in the mood it starts in
+  ];
+  const musicFx = [
+    { t0: cantT - 0.3, t1: cantT - 0.02, kind: 'mute' },        // the edit bait: a beat of silence before "You can't."
+    { t0: s('and') - 0.1, t1: mateT - 0.02, kind: 'mute' },     // "And..." in silence, then the mate
+    { t0: s('ad1') - 0.05, t1: s('q') - 0.05, kind: 'lp', f: 2600 },   // softer under Chessigma's lines (rule 86: not below 2600)
+    { t0: w('crushed', 'crushed'), t1: s('wch') - 0.3, kind: 'boost', db: 3 },   // 'victory' and 'glory' are thin pads and bells:
+    { t0: s('zero') - 0.08, t1: s('you') - 0.3, kind: 'boost', db: 3 },          // after the levelling they were still 13 dB under the voice
+  ];
   shots.sort((a, b) => a.a - b.a);
-  return { shots, cues, duration: T.duration, autoWhoosh: false };
+  return { shots, cues, music, musicFx, duration: T.duration, autoWhoosh: false };
 }

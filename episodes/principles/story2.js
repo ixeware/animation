@@ -299,13 +299,14 @@ export function story2(T, A) {
     yourRoom(g, t, { e: t >= andT + 0.35 ? 'worried' : 'smug' });
   }, { trans: 'cut', kb: 0 });
   shot(mateT - 0.04, (g, lt, t, sh) => {
-    camK(lt, t, sh, Kc(0.35, 0.55, 9.2, [4.4, 0.3, 2.4]), Kc(0.45, 0.48, 8.0, [4.6, 0.4, 2.0]), glide, { bump: t > mateT && t < mateT + 0.4 ? 2 : 0 });
+    // a softer hit than before (v3): with a 2-bump and a 9% kick the "2...Qh4#" label and the YOU tag left the frame for a frame
+    camK(lt, t, sh, Kc(0.35, 0.55, 9.2, [4.5, 0.3, 2.4]), Kc(0.45, 0.48, 8.0, [4.7, 0.4, 2.0]), glide, { bump: t > mateT && t < mateT + 0.4 ? 1.2 : 0 });
     const r = runTo(FM, 3, [mateT], t, 0.14), mate = t >= mateT, fx = fxOn(K.B, r, 0.14, 0.3);
     yourBoard(g, t, { pieces: halo(r.pieces, ['K1'], RED, mate ? 1 : 0), under: g2 => {
       fx.under(g2);
       if (mate) { ledGlow(g2, K.B, 'e1', RED, t, mateT, { reach: 1 }); neon(g2, K.B, 'h4', 'e1', RED, 1, { y: 0.5, u: clamp((t - mateT) / 0.12), w: 1.6 }); }
     }, over: g2 => { fx.over(g2); if (mate) { const p = K.B.project(...atG('e1', 1)); shockwave(g2, p.x, p.y, t, mateT, { color: RED, r1: 360 }); } } });
-  }, { trans: 'cut', kb: 0, zoom: kicks([[mateT, 0.09]]), hud: (g, lt, t, sh) => {
+  }, { trans: 'cut', kb: 0, zoom: kicks([[mateT, 0.05]]), hud: (g, lt, t, sh) => {
     if (t >= mateT + 0.03) stamp(g, "FOOL'S MATE", W / 2, 300, lt, mateT + 0.03 - sh.a, { color: RED, size: 104, sub: 'CHECKMATE IN 2 MOVES' });
     if (t >= broT) plate(g, 'Bro thinks he’s Magnus.', W / 2, 1520, { color: CREAM, size: 56, rot: -0.02, ...popW(t, broT) });
   } });

@@ -380,16 +380,18 @@ export function story1(T, A) {
   for (let k = 0; k < 5; k++) cue(land(k) - 0.02, 'clack', 0.24 + k * 0.03);
   cue(LAST - 0.02, 'reveal_bell', 0.4); cue(LAST, 'sparkle_pop', 0.3);
 
-  // ---- 2. "Magnus just breaks the rules.": his room at night, the ring light; the RULES sign cracks on "breaks" ----
-  const magA = s('magnus') - 0.05, brkT = w('magnus', 'breaks');
+  // ---- 2. "Magnus doesn't enjoy it either. So he just breaks the rules.": his room at night, the ring light. Bored first
+  // (his own line from the hook), a smirk on "So", the RULES sign cracks on "breaks". v3: the bridge from Fischer's own
+  // chess (the author on v2: «переход с 960 шахмат к магнусу выглядит слишком резким в плане сценария») ----
+  const magA = s('magnus') - 0.05, soT = w('magnus', 'So'), brkT = w('magnus', 'breaks');
   const blank = makeCanvas(1280, 720);
   shot(magA, (g, lt, t, sh) => {
     cam(lt, t, sh, Kc(PI + 0.42, 0.13, 12.4, [4.6, 4.3, -2.6]), Kc(PI + 0.32, 0.11, 10.2, [4.5, 4.3, -2.6]), glide, { bump: t > brkT && t < brkT + 0.35 ? 1.6 : 0 });
-    magRoom(g, t, { e: t >= brkT ? { ...EXPR.smug, brow: 0.5, nod: 0.6 } : 'smug', cracked: t >= brkT, crackT: brkT, screen: blank });
+    magRoom(g, t, { e: t >= brkT ? { ...EXPR.smug, brow: 0.5, nod: 0.6 } : t >= soT ? 'smug' : { ...EXPR.tired, lid: 0.7 }, cracked: t >= brkT, crackT: brkT, screen: blank });
   }, { trans: 'whip', kb: 0, zoom: kicks([[brkT, 0.06]]), hud: (g, lt, t) => {
     if (t >= magA + 0.1) badge(g, 'MAGNUS CARLSEN', W / 2, 230, { color: MAG_C, size: 50, ...popW(t, magA + 0.1) });
   } });
-  cue(magA - 0.04, 'whoosh_fast', 0.3); cue(brkT - 0.02, 'glass', 0.55); cue(brkT, 'hit', 0.4);
+  cue(magA - 0.04, 'whoosh_fast', 0.3); cue(soT - 0.03, 'whoosh_soft', 0.2); cue(brkT - 0.02, 'glass', 0.55); cue(brkT, 'hit', 0.4);
 
   // ---- 3. "In a final, he opened with this.": the online final, both webcams; 1.f3 lands on "this", a price tag on it ----
   const finA = s('final') - 0.05, f3T = w('final', 'this') + 0.06;

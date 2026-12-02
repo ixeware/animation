@@ -381,7 +381,15 @@
   Проверка та же: вёрстка без замечаний, планов короче 0,6 с нет, −15,9 LUFS, пик −1,6 dBFS.
 - **1.12, поздно вечером — v2 пересобрана на компьютере автора** (оба файла в `episodes/principles/build/`): вёрстка без
   замечаний, −15,9 LUFS, пик −1,5 dBFS, правки автора проверены по кадрам.
-- **Письмо Элиоту — только по слову автора.** Ответом на его «Great script» (`1a22d3b623c02b57`, ветка
+- **2.12 — v3 по замечаниям автора на v2** («у видео с магнус кан аффорд нет музыки и в начале пауза чуть большая слишком, и переход с 960 шахмат к магнусу выглядит слишком резким в плане сценария»). Файлы в `episodes/principles/build/` (не в git):
+  `The64Files_Magnus_Can_Afford_It_Chessigma_v3_DRAFT.mp4` и `…_v3_PREVIEW.mp4`, 73,0 с.
+  - Музыка своя, в файле, по сценам; выровнена, 8 LU под голосом (правило 86). Песню из TikTok ставить не нужно.
+  - Хук начинается на 0,6 с позже (`CUT` в `scenes.js`), голос вступает на 2,6 с вместо 3,3 с (правило 87).
+  - Связка Фишер → Магнус: «Magnus doesn't enjoy it either. So he just breaks the rules.» — ответ на его цитату из
+    хука; Магнус сначала скучает, на «So» ухмыляется (правило 87). Новая фраза записана в ElevenLabs.
+  - Мат в твоей партии ударяет мягче: подпись хода и тег YOU уходили за край на кадр.
+  - Проверка: вёрстка без замечаний, планов короче 0,6 с нет, −15,9 LUFS, пик −1,5 dBFS.
+- **Письмо Элиоту — только по слову автора** (текст ниже поправлен под v3). Ответом на его «Great script» (`1a22d3b623c02b57`, ветка
   `1a1cd1a82e2a9623`), копия Мехди. Превью — ссылкой на Drive канала. Заливает автор: коннектор Drive не берёт файлы
   больше ~3 МБ. Вместо `[link]` — его ссылка. Текст:
 
@@ -389,14 +397,14 @@
   >
   > Here's the draft of video 2, "Magnus can afford it": [link]
   >
-  > - It's 72 seconds. Your part runs from 0:48 to 1:08. On "Magnus knows the price of every rule. Do you?" the
+  > - It's 73 seconds. Your part runs from 0:49 to 1:08. On "Magnus knows the price of every rule. Do you?" the
   >   viewer's phone wakes up with Chessigma on it, and the camera goes into the screen.
   > - Your six lines are word for word, in the channel's voice, over your B-roll as delivered, with word-by-word
   >   subtitles. On each line we highlight the matching part: "2 broken principles" in the report, the move grades,
   >   the Principles screen, DEVELOP PIECES with a "-3%" price tag, CASTLE EARLY with "-10%", then your end card with
   >   FREE and LINK IN BIO.
   > - The AD label stays on screen for the whole integration. The post goes out with #ad and Branded content on. The
-  >   music is added in TikTok when posting, from its commercial sounds.
+  >   music is our own, made for the channel, and it sits lower under your lines.
   > - After your part, the closing question "How many rules did you break in your last game? Comment your number."
   >   brings the comments, and the video loops back to its first frame.
   >
