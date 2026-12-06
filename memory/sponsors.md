@@ -9,6 +9,12 @@
 > и баннер «Video may require content disclosure» и может урезать показ: `woodpecker` так набрал 5,2 тыс. за первые
 > часы. Это же — условие спонсоров (#ad + Branded content обещаны в нашем предложении).
 
+## Новые приглашения 5.12.2026 (без ответа)
+- Gidues (пауэрбанки, клавиатуры) через NoxInfluencer, `adam.gidues@outreach.noxinfluencer.com`: пришлют товар,
+  просят вставить его в обычный ролик. Про деньги ни слова — по виду бартер. Совет: отвечать только с нашей ценой.
+- Picobean (`jake@picobean.agency`), корейские бренды, в основном K-beauty: просят заполнить Google-форму. Не наш
+  профиль; форму не заполнять.
+
 ## Hungry Studio (Block Blast!), 24.11.2026
 - 08:43 UTC — приглашение с `chenyong002151@hungrystudio.com` от команды Block Blast! и RotateRings: геймплей «в вашем
   стиле», TikTok / Instagram / YouTube, «share your rates». Обычная массовая рассылка.
