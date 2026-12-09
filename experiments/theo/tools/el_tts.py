@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Text-to-speech takes from ElevenLabs, saved raw (audio + character timings) for tools/narration.py.
+
+  set ELEVENLABS_API_KEY in the environment, then:   python el_tts.py jobs.json
+
+jobs.json: { "out": "tts_takes", "jobs": [ { "id", "voice_id", "voice_name", "public_owner_id", "model_ids": [...],
+             "text", "voice_settings", "seed", "previous_text", "next_text" } ] }
+Each job tries its models in order and, when the API refuses a parameter, retries with fewer optional ones.
+A take that already exists is not requested again (no credits spent twice). The key is read from the environment
+only and is never written or printed. Standard library only.
+"""
+import json, os, sys, time, urllib.request, urllib.error, zipfile
+
+API = 'https://api.elevenlabs.io'
+KEY = os.environ.get('ELEVENLABS_API_KEY', '')
+
+
+def call(method, path, body=None, timeout=180):
+    req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={'xi-api-key': KEY, 'content-type': 'application/json', 'accept': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode('utf-8'))
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode('utf-8', 'replace')
+        try: return e.code, json.loads(raw)
+        except Exception: return e.code, {'raw': raw[:600]}
+    except Exception as e:
+        return 0, {'raw': repr(e)[:300]}
+
+
+def err_text(d):
+    det = d.get('detail') if isinstance(d, dict) else None
+    if isinstance(det, dict): return '%s / %s / %s' % (det.get('status') or det.get('code'), det.get('type'), str(det.get('message'))[:300])
+    return json.dumps(d)[:400]
+
+
+def main():
+    if not KEY: sys.exit('ELEVENLABS_API_KEY is not set')
+    spec = json.load(open(sys.argv[1], encoding='utf-8'))
+    out = spec.get('out', 'tts_takes'); os.makedirs(out, exist_ok=True)
+    log, added, chars, stop = [], {}, 0, False
+    for job in spec['jobs']:
+        path = os.path.join(out, job['id'] + '.json')
+        if os.path.exists(path): log.append({'id': job['id'], 'ok': True, 'cached': True}); continue
+        if stop: log.append({'id': job['id'], 'ok': False, 'error': 'skipped after a fatal error'}); continue
+        done = False; last = None
+        vid = added.get(job['voice_id'], job['voice_id'])
+        for model in job['model_ids']:
+            base = {'text': job['text'], 'model_id': model}
+            if job.get('seed') is not None: base['seed'] = job['seed']
+            full = dict(base)
+            if job.get('voice_settings'): full['voice_settings'] = job['voice_settings']
+            if job.get('previous_text'): full['previous_text'] = job['previous_text']
+            if job.get('next_text'): full['next_text'] = job['next_text']
+            variants = [full]
+            if job.get('voice_settings') and 'speed' in job['voice_settings']:
+                v = json.loads(json.dumps(full)); v['voice_settings'].pop('speed'); variants.append(v)
+            v = dict(full); v.pop('previous_text', None); v.pop('next_text', None); variants.append(v)
+            v = dict(base); variants.append(v)
+            tried_add = False; i = 0
+            while i < len(variants):
+                body = variants[i]
+                st, d = call('POST', '/v1/text-to-speech/%s/with-timestamps' % vid, body)
+                if st == 200 and d.get('audio_base64'):
+                    d['_meta'] = {'job': job['id'], 'voice_id': vid, 'voice_name': job.get('voice_name'), 'model_id': model, 'variant': i, 'request': {k: body[k] for k in body if k != 'text'}, 'text': job['text'], 'chars': len(job['text'])}
+                    json.dump(d, open(path, 'w', encoding='utf-8')); chars += len(job['text']); done = True
+                    log.append({'id': job['id'], 'ok': True, 'model': model, 'variant': i, 'voice_id': vid}); break
+                last = {'status': st, 'error': err_text(d), 'model': model, 'variant': i}
+                msg = last['error'].lower()
+                if st == 401 and 'missing' in msg and 'permission' in msg: stop = True; break
+                if 'quota' in msg or st == 402: stop = True; break
+                if st in (429, 0, 500, 502, 503): time.sleep(6); st2, d2 = call('POST', '/v1/text-to-speech/%s/with-timestamps' % vid, body)
+                else: st2 = None
+                if st2 == 200 and d2.get('audio_base64'):
+                    d2['_meta'] = {'job': job['id'], 'voice_id': vid, 'voice_name': job.get('voice_name'), 'model_id': model, 'variant': i, 'request': {k: body[k] for k in body if k != 'text'}, 'text': job['text'], 'chars': len(job['text'])}
+                    json.dump(d2, open(path, 'w', encoding='utf-8')); chars += len(job['text']); done = True
+                    log.append({'id': job['id'], 'ok': True, 'model': model, 'variant': i, 'voice_id': vid}); break
+                # a library voice that is not in "My Voices" yet: add it once, then repeat the same request
+                if not tried_add and job.get('public_owner_id') and ('voice' in msg and ('not found' in msg or 'not_found' in msg or 'does not exist' in msg or 'add' in msg or 'library' in msg)):
+                    tried_add = True
+                    sa, da = call('POST', '/v1/voices/add/%s/%s' % (job['public_owner_id'], job['voice_id']), {'new_name': job.get('voice_name') or job['voice_id']})
+                    log.append({'id': job['id'], 'add_voice': sa, 'detail': err_text(da) if sa != 200 else 'added'})
+                    if sa == 200 and da.get('voice_id'): added[job['voice_id']] = vid = da['voice_id']; continue
+                i += 1
+            if done or stop: break
+        if not done: log.append({'id': job['id'], 'ok': False, **(last or {})})
+    json.dump(log, open(os.path.join(out, '_log.json'), 'w', encoding='utf-8'), indent=1)
+    with zipfile.ZipFile(out + '.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(os.listdir(out)): z.write(os.path.join(out, f), f)
+    ok = sum(1 for l in log if l.get('ok') and 'add_voice' not in l); bad = [l for l in log if l.get('ok') is False]
+    print('takes ok: %d of %d, new characters sent: %d, zip: %s (%.1f MB)' % (ok, len(spec['jobs']), chars, out + '.zip', os.path.getsize(out + '.zip') / 1e6))
+    for l in log:
+        if 'add_voice' in l: print('  add voice for', l['id'], '->', l['add_voice'], l['detail'])
+    for l in bad: print('  FAILED', l['id'], l.get('status'), l.get('model'), l.get('error'))
+
+
+if __name__ == '__main__':
+    main()

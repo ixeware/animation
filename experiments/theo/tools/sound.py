@@ -1,0 +1,419 @@
+#!/usr/bin/env python3
+"""Sound of an episode, made from its cue list. Every effect and all the music are synthesized here with numpy and
+scipy: nothing is sampled or downloaded, so there is nothing to license.
+
+    python3 tools/sound.py ep01_save_point            -> build/<ep>/mix.wav (48 kHz stereo: voice + effects + music)
+    python3 tools/sound.py ep01_save_point --stems    -> also voice.wav, sfx.wav, music.wav next to it
+
+Input: build/<ep>/cues.json (written by render.mjs, `--cues` writes only that file) and build/<ep>/narration.wav.
+A cue is {t, sfx, ...}: `t` seconds, `sfx` the name of a function in SFX below, the rest are its arguments
+(`gain`, `dur`, or `to` = absolute end time for beds). `music` cues pick a piece by `id`.
+"""
+import json, sys, wave
+from pathlib import Path
+import numpy as np
+from scipy import signal
+
+SR = 48000
+HERE = Path(__file__).resolve().parent.parent
+
+
+# ---- building blocks -------------------------------------------------------------------------------------------------
+def ns(dur): return int(round(dur * SR))                            # seconds -> samples, the one rounding used everywhere
+def T(dur): return np.arange(ns(dur)) / SR
+def rng(seed): return np.random.default_rng(seed)
+def noise(dur, seed=1): return rng(seed).standard_normal(ns(dur))
+def db(x): return 10 ** (x / 20)
+def sos(kind, fc, order=2): return signal.butter(order, np.asarray(fc) / (SR / 2), kind, output='sos')
+def lp(x, fc, order=2): return signal.sosfilt(sos('low', fc, order), x)
+def hp(x, fc, order=2): return signal.sosfilt(sos('high', fc, order), x)
+def bp(x, f1, f2, order=2): return signal.sosfilt(sos('band', [f1, f2], order), x)
+def shelf(x, f0, gain, S=0.7):                                             # high shelf (RBJ cookbook): `gain` dB above f0
+    A = 10 ** (gain / 40); w = 2 * np.pi * f0 / SR; c = np.cos(w); al = np.sin(w) / 2 * np.sqrt((A + 1 / A) * (1 / S - 1) + 2); q = 2 * np.sqrt(A) * al
+    b = [A * ((A + 1) + (A - 1) * c + q), -2 * A * ((A - 1) + (A + 1) * c), A * ((A + 1) + (A - 1) * c - q)]; a = [(A + 1) - (A - 1) * c + q, 2 * ((A - 1) - (A + 1) * c), (A + 1) - (A - 1) * c - q]
+    return signal.lfilter(np.array(b) / a[0], np.array(a) / a[0], x)
+def norm(x, peak=1.0): m = np.max(np.abs(x)); return x * (peak / m) if m > 0 else x
+def fade(x, fi=0.01, fo=0.01):
+    x = x.copy(); n = len(x); a = min(n, ns(fi)); b = min(n, ns(fo))
+    sh = (-1, 1) if x.ndim == 2 else (-1,)
+    if a: x[:a] *= np.linspace(0, 1, a).reshape(sh)
+    if b: x[n - b:] *= np.linspace(1, 0, b).reshape(sh)
+    return x
+def decay(dur, tau): return np.exp(-T(dur) / tau)
+def glide(f0, f1, dur, curve=1.0):
+    u = np.linspace(0, 1, ns(dur)) ** curve
+    return 2 * np.pi * np.cumsum(f0 + (f1 - f0) * u) / SR                  # phase of a tone gliding f0 -> f1
+def saw(ph): return 2 * ((ph / (2 * np.pi)) % 1) - 1
+def sq(ph, duty=0.5): return np.where(((ph / (2 * np.pi)) % 1) < duty, 1.0, -1.0)
+def tri(ph): return 2 * np.abs(saw(ph)) - 1
+def pan(x, p=0.0):                                                          # mono -> stereo, p -1 (left) .. 1 (right)
+    a = (p + 1) * np.pi / 4; return np.stack([x * np.cos(a), x * np.sin(a)], 1)
+def stereo(x): return x if x.ndim == 2 else pan(x, 0)
+def sweep(x, f0, f1, q=1.2, steps=8):                                       # band-pass whose centre moves f0 -> f1
+    n = len(x); out = np.zeros(n); edges = np.linspace(0, n, steps + 1).astype(int); w = np.zeros(n)
+    for i in range(steps):
+        fc = f0 * (f1 / f0) ** ((i + 0.5) / steps); y = bp(x, fc / q, min(fc * q, SR * 0.45))
+        win = np.zeros(n); a, b = edges[i], edges[i + 1]; ov = max(1, (b - a) // 2)
+        lo, hi = max(0, a - ov), min(n, b + ov); win[lo:hi] = np.hanning(hi - lo); out += y * win; w += win
+    return out / np.maximum(w, 1e-3)
+_IR = {}
+def reverb(x, size=1.2, mix=0.3, seed=7):                                   # a plain hall: noise that dies away
+    key = (size, seed)
+    if key not in _IR:
+        n = ns(size); ir = rng(seed).standard_normal((n, 2)) * np.exp(-np.arange(n) / (size * SR / 6.9))[:, None]
+        ir = np.stack([lp(hp(ir[:, k], 180), 6500) for k in range(2)], 1); _IR[key] = ir / np.sqrt(np.sum(ir ** 2, 0))
+    x = stereo(x); wet = np.stack([signal.fftconvolve(x[:, k], _IR[key][:, k]) for k in range(2)], 1)
+    dry = np.vstack([x, np.zeros((len(wet) - len(x), 2))]); return dry * (1 - mix) + wet * mix
+def pluck(f, dur, seed=1, bright=0.5):                                      # Karplus-Strong string
+    n = int(SR / f); x = np.zeros(ns(dur)); x[:n] = lp(rng(seed).uniform(-1, 1, n), 2000 + 9000 * bright)
+    a = np.zeros(n + 2); a[0] = 1; a[n] = -0.498; a[n + 1] = -0.498
+    return signal.lfilter([1], a, x)
+def bed(dur, fi=0.25, fo=0.25): return lambda x: fade(x[:ns(dur)], min(fi, dur / 3), min(fo, dur / 3))
+
+
+# ---- effects: each returns mono or stereo at unit-ish level; `G` below sets how loud it plays -------------------------------
+def rain(dur, seed=3, **_):
+    a, b = noise(dur, seed), noise(dur, seed + 1)
+    body = np.stack([bp(a, 700, 7000), bp(b, 700, 7000)], 1) * 0.5
+    r = rng(seed + 2); drops = np.zeros((len(a), 2))
+    for _ in range(int(dur * 16)):                                         # single drops on the awning and the road
+        i = r.integers(0, len(a) - 600); f = r.uniform(1800, 5200); d = np.sin(2 * np.pi * f * T(0.012)) * decay(0.012, 0.003) * r.uniform(0.2, 0.9)
+        drops[i:i + len(d)] += pan(d, r.uniform(-0.9, 0.9))
+    sw = 1 + 0.18 * np.sin(2 * np.pi * 0.13 * T(dur))[:len(a)] + 0.1 * lp(noise(dur, seed + 5), 0.7)[:len(a)] * 3
+    return bed(dur, 0.4, 0.05)((body + drops * 1.2) * sw[:, None])
+def heart(**_):                                                            # lub-dub; the 200-400 Hz knock keeps it alive on a phone
+    def one(f, g):
+        x = np.sin(glide(f, f * 0.5, 0.17)) * decay(0.17, 0.05) + 0.5 * np.sin(glide(f * 2.6, f * 1.6, 0.17)) * decay(0.17, 0.022)
+        return (x + bp(noise(0.17, 4), 120, 420) * decay(0.17, 0.018) * 0.5) * g
+    x = np.zeros(ns(0.42)); a = one(96, 1.0); b = one(82, 0.72); x[:len(a)] += a; o = ns(0.17); x[o:o + len(b)] += b
+    return lp(x, 520)
+def van(dur, close=0, seed=5, **_):
+    u = np.linspace(0, 1, ns(dur)); f = 46 + 26 * u ** 1.5 + (14 * u if close else 0)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    eng = (saw(ph) + 0.6 * saw(ph * 2.01) + 0.4 * sq(ph * 0.5)) * (1 + 0.35 * np.sin(ph * 0.25))
+    eng = lp(eng, 420 + 500 * close) + 0.5 * lp(eng, 110)
+    tyre = bp(noise(dur, seed), 500, 3800) * (0.35 + 0.65 * u ** 2)
+    env = (0.12 + 0.88 * u ** (2.2 if not close else 1.4))
+    return fade((eng * 0.5 + tyre * 0.55) * env, 0.08, 0.02)
+def horn(**_):
+    d = 0.86; ph1 = glide(277, 268, d, 2.5); ph2 = glide(349, 338, d, 2.5); vib = 1 + 0.004 * np.sin(2 * np.pi * 5.5 * T(d))
+    x = saw(ph1 * vib) + saw(ph2 * vib) + 0.5 * sq(ph1 * 2)
+    x = lp(x, 2600) + 0.4 * bp(x, 700, 1500)
+    env = np.minimum(1, T(d) / 0.025) * np.minimum(1, (d - T(d)) / 0.2)
+    return reverb(norm(x * env), 0.9, 0.22)
+def splash(seed=11, **_):
+    x = bp(noise(0.55, seed), 1200, 9000) * decay(0.55, 0.11) * np.minimum(1, T(0.55) / 0.004)
+    x += np.pad(np.sin(glide(210, 85, 0.1)) * decay(0.1, 0.03), (0, len(x) - ns(0.1))) * 1.4
+    r = rng(seed); out = pan(x, 0.1)
+    for _ in range(14):
+        i = int(r.uniform(0.05, 0.45) * SR); d = np.sin(glide(r.uniform(900, 1600), r.uniform(2200, 3600), 0.03)) * decay(0.03, 0.008) * r.uniform(0.15, 0.5)
+        out[i:i + len(d)] += pan(d, r.uniform(-0.8, 0.8))
+    return out
+def paper(seed=13, **_):
+    n = noise(0.24, seed); env = np.abs(lp(noise(0.24, seed + 1), 60)) * 14 * np.hanning(len(n))
+    return hp(n, 2600) * np.minimum(env, 1.5)
+def click(**_):
+    x = hp(noise(0.006, 3), 2500) * decay(0.006, 0.0015)
+    th = np.sin(2 * np.pi * 150 * T(0.07)) * decay(0.07, 0.018)
+    out = np.zeros(len(th)); out[:len(x)] += x; return out + th * 0.9
+def odometer(**_):
+    out = np.zeros(ns(1.1))
+    for t0, f, g in [(0, 1900, 1.0), (0.085, 1250, 0.8)]:                 # the wheel turns: tick, clack
+        d = (np.sin(2 * np.pi * f * T(0.05)) + 0.6 * np.sin(2 * np.pi * f * 0.47 * T(0.05))) * decay(0.05, 0.009) * g
+        i = ns(t0); out[i:i + len(d)] += d; c = click(); out[i:i + len(c)] += c * 0.7
+    bell = (np.sin(2 * np.pi * 1318.5 * T(1.0)) + 0.4 * np.sin(2 * np.pi * 2637 * T(1.0)) + 0.2 * np.sin(2 * np.pi * 3955 * T(1.0))) * decay(1.0, 0.22)
+    i = ns(0.1); out[i:i + len(bell)] += bell[:len(out) - i] * 0.33
+    return reverb(out, 0.8, 0.18)
+def drops(seed=17, **_):
+    r = rng(seed); out = np.zeros((ns(0.8), 2))
+    for k in range(6):
+        i = int((0.02 + k * 0.11 + r.uniform(0, 0.05)) * SR); f = r.uniform(520, 900)
+        d = np.sin(glide(f, f * 2.3, 0.07, 0.6)) * decay(0.07, 0.02) * r.uniform(0.5, 1)
+        out[i:i + len(d)] += pan(d, r.uniform(-0.6, 0.6))
+    return reverb(out, 0.5, 0.2)
+def foil(seed=19, **_):
+    r = rng(seed); out = np.zeros(ns(0.42))
+    for _ in range(18):
+        i = int(r.uniform(0, 0.36) * SR); d = hp(r.standard_normal(int(r.uniform(0.003, 0.012) * SR)), 5200) * r.uniform(0.3, 1)
+        out[i:i + len(d)] += d * np.hanning(len(d))
+    return out
+def lock(**_):
+    out = np.zeros(ns(0.3))
+    for t0, f, d in [(0, 1760, 0.045), (0.09, 2217, 0.085)]:
+        x = lp(sq(2 * np.pi * f * T(d)), 6000) * fade(np.ones(ns(d)), 0.003, 0.012); i = ns(t0); out[i:i + len(x)] += x
+    return out * 0.6
+def whoosh(seed=23, dur=0.5, f0=350, f1=2600, **_):
+    return sweep(noise(dur, seed), f0, f1, 1.5) * np.hanning(ns(dur)) ** 1.5
+def riser(dur, seed=29, **_):
+    u = np.linspace(0, 1, ns(dur))
+    air = sweep(noise(dur, seed), 400, 5200, 1.6) * u ** 2.4
+    tone = (np.sin(glide(146.8, 233, dur, 2)) + np.sin(glide(147.6, 311, dur, 2)) + 0.5 * np.sin(glide(293.6, 622, dur, 2))) * u ** 1.6 * (1 + 0.3 * np.sin(2 * np.pi * (4 + 9 * u) * T(dur)[:len(u)]))
+    return fade(air * 0.8 + lp(tone, 1800) * 0.33, 0.05, 0.012)
+def ghosts(dur, seed=31, **_):
+    r = rng(seed); out = np.zeros((ns(dur) + SR, 2)); t0 = 0.0
+    while t0 < dur - 0.25:
+        d = r.uniform(0.32, 0.5); w = whoosh(seed + int(t0 * 100), d, r.uniform(700, 1100), r.uniform(3200, 5200)); p = np.linspace(-0.8, 0.8, len(w)) * r.choice([1, -1])
+        a = (p + 1) * np.pi / 4; i = ns(t0); out[i:i + len(w)] += np.stack([w * np.cos(a), w * np.sin(a)], 1) * r.uniform(0.5, 1); t0 += r.uniform(0.16, 0.3)
+    return out[:ns(dur)]
+def thud(**_):
+    x = np.sin(glide(92, 46, 0.26)) * decay(0.26, 0.07) + 0.45 * np.sin(glide(210, 120, 0.26)) * decay(0.26, 0.03); c = bp(noise(0.03, 2), 250, 1800) * decay(0.03, 0.006) * 0.5; x[:len(c)] += c; return lp(x, 1400)
+    x = np.sin(glide(82, 42, 0.26)) * decay(0.26, 0.07); c = hp(noise(0.012, 2), 900) * decay(0.012, 0.003) * 0.4; x[:len(c)] += c; return lp(x, 900)
+def boom(**_):
+    d = 1.8; x = np.sin(glide(62, 32, d, 0.5)) * decay(d, 0.42) + lp(noise(d, 37), 140) * decay(d, 0.3) * 0.8
+    x += bp(noise(d, 38), 150, 700) * decay(d, 0.14) * 0.9 + 0.5 * np.sin(glide(180, 90, d, 0.5)) * decay(d, 0.16)      # the part a phone can play
+    x[:ns(0.02)] *= np.linspace(0, 1, ns(0.02)); return reverb(norm(x), 1.6, 0.25)
+def inhale(dur, seed=41, **_):
+    u = np.linspace(0, 1, ns(dur)); return fade(sweep(noise(dur, seed), 600, 3400, 1.8) * u ** 1.7, 0.02, 0.008)
+def impact(seed=43, **_):                                                  # the scream itself is the narrator's line; this is the hit under it
+    d = 1.0; crash = hp(noise(d, seed), 1400) * decay(d, 0.08) + bp(noise(d, seed + 1), 180, 1600) * decay(d, 0.15)
+    sub = np.sin(glide(110, 34, d, 0.4)) * decay(d, 0.28) + 0.5 * np.sin(glide(220, 70, d, 0.4)) * decay(d, 0.12)
+    return reverb(norm(crash) * 0.8 + norm(sub), 1.2, 0.22)[:ns(1.7)]
+def freeze(**_):
+    d = 1.0; ring = (np.sin(2 * np.pi * 3136 * T(d)) + 0.6 * np.sin(2 * np.pi * 3150 * T(d))) * decay(d, 0.3)
+    hit = click(); ring[:len(hit)] += hit * 2.5; return reverb(ring * 0.25, 1.2, 0.35)
+def rewind(dur, seed=47, **_):
+    u = np.linspace(0, 1, ns(dur)); rate = 14 + 60 * u ** 1.3
+    gurgle = 0.55 + 0.45 * np.sin(2 * np.pi * np.cumsum(rate) / SR)
+    x = sweep(noise(dur, seed), 700, 4200, 1.5) * gurgle + 0.25 * lp(saw(glide(180, 820, dur, 1.4)), 3000)
+    return fade(x * (0.5 + 0.5 * u), 0.04, 0.02)
+def room(dur, seed=53, **_):
+    rum = lp(noise(dur, seed), 110) * 3.2; t = T(dur)
+    tumble = np.sin(2 * np.pi * 64 * t) * np.maximum(0, np.sin(2 * np.pi * 1.15 * t)) ** 6 * 0.55 + np.sin(2 * np.pi * 81 * t) * np.maximum(0, np.sin(2 * np.pi * 0.93 * t + 1)) ** 6 * 0.4
+    buzz = (np.sin(2 * np.pi * 120 * t) + 0.5 * np.sin(2 * np.pi * 240 * t) + 0.3 * np.sin(2 * np.pi * 360 * t)) * 0.07
+    air = bp(noise(dur, seed + 1), 300, 2600) * 0.1
+    x = rum + tumble + buzz
+    return bed(dur, 0.25, 0.12)(np.stack([x + air, x + bp(noise(dur, seed + 2), 300, 2600) * 0.1], 1))
+def tap(**_):
+    w = whoosh(3, 0.12, 900, 3800) * 0.5; tk = (np.sin(2 * np.pi * 2400 * T(0.03)) * decay(0.03, 0.004) + np.sin(2 * np.pi * 310 * T(0.03)) * decay(0.03, 0.012)) * 0.9
+    out = np.zeros(ns(0.2)); out[:len(w)] += w; i = ns(0.11); out[i:i + len(tk)] += tk; return out
+def neon(dur, seed=59, **_):
+    t = T(dur); z = bp(sq(2 * np.pi * 120 * t, 0.2), 1800, 5200) * 0.6 + np.sin(2 * np.pi * 120 * t) * 0.5
+    fl = np.where(lp(noise(dur, seed), 6)[:len(t)] * 8 > 0.9, 0.35, 1.0); return bed(dur, 0.05, 0.05)(z * fl)
+def thunder(seed=61, **_):
+    d = 2.6; roll = 1 + 0.6 * lp(noise(d, seed + 1), 5) * 4; x = lp(noise(d, seed), 150) * decay(d, 0.8) * roll + bp(noise(d, seed + 2), 150, 900) * decay(d, 0.45) * roll * 0.45
+    x[:ns(0.05)] *= np.linspace(0, 1, ns(0.05)); return reverb(norm(x), 1.6, 0.4)
+def fwump(seed=67, **_): return lp(noise(0.16, seed), 700) * decay(0.16, 0.035) * 2.2 + np.sin(glide(120, 70, 0.16)) * decay(0.16, 0.04) * 0.6
+def pat(seed=71, **_): return lp(noise(0.1, seed), 520) * decay(0.1, 0.02) * 2.0
+def lint(seed=73, **_):
+    x = bp(noise(0.3, seed), 900, 4200) * np.hanning(ns(0.3)) ** 2; p = np.sin(glide(420, 760, 0.03)) * decay(0.03, 0.008); x[:len(p)] += p * 0.7; return x
+def snore(seed=79, **_):
+    d = 1.0; t = T(d); rattle = 0.5 + 0.5 * saw(2 * np.pi * 27 * t + np.sin(2 * np.pi * 2 * t)); x = bp(noise(d, seed), 90, 620) * rattle * 1.6 + np.sin(2 * np.pi * 88 * t) * rattle * 0.5
+    return x * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 1.4
+def whistle(seed=83, **_):
+    d = 0.85; t = T(d); ph = glide(1180, 760, d, 0.7) + 0.9 * np.sin(2 * np.pi * 6 * t); x = np.sin(ph) + 0.12 * bp(noise(d, seed), 900, 2400)
+    return reverb(x * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 0.8 * 0.6, 0.6, 0.2)
+def pad(dur, note=45, **_):
+    f = 440 * 2 ** ((note - 69) / 12); t = T(dur); x = sum(saw(2 * np.pi * f * k * t * (1 + d)) for k in (1, 2) for d in (-0.004, 0.003, 0.0)) + 2 * np.sin(2 * np.pi * f * 1.5 * t)
+    return bed(dur, 1.2, 0.5)(lp(x, 420) * (1 + 0.15 * np.sin(2 * np.pi * 0.21 * t)) * 0.2)
+def tick(**_): return np.concatenate([hp(noise(0.004, 5), 3000) * decay(0.004, 0.001), np.sin(2 * np.pi * 1250 * T(0.02)) * decay(0.02, 0.004) * 0.6])
+def night(dur, seed=89, **_):
+    a = lp(noise(dur, seed), 900) * 0.5 * (1 + 0.5 * lp(noise(dur, seed + 1), 3) * 3); b = lp(noise(dur, seed + 2), 900) * 0.5 * (1 + 0.5 * lp(noise(dur, seed + 3), 3) * 3)
+    hum = np.sin(2 * np.pi * 60 * T(dur)) * 0.12
+    return bed(dur, 0.2, 0.05)(np.stack([a + hum, b + hum], 1))
+def chip(dur, **_):                                                        # the game on the TV: a paused-screen jingle, through a small speaker
+    step = 60 / 150 / 2; seq = [72, 76, 79, 84, 79, 76, 74, 77, 81, 86, 81, 77, 71, 74, 79, 83, 79, 74, 72, 76, 79, 76, 72, 67]
+    bass = [48, 48, 53, 53, 43, 43, 48, 48]; n = ns(dur); x = np.zeros(n + SR)
+    for i in range(int(dur / step) + 1):
+        f = 440 * 2 ** ((seq[i % len(seq)] - 69) / 12); d = sq(2 * np.pi * f * T(step * 0.9), 0.25) * fade(np.ones(ns(step * 0.9)), 0.002, 0.03) * 0.5
+        j = ns(i * step); x[j:j + len(d)] += d
+        if i % 3 == 0:
+            fb = 440 * 2 ** ((bass[(i // 3) % len(bass)] - 69) / 12); b = tri(2 * np.pi * fb * T(step * 2.6)) * fade(np.ones(ns(step * 2.6)), 0.003, 0.05) * 0.6; x[j:j + len(b)] += b
+    return bed(dur, 0.03, 0.03)(bp(x[:n], 350, 3400))
+def ding(**_):                                                             # the bell of a dryer that has finished
+    d = 2.4; t = T(d); x = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / tau) for f, a, tau in [(2093, 1, 0.55), (4186.5, 0.42, 0.3), (6272, 0.2, 0.16), (2101, 0.5, 0.5), (1046.5, 0.25, 0.7)])
+    st = hp(noise(0.004, 9), 3000) * decay(0.004, 0.001); x[:len(st)] += st * 1.5
+    return reverb(norm(x), 1.6, 0.3)
+def drumhum(dur, seed=97, **_):
+    t = T(dur); low = (np.sin(2 * np.pi * 55 * t) + 0.5 * np.sin(2 * np.pi * 110.4 * t) + 0.25 * np.sin(2 * np.pi * 165 * t)) * (1 + 0.25 * np.sin(2 * np.pi * 0.8 * t))
+    turn = bp(noise(dur, seed), 180, 700) * (0.55 + 0.45 * np.sin(2 * np.pi * 0.8 * t)) * 1.3
+    air = sum(np.sin(2 * np.pi * f * t + i) * (0.5 + 0.5 * np.sin(2 * np.pi * (0.17 + 0.05 * i) * t + i)) for i, f in enumerate([880, 1318.5, 1760, 2349])) * 0.05
+    return bed(dur, 0.5, 1.2)(np.stack([low * 0.5 + turn * 0.3 + air, low * 0.5 + bp(noise(dur, seed + 1), 180, 700) * 0.3 + air], 1))
+def blip(**_): return np.sin(glide(880, 1568, 0.06, 0.6)) * fade(np.ones(ns(0.06)), 0.003, 0.03) * 0.6
+def creak(seed=101, **_):
+    d = 0.42; f = 310 + 230 * np.linspace(0, 1, ns(d)) ** 0.7 + 40 * lp(noise(d, seed), 25) * 5; x = bp(saw(2 * np.pi * np.cumsum(f) / SR), 500, 2600)
+    return x * np.sin(np.pi * np.linspace(0, 1, len(x))) ** 0.6 * (0.6 + 0.4 * sq(2 * np.pi * 34 * T(d)))
+def steam(dur=1.2, seed=103, **_): u = np.linspace(0, 1, ns(dur)); return hp(noise(dur, seed), 3800) * np.minimum(u / 0.08, 1) * (1 - u) ** 1.6
+def key(v=0, **_):                                                         # a typewriter key hitting the platen
+    r = rng(200 + int(v)); f = 1750 * (1 + 0.07 * (int(v) - 2)); d = 0.045
+    x = (np.sin(2 * np.pi * f * T(d)) * 0.7 + np.sin(2 * np.pi * 430 * T(d)) * 0.6) * decay(d, 0.007 + 0.002 * r.random()); c = hp(r.standard_normal(ns(0.004)), 2200) * decay(0.004, 0.001); x[:len(c)] += c * 1.3
+    return x
+def pluck2(**_):                                                           # "hm?": two muted strings going up
+    a = pluck(246.9, 0.3, 3, 0.25) * decay(0.3, 0.07); b = pluck(329.6, 0.5, 4, 0.3) * decay(0.5, 0.12); out = np.zeros(ns(0.7)); out[:len(a)] += a; i = ns(0.15); out[i:i + len(b)] += b
+    return reverb(norm(out), 0.6, 0.15)
+def switch(**_):
+    out = np.zeros(ns(0.12))
+    for t0, f, g in [(0, 2600, 1), (0.012, 1100, 0.8)]:
+        d = (np.sin(2 * np.pi * f * T(0.03)) + 0.5 * np.sin(2 * np.pi * f * 0.53 * T(0.03))) * decay(0.03, 0.005) * g; c = hp(noise(0.003, 7), 2000) * decay(0.003, 0.001); i = ns(t0); out[i:i + len(d)] += d; out[i:i + len(c)] += c
+    return reverb(out, 0.5, 0.12)
+def dark(dur, **_): t = T(dur); return bed(dur, 0.5, 0.25)((np.sin(2 * np.pi * 41.2 * t) + 0.4 * np.sin(2 * np.pi * 61.7 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.4 * t)) + 0.16 * np.sin(2 * np.pi * 123.5 * t) + 0.1 * np.sin(2 * np.pi * 164.8 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.27 * t))) * 0.6)
+def step(seed=107, **_): return lp(noise(0.14, seed), 600) * decay(0.14, 0.03) * 2.2 + np.sin(glide(130, 80, 0.14)) * decay(0.14, 0.035) * 0.7
+def hum7(dur=0.8, **_):
+    t = T(dur + 1.2); e = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 2
+    x = (np.sin(2 * np.pi * 55 * t) + 0.5 * np.sin(2 * np.pi * 110.4 * t)) * e + (np.sin(2 * np.pi * 1046.5 * t) + 0.4 * np.sin(2 * np.pi * 2093 * t)) * np.exp(-np.maximum(t - dur * 0.5, 0) / 0.5) * (t > dur * 0.5) * 0.12
+    return reverb(x, 1.6, 0.3)
+
+SFX = dict(rain=rain, heart=heart, van=van, horn=horn, splash=splash, paper=paper, click=click, odometer=odometer, drops=drops, foil=foil, lock=lock, whoosh=whoosh, riser=riser,
+           ghosts=ghosts, thud=thud, boom=boom, inhale=inhale, impact=impact, freeze=freeze, rewind=rewind, room=room, tap=tap, neon=neon, thunder=thunder, fwump=fwump, pat=pat, lint=lint,
+           snore=snore, whistle=whistle, pad=pad, tick=tick, night=night, chip=chip, ding=ding, drumhum=drumhum, blip=blip, creak=creak, steam=steam, key=key, pluck=pluck2, switch=switch,
+           dark=dark, step=step, hum7=hum7)
+# How loud each effect plays before the master gain: peak in dBFS for short sounds, RMS for beds.
+# The yardstick is the voice: about -23.5 dBFS RMS while speaking, peaks (99.9 %) near -9.5. Anything that sounds under a
+# line stays under those peaks; the balance was set against the first two minutes of two Miko videos (see README).
+G = dict(rain=('rms', -40), room=('rms', -40), night=('rms', -46), neon=('rms', -42), pad=('rms', -38), drumhum=('rms', -38), chip=('rms', -36), dark=('rms', -32),
+         heart=-15, van=-16, horn=-17, splash=-14, paper=-23, click=-15, odometer=-14, drops=-18, foil=-23, lock=-22, whoosh=-20, riser=-17, ghosts=-20, thud=-14, boom=-12, inhale=-17,
+         impact=-10, freeze=-15, rewind=-18, tap=-21, thunder=-18, fwump=-18, pat=-22, lint=-23, snore=-19, whistle=-24, tick=-30, ding=-13, blip=-23, creak=-23, steam=-25, key=-24,
+         pluck=-17, switch=-12, step=-19, hum7=-15)
+BEDS = {'rain', 'room', 'night', 'neon', 'pad', 'drumhum', 'chip', 'dark'}
+
+
+# ---- music --------------------------------------------------------------------------------------------------------------
+def mtof(n): return 440 * 2 ** ((n - 69) / 12)
+def add(buf, x, t0, g=1.0):
+    x = stereo(x); i = int(round(t0 * SR))
+    if i >= len(buf): return
+    n = min(len(x), len(buf) - i); buf[i:i + n] += x[:n] * g
+
+def music_hook(dur):
+    """Cold open: a clock, a pulse on D, low strings; it thins out when he stops running."""
+    buf = np.zeros((ns(dur) + SR, 2)); beat = 0.6
+    woods = [np.sin(2 * np.pi * f * T(0.05)) * decay(0.05, 0.008) for f in (1480, 1175)]
+    nb = int(dur / beat) + 1
+    for i in range(nb * 2):                                               # tick ... tock on the half beats
+        t0 = i * beat / 2
+        if t0 > dur: break
+        if i % 2 == 0 or t0 > 9.8: add(buf, woods[(i // 2) % 2], t0, 0.5 if i % 2 == 0 else 0.22)
+    for i in range(nb * 2):                                               # the pulse comes in with the van
+        t0 = i * beat / 2
+        if t0 < 1.6 or t0 > 16.6: continue
+        n = 38 if (i // 8) % 4 != 3 else 36
+        x = (np.sin(2 * np.pi * mtof(n) * T(0.26)) + 0.6 * tri(2 * np.pi * mtof(n + 12) * T(0.26)) + 0.25 * saw(2 * np.pi * mtof(n + 24) * T(0.26))) * decay(0.26, 0.09) * np.minimum(1, T(0.26) / 0.004)
+        add(buf, lp(x, 520), t0, 0.9 if i % 2 == 0 else 0.55)
+    t = T(dur); swell = np.clip(t / 12, 0, 1) ** 1.5 * np.clip((16.9 - t) / 0.5, 0, 1)
+    strings = sum(saw(2 * np.pi * mtof(n) * t * (1 + d)) for n in (38, 45, 50, 53) for d in (-0.004, 0.004))
+    add(buf, lp(strings, 700) * swell * 0.035, 0)
+    for i in range(int((16.6 - 9.8) / (beat / 4))):                       # a nervous figure on top, from "your best friend"
+        t0 = 9.8 + i * beat / 4; n = [62, 65, 69, 72, 69, 65][i % 6]
+        add(buf, pan(pluck(mtof(n), 0.25, i, 0.35) * decay(0.25, 0.06), 0.5 * np.sin(i)), t0, 0.16 * min(1, (i + 4) / 24))
+    hi = (np.sin(2 * np.pi * mtof(81) * t) + np.sin(2 * np.pi * mtof(81) * 1.003 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 11 * t)) * np.clip((t - 16.6) / 0.4, 0, 1) * np.clip((dur - 0.4 - t) / 0.3, 0, 1)
+    add(buf, hi * 0.06, 0)                                                # what is left when he stops: one thin high line
+    return reverb(buf[:ns(dur)], 1.6, 0.18)[:ns(dur)]
+
+def epiano(n, d):
+    f = mtof(n); t = T(d); x = np.sin(2 * np.pi * f * t + 1.6 * np.sin(2 * np.pi * f * t) * np.exp(-t / 0.25)) + 0.3 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t / 0.12)
+    return x * np.exp(-t / 0.9) * np.minimum(1, t / 0.006) * (1 + 0.12 * np.sin(2 * np.pi * 4.6 * t))
+def music_lofi(dur):
+    """Ordinary life: a slow loop on an electric piano, with dust on it. It stops like a tape when night comes."""
+    buf = np.zeros((ns(dur) + 2 * SR, 2)); beat = 0.75; bar = 4 * beat
+    chords = [(38, [53, 57, 60, 64]), (43, [53, 57, 59, 64]), (36, [52, 55, 59, 62]), (45, [55, 57, 61, 65])]     # Dm9, G13, Cmaj9, A7b13: bass, voicing
+    r = rng(5)
+    for b in range(int(dur / bar) + 1):
+        root, ch = chords[b % 4]
+        for off, g in [(0, 1.0), (1.5 * beat, 0.7), (3 * beat, 0.5)]:
+            for k, n in enumerate(ch): add(buf, pan(epiano(n, 1.6), -0.3 + 0.2 * k), b * bar + off + 0.012 * k, 0.11 * g)
+        for off in (0, 2.5 * beat):
+            tb = T(0.9); bass = (np.sin(2 * np.pi * mtof(root) * tb) + 0.35 * np.sin(2 * np.pi * mtof(root + 12) * tb)) * decay(0.9, 0.35) * np.minimum(1, tb / 0.01); add(buf, bass, b * bar + off, 0.3)
+        for q in range(8):
+            t0 = b * bar + q * beat / 2 + (0.035 if q % 2 else 0)        # swung eighths
+            add(buf, pan(hp(r.standard_normal(ns(0.03)), 7000) * decay(0.03, 0.006), 0.25), t0, 0.07 if q % 2 else 0.11)
+            if q in (0, 5): add(buf, np.sin(glide(110, 45, 0.18)) * decay(0.18, 0.05), t0, 0.5)
+            if q in (2, 6): add(buf, bp(r.standard_normal(ns(0.12)), 900, 3200) * decay(0.12, 0.03), t0, 0.16)
+    x = buf[:ns(dur)]
+    x = np.stack([lp(x[:, k], 3600) for k in range(2)], 1)
+    cr = rng(9); dust = np.zeros(len(x)); idx = cr.integers(0, len(x), int(dur * 22)); dust[idx] = cr.uniform(-1, 1, len(idx)); x += pan(hp(lp(dust, 5000), 1200) * 0.06 + lp(cr.standard_normal(len(x)), 2500) * 0.004, 0)
+    # tape stop on the last third of a second
+    n = ns(0.36); tail = x[-n:]; pos = np.cumsum(np.linspace(1, 0.08, n)); pos = pos[pos < n - 1]
+    st = np.stack([np.interp(pos, np.arange(n), tail[:, k]) for k in range(2)], 1) * np.linspace(1, 0, len(pos))[:, None] ** 0.7
+    x = np.vstack([x[:-n], st, np.zeros((n - len(st), 2))])
+    return fade(x, 0.02, 0.005)
+
+def bellnote(n, d=1.6):
+    f = mtof(n); t = T(d); return (np.sin(2 * np.pi * f * t + 0.9 * np.sin(2 * np.pi * 3.01 * f * t) * np.exp(-t / 0.08)) + 0.25 * np.sin(2 * np.pi * 2 * f * t)) * np.exp(-t / 0.45) * np.minimum(1, t / 0.003)
+def music_mystery(dur):
+    """The ticket: a music box turning over D minor, on a warm low pad."""
+    buf = np.zeros((ns(dur) + 3 * SR, 2)); st = 60 / 72 / 2
+    arp = [[62, 69, 77, 76, 74, 69, 77, 69], [58, 65, 74, 72, 70, 65, 74, 65], [55, 62, 70, 69, 67, 62, 70, 62], [57, 64, 73, 76, 73, 69, 64, 61]]
+    for i in range(int(dur / st)):
+        n = arp[(i // 8) % 4][i % 8]; add(buf, pan(bellnote(n), 0.4 * np.sin(i * 1.3)), i * st, 0.16 if i % 8 else 0.22)
+    t = T(dur)
+    for b in range(int(dur / (8 * st)) + 1):
+        root = [38, 34, 31, 33][b % 4]; d = min(8 * st + 0.6, dur - b * 8 * st)
+        if d <= 0.2: break
+        tt = T(d); p = sum(saw(2 * np.pi * mtof(root + k) * tt * (1 + e)) for k in (0, 7, 12) for e in (-0.003, 0.003))
+        add(buf, fade(lp(p, 380), 0.5, 0.5) * 0.028, b * 8 * st)
+    return fade(reverb(buf[:ns(dur)], 1.6, 0.3)[:ns(dur)], 0.3, 0.12)
+MUSIC = dict(hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5))      # piece, RMS in dBFS before ducking
+
+
+# ---- assembly --------------------------------------------------------------------------------------------------------------
+def rms(x): return float(np.sqrt(np.mean(np.square(x)) + 1e-12))
+def level(x, spec):
+    if isinstance(spec, tuple): return x * (db(spec[1]) / rms(x))
+    return norm(x, db(spec))
+def write(path, x):
+    y = np.clip(x, -1, 1); w = wave.open(str(path), 'wb'); w.setnchannels(y.shape[1] if y.ndim == 2 else 1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype('<i2').tobytes()); w.close()
+def read(path):
+    w = wave.open(str(path), 'rb'); assert w.getsampwidth() == 2; x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float64) / 32768; ch, sr = w.getnchannels(), w.getframerate(); w.close()
+    if ch > 1: x = x.reshape(-1, ch).mean(1)
+    return signal.resample_poly(x, SR, sr) if sr != SR else x
+def envelope(x, att=0.03, rel=0.35):                                       # how loud the voice is, 0..1, with a slow release
+    a = np.abs(signal.sosfilt(sos('low', 12), np.abs(x))) ; a = a / (np.percentile(a, 95) + 1e-9); e = np.clip(a * 1.5, 0, 1)
+    out = np.empty_like(e); k_a, k_r = np.exp(-1 / (att * SR)), np.exp(-1 / (rel * SR)); y = 0.0
+    for i in range(0, len(e), 48):                                         # 1 ms steps are plenty
+        v = e[i]; y = v + (y - v) * (k_a ** 48 if v > y else k_r ** 48); out[i:i + 48] = y
+    return out
+def limiter(x, ceil, look=0.004):                                          # look-ahead peak limiter: gain never above what the next 4 ms need
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    peak = np.max(np.abs(x), 1); n = ns(look)
+    need = np.minimum(1, ceil / np.maximum(maximum_filter1d(peak, 2 * n + 1), 1e-9)); g = uniform_filter1d(need, n); return x * np.minimum(g, need)[:, None]
+def lufs(x):                                                               # integrated loudness, ITU-R BS.1770-4 (K-weighting, gated), 48 kHz
+    y = signal.lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585], stereo(x), axis=0)
+    y = signal.lfilter([1.0, -2.0, 1.0], [1, -1.99004745483398, 0.99007225036621], y, axis=0)
+    blk, hop = ns(0.4), ns(0.1); z = np.array([np.sum(np.mean(y[i:i + blk] ** 2, 0)) for i in range(0, len(y) - blk + 1, hop)])
+    l = -0.691 + 10 * np.log10(z + 1e-12); z = z[l > -70]; rel = -0.691 + 10 * np.log10(np.mean(z)) - 10; z = z[-0.691 + 10 * np.log10(z + 1e-12) > rel]
+    return float(-0.691 + 10 * np.log10(np.mean(z)))
+def true_peak(x): return float(20 * np.log10(np.max(np.abs(signal.resample_poly(x, 4, 1, axis=0))) + 1e-12))
+def master(x, target, tp=-1.0):                                            # one gain for the whole film, then the limiter; repeated until both numbers hold
+    ceil = tp - 0.3
+    for _ in range(4):
+        y = x
+        for _ in range(6):
+            y = limiter(y * db(target - lufs(y)), db(ceil))
+            if abs(lufs(y) - target) < 0.05: break
+        over = true_peak(y) - tp
+        if over <= 0.02: return y
+        ceil -= over + 0.05                                                # inter-sample peaks went over: lower the ceiling and redo
+    return y * db(-max(0.0, true_peak(y) - tp))
+
+def main():
+    ep = sys.argv[1]; build = HERE / 'build' / ep; info = json.loads((build / 'cues.json').read_text()); dur = info['duration']; N = ns(dur) + 1
+    target = float(sys.argv[sys.argv.index('--lufs') + 1]) if '--lufs' in sys.argv else -14.0
+    vo = read(build / 'narration.wav'); vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
+    vo = shelf(vo, 6500, -3.0)                                             # the TTS voice carries 5 dB more above 6 kHz than the reference mixes: take 3 back
+    duck = envelope(vo)
+    sfx, beds, mus = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros((N, 2)); report = []
+    for c in info['cues']:
+        name = c['sfx']; a = {k: v for k, v in c.items() if k not in ('t', 'sfx', 'gain', 'to', 'pan')}
+        if 'to' in c: a['dur'] = c['to'] - c['t']
+        if name == 'music':
+            fn, lv = MUSIC[c['id']]; x = level(fn(a['dur']), ('rms', lv)); add(mus, x, c['t'], c.get('gain', 1)); report.append((c['t'], 'music:' + c['id'], a['dur'])); continue
+        x = SFX[name](**a); x = stereo(np.asarray(x, dtype=np.float64)); x = level(x, G[name]) * c.get('gain', 1)
+        if 'pan' in c: x = pan(x.mean(1), c['pan'])
+        add(beds if name in BEDS else sfx, x, c['t']); report.append((c['t'], name, len(x) / SR))
+    d2 = duck[:, None]
+    mix_m = mus * (1 - 0.45 * d2); mix_b = beds * (1 - 0.3 * d2)         # the voice pushes music down 5 dB and beds 3 dB
+    bus = sfx + mix_b + mix_m; bus = np.stack([hp(bus[:, k], 30) for k in range(2)], 1)      # nothing useful lives under 30 Hz
+    voice = np.stack([vo, vo], 1)                                          # dead centre, full level in both channels
+    pre = voice + bus
+    tail = ns(0.3); pre[-tail:] *= np.linspace(1, 0, tail)[:, None] ** 2  # the excerpt ends here: no click on the last frame
+    mix = master(pre, target)
+    write(build / 'mix.wav', mix)
+    k = db(target - lufs(pre))                                             # the stems get the same gain as the mix, without its limiter
+    if '--stems' in sys.argv:
+        write(build / 'voice.wav', voice * k); write(build / 'sfx.wav', (sfx + mix_b) * k); write(build / 'music.wav', mix_m * k)
+    sp = vo[np.abs(vo) > 0.01]; q = lambda x: 20 * np.log10(rms(x) + 1e-12)
+    print(f'{len(report)} cues, {dur:.2f} s -> {build / "mix.wav"}')
+    print(f'before the master, dBFS: voice rms {q(sp):.1f} peak {20 * np.log10(np.max(np.abs(vo))):.1f} | sfx rms {q(sfx):.1f} peak {20 * np.log10(np.max(np.abs(sfx)) + 1e-9):.1f} | beds rms {q(mix_b):.1f} | music rms {q(mix_m):.1f}')
+    print(f'master: gain {20 * np.log10(k):+.1f} dB -> {lufs(mix):.1f} LUFS, true peak {true_peak(mix):.1f} dBTP, limited samples {100 * np.mean(np.max(np.abs(pre * k), 1) > db(-1.3)):.2f} %')
+
+if __name__ == '__main__':
+    main()

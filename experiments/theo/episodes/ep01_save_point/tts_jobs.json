@@ -1,0 +1,631 @@
+{
+ "out": "tts_takes",
+ "jobs": [
+  {
+   "id": "probe_mike",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "400 lbs of steel, the strongest man at the best sports academy on Earth, and your neck. The band on your wrist weighs 1,000 lbs. The heaviest barbell a human being has ever lifted off the ground weighed more. You have worn four of them for 10 years.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 11,
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "id": "probe_alvin",
+   "voice_id": "3IiMCW5qjo1cwfL6MO6Q",
+   "voice_name": "Alvin - Natural, Warm",
+   "public_owner_id": "e863d3210e4a3a03ee1a50b8b80230d1d87835b38f081f3a106f757ab0c08dde",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "400 lbs of steel, the strongest man at the best sports academy on Earth, and your neck. The band on your wrist weighs 1,000 lbs. The heaviest barbell a human being has ever lifted off the ground weighed more. You have worn four of them for 10 years.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 11,
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "id": "probe_gordon",
+   "voice_id": "H1bMkFdFKqJn79KaV9qt",
+   "voice_name": "Gordon - Sincere, Warm & Clear",
+   "public_owner_id": "10a738dcfd87db50edd449fb984b6952f19bea4545f4218383c6d6caa647f938",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "400 lbs of steel, the strongest man at the best sports academy on Earth, and your neck. The band on your wrist weighs 1,000 lbs. The heaviest barbell a human being has ever lifted off the ground weighed more. You have worn four of them for 10 years.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 11,
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "id": "mike_v4_A_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Three seconds. That's how much of your life you get to keep. You've lived them six hundred and eleven times. You know the van. The puddle. The burrito. You know exactly where your best friend is standing. And you know you can't reach him. So this time, you don't run. You turn to the one person who hates you most. And you scream.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": null,
+   "next_text": "Two weeks earlier."
+  },
+  {
+   "id": "alvin_v4_A_1",
+   "voice_id": "3IiMCW5qjo1cwfL6MO6Q",
+   "voice_name": "Alvin - Natural, Warm",
+   "public_owner_id": "e863d3210e4a3a03ee1a50b8b80230d1d87835b38f081f3a106f757ab0c08dde",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Three seconds. That's how much of your life you get to keep. You've lived them six hundred and eleven times. You know the van. The puddle. The burrito. You know exactly where your best friend is standing. And you know you can't reach him. So this time, you don't run. You turn to the one person who hates you most. And you scream.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": null,
+   "next_text": "Two weeks earlier."
+  },
+  {
+   "id": "gordon_v4_A_1",
+   "voice_id": "H1bMkFdFKqJn79KaV9qt",
+   "voice_name": "Gordon - Sincere, Warm & Clear",
+   "public_owner_id": "10a738dcfd87db50edd449fb984b6952f19bea4545f4218383c6d6caa647f938",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Three seconds. That's how much of your life you get to keep. You've lived them six hundred and eleven times. You know the van. The puddle. The burrito. You know exactly where your best friend is standing. And you know you can't reach him. So this time, you don't run. You turn to the one person who hates you most. And you scream.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": null,
+   "next_text": "Two weeks earlier."
+  },
+  {
+   "id": "will_v4_A_1",
+   "voice_id": "bIHbv24MWmeRgasZH58o",
+   "voice_name": "Will - Relaxed Optimist",
+   "public_owner_id": null,
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Three seconds. That's how much of your life you get to keep. You've lived them six hundred and eleven times. You know the van. The puddle. The burrito. You know exactly where your best friend is standing. And you know you can't reach him. So this time, you don't run. You turn to the one person who hates you most. And you scream.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": null,
+   "next_text": "Two weeks earlier."
+  },
+  {
+   "id": "mike_v4_B_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Two weeks earlier.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Three seconds. That's how much of your life you get to keep. You've lived them six hundred and eleven times. You know the van. The puddle. The burrito. You know exactly where your best friend is standing. And you know you can't reach him. So this time, you don't run. You turn to the one person who hates you most. And you scream.",
+   "next_text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born."
+  },
+  {
+   "id": "mike_v4_C_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Two weeks earlier.",
+   "next_text": "Tonight, it dings. Inside: one laundry ticket. Still warm."
+  },
+  {
+   "id": "mike_v4_D_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Tonight, it dings. Inside: one laundry ticket. Still warm.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born.",
+   "next_text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\""
+  },
+  {
+   "id": "mike_v4_E_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\"",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Tonight, it dings. Inside: one laundry ticket. Still warm.",
+   "next_text": "You've played enough games to know what that means. And enough to know it can't be real."
+  },
+  {
+   "id": "mike_v4_F_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "You've played enough games to know what that means. And enough to know it can't be real.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\"",
+   "next_text": null
+  },
+  {
+   "id": "alvin_v4_B_1",
+   "voice_id": "3IiMCW5qjo1cwfL6MO6Q",
+   "voice_name": "Alvin - Natural, Warm",
+   "public_owner_id": "e863d3210e4a3a03ee1a50b8b80230d1d87835b38f081f3a106f757ab0c08dde",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Two weeks earlier.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Three seconds. That's how much of your life you get to keep. You've lived them six hundred and eleven times. You know the van. The puddle. The burrito. You know exactly where your best friend is standing. And you know you can't reach him. So this time, you don't run. You turn to the one person who hates you most. And you scream.",
+   "next_text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born."
+  },
+  {
+   "id": "alvin_v4_C_1",
+   "voice_id": "3IiMCW5qjo1cwfL6MO6Q",
+   "voice_name": "Alvin - Natural, Warm",
+   "public_owner_id": "e863d3210e4a3a03ee1a50b8b80230d1d87835b38f081f3a106f757ab0c08dde",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Two weeks earlier.",
+   "next_text": "Tonight, it dings. Inside: one laundry ticket. Still warm."
+  },
+  {
+   "id": "alvin_v4_D_1",
+   "voice_id": "3IiMCW5qjo1cwfL6MO6Q",
+   "voice_name": "Alvin - Natural, Warm",
+   "public_owner_id": "e863d3210e4a3a03ee1a50b8b80230d1d87835b38f081f3a106f757ab0c08dde",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Tonight, it dings. Inside: one laundry ticket. Still warm.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born.",
+   "next_text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\""
+  },
+  {
+   "id": "alvin_v4_E_1",
+   "voice_id": "3IiMCW5qjo1cwfL6MO6Q",
+   "voice_name": "Alvin - Natural, Warm",
+   "public_owner_id": "e863d3210e4a3a03ee1a50b8b80230d1d87835b38f081f3a106f757ab0c08dde",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\"",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Tonight, it dings. Inside: one laundry ticket. Still warm.",
+   "next_text": "You've played enough games to know what that means. And enough to know it can't be real."
+  },
+  {
+   "id": "alvin_v4_F_1",
+   "voice_id": "3IiMCW5qjo1cwfL6MO6Q",
+   "voice_name": "Alvin - Natural, Warm",
+   "public_owner_id": "e863d3210e4a3a03ee1a50b8b80230d1d87835b38f081f3a106f757ab0c08dde",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "You've played enough games to know what that means. And enough to know it can't be real.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\"",
+   "next_text": null
+  },
+  {
+   "id": "mike_v4_A_2",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Three seconds. That's how much of your life you get to keep. You've lived them six hundred and eleven times. You know the van. The puddle. The burrito. You know exactly where your best friend is standing. And you know you can't reach him. So this time, you don't run. You turn to the one person who hates you most. And you scream.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 2,
+   "previous_text": null,
+   "next_text": "Two weeks earlier."
+  },
+  {
+   "id": "mike_v4_B_2",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Two weeks earlier.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 2,
+   "previous_text": "Three seconds. That's how much of your life you get to keep. You've lived them six hundred and eleven times. You know the van. The puddle. The burrito. You know exactly where your best friend is standing. And you know you can't reach him. So this time, you don't run. You turn to the one person who hates you most. And you scream.",
+   "next_text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born."
+  },
+  {
+   "id": "mike_v4_C_2",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 2,
+   "previous_text": "Two weeks earlier.",
+   "next_text": "Tonight, it dings. Inside: one laundry ticket. Still warm."
+  },
+  {
+   "id": "mike_v4_D_2",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "Tonight, it dings. Inside: one laundry ticket. Still warm.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 2,
+   "previous_text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born.",
+   "next_text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\""
+  },
+  {
+   "id": "mike_v4_E_2",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\"",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 2,
+   "previous_text": "Tonight, it dings. Inside: one laundry ticket. Still warm.",
+   "next_text": "You've played enough games to know what that means. And enough to know it can't be real."
+  },
+  {
+   "id": "mike_v4_F_2",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_multilingual_v2",
+    "eleven_v3"
+   ],
+   "text": "You've played enough games to know what that means. And enough to know it can't be real.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 2,
+   "previous_text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\"",
+   "next_text": null
+  },
+  {
+   "id": "mike_v2_A_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_multilingual_v2"
+   ],
+   "text": "Three seconds. That's how much of your life you get to keep. You've lived them six hundred and eleven times. You know the van. The puddle. The burrito. You know exactly where your best friend is standing. And you know you can't reach him. So this time, you don't run. You turn to the one person who hates you most. And you scream.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": null,
+   "next_text": "Two weeks earlier."
+  },
+  {
+   "id": "mike_v2_B_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_multilingual_v2"
+   ],
+   "text": "Two weeks earlier.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Three seconds. That's how much of your life you get to keep. You've lived them six hundred and eleven times. You know the van. The puddle. The burrito. You know exactly where your best friend is standing. And you know you can't reach him. So this time, you don't run. You turn to the one person who hates you most. And you scream.",
+   "next_text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born."
+  },
+  {
+   "id": "mike_v2_C_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_multilingual_v2"
+   ],
+   "text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Two weeks earlier.",
+   "next_text": "Tonight, it dings. Inside: one laundry ticket. Still warm."
+  },
+  {
+   "id": "mike_v2_D_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_multilingual_v2"
+   ],
+   "text": "Tonight, it dings. Inside: one laundry ticket. Still warm.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Your name is Theo. You're sixteen. You live above your grandma June's laundromat. Your job is folding towels and emptying lint traps. Her dog, Biscuit, supervises. Dryer number seven has been broken since before you were born.",
+   "next_text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\""
+  },
+  {
+   "id": "mike_v2_E_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_multilingual_v2"
+   ],
+   "text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\"",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Tonight, it dings. Inside: one laundry ticket. Still warm.",
+   "next_text": "You've played enough games to know what that means. And enough to know it can't be real."
+  },
+  {
+   "id": "mike_v2_F_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_multilingual_v2"
+   ],
+   "text": "You've played enough games to know what that means. And enough to know it can't be real.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "\"Ticket zero-zero-one. Customer: Theo.\" \"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\"",
+   "next_text": null
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+// Stage: one renderer, one camera, one post chain for every location. A location is its own THREE.Scene with its
+// lights and fog; a shot picks one with use(), poses the cast in it and returns the post settings for the frame.
+import * as THREE from 'three';
+import { W, H } from './util.js';
+import { U } from './toon.js';
+import { Post } from './post.js';
+
+export function makeStage() {
+  const glc = document.createElement('canvas'); glc.width = W; glc.height = H;
+  const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: false, alpha: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const post = new Post(renderer, W, H);
+  const camera = new THREE.PerspectiveCamera(35, W / H, 0.05, 500);
+  let active = null;
+
+  // call at the start of a shot, before the cast is posed: drawn faces are shaded by hand for this key light
+  function use(loc) { active = loc; U.keyDir.copy(loc.keyDir); return loc; }
+
+  function render(p = {}) {
+    const scene = p.scene || active.scene;
+    camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+    U.uSunDirView.value.copy(U.keyDir).transformDirection(camera.matrixWorldInverse);
+    const fog = scene.fog;
+    if (fog) U.uInkFog.value.set(fog.color.r, fog.color.g, fog.color.b, fog.density); else U.uInkFog.value.set(0, 0, 0, 0);
+    U.uTime.value = p.time ?? 0;
+    post.render(scene, camera, p);
+  }
+  return { glc, renderer, post, camera, use, render };
+}
+
+// camera helper shared by the shots
+const _DEG = Math.PI / 180;
+export function look(cam, pos, tgt, fov, roll = 0) {
+  cam.position.copy(pos); cam.up.set(0, 1, 0); cam.fov = fov; cam.lookAt(tgt);
+  if (roll) cam.rotateZ(roll * _DEG);
+  cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+}
+// world point -> pixel
+export function project(v, cam) { const p = v.clone().project(cam); return [(p.x * 0.5 + 0.5) * W, (-p.y * 0.5 + 0.5) * H, p.z]; }

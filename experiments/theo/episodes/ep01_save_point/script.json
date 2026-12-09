@@ -1,0 +1,183 @@
+{
+ "episode": "ep01_save_point",
+ "part": "first minute: cold open + scene I (Dryer No. 7)",
+ "voice": {
+  "provider": "ElevenLabs",
+  "name": "Mike Mills - Engaging Social Media",
+  "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+  "model_id": "eleven_v4",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.2,
+   "use_speaker_boost": true,
+   "speed": 1.08
+  },
+  "takes": {
+   "A": "mike_v4_A_2",
+   "B": "mike_v4_B_1",
+   "C": "mike_v4_C_2",
+   "D": "mike_v4_D_2",
+   "E": "mike_v4_E_1",
+   "F": "mike_v4_F_1"
+  },
+  "note": "Closest of 495 ElevenLabs voices to the narrator of the reference video by speaker embedding (0.81-0.84 cosine on eleven_v4 takes). A measured guess: not checked by ear."
+ },
+ "blocks": {
+  "A": "cold open, tense and fast, second person, low and close to the mic",
+  "B": "title card, one flat beat",
+  "C": "scene I, lighter, dry humour",
+  "D": "the dryer dings: quieter, curious",
+  "E": "reading the ticket aloud, deadpan",
+  "F": "back to the hero, wry"
+ },
+ "lines": [
+  {
+   "id": "l01",
+   "block": "A",
+   "text": "Three seconds.",
+   "est": 0.95,
+   "gap": 0.45
+  },
+  {
+   "id": "l02",
+   "block": "A",
+   "text": "That's how much of your life you get to keep.",
+   "est": 2.3,
+   "gap": 0.3
+  },
+  {
+   "id": "l03",
+   "block": "A",
+   "text": "You've lived them six hundred and eleven times.",
+   "est": 2.7,
+   "gap": 0.35
+  },
+  {
+   "id": "l04",
+   "block": "A",
+   "text": "You know the van. The puddle. The burrito.",
+   "est": 2.9,
+   "gap": 0.3
+  },
+  {
+   "id": "l05",
+   "block": "A",
+   "text": "You know exactly where your best friend is standing.",
+   "est": 2.6,
+   "gap": 0.3
+  },
+  {
+   "id": "l06",
+   "block": "A",
+   "text": "And you know you can't reach him.",
+   "est": 1.9,
+   "gap": 0.45
+  },
+  {
+   "id": "l07",
+   "block": "A",
+   "text": "So this time, you don't run.",
+   "est": 1.9,
+   "gap": 0.35
+  },
+  {
+   "id": "l08",
+   "block": "A",
+   "text": "You turn to the one person who hates you most. And you scream.",
+   "est": 3.6,
+   "gap": 1.0
+  },
+  {
+   "id": "l09",
+   "block": "B",
+   "text": "Two weeks earlier.",
+   "est": 1.2,
+   "gap": 0.65
+  },
+  {
+   "id": "l10",
+   "block": "C",
+   "text": "Your name is Theo. You're sixteen.",
+   "est": 2.4,
+   "gap": 0.3
+  },
+  {
+   "id": "l11",
+   "block": "C",
+   "text": "You live above your grandma June's laundromat.",
+   "est": 2.6,
+   "gap": 0.3
+  },
+  {
+   "id": "l12",
+   "block": "C",
+   "text": "Your job is folding towels and emptying lint traps.",
+   "est": 2.9,
+   "gap": 0.3
+  },
+  {
+   "id": "l13",
+   "block": "C",
+   "text": "Her dog, Biscuit, supervises.",
+   "est": 2.0,
+   "gap": 0.4
+  },
+  {
+   "id": "l14",
+   "block": "C",
+   "text": "Dryer number seven has been broken since before you were born.",
+   "est": 3.3,
+   "gap": 0.5
+  },
+  {
+   "id": "l15",
+   "block": "D",
+   "text": "Tonight, it dings.",
+   "est": 1.4,
+   "gap": 1.0
+  },
+  {
+   "id": "l16",
+   "block": "D",
+   "text": "Inside: one laundry ticket. Still warm.",
+   "est": 2.8,
+   "gap": 0.35
+  },
+  {
+   "id": "l17",
+   "block": "E",
+   "text": "\"Ticket zero-zero-one. Customer: Theo.\"",
+   "est": 3.0,
+   "gap": 0.3
+  },
+  {
+   "id": "l18",
+   "block": "E",
+   "text": "\"One save slot. Say 'save' to save. Say 'load' to return.\"",
+   "est": 4.2,
+   "gap": 0.3
+  },
+  {
+   "id": "l19",
+   "block": "E",
+   "text": "\"A new save erases the old one. No refunds.\"",
+   "est": 3.0,
+   "gap": 0.45
+  },
+  {
+   "id": "l20",
+   "block": "F",
+   "text": "You've played enough games to know what that means.",
+   "est": 2.6,
+   "gap": 0.3
+  },
+  {
+   "id": "l21",
+   "block": "F",
+   "text": "And enough to know it can't be real.",
+   "est": 2.2,
+   "gap": 1.6
+  }
+ ]
+}
