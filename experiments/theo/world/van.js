@@ -53,8 +53,10 @@ export function makeVan() {
     g.fillStyle = 'rgba(200,215,240,0.14)'; g.beginPath(); g.moveTo(w * 0.55, 0); g.lineTo(w * 0.78, 0); g.lineTo(w * 0.5, h); g.lineTo(w * 0.3, h); g.closePath(); g.fill();
     g.fillStyle = 'rgba(200,215,240,0.08)'; g.beginPath(); g.moveTo(w * 0.84, 0); g.lineTo(w * 0.9, 0); g.lineTo(w * 0.64, h); g.lineTo(w * 0.59, h); g.closePath(); g.fill();
   });
-  const ws = part(new THREE.PlaneGeometry(1.72, 0.74), toonMat({ map: wsT, bands: [-1, -1, 1], spec: 0.25, specSize: 0.95 }), { outline: false }); ws.position.set(0, 1.585, 2.372); ws.rotation.x = -0.2; body.add(ws);
-  const wsF = part(rbox(1.8, 0.82, 0.03, 0.01), dark, { outline: false }); wsF.position.set(0, 1.585, 2.36); wsF.rotation.x = -0.2; body.add(wsF);
+  // The glass and its frame lie flat on the front face of the cab (its flat part: x within 0.83, y 0.62..1.84, z 2.36).
+  // A raked glass cut through that face: the cut line flickered and a sliver of glass stuck out at the rounded corners.
+  const ws = part(new THREE.PlaneGeometry(1.56, 0.6), toonMat({ map: wsT, bands: [-1, -1, 1], spec: 0.25, specSize: 0.95 }), { outline: false }); ws.position.set(0, 1.52, 2.384); body.add(ws);
+  const wsF = part(rbox(1.64, 0.66, 0.04, 0.01), dark, { outline: false }); wsF.position.set(0, 1.52, 2.36); body.add(wsF);
   for (const s of [1, -1]) {   // side windows
     const sw = part(new THREE.PlaneGeometry(0.95, 0.56), toonMat({ color: '#232C3F', bands: [-1, -1, 1] }), { outline: false }); sw.position.set(s * 0.975, 1.6, 1.62); sw.rotation.y = s * Math.PI / 2; body.add(sw);
     const mir = part(merged([placed(box(0.3, 0.03, 0.03), { p: [s * 1.1, 1.52, 2.12] }), placed(rbox(0.09, 0.3, 0.2, 0.02), { p: [s * 1.27, 1.52, 2.12] })]), dark, { outline: OLT }); body.add(mir);
@@ -79,7 +81,7 @@ export function makeVan() {
   const spot = new THREE.SpotLight(HEAD, 260, 70, 0.5, 0.8, 2); spot.position.set(0, 1.0, 2.9); spot.target.position.set(0, 0.1, 16); body.add(spot, spot.target);
   // wipers
   const wipers = [];
-  for (const s of [1, -1]) { const p = new THREE.Group(); p.position.set(s * 0.42 - 0.35, 1.25, 2.45); p.rotation.x = -0.2; const w = part(box(0.025, 0.62, 0.02), dark, { outline: false }); w.position.y = 0.31; p.add(w); body.add(p); wipers.push(p); }
+  for (const s of [1, -1]) { const p = new THREE.Group(); p.position.set(s * 0.4 - 0.33, 1.25, 2.4); const w = part(box(0.025, 0.5, 0.02), dark, { outline: false }); w.position.y = 0.25; p.add(w); body.add(p); wipers.push(p); }
   // wheels
   const tyre = toonMat({ color: '#1B1D25', rim: 0.2, rimColor: '#8FA0C6' }), hub = toonMat({ color: '#9AA2B0' }), wheels = [];
   for (const [x, z] of [[0.92, 1.72], [-0.92, 1.72], [0.92, -1.75], [-0.92, -1.75]]) {

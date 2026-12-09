@@ -3,6 +3,7 @@
 // All of it is a pure function of time.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { U } from '../engine/toon.js';
 import { canvasTex, srand, rr, TAU, W, H } from '../engine/util.js';
 
@@ -54,6 +55,7 @@ export class Rain {
   // amount scales brightness; wind: horizontal drift in m/s; dry: [x0, x1, z0, z1, height] box with no rain
   update(t, camera, { amount = 1, wind = [1.6, 0.7], speed = 15, len = 0.6, dry = null } = {}) {
     this.u.uTime.value = t; this.u.uCam.value.copy(camera.position); this.u.uVel.value.set(wind[0], -speed, wind[1]);
+    if (globalThis.QUIET) amount = 0;      // frame check: rain is new on every frame by design
     this.u.uLen.value = len; this.u.uAlpha.value = 0.3 * amount; this.mesh.visible = amount > 0.003;
     if (dry) { this.u.uDry.value.set(dry[0], dry[1], dry[2], dry[3]); this.u.uDryH.value = dry[4]; } else this.u.uDry.value.set(1e6, 1e6, 0, 0);
   }
@@ -61,7 +63,22 @@ export class Rain {
 
 // ---- wet ground: reflection layer over a lit road -----------------------------------------------------------------------
 // rect: [x0, x1, z0, z1]; puddles: [[x, z, rx, rz, rot], ...] in metres; the mask is painted once
-export function makeWetGround({ rect, y = 0.006, puddles = [], res = [960, 540], maskPx = 24 }) {
+// The mirror image is blurred along the lines that run to the point straight below the camera: on a rough wet road every
+// light smears toward the viewer along such a line. Two widths are kept; the shader picks by how far behind the mirror the
+// reflected thing is, so a tyre is sharp where it touches the road and a street lamp becomes a long streak.
+const BLUR = /* glsl */`
+  uniform sampler2D tSrc; uniform vec3 uVan; uniform vec4 uBlur;   // uBlur: step px, sigma px, 1 = across the streak, aspect
+  uniform vec2 uPx; varying vec2 vUv;
+  void main() {
+    vec2 p = vUv * 2.0 - 1.0;
+    vec2 d = normalize( vec2( ( uVan.x - p.x * uVan.z ) * uBlur.w, uVan.y - p.y * uVan.z ) + 1e-6 );
+    if ( uBlur.z > 0.5 ) d = vec2( - d.y, d.x );
+    vec2 st = d * uBlur.x * uPx; vec3 acc = vec3( 0.0 ); float tot = 0.0;
+    for ( int i = - TAPS; i <= TAPS; i ++ ) { float x = float( i ) * uBlur.x / uBlur.y, w = exp( - 0.5 * x * x ); acc += texture2D( tSrc, vUv + st * float( i ) ).rgb * w; tot += w; }
+    gl_FragColor = vec4( acc / tot, 1.0 );
+  }`;
+// y: the film must lie above the road but under everything that stands on it (see the ground stack in street.js)
+export function makeWetGround({ rect, y, puddles = [], res = [960, 540], maskPx = 24 }) {
   const [x0, x1, z0, z1] = rect, w = x1 - x0, d = z1 - z0;
   const mask = canvasTex(Math.min(4096, Math.round(w * maskPx)), Math.min(1024, Math.round(d * maskPx)), (g, cw, ch) => {
     g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch);
@@ -82,16 +99,15 @@ export function makeWetGround({ rect, y = 0.006, puddles = [], res = [960, 540],
 
   const shader = {
     name: 'WetGround',
-    uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, tMask: { value: null }, uTime: { value: 0 },
-      uRect: { value: new THREE.Vector4(x0, z0, 1 / w, 1 / d) }, uWet: { value: 1 }, uRain: { value: 1 }, uFog: { value: new THREE.Vector4(0.5, 0.5, 0.6, 0.01) }, uSheen: { value: 0.12 } },
+    uniforms: { color: { value: null }, tDiffuse: { value: null }, tDepth: { value: null }, tBlur1: { value: null }, tBlur2: { value: null }, textureMatrix: { value: null }, tMask: { value: null }, uTime: { value: 0 },
+      uRect: { value: new THREE.Vector4(x0, z0, 1 / w, 1 / d) }, uWet: { value: 1 }, uRain: { value: 1 }, uFog: { value: null }, uSheen: { value: 0.12 }, uDepthK: { value: 1 } },
     vertexShader: /* glsl */`
-      uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
-      void main() { vUv = textureMatrix * vec4( position, 1.0 ); vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW; varying float vZ;
+      void main() { vUv = textureMatrix * vec4( position, 1.0 ); vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz; vec4 v = viewMatrix * w; vZ = - v.z; gl_Position = projectionMatrix * v; }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D tDiffuse, tMask; uniform float uTime, uWet, uRain, uSheen; uniform vec4 uRect, uFog;
-      varying vec4 vUv; varying vec3 vW;
+      uniform sampler2D tDiffuse, tDepth, tBlur1, tBlur2, tMask; uniform float uTime, uWet, uRain, uSheen, uDepthK; uniform vec4 uRect, uFog;
+      varying vec4 vUv; varying vec3 vW; varying float vZ;
       float h21( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
-      float vnoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h21( i ), h21( i + vec2( 1, 0 ) ), f.x ), mix( h21( i + vec2( 0, 1 ) ), h21( i + vec2( 1, 1 ) ), f.x ), f.y ); }
       // drop rings: xy = slope of the water, z = brightness of the ring
       vec3 rings( vec2 p, float t, float F ) {
         vec3 acc = vec3( 0.0 ); vec2 g = floor( p * F ), f = fract( p * F );
@@ -109,20 +125,18 @@ export function makeWetGround({ rect, y = 0.006, puddles = [], res = [960, 540],
       }
       void main() {
         float puddle = smoothstep( 0.25, 0.6, texture2D( tMask, ( vW.xz - uRect.xy ) * uRect.zw ).r );
-        vec3 rg = ( rings( vW.xz, uTime, 2.3 ) + rings( vW.xz + 7.7, uTime * 1.13 + 3.1, 4.1 ) * 0.7 ) * uRain;
+        // rings finer than a few pixels would only sparkle, so they fade out with distance
+        vec2 fw = fwidth( vW.xz );
+        float near = 1.0 - smoothstep( 0.035, 0.11, max( fw.x, fw.y ) );
+        vec3 rg = ( rings( vW.xz, uTime, 2.3 ) + rings( vW.xz + 7.7, uTime * 1.13 + 3.1, 4.1 ) * 0.7 ) * uRain * near;
         vec3 V = normalize( cameraPosition - vW );
         float fres = pow( 1.0 - clamp( V.y, 0.0, 1.0 ), 4.0 );
-        vec4 uv = vUv;
-        uv.xy += rg.xy * 0.014 * uv.w * ( 0.25 + 0.75 * puddle );
-        float n = vnoise( vW.xz * 7.0 ) - 0.5, n2 = vnoise( vW.xz * 23.0 ) - 0.5;
-        uv.x += ( n * 0.02 + n2 * 0.008 ) * uv.w * ( 1.0 - puddle );
-        float spread = mix( 0.10, 0.004, puddle );
-        vec3 acc = vec3( 0.0 ); float tot = 0.0;
-        for ( int k = 0; k < 11; k ++ ) {
-          float o = float( k ) / 10.0 - 0.5, wgt = 1.0 - abs( o ) * 1.5;
-          acc += texture2DProj( tDiffuse, uv + vec4( 0.0, ( o + n2 * 0.08 ) * 2.0 * spread * uv.w, 0.0, 0.0 ) ).rgb * wgt; tot += wgt;
-        }
-        vec3 refl = acc / tot;
+        vec2 st = vUv.xy / vUv.w + rg.xy * 0.014 * ( 0.25 + 0.75 * puddle );
+        // 0 where the reflected thing stands on the road at this spot, 1 where it is far behind the mirror (see makeWetGround)
+        float far = clamp( texture2D( tDepth, st ).x * uDepthK * vZ, 0.0, 1.0 );
+        float lod = ( 1.0 - puddle ) * ( 0.3 + 1.7 * smoothstep( 0.0, 0.8, far ) );
+        vec3 s0 = texture2D( tDiffuse, st ).rgb, s1 = texture2D( tBlur1, st ).rgb, s2 = texture2D( tBlur2, st ).rgb;
+        vec3 refl = mix( mix( s0, s1, clamp( lod, 0.0, 1.0 ) ), s2, clamp( lod - 1.0, 0.0, 1.0 ) );
         refl += vec3( 0.7, 0.8, 1.0 ) * rg.z * ( 0.10 + 0.25 * puddle );
         float k = mix( uSheen + 0.62 * fres, 0.55 + 0.45 * fres, puddle ) * uWet;
         float dist = length( cameraPosition - vW ), fg = 1.0 - exp( - uFog.a * uFog.a * dist * dist );
@@ -130,15 +144,49 @@ export function makeWetGround({ rect, y = 0.006, puddles = [], res = [960, 540],
       }`,
   };
   const geo = new THREE.PlaneGeometry(w, d);
-  const refl = new Reflector(geo, { textureWidth: res[0], textureHeight: res[1], clipBias: 0.003, shader, multisample: 0 });
-  refl.material.uniforms.tMask.value = mask;
+  // clipBias 0: with a bias the mirror drops everything a few millimetres above the road, which opens a gap of light
+  // between a tyre or a shoe and its own reflection
+  const refl = new Reflector(geo, { textureWidth: res[0], textureHeight: res[1], clipBias: 0, shader, multisample: 0 });
+  const mirror = refl.getRenderTarget(), u = refl.material.uniforms;
+  mirror.depthTexture = new THREE.DepthTexture(res[0], res[1]);
+  const bw = res[0] >> 1, bh = res[1] >> 1;
+  const rt = () => new THREE.WebGLRenderTarget(bw, bh, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  const side = rt(), blur1 = rt(), blur2 = rt(), van = new THREE.Vector3();
+  const pass = (taps, src, step, sigma, across) => new THREE.ShaderMaterial({ defines: { TAPS: taps }, depthTest: false, depthWrite: false,
+    uniforms: { tSrc: { value: src }, uVan: { value: van }, uBlur: { value: new THREE.Vector4(step, sigma, across, bw / bh) }, uPx: { value: new THREE.Vector2(1 / bw, 1 / bh) } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', fragmentShader: BLUR });
+  // sigmas in pixels of the half-size target: 1.3 across; 3.2 and (with the second pass) 13 along the streak
+  const passes = [[pass(3, mirror.texture, 1, 1.3, 1), side], [pass(6, side.texture, 1, 3.2, 0), blur1], [pass(12, blur1.texture, 2, 12.6, 0), blur2]];
+  const quad = new FullScreenQuad(passes[0][0]), v4 = new THREE.Vector4(), camPos = new THREE.Vector3();
+  u.tMask.value = mask; u.tDepth.value = mirror.depthTexture; u.tBlur1.value = blur1.texture; u.tBlur2.value = blur2.texture;
+  // the stage's own fog uniform (Reflector clones the ones above): it is set at render time for the scene being drawn; a
+  // copy taken in update() was the fog of whatever frame had been rendered before
+  u.uFog = U.uInkFog;
+  const mirrorRender = refl.onBeforeRender;
+  refl.onBeforeRender = function (renderer, scene, camera) {
+    mirrorRender.call(this, renderer, scene, camera);
+    const rc = this.getReflectionCamera(camera), e = rc.projectionMatrix.elements;
+    // where the vertical lines of the mirror image meet (x, y, w before the divide: w is 0 when the camera is level)
+    v4.set(0, 1, 0, 0).applyMatrix4(rc.matrixWorldInverse).applyMatrix4(rc.projectionMatrix); van.set(v4.x, v4.y, v4.w);
+    // The mirror camera's depth runs from the road up (an oblique near plane), so a depth value d there means
+    // height above the road / distance from the camera = 2 d / K. Times the distance of this spot of road over the
+    // camera's own height it is 1 - (distance to the road) / (distance to the reflected thing): 0 at contact, 1 far away.
+    const height = camPos.setFromMatrixPosition(camera.matrixWorld).y - this.getWorldPosition(v4).y;
+    u.uDepthK.value = 2 / (Math.hypot(e[2], e[6], e[10] - 1) * Math.max(0.01, height));
+    const target = renderer.getRenderTarget(), xr = renderer.xr.enabled;
+    renderer.xr.enabled = false;
+    for (const [m, to] of passes) { quad.material = m; renderer.setRenderTarget(to); quad.render(renderer); }
+    renderer.xr.enabled = xr; renderer.setRenderTarget(target);
+    if (camera.viewport !== undefined) renderer.state.viewport(camera.viewport);
+  };
   refl.material.transparent = true; refl.material.depthWrite = false;
+  // far away the film of water and the road under it are closer than the depth buffer can tell apart
+  refl.material.polygonOffset = true; refl.material.polygonOffsetFactor = -1; refl.material.polygonOffsetUnits = -4;
   refl.rotation.x = -Math.PI / 2; refl.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); refl.renderOrder = 2;
   return {
-    mesh: refl, u: refl.material.uniforms,
-    update(t, { wet = 1, rain = 1, sheen = 0.12, fog = null } = {}) {
-      const u = refl.material.uniforms; u.uTime.value = t; u.uWet.value = wet; u.uRain.value = rain; u.uSheen.value = sheen;
-      u.uFog.value.copy(U.uInkFog.value); if (fog !== null) u.uFog.value.w = fog;
+    mesh: refl, u,
+    update(t, { wet = 1, rain = 1, sheen = 0.12 } = {}) {
+      u.uTime.value = t; u.uWet.value = wet; u.uRain.value = globalThis.QUIET ? 0 : rain; u.uSheen.value = sheen;
     },
   };
 }

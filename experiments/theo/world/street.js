@@ -190,29 +190,34 @@ export function makeStreet() {
   const lampL = [0, 1, 2].map(() => { const l = new THREE.PointLight('#FFC480', 60, 26, 2); scene.add(l); return l; });
 
   // ---- ground
+  // Everything stands at y = 0. The road lies a few millimetres lower, and the layers on it never share a height:
+  //   road -4 mm, manhole -2.5 mm, film of water -1 mm, road paint -0.5 mm (drawn after the water: paint stays bright).
+  // Nothing dips through the water, because a thing that crosses a mirror gets a gap of light under it. Kerbs and
+  // pavement slabs go down past the road, and a slab starts inside its kerb: two faces in one plane fight for every pixel.
+  const ROAD_Y = -0.004, MANHOLE_Y = -0.0025, WET_Y = -0.001, PAINT_Y = -0.0005, DOWN = 0.02;
   const X0 = -52, X1 = 116, RL = X1 - X0, RX = (X0 + X1) / 2;
   const asp = asphaltTex(); asp.repeat.set(RL / 4, ST.ROAD * 2 / 4);
-  const road = part(new THREE.PlaneGeometry(RL, ST.ROAD * 2), toonMat({ map: asp, bands: FLAT }), { outline: false, shadow: false }); road.rotation.x = -Math.PI / 2; road.position.set(RX, 0, 0); scene.add(road);
+  const road = part(new THREE.PlaneGeometry(RL, ST.ROAD * 2), toonMat({ map: asp, bands: FLAT }), { outline: false, shadow: false }); road.rotation.x = -Math.PI / 2; road.position.set(RX, ROAD_Y, 0); scene.add(road);
   const pav = pavingTex();
   for (const s of [1, -1]) {
-    const t1 = pav.clone(); t1.needsUpdate = true; t1.repeat.set(RL / 2.4, 3 / 2.4);
-    const walk = part(new THREE.BoxGeometry(RL, C, 3.0), toonMat({ map: t1, bands: FLAT }), { outline: false, shadow: false }); walk.position.set(RX, C / 2, s * (ST.ROAD + 1.5)); scene.add(walk);
-    const curb = part(new THREE.BoxGeometry(RL, C + 0.012, 0.26), toonMat({ color: '#9399A8', bands: FLAT }), { outline: { w: 0.012, min: 1, max: 3 }, shadow: false }); curb.position.set(RX, C / 2 + 0.006, s * (ST.ROAD + 0.13)); scene.add(curb);
+    const t1 = pav.clone(); t1.needsUpdate = true; t1.repeat.set(RL / 2.4, 2.8 / 2.4);
+    const walk = part(new THREE.BoxGeometry(RL, C + DOWN, 2.8), toonMat({ map: t1, bands: FLAT }), { outline: false, shadow: false }); walk.position.set(RX, (C - DOWN) / 2, s * (ST.ROAD + 1.6)); scene.add(walk);
+    const curb = part(new THREE.BoxGeometry(RL, C + 0.012 + DOWN, 0.26), toonMat({ color: '#9399A8', bands: FLAT }), { outline: { w: 0.012, min: 1, max: 3 }, shadow: false }); curb.position.set(RX, (C + 0.012 - DOWN) / 2, s * (ST.ROAD + 0.13)); scene.add(curb);
   }
   const far = part(new THREE.PlaneGeometry(700, 700), toonMat({ color: '#4B5160', bands: FLAT }), { outline: false, shadow: false }); far.rotation.x = -Math.PI / 2; far.position.set(RX, -0.03, 0); scene.add(far);
   // road paint
-  const white = toonMat({ map: paintTex('#CFD3DA'), transparent: true, bands: FLAT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const yellow = toonMat({ map: paintTex('#C9A23A'), transparent: true, bands: FLAT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const strip = (x, z, len, wid, mat, rotY = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(len, wid), mat); m.rotation.set(-Math.PI / 2, 0, rotY); m.position.set(x, 0.003, z); m.receiveShadow = true; scene.add(m); return m; };
+  const white = toonMat({ map: paintTex('#CFD3DA'), transparent: true, depthWrite: false, bands: FLAT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const yellow = toonMat({ map: paintTex('#C9A23A'), transparent: true, depthWrite: false, bands: FLAT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const strip = (x, z, len, wid, mat, rotY = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(len, wid), mat); m.rotation.set(-Math.PI / 2, 0, rotY); m.position.set(x, PAINT_Y, z); m.receiveShadow = true; m.renderOrder = 3; scene.add(m); return m; };
   for (const [a, b] of [[X0, ST.cross[0] - 1.6], [ST.cross[1] + 1.6, X1]]) for (const z of [-0.11, 0.11]) { for (let x = a; x < b; x += 6) strip(Math.min(x + 3, (x + Math.min(x + 6, b)) / 2), z, Math.min(6, b - x), 0.11, yellow); }
   for (let k = 0; k < 8; k++) strip((ST.cross[0] + ST.cross[1]) / 2, -3.22 + k * 0.92, 3.0, 0.5, white);
   strip(ST.cross[0] - 1.1, 1.85, 0.4, 3.5, white, 0); strip(ST.cross[1] + 1.1, -1.85, 0.4, 3.5, white, 0);
   // manhole and a drain
-  const mh = new THREE.Mesh(new THREE.CircleGeometry(0.42, 28), toonMat({ map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#2A2E3A'; g.beginPath(); g.arc(128, 128, 126, 0, TAU); g.fill(); g.strokeStyle = '#11131C'; g.lineWidth = 7; g.beginPath(); g.arc(128, 128, 118, 0, TAU); g.stroke(); g.lineWidth = 5; for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(128 + i * 24, 30); g.lineTo(128 + i * 24, 226); g.moveTo(30, 128 + i * 24); g.lineTo(226, 128 + i * 24); g.stroke(); } g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.arc(128, 128, 126, 0, TAU); g.fill(); }), transparent: true, bands: FLAT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-  mh.rotation.x = -Math.PI / 2; mh.position.set(18.5, 0.003, 1.2); scene.add(mh);
+  const mh = new THREE.Mesh(new THREE.CircleGeometry(0.42, 28), toonMat({ map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#2A2E3A'; g.beginPath(); g.arc(128, 128, 126, 0, TAU); g.fill(); g.strokeStyle = '#11131C'; g.lineWidth = 7; g.beginPath(); g.arc(128, 128, 118, 0, TAU); g.stroke(); g.lineWidth = 5; for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(128 + i * 24, 30); g.lineTo(128 + i * 24, 226); g.moveTo(30, 128 + i * 24); g.lineTo(226, 128 + i * 24); g.stroke(); } g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.arc(128, 128, 126, 0, TAU); g.fill(); }), transparent: true, depthWrite: false, bands: FLAT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  mh.rotation.x = -Math.PI / 2; mh.position.set(18.5, MANHOLE_Y, 1.2); scene.add(mh);
 
   // wet layer with puddles (the one by the crossing is in the story: the van's wheel goes through it)
-  const wet = makeWetGround({ rect: [-34, 76, -ST.ROAD, ST.ROAD], puddles: [[23.2, -0.9, 0.95, 0.55, 0.3], [-2, 3.3, 2.4, 0.33], [6.5, 3.32, 1.6, 0.3], [14, -3.3, 2.6, 0.33], [25.5, 3.2, 1.7, 0.4], [31, -3.28, 2.2, 0.36],
+  const wet = makeWetGround({ y: WET_Y, rect: [-34, 76, -ST.ROAD - 0.06, ST.ROAD + 0.06], puddles: [[23.2, -0.9, 0.95, 0.55, 0.3], [-2, 3.3, 2.4, 0.33], [6.5, 3.32, 1.6, 0.3], [14, -3.3, 2.6, 0.33], [25.5, 3.2, 1.7, 0.4], [31, -3.28, 2.2, 0.36],
     [40, -1.5, 1.3, 0.7, 0.4], [47, -2.3, 1.1, 0.5], [11, 0.8, 0.9, 0.5, -0.3], [0.8, 2.3, 0.85, 0.5, 0.2], [33, 1.6, 1.0, 0.6], [19.6, -2.7, 0.9, 0.42], [-9, -1.2, 1.2, 0.6], [54, 0.9, 1.4, 0.6], [-16, 2.6, 1.6, 0.5], [60, -2.6, 1.8, 0.5]] });
   scene.add(wet.mesh);
 

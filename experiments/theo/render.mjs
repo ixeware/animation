@@ -1,13 +1,18 @@
 // Render an episode with headless Chromium (software WebGL, so it also runs in the cloud without a GPU).
 //   node render.mjs --stills 0.5,3.2,5.3            -> build/<ep>/stills/t*.jpg + sheet.jpg
 //   node render.mjs --shots [--per 2] [--pick 3,4,9] -> one (or --per N) frame of every shot, labelled sheet(s)
+//   node render.mjs --eval "S.camera.position.toArray()" --at 2.3   -> render that frame, print the expression (S: the stage)
+//   node render.mjs --check [--per 2] [--pick 3,4] [--from 0 --to 10] -> build/<ep>/check: the frame check that every render needs
+//   node render.mjs --check-ok --note "what was looked at"            -> sign the check off (after looking at its pictures)
 //   node render.mjs [--from 0 --to 10] [--out video.mp4] -> silent video + cues.json   (--cues: only cues.json)
+//                   refuses to start until the shots it renders are checked and signed off; --unchecked for a draft
 // Common: --ep ep01_save_point  --workers 4  --q k=v,k=v (extra query flags for the page)  --cols 4  --cell 480
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -55,6 +60,99 @@ function sheet(files, labels, out, cols, cell) {
   execFileSync('montage', [...a, '-tile', `${cols}x`, '-geometry', `${cell}x${Math.round(cell * H / W)}+3+3`, '-background', '#111', '-fill', '#FFE94A',
     '-font', 'DejaVu-Sans-Bold', '-pointsize', String(Math.max(11, Math.round(cell / 30))), '-quality', '88', out]);
 }
+// ---- frame check ----------------------------------------------------------------------------------------------------------
+// A render is allowed only for shots that were checked with exactly these sources (see README, "Проверка кадров").
+const CHECK = path.join(BUILD, 'check'), APPROVED = path.join(BUILD, 'check_ok.json');
+function sourcesHash() {      // everything a frame is made of: engine, sets, the episode, the page and its flags
+  const files = [path.join(HERE, 'index.html')];
+  const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(p); } };
+  for (const d of ['engine', 'world', `episodes/${EP}`]) walk(path.join(HERE, d));
+  const h = crypto.createHash('sha1').update(extra);
+  for (const p of files.sort()) h.update(path.relative(HERE, p)).update(fs.readFileSync(p));
+  return h.digest('hex').slice(0, 16);
+}
+const readJson = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
+const approval = () => { const a = readJson(APPROVED); return a && a.hash === sourcesHash() ? a : null; };
+const pickShots = shots => {
+  if (typeof opt('pick') === 'string') { const p = opt('pick').split(',').map(Number); shots = shots.filter(s => p.includes(s.n)); }
+  if (opt('from') || opt('to')) shots = shots.filter(s => s.t1 > +(opt('from') || 0) && s.t0 < +(opt('to') || 1e9));
+  return shots;
+};
+async function check() {
+  fs.rmSync(CHECK, { recursive: true, force: true });
+  for (const d of ['frames', 'flags']) fs.mkdirSync(path.join(CHECK, d), { recursive: true });
+  const first = await openPage(), all = await first.page.evaluate('window.SHOTS'), locs = await first.page.evaluate('window.shotLocs()');
+  await first.browser.close();
+  const shots = pickShots(all), per = +(opt('per') || 0), list = [], seen = new Set();
+  for (const s of shots) {
+    const d = s.t1 - s.t0, n = per || Math.max(1, Math.min(4, Math.ceil(d / 1.5)));      // a long shot is looked at in several places
+    // the frame rendered before each sample: the last frame of the nearest shot before this one that has a 3D render
+    // (after it, if there is none before); the first sample of every location is rendered in a fresh page instead
+    const i = all.findIndex(a => a.n === s.n), loc = locs[i];
+    let j = i - 1; while (j >= 0 && locs[j] === null) j--;
+    if (j < 0) { j = i + 1; while (j < all.length && locs[j] === null) j++; }
+    const before = loc === null || j >= all.length ? null : j < i ? all[j].t1 - 1 / FPS : all[j].t0;
+    for (let k = 0; k < n; k++) {
+      const f = Math.min(Math.round(s.t1 * FPS) - 1, Math.round((s.t0 + (k + 0.5) / n * d) * FPS)), id = `${String(s.n).padStart(2, '0')}_${s.name}_${k}`;
+      const cold = loc !== null && !seen.has(loc); seen.add(loc);
+      list.push({ id, shot: s.n, name: s.name, f, t: f / FPS, cold, before: cold ? null : before, file: path.join(CHECK, 'frames', id + '.jpg') });
+    }
+  }
+  const queue = [...list.filter(x => x.cold), ...list.filter(x => !x.cold)];
+  const t0 = Date.now(); let next = 0;
+  await Promise.all([...Array(Math.min(N, list.length))].map(async () => {
+    let { browser, page } = await openPage(), fresh = true;
+    for (;;) {
+      const i = next++; if (i >= queue.length) break;
+      const x = queue[i];
+      if (x.cold && !fresh) { await browser.close(); ({ browser, page } = await openPage()); }
+      fresh = false;
+      Object.assign(x, await page.evaluate(([t, f, b]) => window.checkFrame(t, f, b), [x.t, x.f, x.before]));
+      fs.writeFileSync(x.file, await page.screenshot({ type: 'jpeg', quality: 93, clip: { x: 0, y: 0, width: W, height: H } }));
+      x.crops = [];
+      for (const kind of ['order', 'zfight', 'alias']) for (const [j, a] of x[kind].areas.slice(0, 2).entries()) {
+        // the place at full size: clean on the left, the faulty pixels painted red on the right
+        let cw = Math.min(960, Math.max(480, a.w + 96)), ch = Math.min(540, Math.max(270, a.h + 96));
+        cw = Math.min(960, Math.max(cw, Math.round(ch * 16 / 9))); ch = Math.round(cw * 9 / 16);
+        const clip = { x: Math.round(Math.max(0, Math.min(W - cw, a.x + a.w / 2 - cw / 2))), y: Math.round(Math.max(0, Math.min(H - ch, a.y + a.h / 2 - ch / 2))), width: cw, height: ch };
+        const out = path.join(CHECK, 'flags', `${x.id}_${kind}${j}.jpg`), pa = out + '.a.png', pb = out + '.b.png';
+        fs.writeFileSync(pa, await page.screenshot({ type: 'png', clip }));
+        await page.evaluate(k => window.checkMark(k), kind);
+        fs.writeFileSync(pb, await page.screenshot({ type: 'png', clip }));
+        await page.evaluate(() => window.checkMark(null));
+        execFileSync('convert', [pa, pb, '-filter', 'point', '-resize', '960x540', '-bordercolor', '#111', '-border', '3', '+append', '-quality', '92', out]);
+        fs.unlinkSync(pa); fs.unlinkSync(pb); x.crops.push(path.basename(out));
+      }
+    }
+    await browser.close();
+  }));
+  const mark = x => (x.order.px ? ` O${x.order.px}` : '') + (x.zfight.px ? ` Z${x.zfight.px}` : '') + (x.alias.px ? ` A${x.alias.px}` : '') + (x.blown > 0.04 ? ` W${Math.round(x.blown * 100)}%` : '') + (x.dark > 0.6 ? ` D${Math.round(x.dark * 100)}%` : '');
+  const cols_ = 3, page_ = cols_ * 4, sheets = [];
+  for (let i = 0, k = 0; i < list.length; i += page_, k++) {
+    const part = list.slice(i, i + page_), out = path.join(CHECK, `sheet${k}.jpg`);
+    sheet(part.map(x => x.file), part.map(x => `${x.shot} ${x.name} ${x.t.toFixed(2)}s${mark(x)}`), out, cols_, 640); sheets.push(path.basename(out));
+  }
+  const flagged = list.filter(x => x.order.px || x.zfight.px || x.alias.px);
+  fs.writeFileSync(path.join(CHECK, 'report.json'), JSON.stringify({ ep: EP, hash: sourcesHash(), q: extra, time: new Date().toISOString(), shots: shots.map(s => s.n),
+    samples: list.map(({ file, ...x }) => x) }, null, 1));
+  console.log(`checked ${list.length} frames of ${shots.length} shots in ${((Date.now() - t0) / 1000).toFixed(0)}s -> ${CHECK}`);
+  console.log(`  sheets: ${sheets.join(' ')}`);
+  if (!flagged.length) console.log('  every frame repeats to the pixel, no z-fighting, no aliasing found');
+  for (const x of flagged) console.log(`  ! ${x.id}  ${x.t.toFixed(2)}s ${x.order.px ? `depends on the frame rendered before it (${x.cold ? 'a fresh page' : x.before.toFixed(2) + 's'}): ${x.order.px} px  ` : ''}${x.zfight.px ? `z-fighting ${x.zfight.px} px  ` : ''}${x.alias.px ? `aliasing ${x.alias.px} px  ` : ''}-> flags/${x.crops.join(' flags/')}`);
+  for (const x of list.filter(x => x.blown > 0.04 || x.dark > 0.6)) console.log(`  ? ${x.id}  ${x.t.toFixed(2)}s ${x.blown > 0.04 ? `${Math.round(x.blown * 100)}% of the frame is pure white  ` : ''}${x.dark > 0.6 ? `${Math.round(x.dark * 100)}% of the frame is black` : ''}`);
+  console.log('Look at every sheet and every flag picture, fix what is wrong, then: node render.mjs --check-ok --note "..."');
+}
+function checkOk() {
+  const r = readJson(path.join(CHECK, 'report.json')), note = typeof opt('note') === 'string' ? opt('note') : '';
+  if (!r) throw new Error('no check to sign off: run node render.mjs --check first');
+  if (r.hash !== sourcesHash()) throw new Error('the sources or the --q flags changed after the check: run --check again');
+  const flagged = r.samples.filter(x => x.order.px || x.zfight.px || x.alias.px).map(x => x.id);
+  if (flagged.length && !note) throw new Error(`the check flagged ${flagged.join(', ')}: fix them, or say with --note "..." why each is fine`);
+  const old = approval(), shots = [...new Set([...(old ? old.shots : []), ...r.shots])].sort((a, b) => a - b);
+  fs.writeFileSync(APPROVED, JSON.stringify({ ep: EP, hash: r.hash, shots, time: new Date().toISOString(), notes: [...(old ? old.notes : []), { shots: r.shots, flagged, note }] }, null, 1));
+  console.log(`signed off: shots ${shots.join(',')} for sources ${r.hash}`);
+}
+
 // render a list of stills [{ t, file, label }] on up to N workers
 async function stills(list, tag) {
   const n = Math.min(N, list.length), t0 = Date.now();
@@ -79,9 +177,7 @@ try {
   } else if (opt('shots')) {
     const dir = path.join(BUILD, 'shots'); fs.mkdirSync(dir, { recursive: true });
     const { browser, page } = await openPage();
-    let shots = await page.evaluate('window.SHOTS'); await browser.close();
-    if (typeof opt('pick') === 'string') { const p = opt('pick').split(',').map(Number); shots = shots.filter(s => p.includes(s.n)); }
-    if (opt('from') || opt('to')) shots = shots.filter(s => s.t1 > +(opt('from') || 0) && s.t0 < +(opt('to') || 1e9));
+    const shots = pickShots(await page.evaluate('window.SHOTS')); await browser.close();
     const per = +(opt('per') || 1), list = [];
     for (const s of shots) for (let k = 0; k < per; k++) {
       // sample inside the shot: its middle, or first / spread / last frame with --per N
@@ -96,12 +192,30 @@ try {
       sheet(part.map(x => x.file), part.map(x => x.label), out, cols, cell);
       console.log('sheet ->', out);
     }
+  } else if (typeof opt('eval') === 'string') {      // --eval "S.camera.position.toArray()" --at 2.3 : look inside a frame
+    const { browser, page } = await openPage(), t = +(opt('at') || 0);
+    await page.evaluate(([t, f]) => window.renderFrame(t, f), [t, Math.round(t * FPS)]);
+    console.log(JSON.stringify(await page.evaluate(opt('eval'))));
+    await browser.close();
+  } else if (opt('check-ok')) {
+    checkOk();
+  } else if (opt('check')) {
+    await check();
   } else {
     const first = await openPage();
     const info = await first.page.evaluate('({ duration: window.DURATION, cues: window.CUES || [], shots: window.SHOTS || [] })');
     fs.writeFileSync(path.join(BUILD, 'cues.json'), JSON.stringify(info, null, 1));
     if (opt('cues')) { await first.browser.close(); console.log(`cues -> ${path.join(BUILD, 'cues.json')} (${info.cues.length} cues, ${info.shots.length} shots, ${info.duration.toFixed(2)} s)`); process.exit(0); }
     const from = +(opt('from') || 0), to = +(opt('to') || info.duration);
+    // no render of frames nobody has looked at: every shot in the range must be checked and signed off with these sources
+    const ok = approval(), need = info.shots.filter(s => s.t1 > from + 1e-6 && s.t0 < to - 1e-6).map(s => s.n), miss = need.filter(n => !(ok && ok.shots.includes(n)));
+    if (miss.length && !opt('unchecked')) {
+      await first.browser.close();
+      console.error(`Not rendering: shots ${miss.join(',')} have no signed-off frame check for the current sources.\n` +
+        `  node render.mjs --ep ${EP} --check${miss.length < info.shots.length ? ' --pick ' + miss.join(',') : ''}   then look at build/${EP}/check and run --check-ok --note "..."\n` +
+        '  (--unchecked renders a draft anyway; tools/finish.py will not make a final file from it)');
+      process.exit(2);
+    }
     const f0 = Math.round(from * FPS), f1 = Math.round(to * FPS), per = Math.ceil((f1 - f0) / N);
     const t0 = Date.now(); let done = 0;
     const parts = await Promise.all([...Array(N)].map(async (_, w) => {
@@ -124,7 +238,8 @@ try {
     const outFile = path.join(BUILD, typeof opt('out') === 'string' ? opt('out') : 'video.mp4');
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', outFile]);
     parts.filter(Boolean).forEach(p => fs.unlinkSync(p));
-    console.log(`video -> ${outFile} in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+    fs.writeFileSync(outFile + '.json', JSON.stringify({ hash: sourcesHash(), checked: !miss.length, from, to, time: new Date().toISOString() }));
+    console.log(`video -> ${outFile} in ${((Date.now() - t0) / 1000).toFixed(0)}s${miss.length ? '  (DRAFT: not checked)' : ''}`);
   }
 } finally {
   server.close();

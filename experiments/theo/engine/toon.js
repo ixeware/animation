@@ -4,7 +4,6 @@ import * as THREE from 'three';
 
 export const U = {
   uRes: { value: new THREE.Vector2(1920, 1080) },
-  uSunDirView: { value: new THREE.Vector3(0, 1, 0) },
   uInkFog: { value: new THREE.Vector4(0.6, 0.6, 0.7, 0.02) },   // rgb fog colour (linear), a = density (exp2)
   uTime: { value: 0 },
   keyDir: new THREE.Vector3(0.3, 0.8, 0.5).normalize(),   // world direction towards the key light of the active location
@@ -20,14 +19,14 @@ export function toonMat(o = {}) {
     uToon: { value: new THREE.Vector4(bands[0], bands[1], bands[2], 0) },
     uRim: { value: new THREE.Vector4(rc.r, rc.g, rc.b, rim) },
     uSpec: { value: new THREE.Vector2(spec, specSize) },
-    uSunDirView: U.uSunDirView,
+    uSunDir: { value: U.keyDir },
   };
   m.userData.u = u;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <gradientmap_pars_fragment>', /* glsl */`
-        uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uSpec; uniform vec3 uSunDirView;
+        uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uSpec; uniform vec3 uSunDir;
         vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
           float d = dot( normal, lightDirection );
           float w = max( fwidth( d ) * 0.9, 0.003 );
@@ -37,13 +36,16 @@ export function toonMat(o = {}) {
         }`)
       .replace('#include <opaque_fragment>', /* glsl */`
         {
+          // The key light's direction is turned into view space here, with the matrix of whichever camera is drawing:
+          // the mirror of the wet road has its own, and with the main camera's direction it lit the undersides of things.
+          vec3 sunV = normalize( ( viewMatrix * vec4( uSunDir, 0.0 ) ).xyz );
           float ndv = saturate( dot( geometryNormal, geometryViewDir ) );
-          float ndl = dot( geometryNormal, uSunDirView );
+          float ndl = dot( geometryNormal, sunV );
           float fr = 1.0 - ndv;
           float wr = max( fwidth( fr ) * 0.9, 0.004 );
           float rimMask = smoothstep( 0.66 - wr, 0.66 + wr, fr ) * smoothstep( -0.15, 0.2, ndl );
           outgoingLight += uRim.rgb * uRim.a * rimMask;
-          vec3 hv = normalize( uSunDirView + geometryViewDir );
+          vec3 hv = normalize( sunV + geometryViewDir );
           float sd = dot( geometryNormal, hv );
           float ws = max( fwidth( sd ) * 0.9, 0.002 );
           outgoingLight += vec3( uSpec.x ) * smoothstep( uSpec.y - ws, uSpec.y + ws, sd );
@@ -95,6 +97,9 @@ export function outlineMat({ w = 0.011, min = 1.5, max = 5.5, color = INK } = {}
         gl_FragColor = vec4( mix( uColor, uInkFog.rgb, clamp( f * 1.15, 0.0, 1.0 ) ), 1.0 );
       }`,
     side: THREE.BackSide,
+    // The hull keeps the depth of the surface it grows from, so along every rim, and around a base that stands on the
+    // floor, ink and surface would be at the same depth and swap pixels from frame to frame. The ink gives way.
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
   });
   outlineCache.set(key, m);
   return m;

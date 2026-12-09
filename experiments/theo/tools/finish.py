@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Last step: picture + sound -> the file to hand over.
 
-    python3 tools/finish.py ep01_save_point [--out file.mp4] [--kbps 8000] [--no-fade]
+    python3 tools/finish.py ep01_save_point [--out file.mp4] [--kbps 8000] [--no-fade] [--unchecked]
 
 Takes build/<ep>/video.mp4 (render.mjs) and build/<ep>/mix.wav (tools/sound.py), lays re-rendered shots over the picture,
 fades the last third of a second to black (the file is an excerpt; the film itself goes on) and encodes H.264 in two passes
@@ -11,6 +11,9 @@ Re-rendered shots: a file build/<ep>/patches/<first frame>.mp4, made with
     node render.mjs --ep <ep> --from <s> --to <s> --out patches/0375.mp4
 replaces the frames from that number on. It saves a full render when one shot changes; a full render makes them obsolete,
 so finish.py refuses patches that are older than video.mp4.
+
+A final file is made only from renders whose frames were checked and signed off (render.mjs writes that into
+<video>.json; see README, "Проверка кадров"). --unchecked makes a draft from anything, named draft.mp4.
 """
 import json, subprocess, sys, tempfile
 from pathlib import Path
@@ -24,15 +27,25 @@ def frames(p):
     return int(out.stdout.strip().split(',')[0])
 
 
+def checked(p):
+    try: return json.loads(Path(str(p) + '.json').read_text()).get('checked') is True
+    except (OSError, ValueError): return False
+
+
 def main():
     a = sys.argv[1:]; ep = a[0]; build = HERE / 'build' / ep
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
-    out = Path(opt('--out', build / 'final.mp4')); kbps = int(opt('--kbps', 8000))
+    kbps = int(opt('--kbps', 8000))
     video, mix = build / 'video.mp4', build / 'mix.wav'
     n = frames(video); dur = n / FPS
     patches = sorted((build / 'patches').glob('*.mp4')) if (build / 'patches').is_dir() else []
     stale = [p.name for p in patches if p.stat().st_mtime < video.stat().st_mtime]
     if stale: sys.exit(f'patches older than video.mp4 (delete them or render them again): {", ".join(stale)}')
+    draft = [p.name for p in [video, *patches] if not checked(p)]
+    if draft and '--unchecked' not in a:
+        sys.exit(f'not making a final file: {", ".join(draft)} rendered without a signed-off frame check.\n'
+                 f'  node render.mjs --ep {ep} --check, look at build/{ep}/check, --check-ok, render again   (or --unchecked for a draft)')
+    out = Path(opt('--out', build / ('draft.mp4' if draft else 'final.mp4')))
     inputs = ['-i', str(video)]; graph = []; cur = '0:v'
     for i, p in enumerate(patches):
         f0 = int(p.stem); k = frames(p); inputs += ['-i', str(p)]

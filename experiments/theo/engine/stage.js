@@ -11,22 +11,25 @@ export function makeStage() {
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const post = new Post(renderer, W, H);
-  const camera = new THREE.PerspectiveCamera(35, W / H, 0.05, 500);
+  const NEAR = 0.05, camera = new THREE.PerspectiveCamera(35, W / H, NEAR, 500);
   let active = null;
+  // frame check (see main.js): the same frame with another near plane, or shifted by part of a pixel
+  const check = { nearK: 1, jitter: null };
 
   // call at the start of a shot, before the cast is posed: drawn faces are shaded by hand for this key light
   function use(loc) { active = loc; U.keyDir.copy(loc.keyDir); return loc; }
 
   function render(p = {}) {
     const scene = p.scene || active.scene;
+    camera.near = NEAR * check.nearK;
+    if (check.jitter) camera.setViewOffset(W, H, check.jitter[0], check.jitter[1], W, H); else if (camera.view && camera.view.enabled) camera.clearViewOffset();
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
-    U.uSunDirView.value.copy(U.keyDir).transformDirection(camera.matrixWorldInverse);
     const fog = scene.fog;
     if (fog) U.uInkFog.value.set(fog.color.r, fog.color.g, fog.color.b, fog.density); else U.uInkFog.value.set(0, 0, 0, 0);
     U.uTime.value = p.time ?? 0;
     post.render(scene, camera, p);
   }
-  return { glc, renderer, post, camera, use, render };
+  return { glc, renderer, post, camera, use, render, check, get loc() { return active; }, get scene() { return active && active.scene; } };
 }
 
 // camera helper shared by the shots
