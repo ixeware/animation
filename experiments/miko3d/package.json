@@ -1,0 +1,7 @@
+{
+  "name": "miko3d-demo",
+  "private": true,
+  "type": "module",
+  "description": "10-second 3D toon demo (Miko-style look) rendered with three.js in headless Chromium",
+  "dependencies": { "three": "0.187.0" }
+}
