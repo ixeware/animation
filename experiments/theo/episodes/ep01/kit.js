@@ -117,7 +117,7 @@ export function makeKit(S, TL, cues, q) {
     K.shade = o.shade ?? 1; K.post0 = name === 'gym' || name === 'room' || name === 'caf' ? { ...DAY } : name === 'yard' ? { ...DAY, bloom: [0.3, 0.7, 0.95] } : {}; K.set0 = {}; K.pre = name === 'yard' ? sunLeak : null;
     if (cast.dev && cast.dev.b1) cast.dev.b1.visible = cast.dev.b2.visible = false;      // his burritos stay on the street
     if (cast.theo) { const t = cast.theo; t.raw.holdBag(null); t.fig.head.visible = true; t.raw.headMat.color.setScalar(1); }
-    if (name === 'gym') { set.fill(o.fill || 'rally'); set.board(...(o.board || [''])); set.balls.forEach(b => { b.visible = false; }); set.bball.visible = false; }
+    if (name === 'gym') { set.fill(o.fill || 'rally'); set.board(...(o.board || [''])); set.balls.forEach(b => { b.visible = false; b.scale.setScalar(1); }); set.bball.visible = false; }
     if (name === 'room' || name === 'caf') set.board(...(o.board || ['']));
     if (name === 'street') { set.setMood(!!o.night); set.hydrant.position.x = ST.hydrant[0]; K.shade = o.shade ?? 0.86; K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.32, sat: 1.08 }; K.set0 = { rainAmt: 1, sheen: 0.12 }; }
     if (name === 'laundry') {      // o.lights: 'on' (open, warm) | 'dim' (closing time) | 'off'

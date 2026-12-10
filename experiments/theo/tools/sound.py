@@ -202,6 +202,11 @@ def snore(seed=79, **_):
 def whistle(seed=83, **_):
     d = 0.85; t = T(d); ph = glide(1180, 760, d, 0.7) + 0.9 * np.sin(2 * np.pi * 6 * t); x = np.sin(ph) + 0.12 * bp(noise(d, seed), 900, 2400)
     return reverb(x * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 0.8 * 0.6, 0.6, 0.2)
+def ref(seed=84, **_):
+    """A referee's pea whistle: one short blast, the pea rattling in it."""
+    d = 0.55; t = T(d); pea = 1 + 0.5 * np.sin(2 * np.pi * 43 * t + 0.6 * np.sin(2 * np.pi * 7 * t)); ph = 2 * np.pi * (2850 * t + 14 * np.cumsum(pea - 1) / SR)
+    x = (np.sin(ph) + 0.35 * np.sin(2.02 * ph) + 0.25 * bp(noise(d, seed), 2400, 5200)) * pea * np.minimum(1, t / 0.012) * np.minimum(1, (d - t) / 0.06)
+    return reverb(x * 0.5, 1.1, 0.22)
 def pad(dur, note=45, **_):
     f = 440 * 2 ** ((note - 69) / 12); t = T(dur); x = sum(saw(2 * np.pi * f * k * t * (1 + d)) for k in (1, 2) for d in (-0.004, 0.003, 0.0)) + 2 * np.sin(2 * np.pi * f * 1.5 * t)
     return bed(dur, 1.2, 0.5)(lp(x, 420) * (1 + 0.15 * np.sin(2 * np.pi * 0.21 * t)) * 0.2)
@@ -357,7 +362,7 @@ SFX = dict(rain=rain, heart=heart, van=van, horn=horn, splash=splash, paper=pape
            snore=snore, whistle=whistle, pad=pad, tick=tick, night=night, chip=chip, ding=ding, drumhum=drumhum, blip=blip, creak=creak, steam=steam, key=key, pluck=pluck2, switch=switch,
            dark=dark, step=step, hum7=hum7, murmur=murmur, cheer=cheer, laughs=laughs, birds=birds, air=air, bell=bell, save=save, load=load, bonk=bonk, slap=slap,
            gasp=gasp, squeak=squeak, swish=swish, clatter=clatter,
-           win8=win8, die8=die8, levelup=levelup, buzz=buzz, chime=chime, scribble=scribble)
+           win8=win8, die8=die8, levelup=levelup, buzz=buzz, chime=chime, scribble=scribble, ref=ref)
 # How loud each effect plays before the master gain: peak in dBFS for short sounds, RMS for beds.
 # The yardstick is the voice: about -23.5 dBFS RMS while speaking, peaks (99.9 %) near -9.5. Anything that sounds under a
 # line stays under those peaks; the balance was set against the first two minutes of two Miko videos (see README).
@@ -366,7 +371,7 @@ G = dict(rain=('rms', -40), room=('rms', -40), night=('rms', -46), neon=('rms', 
          impact=-10, freeze=-15, rewind=-18, tap=-21, thunder=-18, fwump=-18, pat=-22, lint=-23, snore=-19, whistle=-24, tick=-30, ding=-13, blip=-23, creak=-23, steam=-25, key=-24,
          pluck=-17, switch=-12, step=-19, hum7=-15,
          murmur=('rms', -36), cheer=('rms', -31), laughs=('rms', -31), birds=('rms', -40), air=('rms', -48), bell=-17, save=-13, load=-12, bonk=-13, slap=-13, gasp=-19, squeak=-24, swish=-18, clatter=-18,
-         win8=-22, die8=-24, levelup=-13, buzz=-21, chime=-15, scribble=-27)
+         win8=-22, die8=-24, levelup=-13, buzz=-21, chime=-15, scribble=-27, ref=-22)
 BEDS = {'rain', 'room', 'night', 'neon', 'pad', 'drumhum', 'chip', 'dark', 'murmur', 'cheer', 'laughs', 'birds', 'air'}
 
 

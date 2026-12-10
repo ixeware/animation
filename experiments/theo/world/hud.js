@@ -215,7 +215,8 @@ export function stats(g, head, rows, t, { x = 1130, y = 250, w = 620, color = OR
 
 // ---- drawn inserts -----------------------------------------------------------------------------------------------------------
 // Theo's eye fills the frame; the headlights of the van grow in it (u 0..1), rain crosses the iris
-export function eyeInsert(g, { t, u, f, flash: fl = 0, skin = '#F7ECE4' }) {
+// what: 'van' (two headlights in the rain) | 'ball' (a dodgeball on its way, in a gym)
+export function eyeInsert(g, { t, u, f, flash: fl = 0, skin = '#F7ECE4', what = 'van' }) {
   const k = 1.02 + 0.1 * ease.out(u), near = 1 / lerp(3.0, 1.15, Math.pow(u, 1.5));
   g.save(); g.translate(W / 2 + noise1(t * 21, 1) * 5, H / 2 + noise1(t * 25, 2) * 5); g.scale(k, k); g.translate(-W / 2, -H / 2);
   const sk = g.createRadialGradient(1180, 420, 100, 960, 540, 1250); sk.addColorStop(0, '#FCF5EF'); sk.addColorStop(0.6, '#EFE0D8'); sk.addColorStop(1, '#C9B6B8'); g.fillStyle = sk; g.fillRect(-300, -300, W + 600, H + 600);
@@ -226,6 +227,13 @@ export function eyeInsert(g, { t, u, f, flash: fl = 0, skin = '#F7ECE4' }) {
   g.strokeStyle = 'rgba(120,96,128,0.55)'; g.lineWidth = 12; g.beginPath(); g.ellipse(ex, ey + ry + 60, rx * 0.9, 70, 0, Math.PI * 0.12, Math.PI * 0.88); g.stroke();
   g.fillStyle = INK; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, TAU); g.fill();
   g.save(); g.beginPath(); g.ellipse(ex, ey, rx - 16, ry - 16, 0, 0, TAU); g.clip();
+  if (what === 'ball') {
+    const wl = g.createLinearGradient(0, ey - ry, 0, ey + ry); for (const [a, col] of [[0, '#6E6756'], [0.42, '#655D4A'], [0.42, '#16264A'], [0.6, '#111E3C'], [0.6, '#7A5326'], [1, '#4E3414']]) wl.addColorStop(a, col); g.fillStyle = wl; g.fillRect(ex - rx, ey - ry, rx * 2, ry * 2);
+    const br = 300 * near, bx = ex - 16 + 30 * near, by = ey + 30 - 50 * near;
+    g.fillStyle = 'rgba(20,12,30,0.3)'; g.beginPath(); g.ellipse(bx, ey + ry * 0.66, br * 0.8, br * 0.14, 0, 0, TAU); g.fill();
+    const rg = g.createRadialGradient(bx - br * 0.32, by - br * 0.36, br * 0.08, bx, by, br); rg.addColorStop(0, '#FF8470'); rg.addColorStop(0.55, '#E23B30'); rg.addColorStop(1, '#9A1D1B'); g.fillStyle = rg; g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.arc(bx, by, br, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 7; for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + 0.3, r0 = br + 26, r1 = br + 26 + 70 * near; g.beginPath(); g.moveTo(bx + Math.cos(a) * r0, by + Math.sin(a) * r0); g.lineTo(bx + Math.cos(a) * r1, by + Math.sin(a) * r1); g.stroke(); }
+  } else {
   const sky = g.createLinearGradient(0, ey - ry, 0, ey + ry); sky.addColorStop(0, '#0E1424'); sky.addColorStop(0.52, '#27324C'); sky.addColorStop(0.56, '#10141F'); sky.addColorStop(1, '#05060A'); g.fillStyle = sky; g.fillRect(ex - rx, ey - ry, rx * 2, ry * 2);
   const hy = ey + 26, sep = 520 * near * 0.5, rad = 150 * near * 0.5, cx = ex - 26 + 40 * near;
   g.fillStyle = '#05060A'; g.beginPath(); g.roundRect(cx - sep * 1.45, hy - sep * 2.5, sep * 2.9, sep * 2.9, sep * 0.3); g.fill();
@@ -238,6 +246,7 @@ export function eyeInsert(g, { t, u, f, flash: fl = 0, skin = '#F7ECE4' }) {
   }
   g.strokeStyle = 'rgba(210,225,255,0.3)'; g.lineWidth = 3; const r2 = srand(9);
   for (let i = 0; i < 40; i++) { const x = ex - rx + r2() * rx * 2, y0 = ((r2() + t * rr(r2, 1.6, 2.6)) % 1) * ry * 2.4 + ey - ry * 1.2, L = rr(r2, 40, 110); g.beginPath(); g.moveTo(x, y0); g.lineTo(x + L * 0.12, y0 + L); g.stroke(); }
+  }
   g.restore();
   g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex - 118, ey - 196, 74, 92, -0.3, 0, TAU); g.fill(); g.beginPath(); g.ellipse(ex + 150, ey + 250, 24, 30, 0, 0, TAU); g.fill();
   const bi = 122 - 30 * ease.out(u);

@@ -4,7 +4,7 @@
 import { Timeline } from '../../engine/film.js';
 import { makeKit } from './kit.js';
 
-const PARTS = ['s00_cold', 's01_zero', 's02_cheater'];
+const PARTS = ['s00_cold', 's01_zero', 's02_cheater', 's03_untouch'];
 export async function build(S, timing, q) {
   const TL = new Timeline(timing, { lead: 0.08 }), cues = [], K = makeKit(S, TL, cues, q), only = q.get('part');
   for (const p of PARTS) if (!only || only.split(',').includes(p.slice(0, 3))) (await import(`./${p}.js`)).add(K);
