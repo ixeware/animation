@@ -82,6 +82,14 @@ export function makeVan() {
   // wipers
   const wipers = [];
   for (const s of [1, -1]) { const p = new THREE.Group(); p.position.set(s * 0.4 - 0.33, 1.25, 2.4); const w = part(box(0.025, 0.5, 0.02), dark, { outline: false }); w.position.y = 0.25; p.add(w); body.add(p); wipers.push(p); }
+  // the back of the box: a door seam, a plate, and tail lamps that burn with the brake (update's `brake`)
+  const tailM = new THREE.MeshBasicMaterial({ color: hdr('#FF2A1E', 0.5), fog: false }), tails = [];
+  for (const s of [1, -1]) {
+    const lens = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.36), tailM); lens.rotation.y = Math.PI; lens.position.set(s * 0.87, 0.98, -2.806); body.add(lens);
+    const fl = glow('#FF3A26', 1.7, 0.75); fl.position.set(s * 0.87, 0.98, -2.87); fl.material.opacity = 0; body.add(fl); tails.push(fl);
+  }
+  const seam = part(box(0.02, 1.86, 0.012), dark, { outline: false }); seam.position.set(0, 1.56, -2.802); body.add(seam);
+  const plateR = part(new THREE.PlaneGeometry(0.4, 0.15), toonMat({ map: plateT, bands: [-1, -1, 1] }), { outline: false }); plateR.rotation.y = Math.PI; plateR.position.set(0, 0.74, -2.806); body.add(plateR);
   // wheels
   const tyre = toonMat({ color: '#1B1D25', rim: 0.2, rimColor: '#8FA0C6' }), hub = toonMat({ color: '#9AA2B0' }), wheels = [];
   for (const [x, z] of [[0.92, 1.72], [-0.92, 1.72], [0.92, -1.75], [-0.92, -1.75]]) {
@@ -104,6 +112,7 @@ export function makeVan() {
       body.position.y = noise1(t * 7, 2) * 0.012 * clamp(speed / 10); body.rotation.x = noise1(t * 3.1, 4) * 0.006 + brake * 0.035; body.rotation.z = noise1(t * 2.3, 6) * 0.006;
       const a = wipe ? Math.sin(t * 6.2) * 0.75 : 0; wipers.forEach(p => { p.rotation.z = -0.55 + a; });
       lensM.color.copy(hdr(HEAD, 3.4 * lights)); spot.intensity = 260 * lights; beams.forEach(b => { b.material.uniforms.uK.value = lights; b.visible = lights > 0.01; }); flares.forEach(f => { f.material.opacity = lights; });
+      tailM.color.copy(hdr('#FF2A1E', 0.5 + 3.4 * brake)); tails.forEach(f => { f.material.opacity = 0.9 * brake; });
       for (const s of spray) {
         const life = (t * s.v * 1.6 + s.ph) % 1, k = clamp(speed / 12);
         s.sp.position.set(s.side * (0.95 + s.out * life * 0.9), 0.15 + s.up * life * (1 - life) * 2.4, (s.rear ? -1.75 : 1.72) - 0.3 - life * 3.4 * k);

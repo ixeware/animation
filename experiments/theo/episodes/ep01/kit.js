@@ -132,7 +132,7 @@ export function makeKit(S, TL, cues, q) {
     if (name === 'gym') { set.fill(o.fill || 'rally'); set.board(...(o.board || [''])); set.balls.forEach(b => { b.visible = false; b.scale.setScalar(1); }); set.bball.visible = false; set.hoops.forEach(h => h.net.scale.set(1, 1, 1)); }
     if (name === 'room' || name === 'caf') set.board(...(o.board || ['']));
     if (name === 'hall') set.jam(0);
-    if (name === 'street') { set.setMood(!!o.night); set.hydrant.position.x = ST.hydrant[0]; set.windowL.position.y = 1.7; K.shade = o.shade ?? 0.86; K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.32, sat: 1.08 }; K.set0 = { rainAmt: 1, sheen: 0.12 }; }
+    if (name === 'street') { set.setMood(!!o.night); set.hydrant.position.x = ST.hydrant[0]; set.windowL.position.y = 1.7; set.shelterL.intensity = 6; K.shade = o.shade ?? 0.86; K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.32, sat: 1.08 }; K.set0 = { rainAmt: 1, sheen: 0.12 }; }
     if (name === 'laundry') {      // o.lights: 'on' (open, warm) | 'dim' (closing time) | 'off'
       const on = (o.lights || 'on') === 'on'; set.setLights(o.lights || 'on'); K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.34, sat: 1.06 }; K.shade = o.shade ?? (on ? 1 : 0.5); K.set0 = { d7: 0, ding: 0, open: 0 }; K.bisFx = { eye: 0, ear: 0, look: 0 };
       if (!K.bis) { K.bis = makeBiscuit(); set.scene.add(K.bis.root); }
@@ -243,5 +243,31 @@ export function makeKit(S, TL, cues, q) {
     g.restore(); if (text && k > 0.6) HUD.label(g, text, (ax + bx) / 2, (ay + by) / 2 + dy, size, { pop: ease.out(clamp((k - 0.6) / 0.3)) });
   };
   K.rainFx = (g, c, a = 0.12) => lensRain(g, c.t, { alpha: a });
+  // ---- the loop's shared pieces (sections IX on; section VIII keeps its own copies) -------------------------------------------
+  K.upF = th => ({ ...A.holdUp(th.d, 'L', { h: 0.5, out: 0.2, x: 0.3, palm: [0, 0, 1] }), head: [-3, -8, 0], chest: [-2, 0, 0] });      // the ticket up beside his face
+  K.TICKET = n => ({ rev: [1, 1, 1, 1, 1, 1], loads: 273 + n, stamp: 1 });      // the ticket at Friday's load n
+  K.walkPh = dz => (((dz / 1.0) % 1) + 1) % 1;
+  // the anchor of the loop: the same smile, the same two words. n: which load; post: overrides of the picture (the colour drains
+  // as the loads pile up)
+  K.again = (n, fov = 22, post = {}) => c => {
+    const tau = 0.3 + 0.2 * c.lt, { mia } = K.fri(c, { tau }), k = c.lt - 0.16, z = 22 / fov;
+    mia.face(k > 0 && k < 0.75 ? 'talk' : 'ask').pose({ ...K.miaWait(mia.d), head: [-2, 6, 4] });
+    const hd = mia.w('headC'); K.cam(c, [-0.95, 1.5, 5.2], [hd.x, hd.y - 0.04, hd.z], fov, { push: 0.1 });
+    return K.out(c, { focus: K.pos.distanceTo(hd), blur: 5, range: 0.25, ...post }, g => { const [x, y] = K.px(hd); HUD.bubble(g, 'Save what?', x + 430 * z, y - 210 * z, { tx: x + 150 * z, ty: y + 40 * z, k: clamp(k / 0.12), size: 84 }); K.loadTag(g, n, { t: c.lt - 0.2, tau }); }, { loadIn: 0.22 });
+  };
+  // digits in fixed cells with their right edge at x, so a running clock does not jitter
+  K.clock = (g, v, x, y, size, { color = '#FFFFFF', dec = 2, unit = 's' } = {}) => {
+    const cells = []; let cx = x; for (const ch of [...v.toFixed(dec)].reverse()) { const w = size * (ch === '.' ? 0.26 : 0.5); cx -= w; cells.push([ch, cx + w / 2]); }
+    g.save(); g.font = `${size}px Anton`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = HUD.INK; g.lineWidth = size * 0.16;
+    for (const [ch, px] of cells) g.strokeText(ch, px, y); g.fillStyle = color; for (const [ch, px] of cells) g.fillText(ch, px, y);
+    if (unit) { g.font = `${size * 0.5}px Anton`; g.textAlign = 'left'; g.lineWidth = size * 0.1; g.strokeText(unit, x + size * 0.1, y + size * 0.17); g.fillText(unit, x + size * 0.1, y + size * 0.17); }
+    g.restore();
+  };
+  // a dial of the three seconds with the part already spent
+  K.dial = (g, x, y, r, spent, color) => {
+    g.save(); g.translate(x, y); g.fillStyle = 'rgba(20,14,30,0.82)'; g.beginPath(); g.arc(0, 0, r + 16, 0, TAU); g.fill(); g.fillStyle = color; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(spent / 3)); g.closePath(); g.fill();
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 10; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * TAU / 3; g.beginPath(); g.moveTo(Math.cos(a) * (r - 26), Math.sin(a) * (r - 26)); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.stroke(); }
+    g.restore();
+  };
   return K;
 }
