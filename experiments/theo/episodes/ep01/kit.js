@@ -20,10 +20,13 @@ import { makeLaundromat, LM } from '../../world/laundromat.js';
 import { makeVan } from '../../world/van.js';
 import { makeTicket, makeChalk } from '../../world/props.js';
 import { lensRain } from '../../world/weather.js';
+import { makeBiscuit } from '../../world/biscuit.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export { THREE, A, P, HUD, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, overshoot, mixPose, poseTrack, project, GYM, ROOM, CAF, YARD, ST, LM, POSE, runPose, lensRain };
-const YAX = V(0, 1, 0);
+const YAX = V(0, 1, 0), _sv = V(0, 0, 0);
+// the picture of a school day: clear contrast, a little cool in the shadows
+const DAY = { bloom: [0.4, 0.7, 0.9], vig: 0.26, sat: 1.15, contrast: 1.1, shadowTint: [0.004, 0.012, 0.04] };
 
 // Theo's faces in this episode
 export const TF = { ...THEO,
@@ -50,7 +53,10 @@ export function makeKit(S, TL, cues, q) {
   class Actor {
     constructor(name, raw, faces) { Object.assign(this, { name, raw, fig: raw.fig, d: raw.fig.dim, faces, on: false, opts: {} }); raw.fig.root.visible = false; }
     // into the current location: a place on the floor, heading in degrees (0 faces +Z, 90 faces +X), height of the floor
-    at(x, z, rot = 0, y = 0) { const r = this.fig.root; if (r.parent !== K.set.scene) K.set.scene.add(r); r.visible = true; r.position.set(x, y, z); r.rotation.set(0, rot * DEG, 0); r.scale.setScalar(1); r.updateMatrixWorld(true); this.on = true; this.opts = {}; this.rot = rot * DEG; return this; }
+    at(x, z, rot = 0, y = 0) { const r = this.fig.root; if (r.parent !== K.set.scene) K.set.scene.add(r); r.visible = true; r.position.set(x, y, z); r.rotation.set(0, rot * DEG, 0); r.scale.setScalar(1); r.updateMatrixWorld(true); this.on = true; this.opts = {}; this.tintC = null; this.rot = rot * DEG; return this; }
+    off() { this.on = false; this.fig.root.visible = false; return this; }
+    // the drawn face multiplied by a colour for this shot (the glow of a dryer, a TV)
+    tint(rgb) { this.tintC = rgb; return this; }
     pose(p) { this.fig.pose(p); return this; }
     // a face by name or as an object; o: options of the character's update (shade, wind ...)
     face(e, o) { this.raw.setFace(typeof e === 'string' ? this.faces[e] : e); if (o) Object.assign(this.opts, o); return this; }
@@ -72,6 +78,16 @@ export function makeKit(S, TL, cues, q) {
   prop('ticket', () => { const t = makeTicket({ px: 2048 }); t.root = t.group; return t; });
   // the ticket in someone's hand (fingers +Y, palm +Z in the hand's frame); state: what is printed on it
   K.hold = (actor, side = 'L', state = {}, { glow = 0.12, s = 1 } = {}) => { const t = show(K.ticket, actor.fig['hand' + side]); t.root.position.set(side === 'L' ? -0.012 : 0.012, 0.118, 0.032); t.root.rotation.set(0, 0, 0); t.root.scale.setScalar(s); t.set({ stamp: 0, wear: 0, wet: 0, loads: 0, ...state }); t.glow(glow); return t; };
+  // the ticket held up to read, as the dryer types it: it sits in front of his chest and the left hand takes it by the corner
+  const TK = { pos: V(0.02, 1.0, 0.36), x: V(-1, 0, 0), y: V(0, 0.5, 0.866) };
+  K.readTicket = (state = {}, { headPitch = 34, raise = 0, glow = 0.42 } = {}) => {
+    const th = K.theo, t = show(K.ticket, th.fig.root), z = TK.x.clone().cross(TK.y).normalize();
+    t.root.scale.setScalar(1); t.root.position.copy(TK.pos).add(V(0, raise, 0)); t.root.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(TK.x, TK.y, z));
+    t.set({ stamp: 0, wear: 0, wet: 0, loads: 0, ...state }); t.glow(glow); const tp = t.root.position;
+    th.pose({ ...POSE.stand, handL: [tp.x + 0.122, tp.y - 0.078, tp.z - 0.055], elbowL: [1, -0.6, -0.3], fingersL: [-0.85, 0.28, 0.44], palmL: [-0.05, 0.85, -0.5], curlL: [0.72, 0.1, 0.12, 0.14, 0.18], head: [headPitch, 0, 0], chest: [8, 0, 0] });
+    th.fig.root.updateMatrixWorld(true); return t;
+  };
+  K.ticketPoint = (u, v) => K.ticket.root.localToWorld(V((u - 0.5) * K.ticket.TW, (0.5 - v) * K.ticket.TH, 0.002));
   // a test paper with a grade in red
   prop('paper', () => {
     const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; let cur = null;
@@ -96,14 +112,26 @@ export function makeKit(S, TL, cues, q) {
     const set = K.loc(name); K.set = set; K.name = name; S.use(set);
     for (const n of Object.keys(cast)) { cast[n].on = false; cast[n].fig.root.visible = false; }
     for (const n of Object.keys(props)) props[n].root.visible = false;
-    K.shade = o.shade ?? 1; K.post0 = {}; K.set0 = {};
-    if (cast.theo) cast.theo.raw.holdBag(null);
+    K.shade = o.shade ?? 1; K.post0 = name === 'gym' || name === 'room' || name === 'caf' ? { ...DAY } : name === 'yard' ? { ...DAY, bloom: [0.3, 0.7, 0.95] } : {}; K.set0 = {}; K.pre = name === 'yard' ? sunLeak : null;
+    if (cast.theo) { const t = cast.theo; t.raw.holdBag(null); t.fig.head.visible = true; t.raw.headMat.color.setScalar(1); }
     if (name === 'gym') { set.fill(o.fill || 'rally'); set.board(...(o.board || [''])); set.balls.forEach(b => { b.visible = false; }); set.bball.visible = false; }
     if (name === 'room' || name === 'caf') set.board(...(o.board || ['']));
     if (name === 'street') { set.setMood(!!o.night); set.hydrant.position.x = ST.hydrant[0]; K.shade = o.shade ?? 0.86; K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.32, sat: 1.08 }; K.set0 = { rainAmt: 1, sheen: 0.12 }; }
-    if (name === 'laundry') { K.post0 = { bloom: [0.4, 0.65, 0.93], vig: 0.4 }; }
+    if (name === 'laundry') {      // o.lights: 'on' (open, warm) | 'dim' (closing time) | 'off'
+      const on = (o.lights || 'on') === 'on'; set.setLights(o.lights || 'on'); K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.34, sat: 1.06 }; K.shade = o.shade ?? (on ? 1 : 0.5); K.set0 = { d7: 0, ding: 0, open: 0 }; K.bisFx = { eye: 0, ear: 0, look: 0 };
+      if (!K.bis) { K.bis = makeBiscuit(); set.scene.add(K.bis.root); }
+      K.bis.root.visible = true; K.bis.root.position.set(LM.dryerX(6), LM.top, -2.8); set.towel.visible = false; set.dryers.forEach(d => { d.g.visible = true; d.drawer.position.z = LM.front + 0.012; });
+      set.d7L.position.set(LM.dryerX(7), LM.doorY + 0.12, LM.front + 0.95); set.tvL.intensity = set.tvBase;
+    }
     return set;
   };
+  // out of doors: warm light leaking in from the side of the frame the sun is on
+  function sunLeak(g) {
+    _sv.copy(K.set.keyDir).transformDirection(camera.matrixWorldInverse);
+    const x = W * (0.5 + 0.62 * clamp(_sv.x * 1.6, -1, 1)), y = -H * 0.12, k = _sv.z > 0 ? 0.6 : 1, gr = g.createRadialGradient(x, y, 0, x, y, W * 0.85);
+    gr.addColorStop(0, `rgba(255,228,176,${0.3 * k})`); gr.addColorStop(0.5, `rgba(255,216,150,${0.08 * k})`); gr.addColorStop(1, 'rgba(255,216,150,0)');
+    g.save(); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
+  }
   // pos, tgt: [x, y, z]. o.to: [[pos], [tgt]] to travel to; push: part of the way to the target; orbit: degrees round the target;
   // drift: [x, y, z] sideways travel; shake: metres (decay: per second); hand: breath of a hand-held camera (0 for none)
   K.cam = (c, pos, tgt, fov = 30, o = {}) => {
@@ -121,12 +149,13 @@ export function makeKit(S, TL, cues, q) {
   // o.set: options of the location's update; o.loadOut / o.loadIn: seconds of the LOAD fold at the end / start of the shot
   K.out = (c, post = {}, overlay = null, o = {}) => {
     const set = K.set;
-    for (const n of Object.keys(cast)) { const a = cast[n]; if (!a.on) continue; const u = { blink: blinkAt(c.t, n.length * 7.3), shade: o.shade ?? K.shade, ...a.opts }; a.raw.update(o.time ?? c.t, n === 'theo' ? { wind: 0.04, swing: 0, ...u } : u); }
+    for (const n of Object.keys(cast)) { const a = cast[n]; if (!a.on) continue; const u = { blink: blinkAt(c.t, n.length * 7.3), shade: o.shade ?? K.shade, ...a.opts }; a.raw.update(o.time ?? c.t, n === 'theo' ? { wind: 0.04, swing: 0, ...u } : u); if (a.tintC && a.raw.face && a.raw.face.mat) a.raw.face.mat.color.setRGB(...a.tintC); }
+    if (K.name === 'laundry') K.bis.update(o.time ?? c.t, K.bisFx);
     const f = o.focus || [K.tgt.x, K.tgt.z]; if (set.focus) set.focus(f[0], f[1]);
     set.update(o.time ?? c.t, camera, { ...K.set0, ...(o.set || {}) });
-    const lo = o.loadOut ? clamp((c.lt - (c.dur - o.loadOut)) / o.loadOut) : 0, li = o.loadIn ? 1 - clamp(c.lt / o.loadIn) : 0, k = Math.max(lo, li, o.load || 0), at = o.loadAt || null;
+    const lo = o.loadOut ? clamp((c.lt - (c.dur - o.loadOut)) / o.loadOut) : 0, li = o.loadIn ? 1 - clamp(c.lt / o.loadIn) : 0, k = Math.max(lo, li, o.load || 0), at = o.loadAt || null, pre = K.pre;
     return { post: { blur: 0, bloom: [0.35, 0.6, 0.92], exposure: 1, vig: 0.2, sat: 1.1, time: c.t, ...K.post0, ...post },
-      overlay: g => { if (overlay) overlay(g); if (k > 0) HUD.collapse(g, k, at); HUD.grain(g, c.f, o.grain ?? 0.028); } };
+      overlay: g => { if (pre) pre(g); if (overlay) overlay(g); if (k > 0) HUD.collapse(g, k, at); HUD.grain(g, c.f, o.grain ?? 0.028); } };
   };
   K.flat = (c, bg, overlay, o = {}) => ({ blank: bg, overlay: g => { overlay(g); const lo = o.loadOut ? clamp((c.lt - (c.dur - o.loadOut)) / o.loadOut) : 0, li = o.loadIn ? 1 - clamp(c.lt / o.loadIn) : 0; if (Math.max(lo, li) > 0) HUD.collapse(g, Math.max(lo, li), o.loadAt || null); HUD.grain(g, c.f, o.grain ?? 0.04); } });
   K.todo = c => ({ blank: '#2A2733', overlay: g => { g.fillStyle = '#8E88A6'; g.font = '60px Bebas'; g.textAlign = 'center'; g.fillText(`${c.line.id}  ·  ${c.shot.t0.toFixed(1)} s`, W / 2, H / 2); } });

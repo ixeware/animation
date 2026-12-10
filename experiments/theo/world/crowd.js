@@ -9,11 +9,12 @@
 import * as THREE from 'three';
 import { toonMat, outlineMat, addOutline } from '../engine/toon.js';
 import { canvasTex, srand, rr, clamp, lerp, TAU } from '../engine/util.js';
-import { merged, placed } from '../engine/geo.js';
+import { merged, placed, rbox } from '../engine/geo.js';
 
 const SKIN = ['#F5D3B5', '#ECC09A', '#DDA780', '#BE855C', '#95603F', '#F8DEC8', '#D9A27A'];
 const HAIR = ['#1E1A22', '#3A2A1E', '#6B4A2A', '#B88A4A', '#8A3A22', '#2A2A3A', '#D8C08A', '#141218'];
 const SHIRT = ['#E8533A', '#3B7DD8', '#F2C230', '#3E8A4E', '#F4F1EC', '#8A5BD0', '#F28A1E', '#2FB6B0', '#E86A9A', '#5A6078', '#1F3F6E', '#C7382E', '#7AC25A', '#F4F1EC'];
+const PACK = ['#D9362F', '#2A4FA8', '#23262F', '#3E8A4E', '#F2C230', '#7A3FB0', '#F28A1E', '#2FB6B0', '#5A6078'];
 const PANTS = ['#2D3142', '#4A4F66', '#3A5A8A', '#6A5A4A', '#23262F', '#7A8AA6'];
 const INK = '#1B1524';
 
@@ -38,7 +39,7 @@ function faceTex(kind) {      // the face is drawn where the sphere's u = 0.25 (
 const M = () => new THREE.Matrix4();
 const _root = M(), _torso = M(), _a = M(), _b = M(), _zero = M().makeScale(0, 0, 0), _col = new THREE.Color();
 
-export function makeCrowd(n, { seed = 1, outline = { w: 0.008, min: 0.9, max: 3 } } = {}) {
+export function makeCrowd(n, { seed = 1, outline = { w: 0.01, min: 1.3, max: 3.4 }, shadow = false, rim = 0 } = {}) {      // shadow: they cast shadows (out of doors); rim: a lit edge on the sun's side
   const group = new THREE.Group(), r = srand(seed);
   // person space: facing +Z; the torso's origin is the hip, the head's its centre, an arm hangs down from its origin
   const torsoG = new THREE.LatheGeometry([[0.001, 0], [0.135, 0], [0.155, 0.1], [0.148, 0.3], [0.168, 0.43], [0.13, 0.52], [0.06, 0.56], [0.001, 0.56]].map(([x, y]) => new THREE.Vector2(x, y)), 10); torsoG.scale(1, 1, 0.72);
@@ -46,14 +47,15 @@ export function makeCrowd(n, { seed = 1, outline = { w: 0.008, min: 0.9, max: 3 
   const hairG = new THREE.SphereGeometry(0.137, 14, 6, 0, TAU, 0, Math.PI * 0.5); hairG.rotateX(-0.42);
   const armG = new THREE.CylinderGeometry(0.043, 0.036, 0.5, 7); armG.translate(0, -0.25, 0);
   const leg = (x, parts) => parts.map(([len, rot, p]) => placed(new THREE.CylinderGeometry(0.058, 0.05, len, 7), { p: [x + p[0], p[1], p[2]], r: [rot, 0, 0] }));
+  const packG = rbox(0.27, 0.36, 0.15, 0.045); packG.translate(0, 0.3, -0.175);      // a school bag on the back of whoever has `pack` in the layout
   const standG = new THREE.CylinderGeometry(0.058, 0.05, 0.8, 7); standG.translate(0, -0.4, 0);      // one leg, hanging from the hip
   const sitG = merged([...leg(0.08, [[0.42, Math.PI / 2, [0, 0, 0.2]], [0.42, 0, [0, -0.2, 0.41]]]), ...leg(-0.08, [[0.42, Math.PI / 2, [0, 0, 0.2]], [0.42, 0, [0, -0.2, 0.41]]])]);
   const faces = { idle: faceTex('idle'), laugh: faceTex('laugh'), shock: faceTex('shock'), cheer: faceTex('cheer') };
   const B = [0.0, 0.3, 0.55];
-  const headM = toonMat({ map: faces.idle, bands: B }), plain = () => toonMat({ color: '#ffffff', bands: B });
+  const headM = toonMat({ map: faces.idle, bands: B, rim, rimColor: '#FFF0CF' }), plain = () => toonMat({ color: '#ffffff', bands: B, rim, rimColor: '#FFF0CF' });
   const parts = {};
   const inst = (name, geo, mat, count) => {
-    const m = new THREE.InstancedMesh(geo, mat, count); m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const m = new THREE.InstancedMesh(geo, mat, count); m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     group.add(m); parts[name] = [m];
     if (outline) {      // the ink hull of every instance: the same matrices, drawn inside out
       addOutline(new THREE.Mesh(geo), outline);
@@ -62,7 +64,7 @@ export function makeCrowd(n, { seed = 1, outline = { w: 0.008, min: 0.9, max: 3 
     return m;
   };
   const torso = inst('torso', torsoG, plain(), n), head = inst('head', headG, headM, n), hair = inst('hair', hairG, plain(), n), arms = inst('arms', armG, plain(), n * 2),
-    stand = inst('stand', standG, plain(), n * 2), sit = inst('sit', sitG, plain(), n);
+    stand = inst('stand', standG, plain(), n * 2), sit = inst('sit', sitG, plain(), n), pack = inst('pack', packG, plain(), n), r2 = srand(seed + 101);
   const people = [];
   for (let i = 0; i < n; i++) {
     const p = { i, x: 0, y: 0, z: 0, rot: 0, sit: 0, on: false, s: rr(r, 0.9, 1.08), ph: r(), k: rr(r, 0.6, 1), tall: rr(r, 0.94, 1.06) };
@@ -71,12 +73,12 @@ export function makeCrowd(n, { seed = 1, outline = { w: 0.008, min: 0.9, max: 3 
     head.setColorAt(i, _col.set(SKIN[Math.floor(r() * SKIN.length)])); const skin = _col.clone();
     hair.setColorAt(i, _col.set(HAIR[Math.floor(r() * HAIR.length)])); torso.setColorAt(i, _col.set(shirt));
     const sleeve = r() < 0.55 ? _col.set(shirt) : skin; arms.setColorAt(i * 2, sleeve); arms.setColorAt(i * 2 + 1, sleeve);
-    const pants = _col.set(PANTS[Math.floor(r() * PANTS.length)]); stand.setColorAt(i * 2, pants); stand.setColorAt(i * 2 + 1, pants); sit.setColorAt(i, pants);
+    const pants = _col.set(PANTS[Math.floor(r() * PANTS.length)]); stand.setColorAt(i * 2, pants); stand.setColorAt(i * 2 + 1, pants); sit.setColorAt(i, pants); pack.setColorAt(i, _col.set(PACK[Math.floor(r2() * PACK.length)]));
   }
   let count = 0, face = 'idle';
   const setCount = k => { count = k; for (const name of Object.keys(parts)) for (const m of parts[name]) m.count = name === 'arms' || name === 'stand' ? k * 2 : k; };
   function layout(list) {
-    list.slice(0, n).forEach((q, i) => Object.assign(people[i], { sit: 0, rot: 0, y: 0, walk: 0, range: 30, lean: 0, ground: null }, q, { on: true }));
+    list.slice(0, n).forEach((q, i) => Object.assign(people[i], { sit: 0, rot: 0, y: 0, walk: 0, range: 30, lean: 0, ground: null, pack: false }, q, { on: true }));
     setCount(Math.min(n, list.length));
   }
   const val = (v, p) => (typeof v === 'function' ? v(p) : v);
@@ -94,7 +96,7 @@ export function makeCrowd(n, { seed = 1, outline = { w: 0.008, min: 0.9, max: 3 
       _root.makeRotationY(p.rot).scale(_v.set(p.s, p.s, p.s)).setPosition(px, (p.ground ? p.ground(px, pz) : p.y) + Math.abs(gait) * 0.018, pz);
       const pitch = (p.sit ? 0.1 : 0.03) + p.lean + la * (0.16 * Math.sin(w * 4.6 + p.ph * 7) - 0.1) - ch * 0.08 + eat * 0.1, roll = Math.sin(w * 0.23 + p.ph * 20) * 0.035 + ch * Math.sin(w * 1.7 + p.ph * 5) * 0.08;
       _torso.copy(_root).multiply(_a.makeTranslation(0, hipY, 0)).multiply(_a.makeRotationX(pitch)).multiply(_a.makeRotationZ(roll));
-      torso.setMatrixAt(i, _torso);
+      torso.setMatrixAt(i, _torso); pack.setMatrixAt(i, p.pack && !p.sit ? _torso : _zero);
       // head: towards the point everyone looks at, as far as a neck turns
       let yaw = Math.sin(w * 0.11 + p.ph * 30) * 0.25 * (1 - la), hp = -pitch * 0.7 - la * 0.22 - ch * 0.12;
       if (look) { const dx = look.x - px, dz = look.z - pz, a = Math.atan2(dx, dz) - p.rot, d = Math.atan2(Math.sin(a), Math.cos(a)), k = val(lookK, p); yaw = lerp(yaw, clamp(d, -1.25, 1.25), k); hp = lerp(hp, -pitch - clamp(Math.atan2(look.y - (p.y + hipY + 0.68), Math.hypot(dx, dz)), -0.5, 0.5), k); }
@@ -113,7 +115,7 @@ export function makeCrowd(n, { seed = 1, outline = { w: 0.008, min: 0.9, max: 3 
     }
     for (const name of Object.keys(parts)) parts[name][0].instanceMatrix.needsUpdate = true;
   }
-  for (const m of [torso, head, hair, arms, stand, sit]) m.instanceColor.needsUpdate = true;
+  for (const m of [torso, head, hair, arms, stand, sit, pack]) m.instanceColor.needsUpdate = true;
   setCount(0);
   return { group, people, layout, update, tint, get count() { return count; } };
 }

@@ -144,7 +144,7 @@ export function add(K) {
 
   // ---- 009 "It starts on a Monday." ----------------------------------------------------------------------------------------------
   TL.line('l009', c => {
-    K.in(c, 'yard'); cam(c, [0.5, 1.6, 10.2], [0, 4.6, -10], 42, { push: 0.05 });
+    K.in(c, 'yard'); cam(c, [4.5, 1.55, 9.4], [-0.6, 4.3, -10], 44, { push: 0.05 });
     return K.out(c, {}, g => { HUD.flash(g, 1 - c.lt / 0.45); HUD.title(g, 'MONDAY', c.lt - c.word('monday') + 0.12, { y: H * 0.52, size: 300 }); });
   });
 
