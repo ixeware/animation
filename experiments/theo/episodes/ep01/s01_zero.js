@@ -243,7 +243,7 @@ export function add(K) {
     });
 
   // ---- 018 "Bro. That's a laundry ticket." ----------------------------------------------------------------------------------------
-  const devHolds = dv => { dv.pose({ ...seat(dv, { lean: 6 }), handR: [-0.16, shS(dv) - 0.02, 0.3], elbowR: [-1, -0.7, 0], fingersR: [0, 1, 0.1], palmR: [0, 0, 1], curlR: [0.6, 0.92, 0.92, 0.92, 0.92], head: [4, 0, -4] }); return K.hold(dv, 'R', { rev: ALL }, { glow: 0.1, y: 0.158 }); };      // fist on its bottom edge: half-bent fingers went through the ticket
+  const devHolds = dv => { dv.pose({ ...seat(dv, { lean: 6 }), handR: [-0.16, shS(dv) - 0.02, 0.3], elbowR: [-1, -0.7, 0], fingersR: [0, 1, 0.1], palmR: [0, 0, 1], curlR: [0.6, 0.92, 0.92, 0.92, 0.92], head: [4, 0, -4] }); return K.hold(dv, 'R', { rev: ALL }, { glow: 0.1 }); };      // fist on its bottom edge: half-bent fingers went through the ticket
   TL.line('l018',
     c => {      // "Bro."
       const { th, dv } = lunch(c, { dev: 'deadpan' }); th.off(); devHolds(dv);

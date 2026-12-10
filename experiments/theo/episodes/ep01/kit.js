@@ -85,9 +85,17 @@ export function makeKit(S, TL, cues, q) {
   const prop = (name, make) => Object.defineProperty(K, name, { get() { if (!props[name]) { props[name] = make(); props[name].root.visible = false; } return props[name]; } });
   const show = (o, parent) => { if (o.root.parent !== parent) parent.add(o.root); o.root.visible = true; return o; };
   prop('ticket', () => { const t = makeTicket({ px: 2048 }); t.root = t.group; return t; });
-  // the ticket in someone's hand (fingers +Y, palm +Z in the hand's frame); state: what is printed on it
-  // y: height of the ticket's centre on the hand; 0.158 with a full fist (curl 0.9) clamps only its bottom edge, so that no finger lies over the print
-  K.hold = (actor, side = 'L', state = {}, { glow = 0.12, s = 1, y = 0.118 } = {}) => { const t = show(K.ticket, actor.fig['hand' + side]); t.root.position.set(side === 'L' ? -0.012 : 0.012, y, 0.032); t.root.rotation.set(0, 0, 0); t.root.scale.setScalar(s); t.set({ stamp: 0, wear: 0, wet: 0, loads: 0, ...state }); t.glow(glow); return t; };
+  // the ticket in someone's hand (fingers +Y, palm +Z in the hand's frame); state: what is printed on it. Held up by its lower
+  // edge as people hold a card: fingers flat behind it, the thumb's pad on the stub (u 0.1), clear of the stamp and the load
+  // counter along the bottom. Numbers from `node tools/grip.mjs --card` (Theo's hands are smaller and chunkier); tipX: the
+  // thumb's tip across a right hand, mirrored on the left, where the card sits elsewhere and so the fingers bend differently.
+  const TICKET_GRIP = { theo: { tipX: 0.0103, y: 0.1102, z: 0.0231, curlR: [0, 0.05, 0.04, 0.06, 0.45], curlL: [0, 0.06, 0.04, 0.05, 0.07], thumb: [48, -14, 14, -40] },
+    other: { tipX: 0.012, y: 0.12, z: 0.024, curlR: [0, 0.05, 0.05, 0.06, 0.45], curlL: [0, 0.06, 0.05, 0.04, 0.06], thumb: [44, 18, 30, -40] } };
+  K.hold = (actor, side = 'L', state = {}, { glow = 0.12, s = 1 } = {}) => {
+    const hm = actor.fig['hand' + side + 'Model'], g = TICKET_GRIP[hm.group.children[0].scale.y < 0.9 ? 'theo' : 'other'], t = show(K.ticket, actor.fig['hand' + side]);
+    t.root.position.set((side === 'L' ? -1 : 1) * g.tipX + 0.4 * K.ticket.TW, g.y, g.z); t.root.rotation.set(0, 0, 0); t.root.scale.setScalar(s);
+    hm.curl(g['curl' + side], 0.3, g.thumb); t.set({ stamp: 0, wear: 0, wet: 0, loads: 0, ...state }); t.glow(glow); return t;
+  };
   // the ticket held up to read, as the dryer types it: it sits in front of his chest and the left hand takes it by the corner
   const TK = { pos: V(0.02, 1.0, 0.36), x: V(-1, 0, 0), y: V(0, 0.5, 0.866) };
   K.readTicket = (state = {}, { headPitch = 34, raise = 0, glow = 0.42 } = {}) => {

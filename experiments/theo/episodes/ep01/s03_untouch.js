@@ -22,7 +22,7 @@ export function add(K) {
     K.in(c, 'studio'); K.set.look('#BCD9F0', [0.6, 0.65, 0.55]);
     const br = K.brick.at(0, 0, 28).face('strain'); br.pose(A.throwBall(br.d, 0.4 + 0.08 * clamp(t / 1.8)));
     if (!ball) ball = K.part(new K.THREE.SphereGeometry(0.115, 28, 18), K.toonMat({ color: '#D9362F', rim: 0.15 }), { outline: { w: 0.008, min: 1.5, max: 4 } });
-    if (ball.parent !== K.set.scene) K.set.scene.add(ball);
+    if (ball.parent !== K.set.extras) K.set.extras.add(ball); ball.visible = true;
     ball.position.copy(br.fig.handR.localToWorld(V(0.0, 0.1, 0.09)));      // in the palm: fingers +y, palm +z
     cam(c, [0.55, 1.0, 3.05], [0.95, 1.28, 0], 36, { push: 0.04, hand: 0.15 });
     return K.out(c, K.drawn(c, t0, { line: 0.45, color: 0.4, delay: 0.22, paper: [0.82, 0.9, 0.97] }), g => {
