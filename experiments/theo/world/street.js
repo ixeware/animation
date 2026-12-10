@@ -305,13 +305,13 @@ export function makeStreet() {
     scene.add(new THREE.Mesh(tube(bez(a, mid, b, 12), 0.012, { seg: 4, cap: [false, false] }), wireM));
   }
 
-  // traffic signals at the crossing: red for cars, WALK for people
-  const sigT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#0D0E14'; g.fillRect(0, 0, w, h); g.strokeStyle = '#F2F6FF'; g.fillStyle = '#F2F6FF'; g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); g.arc(128, 52, 22, 0, TAU); g.fill(); g.beginPath(); g.moveTo(128, 84); g.lineTo(122, 150); g.lineTo(96, 214); g.moveTo(122, 150); g.lineTo(160, 212); g.moveTo(126, 96); g.lineTo(88, 132); g.moveTo(126, 96); g.lineTo(168, 126); g.stroke(); });
+  // traffic signals at the crossing: green for cars, a raised hand for people (the driver has the light: line 110 of episode 1)
+  const sigT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#0D0E14'; g.fillRect(0, 0, w, h); g.fillStyle = '#FF6A3A'; g.beginPath(); g.roundRect(84, 116, 92, 100, 22); g.fill(); [[86, 58], [109, 40], [132, 44], [155, 62]].forEach(([x, y]) => { g.beginPath(); g.roundRect(x, y, 19, 84, 9); g.fill(); }); g.save(); g.translate(92, 176); g.rotate(-0.9); g.beginPath(); g.roundRect(-12, -62, 22, 70, 10); g.fill(); g.restore(); });
   const signal = (x, z, face) => {
     const grp = new THREE.Group(); grp.position.set(x, C, z); scene.add(grp);
     grp.add(part(merged([placed(cyl(0.07, 0.09, 3.9, 8), { p: [0, 1.95, 0] }), placed(rbox(0.34, 1.0, 0.3, 0.05), { p: [face * 0.02, 3.5, 0] }), placed(rbox(0.36, 0.4, 0.16, 0.03), { p: [0, 2.45, -Math.sign(z) * 0.14] })]), toonMat({ color: '#2B2E38', rim: 0.2 }), { outline: { w: 0.016, min: 1.2, max: 3 } }));
-    [['#FF4A32', 2.4], ['#3A2E12', 1], ['#12301E', 1]].forEach(([c, k], i) => { const d = new THREE.Mesh(new THREE.CircleGeometry(0.105, 18), new THREE.MeshBasicMaterial({ color: hdr(c, k), fog: false })); d.position.set(face * 0.175, 3.82 - i * 0.32, 0); d.rotation.y = face * Math.PI / 2; grp.add(d); });
-    const g1 = glow('#FF4A32', 1.2, 0.6); g1.position.set(face * 0.3, 3.82, 0); grp.add(g1);
+    [['#3A1512', 1], ['#3A2E12', 1], ['#35E07A', 2.4]].forEach(([c, k], i) => { const d = new THREE.Mesh(new THREE.CircleGeometry(0.105, 18), new THREE.MeshBasicMaterial({ color: hdr(c, k), fog: false })); d.position.set(face * 0.175, 3.82 - i * 0.32, 0); d.rotation.y = face * Math.PI / 2; grp.add(d); });
+    const g1 = glow('#35E07A', 1.2, 0.6); g1.position.set(face * 0.3, 3.18, 0); grp.add(g1);
     const walk = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: sigT, color: hdr('#FFFFFF', 1.7), fog: false })); walk.position.set(0, 2.45, -Math.sign(z) * 0.225); walk.rotation.y = z > 0 ? Math.PI : 0; grp.add(walk);
     return grp;
   };

@@ -18,7 +18,7 @@ import { makeGym, makeClassroom, makeCafeteria, makeYard, makeHall, makeTray, GY
 import { makeStreet, ST } from '../../world/street.js';
 import { makeLaundromat, LM } from '../../world/laundromat.js';
 import { makeVan } from '../../world/van.js';
-import { makeTicket, makeChalk } from '../../world/props.js';
+import { makeTicket, makeChalk, makeSplash } from '../../world/props.js';
 import { lensRain } from '../../world/weather.js';
 import { makeBiscuit } from '../../world/biscuit.js';
 
@@ -40,7 +40,7 @@ export const TF = { ...THEO,
   shout: { ...THEO.scream, sweat: 0, eye: 1, eyeS: 0.9 },
 };
 // the loop of Friday 4:07 PM: loop time tau runs from the save (0) to the hit (3 s)
-export const LOOP = { hit: [24.3, -2.3], vanV: 14, vanFront: 2.85, devV: 1.25, run: 107.4 * DEG, runV: 7.4 };
+export const LOOP = { hit: [24.3, -2.3], vanV: 14, vanFront: 2.85, devV: 1.25, run: 107.4 * DEG, runV: 7.4, toMia: -72 };
 const blinkAt = (t, seed) => { const p = 3.3 + (seed % 1.4), x = (t + seed * 1.7) % p; return x < 0.13 ? Math.sin(x / 0.13 * Math.PI) : 0; };
 
 export function makeKit(S, TL, cues, q) {
@@ -116,6 +116,8 @@ export function makeKit(S, TL, cues, q) {
   K.blind = () => { const b = show(K.blindfold, K.theo.fig.head); b.root.position.set(0, K.theo.d.headUp + 0.012, 0); return b; };
   prop('van', () => { const v = makeVan(); return v; });
   prop('chalk', () => { const c = makeChalk(26, ''); const g = new THREE.Group(); g.add(c); return { root: g }; });
+  // water thrown up by a foot: update(seconds since the foot came down, { dir: [x, z] drift, k: height })
+  prop('splash', () => { const sp = makeSplash(); return { root: sp.mesh, update: sp.update }; });
   prop('trayT', () => ({ root: makeTray({ color: '#2FB6B0' }) })); prop('trayD', () => ({ root: makeTray({ color: '#E8533A', pile: true }) }));
   K.show = (name, x, y, z, ry = 0) => { const o = show(K[name], K.set.scene); o.root.position.set(x, y, z); o.root.rotation.set(0, ry, 0); return o; };
 
@@ -130,7 +132,7 @@ export function makeKit(S, TL, cues, q) {
     if (name === 'gym') { set.fill(o.fill || 'rally'); set.board(...(o.board || [''])); set.balls.forEach(b => { b.visible = false; b.scale.setScalar(1); }); set.bball.visible = false; set.hoops.forEach(h => h.net.scale.set(1, 1, 1)); }
     if (name === 'room' || name === 'caf') set.board(...(o.board || ['']));
     if (name === 'hall') set.jam(0);
-    if (name === 'street') { set.setMood(!!o.night); set.hydrant.position.x = ST.hydrant[0]; K.shade = o.shade ?? 0.86; K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.32, sat: 1.08 }; K.set0 = { rainAmt: 1, sheen: 0.12 }; }
+    if (name === 'street') { set.setMood(!!o.night); set.hydrant.position.x = ST.hydrant[0]; set.windowL.position.y = 1.7; K.shade = o.shade ?? 0.86; K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.32, sat: 1.08 }; K.set0 = { rainAmt: 1, sheen: 0.12 }; }
     if (name === 'laundry') {      // o.lights: 'on' (open, warm) | 'dim' (closing time) | 'off'
       const on = (o.lights || 'on') === 'on'; set.setLights(o.lights || 'on'); K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.34, sat: 1.06 }; K.shade = o.shade ?? (on ? 1 : 0.5); K.set0 = { d7: 0, ding: 0, open: 0 }; K.bisFx = { eye: 0, ear: 0, look: 0 };
       if (!K.bis) { K.bis = makeBiscuit(); set.scene.add(K.bis.root); }
@@ -200,5 +202,46 @@ export function makeKit(S, TL, cues, q) {
     st.hemi.intensity = 1.5; st.shelterL.intensity = 6;
     return { st, vx, dz, van };
   };
+
+  // ---- the loop, load after load ------------------------------------------------------------------------------------------------
+  // Gull Street at loop time tau with Theo where the save left him. turn: 0 = he faces Mia, 1 = he has turned to the crosswalk
+  // (by way of the street). Before the save (tau < 0) Dev and the van are not in the street yet.
+  K.fri = (c, { tau = 0, turn = 0, face = 'dread', night = false } = {}) => {
+    const L = K.loop(c, { tau: Math.max(0, tau), night });
+    if (tau < 0) { K.dev.off(); K.van.root.visible = false; }
+    const th = K.theo.at(ST.theo[0], ST.theo[2], LOOP.toMia - (360 + LOOP.toMia - LOOP.run / DEG) * turn, ST.CURB).face(face).pose(K.firm); th.raw.holdBag('R'); th.opts = { wind: 0.12 };
+    return { ...L, th, mia: K.mia, dev: K.dev, brick: K.brick };
+  };
+  // his run from the awning to the crosswalk, s metres along it: it bows to the road side round the hydrant and drops off the kerb
+  const RUN = V(Math.sin(LOOP.run), 0, Math.cos(LOOP.run)), RN = V(RUN.z, 0, -RUN.x), bow = s => 0.6 * Math.sin(Math.PI * clamp(s / 9));
+  K.runAt = s => { const b = bow(s), x = ST.theo[0] + RUN.x * s + RN.x * b, z = ST.theo[2] + RUN.z * s + RN.z * b; return V(x, ST.CURB * clamp((z - (ST.ROAD - 0.45)) / 0.45), z); };
+  K.runner = (s, { stride = 1.45, lean = 20, face = 'shout', wind = 0.7 } = {}) => {
+    const p = K.runAt(s), q = K.runAt(s + 0.3), th = K.theo.at(p.x, p.z, Math.atan2(q.x - p.x, q.z - p.z) / DEG, p.y).face(face).pose(runPose(s / (1.853 * stride), { lean, stride }));
+    // the window's fill light hangs at head height right on his way: it goes up out of his way as he passes, or his head burns out
+    const wl = K.set.windowL; wl.position.y = 1.7 + 1.4 * (1 - smooth(clamp((Math.hypot(p.x - wl.position.x, p.z - wl.position.z) - 0.6) / 1.8)));
+    th.raw.holdBag(null); th.opts = { wind }; return th;
+  };
+  // the game's notice in the corner through the loop: which of Friday's loads this is, and the clock of the loop (tau: seconds
+  // since the save). t: seconds since the number changed; bar: the three seconds running out
+  K.loadTag = (g, n, { t = 1, tau = 0, bar = false, x = 84, y = 60 } = {}) => {
+    if (t < 0) return; const k = ease.out(clamp(t / 0.14)), pop = 1 + 0.2 * pulse(t, 0.02, 0.25), left = clamp(1 - tau / 3), h = bar ? 168 : 150, txt = 'LOAD ' + n, hot = left < 0.34 ? '#FF5A4A' : HUD.ORANGE;
+    g.save(); g.font = '56px Pixel'; const w = Math.max(470, g.measureText(txt).width + (bar ? 250 : 90));
+    g.translate(x - 40 * (1 - k), y); g.globalAlpha = k; g.fillStyle = 'rgba(20,14,30,0.78)'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill(); g.fillStyle = HUD.ORANGE; g.fillRect(0, 0, 12, h);
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#FFFFFF'; g.font = '36px Elite'; g.fillText('FRI  4:07:' + (31 + Math.min(3, Math.floor(tau + 1e-6))) + ' PM', 40, 44);
+    g.save(); g.translate(40, 102); g.scale(pop, pop); g.fillStyle = HUD.ORANGE; g.font = '56px Pixel'; g.fillText(txt, 0, 0); g.restore();
+    if (bar) { g.textAlign = 'right'; g.fillStyle = left < 0.34 ? '#FF5A4A' : '#FFFFFF'; g.font = '44px Pixel'; g.fillText((3 * left).toFixed(1), w - 26, 102); g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(12, h - 12, w - 12, 12); g.fillStyle = hot; g.fillRect(12, h - 12, (w - 12) * left, 12); }
+    g.restore();
+  };
+  // a chalk measure between two points of the world: a dashed line with ticks at its ends and a label over its middle. k: drawn 0..1
+  K.measure = (g, a, b, text, { k = 1, color = '#FFFFFF', size = 96, dy = -58, lw = 7 } = {}) => {
+    if (k <= 0) return; const [ax, ay] = K.px(a), [bx, by] = K.px(b), L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L, ny = (bx - ax) / L, ex = lerp(ax, bx, clamp(k)), ey = lerp(ay, by, clamp(k));
+    g.save(); g.lineCap = 'round';
+    for (const [col, w] of [[HUD.INK, lw + 8], [color, lw]]) {
+      g.strokeStyle = col; g.lineWidth = w; g.setLineDash([26, 24]); g.beginPath(); g.moveTo(ax, ay); g.lineTo(ex, ey); g.stroke(); g.setLineDash([]);
+      for (const [px, py] of k >= 1 ? [[ax, ay], [bx, by]] : [[ax, ay]]) { g.beginPath(); g.moveTo(px - nx * 24, py - ny * 24); g.lineTo(px + nx * 24, py + ny * 24); g.stroke(); }
+    }
+    g.restore(); if (text && k > 0.6) HUD.label(g, text, (ax + bx) / 2, (ay + by) / 2 + dy, size, { pop: ease.out(clamp((k - 0.6) / 0.3)) });
+  };
+  K.rainFx = (g, c, a = 0.12) => lensRain(g, c.t, { alpha: a });
   return K;
 }
