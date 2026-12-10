@@ -137,6 +137,18 @@ export function bigWord(g, text, x, y, t, { size = 230, color = '#FFFFFF', fill2
   g.restore();
 }
 
+// a level is reached: "LEVEL n" on a slanted bar, then its name lands under it, letter by letter.
+// t: seconds since the bar came; at: the second the name lands
+export function levelUp(g, n, name, t, { at = 0.5, x = W / 2, y = H * 0.74, size = 210 } = {}) {
+  if (t < 0) return;
+  const k = overshoot(clamp(t / 0.18), 0.9), bw = 440, bh = 96;
+  g.save(); g.translate(x, y - size * 0.66); g.transform(1, 0, -0.14, 1, 0, 0); g.scale(k, k);
+  g.fillStyle = rgba(INK, 0.5); g.fillRect(-bw / 2 + 10, -bh / 2 + 12, bw, bh); g.fillStyle = INK; g.fillRect(-bw / 2, -bh / 2, bw, bh); g.fillStyle = ORANGE; g.fillRect(-bw / 2, bh / 2 - 12, bw, 12);
+  txt(g, '78px Bebas'); g.fillStyle = '#FFFFFF'; g.fillText(`LEVEL ${n}`, 0, -4);
+  g.restore();
+  if (t >= at) { const h = t - at; if (h < 0.16) flash(g, 0.5 * (1 - h / 0.16)); title(g, name, h, { x, y: y + size * 0.12, size, gap: 0.035 }); }
+}
+
 // ---- the ticket's ladder: a strip of paper at the side of the frame ------------------------------------------------------------
 export const LEVELS = ['CHEATER', 'UNTOUCHABLE', 'SMOOTH', 'LEGEND', 'PSYCHIC', 'PERFECT START', 'WITNESS', 'LISTENER', 'DONE RELOADING'];
 function strip(g, w, h, seed = 5) {      // torn paper, origin at its centre

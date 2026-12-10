@@ -448,7 +448,7 @@ export function add(K) {
   const s = K.sfx, T = K.time, cues = K.cues;
   const keys = (id, a, b, n, db) => { const t0 = T(id, a) - 0.07, t1 = T(id, b) - 0.05 + db; for (let i = 0; i < n; i++) cues.push({ t: +(t0 + (t1 - t0) * (i + 0.5) / n).toFixed(3), sfx: 'key', gain: 0.5 }); };
   s('l010', { at: -0.05 }, 'music', { id: 'lofi', to: T('l012', 'last') - 0.1 }); s('l013', 0, 'music', { id: 'mystery', to: T('l016', 0) - 0.25 });
-  s('l016', 'obviously', 'music', { id: 'pizz', to: T('l020', 0) - 0.15 }); s('l027', { at: 0.3 }, 'music', { id: 'pizz', to: T('l029', 'for') + 2.4 });
+  s('l016', 'obviously', 'music', { id: 'pizz', to: T('l020', 0) - 0.15 }); s('l027', { at: 0.3 }, 'music', { id: 'pizz', to: T('l030', 0) - 0.12 });
   s('l010', 0, 'birds', { dur: 4.8, gain: 0.5 }); s('l010', 'theo', 'whoosh', { gain: 0.4 }); s('l010', 'your#2', 'click');
   s('l011', 0, 'rain', { dur: 1.0, gain: 0.7 }); s('l011', 0, 'neon', { dur: 1.0 }); s('l011', 'grandma', 'room', { to: T('l016', 0) - 0.15, gain: 0.8 }); s('l011', 'grandma', 'pat', { dt: 0.2 }); s('l011', 'grandma', 'pat', { dt: 0.5 });
   s('l012', 'dinged', 'ding'); s('l012', 'dinged', 'hum7', { dt: 0.25 }); s('l013', 0, 'steam', { dur: 1.6 }); s('l013', 'still', 'paper');

@@ -90,7 +90,7 @@ export function makeKit(S, TL, cues, q) {
   K.ticketPoint = (u, v) => K.ticket.root.localToWorld(V((u - 0.5) * K.ticket.TW, (0.5 - v) * K.ticket.TH, 0.002));
   // a test paper with a grade in red
   prop('paper', () => {
-    const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; let cur = null;
+    const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; let cur = 0;      // not null: the first draw(null) must paint the blank sheet
     const mesh = part(new THREE.BoxGeometry(0.215, 0.003, 0.28), [0, 1, 2, 3, 4, 5].map(i => (i === 2 ? toonMat({ map: tex, bands: [-0.5, 0.1, 0.9] }) : toonMat({ color: '#FFFFFF' }))), { outline: { w: 0.002, min: 1, max: 2.4 } });
     const draw = grade => { if (grade === cur) return; cur = grade; g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 600, 800); g.fillStyle = '#1B1524'; g.font = '34px Elite'; g.textAlign = 'left'; g.fillText('POP QUIZ  ·  PERIOD 5', 40, 62); g.font = '700 40px Caveat'; g.fillText('Name:  Theo', 40, 116);
       const r = srand(5); for (let i = 0; i < 10; i++) { const y = 176 + i * 60; g.fillStyle = '#1B1524'; g.font = '26px Elite'; g.fillText(`${i + 1}.`, 40, y); g.fillStyle = 'rgba(27,21,36,0.5)'; g.fillRect(86, y - 12, rr(r, 180, 330), 7); g.fillStyle = '#2A4FA8'; g.font = '700 40px Caveat'; g.fillText('ABCD'[Math.floor(r() * 4)], 470, y + 4); }
@@ -98,6 +98,8 @@ export function makeKit(S, TL, cues, q) {
       tex.needsUpdate = true; };
     draw(null); return { root: mesh, draw };
   });
+  // a stack of quiz papers
+  prop('stack', () => ({ root: part(new THREE.BoxGeometry(0.215, 0.032, 0.28), toonMat({ color: '#F1EDE2' }), { outline: { w: 0.003, min: 1, max: 2.6 } }) }));
   // a band over Theo's eyes
   prop('blindfold', () => { const g = new THREE.Group(), m = toonMat({ color: '#1F3F6E' }), R = 0.175; const band = part(new THREE.CylinderGeometry(R * 1.035, R * 1.035, 0.074, 36, 1, true), m, { outline: { w: 0.006, min: 1.2, max: 3.4 } }); band.material.side = THREE.DoubleSide; g.add(band);
     for (const [x, r] of [[0.05, 0.5], [-0.045, -0.35]]) { const tail = part(new THREE.BoxGeometry(0.05, 0.16, 0.012), m, { outline: { w: 0.005, min: 1, max: 3 } }); tail.position.set(x, -0.07, -R * 1.06); tail.rotation.set(0.25, 0, r); g.add(tail); } const knot = part(new THREE.SphereGeometry(0.03, 12, 8), m, { outline: false }); knot.position.set(0, 0, -R * 1.07); g.add(knot); return { root: g }; });

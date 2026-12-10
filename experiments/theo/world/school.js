@@ -237,10 +237,12 @@ export function makeClassroom() {
   }
   scene.add(part(merged(dG), wood, { outline: OL }), part(merged(cG), toonMat({ color: '#4E86C4' }), { outline: OL }));
   const theoSeat = 9, crowd = makeCrowd(16, { seed: 9, outline: { w: 0.008, min: 1, max: 3.4 } }); scene.add(crowd.group);
+  // quiz papers, one on each desk but his (his own is a prop with a grade on it)
+  const pr = srand(21), sheets = part(merged(seats.filter((_, i) => i !== theoSeat).map(s => placed(box(0.215, 0.003, 0.28), { p: [s.x + rr(pr, -0.03, 0.03), R.deskY + 0.022, s.z - 0.48], r: [0, rr(pr, -0.25, 0.25), 0] }))), toonMat({ color: '#F1EDE2' }), { outline: false }); sheets.visible = false; scene.add(sheets);
   crowd.layout(seats.filter((_, i) => i !== theoSeat));
   return {
     scene, keyDir: kd, focus: sun.focus, sun, crowd, seats, theoSeat: seats[theoSeat], desk: i => V(seats[i].x, R.deskY + 0.02, seats[i].z - 0.5), board: bd.draw,
-    update(t, camera, { crowd: co = {} } = {}) { crowd.update(t, co); },
+    update(t, camera, { crowd: co = {}, quiz = false } = {}) { sheets.visible = !!quiz; crowd.update(t, co); },
   };
 }
 

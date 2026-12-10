@@ -323,11 +323,41 @@ def clatter(seed=191, **_):                                                # tra
         i = ns(r.uniform(0, 0.3) ** 1.5); m = min(len(y), len(x) - i); x[i:i + m] += y[:m] * r.uniform(0.3, 1)
     c = bp(noise(0.05, seed), 300, 2500) * decay(0.05, 0.01); x[:len(c)] += c * 0.8; return x
 
+def win8(**_):                                                             # a game is won: four square notes up and a held one
+    out = np.zeros(ns(0.95))
+    for i, n in enumerate([72, 76, 79, 84, 88]):
+        d = 0.09 if i < 4 else 0.5; x = sq(2 * np.pi * mtof(n) * T(d), 0.5) * fade(np.ones(ns(d)), 0.002, 0.04 if i < 4 else 0.32); j = ns(i * 0.075); out[j:j + len(x)] += x * 0.5
+    return lp(out, 7000)
+def die8(**_):                                                             # a game is lost: a square note falls into noise
+    x = sq(glide(520, 90, 0.16, 0.7), 0.5) * decay(0.16, 0.07) * 0.6; n = lp(noise(0.08, 61), 1800) * decay(0.08, 0.03) * 0.5; x[:len(n)] += n
+    return lp(x, 6000)
+def levelup(**_):                                                          # a level is reached: bells run up a major chord and ring over it
+    out = np.zeros(ns(2.3))
+    for i, n in enumerate([67, 72, 76, 79, 84]):
+        b = bellnote(n, 1.5) * (0.7 if i < 4 else 1.0); j = ns(i * 0.07); out[j:j + len(b)] += b
+    t = T(1.3)
+    for n in (48, 60, 64, 67, 72):
+        c = lp(saw(2 * np.pi * mtof(n) * t), 2400) * np.exp(-t / 0.4) * np.minimum(1, t / 0.01); j = ns(0.28); out[j:j + len(c)] += c * 0.15
+    return reverb(norm(out), 1.3, 0.25)
+def buzz(**_):                                                             # wrong: a flat double buzz
+    out = np.zeros(ns(0.5))
+    for t0 in (0, 0.2):
+        x = lp(sq(2 * np.pi * 110 * T(0.16), 0.5) + 0.5 * sq(2 * np.pi * 116.5 * T(0.16), 0.5), 1400) * fade(np.ones(ns(0.16)), 0.004, 0.03); j = ns(t0); out[j:j + len(x)] += x
+    return out
+def chime(**_):                                                            # right: two bells, the second higher
+    out = np.zeros(ns(1.4))
+    for i, n in enumerate([84, 91]):
+        b = bellnote(n, 1.1); j = ns(i * 0.11); out[j:j + len(b)] += b * (0.8 + 0.2 * i)
+    return reverb(norm(out), 0.9, 0.2)
+def scribble(dur=0.8, **_):                                                # a pencil in a hurry
+    t = T(dur); x = bp(noise(dur, 71), 1800, 6500) * (0.2 + 0.8 * np.abs(np.sin(2 * np.pi * 7.5 * t + 1.3 * np.sin(2 * np.pi * 1.7 * t)))) ** 2
+    return fade(x, 0.01, 0.05)
 SFX = dict(rain=rain, heart=heart, van=van, horn=horn, splash=splash, paper=paper, click=click, odometer=odometer, drops=drops, foil=foil, lock=lock, whoosh=whoosh, riser=riser,
            ghosts=ghosts, thud=thud, boom=boom, inhale=inhale, impact=impact, freeze=freeze, rewind=rewind, room=room, tap=tap, neon=neon, thunder=thunder, fwump=fwump, pat=pat, lint=lint,
            snore=snore, whistle=whistle, pad=pad, tick=tick, night=night, chip=chip, ding=ding, drumhum=drumhum, blip=blip, creak=creak, steam=steam, key=key, pluck=pluck2, switch=switch,
            dark=dark, step=step, hum7=hum7, murmur=murmur, cheer=cheer, laughs=laughs, birds=birds, air=air, bell=bell, save=save, load=load, bonk=bonk, slap=slap,
-           gasp=gasp, squeak=squeak, swish=swish, clatter=clatter)
+           gasp=gasp, squeak=squeak, swish=swish, clatter=clatter,
+           win8=win8, die8=die8, levelup=levelup, buzz=buzz, chime=chime, scribble=scribble)
 # How loud each effect plays before the master gain: peak in dBFS for short sounds, RMS for beds.
 # The yardstick is the voice: about -23.5 dBFS RMS while speaking, peaks (99.9 %) near -9.5. Anything that sounds under a
 # line stays under those peaks; the balance was set against the first two minutes of two Miko videos (see README).
@@ -335,7 +365,8 @@ G = dict(rain=('rms', -40), room=('rms', -40), night=('rms', -46), neon=('rms', 
          heart=-15, van=-16, horn=-17, splash=-14, paper=-23, click=-15, odometer=-14, drops=-18, foil=-23, lock=-22, whoosh=-20, riser=-17, ghosts=-20, thud=-14, boom=-12, inhale=-17,
          impact=-10, freeze=-15, rewind=-18, tap=-21, thunder=-18, fwump=-18, pat=-22, lint=-23, snore=-19, whistle=-24, tick=-30, ding=-13, blip=-23, creak=-23, steam=-25, key=-24,
          pluck=-17, switch=-12, step=-19, hum7=-15,
-         murmur=('rms', -36), cheer=('rms', -31), laughs=('rms', -31), birds=('rms', -40), air=('rms', -48), bell=-17, save=-13, load=-12, bonk=-13, slap=-13, gasp=-19, squeak=-24, swish=-18, clatter=-18)
+         murmur=('rms', -36), cheer=('rms', -31), laughs=('rms', -31), birds=('rms', -40), air=('rms', -48), bell=-17, save=-13, load=-12, bonk=-13, slap=-13, gasp=-19, squeak=-24, swish=-18, clatter=-18,
+         win8=-22, die8=-24, levelup=-13, buzz=-21, chime=-15, scribble=-27)
 BEDS = {'rain', 'room', 'night', 'neon', 'pad', 'drumhum', 'chip', 'dark', 'murmur', 'cheer', 'laughs', 'birds', 'air'}
 
 
@@ -461,7 +492,20 @@ def music_pizz(dur):
                 if k in (3, 7) and b % 2 == 1: continue
                 add(buf, pan(pluck(mtof(n), 0.35, b * 16 + k, 0.7) * decay(0.35, 0.1), -0.2), t0 + k * beat / 2 + (0.02 if k % 2 else 0), 0.3)
     return fade(reverb(buf[:ns(dur)], 1.2, 0.14)[:ns(dur)], 0.01, 0.06)
-MUSIC = dict(hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
+def music_chip(dur):
+    """A game on a screen: a square-wave arpeggio over a triangle bass, a noise hat and a kick, 150 bpm, A minor. Cut off with the screen."""
+    st = 60 / 150 / 4; buf = np.zeros((ns(dur) + SR, 2))
+    lead = [69, 72, 76, 81, 76, 72, 69, 72, 65, 69, 72, 77, 72, 69, 65, 69, 67, 71, 74, 79, 74, 71, 67, 71, 64, 68, 71, 76, 71, 68, 64, 68]      # Am, F, G, E
+    bass = [45, 41, 43, 40]
+    for i in range(int(dur / st) + 1):
+        d = sq(2 * np.pi * mtof(lead[i % 32]) * T(st * 0.92), 0.25) * fade(np.ones(ns(st * 0.92)), 0.002, 0.02)
+        add(buf, pan(d, 0.25 if i % 2 else -0.25), i * st, 0.15)
+        if i % 2 == 0:
+            tb = T(st * 1.8); add(buf, tri(2 * np.pi * mtof(bass[(i // 8) % 4] + (12 if (i // 2) % 2 else 0)) * tb) * fade(np.ones(len(tb)), 0.003, 0.03), i * st, 0.3)
+        if i % 4 == 2: add(buf, hp(noise(0.03, 300 + i), 6000) * decay(0.03, 0.008), i * st, 0.1)
+        if i % 8 == 0: add(buf, np.sin(glide(180, 50, 0.09, 0.5)) * decay(0.09, 0.03), i * st, 0.3)
+    n = ns(dur); return fade(np.stack([lp(buf[:n, 0], 9000), lp(buf[:n, 1], 9000)], 1), 0.005, 0.03)
+MUSIC = dict(chip8=(music_chip, -31), hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
 
 
 # ---- assembly --------------------------------------------------------------------------------------------------------------
