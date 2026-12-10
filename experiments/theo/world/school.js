@@ -301,11 +301,11 @@ export function makeCafeteria() {
     for (const s of [-1, 1]) {
       benches.push(placed(rbox(3.7, 0.045, 0.3, 0.02), { p: [cx, C.seatY - 0.0225, cz + s * C.bench] }));
       for (const x of [-1.5, 1.5]) legs.push(placed(box(0.05, C.seatY - 0.045, 0.24), { p: [cx + x, (C.seatY - 0.045) / 2, cz + s * C.bench] }), placed(box(0.05, C.tableY - 0.05, 0.6), { p: [cx + x, (C.tableY - 0.05) / 2, cz] }));
-      for (let k = 0; k < 6; k++) seats.push({ x: cx - 1.5 + k * 0.6, y: C.seatY, z: cz + s * C.bench, rot: s < 0 ? 0 : Math.PI, sit: 1, hero: cx === 0 && cz === 0, team: cx === 5 && cz === 0, k, s });
+      for (let k = 0; k < 6; k++) seats.push({ x: cx - 1.5 + k * 0.6, y: C.seatY, z: cz + s * C.bench, rot: s < 0 ? 0 : Math.PI, sit: 1, hero: cx === 0 && cz === 0, team: cx === 5 && cz === 0, k, side: s });      // not `s`: the crowd keeps each person's scale in `s`, and -1 turned the near side upside down under the floor
     }
   }
   scene.add(part(merged(tops), toonMat({ color: '#F6EEDB' }), { outline: OL }), part(merged(benches), toonMat({ color: '#3B7DD8' }), { outline: OL }), part(merged(legs), toonMat({ color: '#8E97AA' }), { outline: false }));
-  const used = seats.filter(s => !(s.hero && s.k >= 1 && s.k <= 3) && !(s.team && s.s > 0 && s.k === 0));
+  const used = seats.filter(s => !(s.hero && s.k >= 1 && s.k <= 3) && !(s.team && s.side > 0 && s.k === 0));
   const NT = used.length, trays = new THREE.InstancedMesh(rbox(0.36, 0.016, 0.25, 0.006), toonMat({ color: '#ffffff' }), NT), food = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 3), toonMat({ color: '#F2B84B' }), NT), carton = new THREE.InstancedMesh(box(0.05, 0.09, 0.05), toonMat({ color: '#F7F4EE' }), NT);
   const m4 = new THREE.Matrix4(), col = new THREE.Color(), tr = srand(19);
   used.forEach((s, i) => { const z = s.z - Math.sign(s.z - Math.round(s.z / 3.2) * 3.2) * 0.4, a = rr(tr, -0.2, 0.2);

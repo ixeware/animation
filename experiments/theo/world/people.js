@@ -272,6 +272,9 @@ export function makeMia() {
 }
 
 // ---- things they hold ---------------------------------------------------------------------------------------------------------
+// a burrito in a fist (hand 1.0, chunky 1.08): put it at pos on the hand group, scale it, pose the hand with curl + thumb.
+// Solved with tools/grip.mjs so that no finger goes inside it; for the left hand use x = -pos[0].
+export const BURRITO_GRIP = { pos: [0.045, 0.065, 0.0514], scale: [1, 0.85, 0.85], curl: [0, 0.46, 0.5, 0.47, 0.39], thumb: [55, 10, -95, 30] };
 // a burrito in foil, its axis along x. Dev's own is half unwrapped (+x end); with a label it is the one he bought for Theo.
 export function makeBurrito(labelText = null) {
   const foil = canvasTex(512, 512, (g, w, h) => {

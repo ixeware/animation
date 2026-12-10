@@ -243,7 +243,7 @@ export function add(K) {
     });
 
   // ---- 018 "Bro. That's a laundry ticket." ----------------------------------------------------------------------------------------
-  const devHolds = dv => { dv.pose({ ...seat(dv, { lean: 6 }), handR: [-0.16, shS(dv) - 0.02, 0.3], elbowR: [-1, -0.7, 0], fingersR: [0, 1, 0.1], palmR: [0, 0, 1], curlR: [0.55, 0.5, 0.55, 0.9, 0.9], head: [4, 0, -4] }); return K.hold(dv, 'R', { rev: ALL }, { glow: 0.1 }); };
+  const devHolds = dv => { dv.pose({ ...seat(dv, { lean: 6 }), handR: [-0.16, shS(dv) - 0.02, 0.3], elbowR: [-1, -0.7, 0], fingersR: [0, 1, 0.1], palmR: [0, 0, 1], curlR: [0.6, 0.92, 0.92, 0.92, 0.92], head: [4, 0, -4] }); return K.hold(dv, 'R', { rev: ALL }, { glow: 0.1, y: 0.158 }); };      // fist on its bottom edge: half-bent fingers went through the ticket
   TL.line('l018',
     c => {      // "Bro."
       const { th, dv } = lunch(c, { dev: 'deadpan' }); th.off(); devHolds(dv);
@@ -398,7 +398,7 @@ export function add(K) {
     }, "nobody's",
     c => {      // nobody is looking
       const { th } = lunch(c, { theo: 'curious' }); th.pose({ ...seat(th), head: [0, 40 * Math.sin(c.lt * 2.6), 0] });
-      cam(c, [6.4, 1.7, -4.4], [0, 1.0, 0], 34, { drift: [-1.4, 0, 0] });
+      cam(c, [6.4, 2.8, -4.4], [-0.3, 0.95, -0.62], 28, { drift: [-1.4, 0, 0] });      // over the heads: the near benches are full now
       return K.out(c, {}, g => HUD.loads(g, 1));
     });
 

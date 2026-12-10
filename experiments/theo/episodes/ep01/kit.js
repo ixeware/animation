@@ -82,7 +82,8 @@ export function makeKit(S, TL, cues, q) {
   const show = (o, parent) => { if (o.root.parent !== parent) parent.add(o.root); o.root.visible = true; return o; };
   prop('ticket', () => { const t = makeTicket({ px: 2048 }); t.root = t.group; return t; });
   // the ticket in someone's hand (fingers +Y, palm +Z in the hand's frame); state: what is printed on it
-  K.hold = (actor, side = 'L', state = {}, { glow = 0.12, s = 1 } = {}) => { const t = show(K.ticket, actor.fig['hand' + side]); t.root.position.set(side === 'L' ? -0.012 : 0.012, 0.118, 0.032); t.root.rotation.set(0, 0, 0); t.root.scale.setScalar(s); t.set({ stamp: 0, wear: 0, wet: 0, loads: 0, ...state }); t.glow(glow); return t; };
+  // y: height of the ticket's centre on the hand; 0.158 with a full fist (curl 0.9) clamps only its bottom edge, so that no finger lies over the print
+  K.hold = (actor, side = 'L', state = {}, { glow = 0.12, s = 1, y = 0.118 } = {}) => { const t = show(K.ticket, actor.fig['hand' + side]); t.root.position.set(side === 'L' ? -0.012 : 0.012, y, 0.032); t.root.rotation.set(0, 0, 0); t.root.scale.setScalar(s); t.set({ stamp: 0, wear: 0, wet: 0, loads: 0, ...state }); t.glow(glow); return t; };
   // the ticket held up to read, as the dryer types it: it sits in front of his chest and the left hand takes it by the corner
   const TK = { pos: V(0.02, 1.0, 0.36), x: V(-1, 0, 0), y: V(0, 0.5, 0.866) };
   K.readTicket = (state = {}, { headPitch = 34, raise = 0, glow = 0.42 } = {}) => {
@@ -196,11 +197,15 @@ export function makeKit(S, TL, cues, q) {
 
   // ---- Friday 4:07 PM: everyone at their place at loop time tau (ported from the first version of the cold open) -----------------
   // the name on the tape of the second burrito faces out of his fist, towards his other hand
-  const burritos = () => { if (K.dev.b1) { K.dev.b1.visible = K.dev.b2.visible = true; return; } const d = K.dev; d.b1 = P.makeBurrito(); d.b2 = P.makeBurrito('THEO (sorry)'); d.b1.position.set(0.045, 0.066, 0.047); d.fig.handR.add(d.b1); d.b2.position.set(-0.045, 0.066, 0.047); d.b2.rotation.set(-1.9, Math.PI, 0); d.fig.handL.add(d.b2); };
+  const burritos = () => { if (K.dev.b1) { K.dev.b1.visible = K.dev.b2.visible = true; return; } const d = K.dev; d.b1 = P.makeBurrito(); d.b2 = P.makeBurrito('THEO (sorry)'); const G = P.BURRITO_GRIP;      // slimmer (r 3.4 cm) and against the palm, so that the fist in K.carry closes round it
+    d.b1.position.set(...G.pos); d.fig.handR.add(d.b1); d.b2.position.set(-G.pos[0], G.pos[1], G.pos[2]); d.b2.rotation.set(-1.9, Math.PI, 0); d.fig.handL.add(d.b2);
+    for (const b of [d.b1, d.b2]) b.scale.set(...G.scale); };
+  // fingers and thumb round a burrito, solved so that nothing goes inside it (tools/grip.mjs); a curl of 0.75 put the fingers 3-4 cm into it
+  K.GRIP_BURRITO = P.BURRITO_GRIP;
   K.carry = (d, ph, bite = 0) => {
-    const w = P.walkPose(d, ph, { stride: 0.25, swing: 0, lean: 2 }), y = d.hipH + d.spine - 0.02, cu = [0.5, 0.74, 0.76, 0.78, 0.8], bob = 0.012 * Math.cos(2 * TAU * ph);
+    const w = P.walkPose(d, ph, { stride: 0.25, swing: 0, lean: 2 }), y = d.hipH + d.spine - 0.02, cu = K.GRIP_BURRITO.curl, th = K.GRIP_BURRITO.thumb, bob = 0.012 * Math.cos(2 * TAU * ph);
     return { ...w, handL: [0.15, y - 0.05 + bob, 0.25], handR: [-0.13 + 0.07 * bite, y + 0.05 + 0.2 * bite + bob, 0.25 - 0.03 * bite], elbowL: [0.9, -0.7, -0.3], elbowR: [-0.9, -0.7, -0.3],
-      fingersL: [-0.3, 0.12, 1], fingersR: [0.3 + 0.2 * bite, 0.12 + 0.5 * bite, 1], palmL: [-1, 0, 0.1], palmR: [1, 0, 0.1], curlL: cu, curlR: cu, head: [10 + 6 * bite, 6 * Math.sin(TAU * ph), 0] };
+      fingersL: [-0.3, 0.12, 1], fingersR: [0.3 + 0.2 * bite, 0.12 + 0.5 * bite, 1], palmL: [-1, 0, 0.1], palmR: [1, 0, 0.1], curlL: cu, curlR: cu, thumbL: th, thumbR: th, head: [10 + 6 * bite, 6 * Math.sin(TAU * ph), 0] };
   };
   K.firm = { ...POSE.stand, hip: [0, 0.79, 0], chest: [4, 0, 0], handL: [0.215, 0.7, 0.02], handR: [-0.215, 0.7, 0.02], footL: [0.115, 0.065, 0.03], footR: [-0.115, 0.065, -0.03], footRotL: [0, 14, 0], footRotR: [0, -14, 0], curlL: 0.9, curlR: 0.95 };
   K.brickWait = d => ({ ...P.standPose(d, { armOut: 0.02, lean: -2 }), hip: [0.02, d.hipH - 0.012, 0], handL: [0.17, 0.99, 0.1], handR: [-0.17, 0.99, 0.1], elbowL: [1, -0.1, -0.7], elbowR: [-1, -0.1, -0.7], curlL: 0.9, curlR: 0.9, footL: [0.14, d.ankleH, 0.05], footRotL: [0, 24, 0] });

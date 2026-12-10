@@ -92,4 +92,6 @@ window.DURATION = film.duration; window.CUES = film.cues || []; window.SHOTS = (
 // the location of every shot (null: a drawn insert with no 3D render); the check starts every location in a fresh page
 window.shotLocs = () => { const ids = new Map(); return (film.shots || []).map(s => { const t = (s.t0 + s.t1) / 2; if (film.frame(t, Math.round(t * FPS)).blank) return null; if (!ids.has(S.loc)) ids.set(S.loc, ids.size); return ids.get(S.loc); }); };
 window.S = S;      // for render.mjs --eval
+// --eval "scanShots((s, t) => ...)": set up the middle frame of every shot (no render) and collect what fn returns, e.g. which shots show a prop
+window.scanShots = fn => (film.shots || []).map(s => { const t = (s.t0 + s.t1) / 2; return film.frame(t, Math.round(t * FPS)).blank ? null : fn(s, t); }).filter(x => x != null);
 window.renderFrame = renderFrame; window.READY = true;

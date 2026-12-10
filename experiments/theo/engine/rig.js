@@ -54,8 +54,9 @@ export class Hand {
     this.thumb = [t0, t1];
     this.curl([0.25, 0.3, 0.3, 0.35, 0.4]);
   }
-  // c: [thumb, index, middle, ring, pinky] 0 (open) .. 1 (fist); spread fans the fingers
-  curl(c, spread = 0.3) {
+  // c: [thumb, index, middle, ring, pinky] 0 (open) .. 1 (fist); spread fans the fingers.
+  // thumb: [x, y, z, bend] in degrees replaces the thumb's own curl, for a grip round something thick (see gripCurl)
+  curl(c, spread = 0.3, thumb = null) {
     if (!Array.isArray(c)) c = [c, c, c, c, c];
     const sp = [10, 3, -4, -11];
     this.fingers.forEach(([j0, j1, j2], k) => {
@@ -63,6 +64,7 @@ export class Hand {
       j0.rotation.set(v * 82 * DEG, 0, -sp[k] * spread * DEG); j1.rotation.x = v * 100 * DEG; j2.rotation.x = v * 72 * DEG;
     });
     const t = c[0];
+    if (thumb) { this.thumb[0].rotation.set(thumb[0] * DEG, thumb[1] * DEG, thumb[2] * DEG, 'ZYX'); this.thumb[1].rotation.x = thumb[3] * DEG; return; }
     this.thumb[0].rotation.set(lerp(8, 52, t) * DEG, lerp(-12, -38, t) * DEG, lerp(-52, -30, t) * DEG, 'ZYX');
     this.thumb[1].rotation.x = lerp(8, 58, t) * DEG;
   }
@@ -107,7 +109,7 @@ export class Figure {
       const fingers = P['fingers' + n] ? new THREE.Vector3(...P['fingers' + n]) : fwd;
       const palm = P['palm' + n] ? new THREE.Vector3(...P['palm' + n]) : new THREE.Vector3(-s, 0, 0.15);
       basis(hand.quaternion, fingers, palm);
-      if (this['hand' + n + 'Model'] && P['curl' + n] !== undefined) this['hand' + n + 'Model'].curl(P['curl' + n], P['spread' + n] ?? 0.3);
+      if (this['hand' + n + 'Model'] && P['curl' + n] !== undefined) this['hand' + n + 'Model'].curl(P['curl' + n], P['spread' + n] ?? 0.3, P['thumb' + n]);
       // leg
       const Hj = v('hj' + n, s * d.hipW, d.hipDrop, 0).applyQuaternion(qP).add(hip);
       const A = new THREE.Vector3(...P['foot' + n]);
