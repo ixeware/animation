@@ -14,7 +14,7 @@ import { makeTheo, THEO, POSE, runPose } from '../../world/theo.js';
 import * as P from '../../world/people.js';
 import * as A from '../../world/acts.js';
 import * as HUD from '../../world/hud.js';
-import { makeGym, makeClassroom, makeCafeteria, makeYard, makeTray, GYM, ROOM, CAF, YARD } from '../../world/school.js';
+import { makeGym, makeClassroom, makeCafeteria, makeYard, makeHall, makeTray, GYM, ROOM, CAF, YARD, HALL } from '../../world/school.js';
 import { makeStreet, ST } from '../../world/street.js';
 import { makeLaundromat, LM } from '../../world/laundromat.js';
 import { makeVan } from '../../world/van.js';
@@ -23,7 +23,7 @@ import { lensRain } from '../../world/weather.js';
 import { makeBiscuit } from '../../world/biscuit.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
-export { THREE, A, P, HUD, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, overshoot, mixPose, poseTrack, project, GYM, ROOM, CAF, YARD, ST, LM, POSE, runPose, lensRain };
+export { THREE, A, P, HUD, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, overshoot, mixPose, poseTrack, project, GYM, ROOM, CAF, YARD, HALL, ST, LM, POSE, runPose, lensRain };
 const YAX = V(0, 1, 0), _sv = V(0, 0, 0);
 // the picture of a school day: clear contrast, a little cool in the shadows
 const DAY = { bloom: [0.4, 0.7, 0.9], vig: 0.26, sat: 1.15, contrast: 1.1, shadowTint: [0.004, 0.012, 0.04] };
@@ -46,7 +46,7 @@ const blinkAt = (t, seed) => { const p = 3.3 + (seed % 1.4), x = (t + seed * 1.7
 export function makeKit(S, TL, cues, q) {
   const camera = S.camera, sets = {}, cast = {}, props = {};
   const K = { S, TL, cues, q, camera, set: null, name: null, tgt: V(0, 0, 0), pos: V(0, 0, 0), shade: 1, post0: {}, set0: {} };
-  const MAKE = { gym: makeGym, room: makeClassroom, caf: makeCafeteria, yard: makeYard, street: makeStreet, laundry: makeLaundromat };
+  const MAKE = { gym: makeGym, room: makeClassroom, caf: makeCafeteria, yard: makeYard, hall: makeHall, street: makeStreet, laundry: makeLaundromat };
   K.loc = name => sets[name] || (sets[name] = MAKE[name]());
 
   // ---- the cast -------------------------------------------------------------------------------------------------------------
@@ -124,11 +124,12 @@ export function makeKit(S, TL, cues, q) {
     const set = K.loc(name); K.set = set; K.name = name; S.use(set);
     for (const n of Object.keys(cast)) { cast[n].on = false; cast[n].fig.root.visible = false; }
     for (const n of Object.keys(props)) props[n].root.visible = false;
-    K.shade = o.shade ?? 1; K.post0 = name === 'gym' || name === 'room' || name === 'caf' ? { ...DAY } : name === 'yard' ? { ...DAY, bloom: [0.3, 0.7, 0.95] } : {}; K.set0 = {}; K.pre = name === 'yard' ? sunLeak : null;
+    K.shade = o.shade ?? 1; K.post0 = name === 'gym' || name === 'room' || name === 'caf' || name === 'hall' ? { ...DAY } : name === 'yard' ? { ...DAY, bloom: [0.3, 0.7, 0.95] } : {}; K.set0 = {}; K.pre = name === 'yard' ? sunLeak : null;
     if (cast.dev && cast.dev.b1) cast.dev.b1.visible = cast.dev.b2.visible = false;      // his burritos stay on the street
     if (cast.theo) { const t = cast.theo; t.raw.holdBag(null); t.fig.head.visible = true; t.raw.headMat.color.setScalar(1); }
     if (name === 'gym') { set.fill(o.fill || 'rally'); set.board(...(o.board || [''])); set.balls.forEach(b => { b.visible = false; b.scale.setScalar(1); }); set.bball.visible = false; set.hoops.forEach(h => h.net.scale.set(1, 1, 1)); }
     if (name === 'room' || name === 'caf') set.board(...(o.board || ['']));
+    if (name === 'hall') set.jam(0);
     if (name === 'street') { set.setMood(!!o.night); set.hydrant.position.x = ST.hydrant[0]; K.shade = o.shade ?? 0.86; K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.32, sat: 1.08 }; K.set0 = { rainAmt: 1, sheen: 0.12 }; }
     if (name === 'laundry') {      // o.lights: 'on' (open, warm) | 'dim' (closing time) | 'off'
       const on = (o.lights || 'on') === 'on'; set.setLights(o.lights || 'on'); K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.34, sat: 1.06 }; K.shade = o.shade ?? (on ? 1 : 0.5); K.set0 = { d7: 0, ding: 0, open: 0 }; K.bisFx = { eye: 0, ear: 0, look: 0 };

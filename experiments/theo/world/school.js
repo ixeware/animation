@@ -451,3 +451,85 @@ export function makeYard() {
     update(t, camera, { crowd: co = {} } = {}) { crowd.update(t, co); },
   };
 }
+
+// ================================================================ hallway ===================================================
+// A corridor along Z between two rows of lockers: class doors, lamps in the ceiling, glass doors to the yard at the -Z end.
+// The key light comes from +Z and -X, so the lockers on the +X wall are the lit ones and cameras look toward -Z. Walkers keep
+// to x < -0.5: the +X half of the floor is free for a scene and its camera. hall.jam(k): the door of the locker that sticks, 0 shut ..
+// 1 open; update(..., { empty: true }): nobody in it.
+export const HALL = { X: 2.3, Z: 17, H: 3.3, face: 1.88, lockH: 1.84, lockW: 0.3, jamZ: 1.15 };
+const lockerTex = () => canvasTex(128, 768, (g, w, h) => {      // one door: vents, a number plate, the handle on its right
+  g.fillStyle = '#4682C8'; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(0, 0, w, 12); g.fillRect(0, 0, 8, h); g.fillStyle = 'rgba(10,20,50,0.2)'; g.fillRect(0, h - 14, w, 14); g.fillRect(w - 8, 0, 8, h);
+  g.strokeStyle = '#2F5F9E'; g.lineWidth = 6; g.strokeRect(11, 11, w - 22, h - 22);
+  g.fillStyle = '#284F87'; for (let i = 0; i < 5; i++) g.fillRect(30, 64 + i * 22, w - 60, 10); for (let i = 0; i < 4; i++) g.fillRect(30, h - 142 + i * 22, w - 60, 10);
+  g.fillStyle = '#EEF1F5'; g.fillRect(40, 196, 48, 24); g.fillStyle = '#284F87'; g.fillRect(48, 205, 32, 6);
+  g.fillStyle = '#D5DAE2'; g.fillRect(w - 38, 330, 18, 76); g.fillStyle = '#7E8798'; g.fillRect(w - 33, 356, 8, 26);
+});
+export function makeHall() {
+  const scene = new THREE.Scene(), C = HALL; scene.background = new THREE.Color('#EAF2FB');
+  const sun = daylight(scene, { dir: [-0.42, 0.72, 0.55], key: 1.9, size: 9, far: 44, sky: '#E4ECFF', ground: '#D8C8A8', hemi: 1.0 }), kd = sun.keyDir;
+  const floorT = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#E4D9C2'; g.fillRect(0, 0, w, h); const r = srand(14);
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { g.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.16)' : 'rgba(110,90,60,0.07)'; g.fillRect(i * 64, j * 64, 64, 64); }
+    g.fillStyle = NAVY; g.fillRect(w / 2 - 20, 0, 40, h); g.fillStyle = GOLD; g.fillRect(w / 2 - 28, 0, 8, h); g.fillRect(w / 2 + 20, 0, 8, h);
+    for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(90,70,40,${rr(r, 0.04, 0.12)})`; g.fillRect(r() * w, r() * h, 3, 3); }
+  }, { repeat: [1, 8] });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * C.X, 2 * C.Z), toonMat({ map: floorT, bands: [-0.4, 0.15, 0.8] })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const wS = canvasTex(2176, 211, (g, w, h) => { g.fillStyle = '#F6EBCF'; g.fillRect(0, 0, w, h); const r = srand(88); for (let i = 0; i < 50; i++) { g.fillStyle = `rgba(120,96,60,${rr(r, 0.012, 0.03)})`; g.fillRect(r() * w, r() * h, rr(r, 80, 400), rr(r, 20, 90)); } g.fillStyle = NAVY; g.fillRect(0, 0, w, 20); g.fillStyle = GOLD; g.fillRect(0, 20, w, 5); });
+  const wE = canvasTex(589, 422, (g, w, h) => { g.fillStyle = '#F6EBCF'; g.fillRect(0, 0, w, h); g.fillStyle = NAVY; g.fillRect(0, 0, w, 40); g.fillStyle = GOLD; g.fillRect(0, 40, w, 10); });
+  scene.add(wallPlane(2 * C.Z, C.H, wS, { pos: [-C.X, C.H / 2, 0], ry: Math.PI / 2 }), wallPlane(2 * C.Z, C.H, wS, { pos: [C.X, C.H / 2, 0], ry: -Math.PI / 2 }), wallPlane(2 * C.X, C.H, wE, { pos: [0, C.H / 2, -C.Z] }), wallPlane(2 * C.X, C.H, wE, { pos: [0, C.H / 2, C.Z], ry: Math.PI }));
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * C.X, 2 * C.Z), toonMat({ color: '#FBF7EE' })); ceil.rotation.x = Math.PI / 2; ceil.position.y = C.H; scene.add(ceil);
+  // lamps let into the ceiling, and their light on the floor
+  const lampG = [], glow = [];
+  for (let z = -C.Z + 1.8; z < C.Z; z += 3.2) { lampG.push(placed(box(1.3, 0.08, 0.5), { p: [0, C.H - 0.03, z] })); glow.push([[-0.8, z - 0.5], [0.8, z - 0.5], [0.8, z + 0.5], [-0.8, z + 0.5]]); }
+  scene.add(new THREE.Mesh(merged(lampG), new THREE.MeshBasicMaterial({ color: hdr('#FFF8E6', 1.12), fog: false })), sunPatches(glow, 0.004, 0.1, '#FFF4DC'));
+  // the doors to the yard at the far end: glass, and daylight on the floor in front of them
+  const exitF = part(box(2.56, 2.5, 0.16), toonMat({ color: '#56627E' }), { outline: OL }); exitF.position.set(0, 1.25, -C.Z + 0.02); scene.add(exitF);
+  const glassM = new THREE.MeshBasicMaterial({ map: paneTex(1, 3), color: hdr('#FFFFFF', 1.15), fog: false });
+  for (const sx of [-1, 1]) { const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 2.16), glassM); gl.position.set(sx * 0.6, 1.2, -C.Z + 0.13); scene.add(gl); }
+  const exitT = canvasTex(160, 64, (g, w, h) => { g.fillStyle = '#2E9B57'; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '52px Anton'; g.fillText('EXIT', w / 2, h / 2 + 3); });
+  const exitS = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.24), new THREE.MeshBasicMaterial({ map: exitT, color: hdr('#FFFFFF', 1.05), fog: false })); exitS.position.set(0, 2.78, -C.Z + 0.03); scene.add(exitS);
+  scene.add(sunPatches([[[-1.1, -C.Z + 0.2], [1.1, -C.Z + 0.2], [1.7, -C.Z + 4.6], [-1.7, -C.Z + 4.6]]], 0.006, 0.26));
+  // lockers: one long carcass along each stretch of wall, and a door every 30 cm that stands proud of it (its back is inside the
+  // carcass, so no two faces share a plane)
+  const lockM = toonMat({ map: lockerTex(), bands: [-0.35, 0.15, 0.8] }), dw = C.lockW - 0.012, dh = C.lockH - 0.06, doorY = 0.11 + dh / 2;
+  const rows = [[-1, -15.4, -3.2], [-1, -1.9, 11.8], [-1, 13.1, 15.4], [1, -15.4, -7.2], [1, -5.9, 8.8], [1, 10.1, 15.4]], doors = [], cars = [];
+  let jamAt = null;
+  for (const [sd, z0, z1] of rows) {
+    const n = Math.round((z1 - z0) / C.lockW);
+    cars.push(placed(box(C.X - C.face + 0.04, C.lockH + 0.08, z1 - z0), { p: [sd * ((C.X + C.face) / 2 + 0.02), (C.lockH + 0.08) / 2, (z0 + z1) / 2] }));
+    for (let i = 0; i < n; i++) { const z = z0 + (i + 0.5) * (z1 - z0) / n; if (sd === 1 && jamAt === null && Math.abs(z - C.jamZ) < C.lockW / 2) { jamAt = z; continue; } doors.push(placed(box(0.04, dh, dw), { p: [sd * (C.face - 0.008), doorY, z] })); }
+  }
+  scene.add(part(merged(cars), toonMat({ color: '#2B5488' }), { outline: OL }), part(merged(doors), lockM, { outline: OLT }));
+  // the one that sticks: its own door, hinged at its far edge, and what is behind it
+  const inT = canvasTex(128, 768, (g, w, h) => { g.fillStyle = '#161C2A'; g.fillRect(0, 0, w, h); g.fillStyle = '#2A3246'; g.fillRect(0, 170, w, 12); g.fillRect(0, 470, w, 12); const cs = ['#E8533A', '#F2C230', '#3E8A4E', '#8A5BD0', '#2FB6B0']; for (let i = 0; i < 5; i++) { const hg = 150 + (i % 2) * 22; g.fillStyle = cs[i]; g.fillRect(14 + i * 21, 470 - hg, 17, hg); } g.fillStyle = '#F1EDE2'; g.fillRect(30, 60, 62, 78); g.fillStyle = '#C96F4A'; g.fillRect(18, 560, 92, 150); });
+  const inside = part(box(0.02, dh - 0.03, dw - 0.02), toonMat({ map: inT, bands: [-0.5, 0.1, 0.9] }), { outline: false, shadow: false }); inside.position.set(C.face - 0.004, doorY, jamAt); scene.add(inside);
+  const jamP = new THREE.Group(), jamD = part(box(0.04, dh, dw), lockM, { outline: OLT }); jamP.position.set(C.face - 0.008, doorY, jamAt - dw / 2); jamD.position.set(0, 0, dw / 2); jamP.add(jamD); scene.add(jamP);
+  // class doors in the gaps between the lockers
+  const paneM = new THREE.MeshBasicMaterial({ map: paneTex(1, 2), color: hdr('#FFFFFF', 1.1), fog: false }), dG = [], fG = [];
+  for (const [sd, z] of [[-1, -2.55], [-1, 12.45], [1, -6.55], [1, 9.45]]) {
+    dG.push(placed(box(0.1, 2.1, 0.96), { p: [sd * (C.X - 0.01), 1.05, z] })); fG.push(placed(box(0.14, 2.24, 1.14), { p: [sd * (C.X + 0.02), 1.12, z] }));
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.62), paneM); w.position.set(sd * (C.X - 0.075), 1.52, z + sd * 0.2); w.rotation.y = -sd * Math.PI / 2; scene.add(w);
+  }
+  scene.add(part(merged(dG), toonMat({ color: '#C08A4E' }), { outline: OL }), part(merged(fG), toonMat({ color: '#8A5E34' }), { outline: OL }));
+  // posters above the lockers
+  const poster = (w, h, draw, sd, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), toonMat({ map: canvasTex(Math.round(w * 300), Math.round(h * 300), draw), bands: [-0.5, 0.1, 0.9] })); m.position.set(sd * (C.X - 0.02), 2.5, z); m.rotation.y = -sd * Math.PI / 2; scene.add(m); };
+  const words = (g, w, lines, y0, font, lh, color) => { g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font; lines.forEach((s, i) => g.fillText(s, w / 2, y0 + i * lh)); };
+  poster(0.95, 1.0, (g, w, h) => { g.fillStyle = '#E8533A'; g.fillRect(0, 0, w, h); g.strokeStyle = '#FFFFFF'; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20); words(g, w, ['WING', 'NIGHT'], 84, '100px Anton', 100, '#FFFFFF'); words(g, w, ['fridays at 6', 'bring a friend'], 232, '38px Caveat', 36, '#FFE9A8'); }, 1, -1.3);
+  poster(1.3, 0.9, (g, w, h) => { g.fillStyle = NAVY; g.fillRect(0, 0, w, h); words(g, w, ['PEP RALLY'], 100, '84px Anton', 0, GOLD); words(g, w, ['THURSDAY  IN THE GYM'], 196, '42px Bebas', 0, '#FFFFFF'); }, 1, 3.4);
+  poster(1.2, 0.8, (g, w, h) => { g.fillStyle = GOLD; g.fillRect(0, 0, w, h); words(g, w, ['GO GULLS'], 124, '96px Anton', 0, NAVY); }, 1, -4.6);
+  poster(0.9, 1.0, (g, w, h) => { g.fillStyle = '#F7C7D9'; g.fillRect(0, 0, w, h); words(g, w, ['SPRING', 'DANCE'], 86, '84px Anton', 88, '#8A2F5B'); words(g, w, ['tickets at lunch'], 244, '38px Caveat', 0, '#8A2F5B'); }, -1, 0.9);
+  // people: a lane of walkers each way on the -X side of the floor (one speed to a lane, so nobody walks through anybody),
+  // others at their lockers
+  const pr = srand(77), list = [];
+  for (const [x, rot, v, m] of [[-1.15, Math.PI, 1.15, 6], [-0.72, 0, 1.3, 6]]) for (let j = 0; j < m; j++) list.push({ x, z: 0, rot, walk: v, range: 2 * C.Z - 3, ph: (j + rr(pr, 0.1, 0.6)) / m, pack: (j + m) % 3 !== 0 });
+  for (let i = 0; i < 12; i++) { const z = -14.2 + i * 2.4 + rr(pr, -0.4, 0.4); if (Math.abs(z + 2.55) < 0.9 || Math.abs(z - 12.45) < 0.9) continue; list.push({ x: -1.52, z, rot: -Math.PI / 2 + rr(pr, -0.6, 0.6), pack: false }); }
+  for (const z of [-13.6, -11.4, -9.2, 6.1, 11.7, 13.5]) list.push({ x: 1.44, z: z + rr(pr, -0.3, 0.3), rot: Math.PI / 2 + rr(pr, -0.6, 0.6), pack: pr() < 0.5 });
+  const crowd = makeCrowd(list.length, { seed: 61, shadow: true, rim: 0.12 }); scene.add(crowd.group); crowd.layout(list);
+  return {
+    scene, keyDir: kd, focus: sun.focus, sun, crowd, people: list, jamAt,
+    jam(k) { jamP.rotation.y = -1.83 * k; },
+    update(t, camera, { crowd: co = {}, empty = false } = {}) { crowd.group.visible = !empty; crowd.update(t, co); },
+  };
+}
