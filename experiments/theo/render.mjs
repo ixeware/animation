@@ -107,7 +107,11 @@ async function check() {
       const x = queue[i];
       if (x.cold && !fresh) { await browser.close(); ({ browser, page } = await openPage()); }
       fresh = false;
-      Object.assign(x, await page.evaluate(([t, f, b]) => window.checkFrame(t, f, b), [x.t, x.f, x.before]));
+      // a page that crashes (memory, the GPU process) is replaced and the sample is taken again in the new one
+      for (let attempt = 0; ; attempt++) {
+        try { Object.assign(x, await page.evaluate(([t, f, b]) => window.checkFrame(t, f, b), [x.t, x.f, x.before])); break; }
+        catch (e) { if (attempt >= 2) throw e; console.error(`[check] ${x.id}: ${String(e.message).split('\n')[0]} -> new page, again`); try { await browser.close(); } catch {} ({ browser, page } = await openPage()); }
+      }
       fs.writeFileSync(x.file, await page.screenshot({ type: 'jpeg', quality: 93, clip: { x: 0, y: 0, width: W, height: H } }));
       x.crops = [];
       for (const kind of ['order', 'zfight', 'alias']) for (const [j, a] of x[kind].areas.slice(0, 2).entries()) {
@@ -221,11 +225,16 @@ try {
     const parts = await Promise.all([...Array(N)].map(async (_, w) => {
       const a = f0 + w * per, b = Math.min(f1, a + per), out = path.join(BUILD, `part${w}.mp4`);
       if (a >= b) { if (w === 0) await first.browser.close(); return null; }
-      const { browser, page } = w === 0 ? first : await openPage();
+      let { browser, page } = w === 0 ? first : await openPage();
       const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
       for (let f = a; f < b; f++) {
-        const buf = await shot(page, f / FPS, f, 97);
+        let buf;
+        // a crashed page is replaced and the frame rendered again: every frame is drawn from its time alone (the check's O probe)
+        for (let attempt = 0; ; attempt++) {
+          try { buf = await shot(page, f / FPS, f, 97); break; }
+          catch (e) { if (attempt >= 2) throw e; console.error(`[render] frame ${f}: ${String(e.message).split('\n')[0]} -> new page, again`); try { await browser.close(); } catch {} ({ browser, page } = await openPage()); }
+        }
         if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
         if (++done % 60 === 0) console.log(`${done}/${f1 - f0} frames, ${((Date.now() - t0) / done).toFixed(0)} ms/frame`);
       }

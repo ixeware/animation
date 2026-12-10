@@ -10,7 +10,7 @@ import { W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, ov
 import { mixPose, poseTrack } from '../../engine/rig.js';
 import { toonMat, part } from '../../engine/toon.js';
 import { canvasTex } from '../../engine/util.js';
-import { makeTheo, THEO, POSE, runPose } from '../../world/theo.js';
+import { makeTheo, makeGhost, THEO, POSE, runPose } from '../../world/theo.js';
 import * as P from '../../world/people.js';
 import * as A from '../../world/acts.js';
 import * as HUD from '../../world/hud.js';
@@ -18,7 +18,7 @@ import { makeGym, makeClassroom, makeCafeteria, makeYard, makeHall, makeTray, GY
 import { makeStreet, ST } from '../../world/street.js';
 import { makeLaundromat, LM } from '../../world/laundromat.js';
 import { makeVan } from '../../world/van.js';
-import { makeTicket, makeChalk, makeSplash } from '../../world/props.js';
+import { makeTicket, makeChalk, makeSplash, makeUmbrella } from '../../world/props.js';
 import { lensRain } from '../../world/weather.js';
 import { makeBiscuit } from '../../world/biscuit.js';
 
@@ -115,11 +115,24 @@ export function makeKit(S, TL, cues, q) {
     for (const [x, r] of [[0.05, 0.5], [-0.045, -0.35]]) { const tail = part(new THREE.BoxGeometry(0.05, 0.16, 0.012), m, { outline: { w: 0.005, min: 1, max: 3 } }); tail.position.set(x, -0.07, -R * 1.06); tail.rotation.set(0.25, 0, r); g.add(tail); } const knot = part(new THREE.SphereGeometry(0.03, 12, 8), m, { outline: false }); knot.position.set(0, 0, -R * 1.07); g.add(knot); return { root: g }; });
   K.blind = () => { const b = show(K.blindfold, K.theo.fig.head); b.root.position.set(0, K.theo.d.headUp + 0.012, 0); return b; };
   prop('van', () => { const v = makeVan(); return v; });
+  prop('umbrella', () => makeUmbrella());
   prop('chalk', () => { const c = makeChalk(26, ''); const g = new THREE.Group(); g.add(c); return { root: g }; });
   // water thrown up by a foot: update(seconds since the foot came down, { dir: [x, z] drift, k: height })
   prop('splash', () => { const sp = makeSplash(); return { root: sp.mesh, update: sp.update }; });
   prop('trayT', () => ({ root: makeTray({ color: '#2FB6B0' }) })); prop('trayD', () => ({ root: makeTray({ color: '#E8533A', pile: true }) }));
+  // loose burritos, for when they leave Dev's fists (his own two stay parented to his hands): plain foil, and the one with the tape
+  prop('burA', () => ({ root: P.makeBurrito() })); prop('burB', () => ({ root: P.makeBurrito('THEO (sorry)') }));
   K.show = (name, x, y, z, ry = 0) => { const o = show(K[name], K.set.scene); o.root.position.set(x, y, z); o.root.rotation.set(0, ry, 0); return o; };
+  // a section's own prop, made on first use and hidden by K.in like the rest: K.prop('fries', () => ({ root, ... })); K.put('fries')
+  K.prop = (name, make) => { if (!Object.getOwnPropertyDescriptor(K, name)) prop(name, make); return K; };
+  K.put = (name, parent = K.set.scene) => show(K[name], parent);
+  // an actor by the centre of his hips, tipped over: yaw as in at() (degrees), pitch forward, roll to his left. For a figure in the
+  // air or on the ground (call at() first; it puts him upright again)
+  const _eu = new THREE.Euler(0, 0, 0, 'YXZ'), _hv = V(0, 0, 0);
+  K.place = (a, c, yaw, pitch = 0, roll = 0, hipY = a.d.hipH) => {
+    const r = a.fig.root; _eu.set(pitch * DEG, yaw * DEG, roll * DEG, 'YXZ'); r.quaternion.setFromEuler(_eu); _hv.set(0, hipY, 0).applyEuler(_eu);
+    r.position.set(c.x - _hv.x, c.y - _hv.y, c.z - _hv.z); r.updateMatrixWorld(true); a.rot = yaw * DEG; return a;
+  };
 
   // ---- a shot -----------------------------------------------------------------------------------------------------------------
   K.in = (c, name, o = {}) => {
@@ -221,15 +234,30 @@ export function makeKit(S, TL, cues, q) {
     const wl = K.set.windowL; wl.position.y = 1.7 + 1.4 * (1 - smooth(clamp((Math.hypot(p.x - wl.position.x, p.z - wl.position.z) - 0.6) / 1.8)));
     th.raw.holdBag(null); th.opts = { wind }; return th;
   };
+  // the earlier runs: see-through orange copies of Theo leaving him for the crosswalk (ported from the first cold open).
+  // lt: seconds since they set off; near: slow motion at his feet, peeling off him one after another
+  prop('ghosts', () => { const root = new THREE.Group(), list = [...Array(7)].map(() => { const g = makeGhost('#FF6A10'); g.mat.blending = THREE.NormalBlending; root.add(g.fig.root); return g; }); return { root, list }; });
+  K.ghostRuns = (lt, { near = 0, n = 7 } = {}) => {
+    const G = show(K.ghosts, K.set.scene), T0 = V(ST.theo[0], 0, ST.theo[2]);
+    G.list.forEach((gh, i) => {
+      const s = near ? LOOP.runV * 0.42 * (lt - i * 0.2) : LOOP.runV * (lt + 1.25 - i * 0.2), reach = [22, 12, 17, 8, 20, 14, 10][i], lat = near ? [0.1, -0.16, 0.2, -0.06, 0.14, -0.2, 0.04][i] : (i - 3) * 0.3;
+      if (i >= n || s < (near ? 0.12 : 0.4)) { gh.setAlpha(0); return; }
+      const p = T0.clone().addScaledVector(RUN, s).add(V(-RUN.z * lat, 0, RUN.x * lat)); p.y = p.z > ST.ROAD + 0.1 ? ST.CURB : 0;
+      gh.fig.root.position.copy(p); gh.fig.root.rotation.set(0, LOOP.run, 0); gh.fig.pose(runPose(((s / 3.7 + i * 0.37) % 1 + 1) % 1));
+      gh.setAlpha(near ? 0.85 * clamp((s - 0.12) / 0.3) : 0.8 * clamp(1 - s / reach) * clamp(s / 1.2));
+    });
+  };
   // the game's notice in the corner through the loop: which of Friday's loads this is, and the clock of the loop (tau: seconds
   // since the save). t: seconds since the number changed; bar: the three seconds running out
-  K.loadTag = (g, n, { t = 1, tau = 0, bar = false, x = 84, y = 60 } = {}) => {
+  // over: the clock is allowed past 4:07:34 (load 612): the seconds past the end count up in gold
+  K.loadTag = (g, n, { t = 1, tau = 0, bar = false, x = 84, y = 60, over = false } = {}) => {
     if (t < 0) return; const k = ease.out(clamp(t / 0.14)), pop = 1 + 0.2 * pulse(t, 0.02, 0.25), left = clamp(1 - tau / 3), h = bar ? 168 : 150, txt = 'LOAD ' + n, hot = left < 0.34 ? '#FF5A4A' : HUD.ORANGE;
     g.save(); g.font = '56px Pixel'; const w = Math.max(470, g.measureText(txt).width + (bar ? 250 : 90));
     g.translate(x - 40 * (1 - k), y); g.globalAlpha = k; g.fillStyle = 'rgba(20,14,30,0.78)'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill(); g.fillStyle = HUD.ORANGE; g.fillRect(0, 0, 12, h);
-    g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#FFFFFF'; g.font = '36px Elite'; g.fillText('FRI  4:07:' + (31 + Math.min(3, Math.floor(tau + 1e-6))) + ' PM', 40, 44);
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#FFFFFF'; g.font = '36px Elite'; g.fillText('FRI  4:07:' + (31 + Math.min(over ? 9 : 3, Math.floor(tau + 1e-6))) + ' PM', 40, 44);
     g.save(); g.translate(40, 102); g.scale(pop, pop); g.fillStyle = HUD.ORANGE; g.font = '56px Pixel'; g.fillText(txt, 0, 0); g.restore();
-    if (bar) { g.textAlign = 'right'; g.fillStyle = left < 0.34 ? '#FF5A4A' : '#FFFFFF'; g.font = '44px Pixel'; g.fillText((3 * left).toFixed(1), w - 26, 102); g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(12, h - 12, w - 12, 12); g.fillStyle = hot; g.fillRect(12, h - 12, (w - 12) * left, 12); }
+    if (bar && over && tau > 3) { g.textAlign = 'right'; g.fillStyle = '#FFD23F'; g.font = '44px Pixel'; g.fillText('+' + (tau - 3).toFixed(1), w - 26, 102); g.fillRect(12, h - 12, w - 12, 12); }
+    else if (bar) { g.textAlign = 'right'; g.fillStyle = left < 0.34 ? '#FF5A4A' : '#FFFFFF'; g.font = '44px Pixel'; g.fillText((3 * left).toFixed(1), w - 26, 102); g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(12, h - 12, w - 12, 12); g.fillStyle = hot; g.fillRect(12, h - 12, (w - 12) * left, 12); }
     g.restore();
   };
   // a chalk measure between two points of the world: a dashed line with ticks at its ends and a label over its middle. k: drawn 0..1

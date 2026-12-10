@@ -221,3 +221,19 @@ export function makeLint() {
   return g;
 }
 export { DEG };
+
+// June's umbrella: eight panels in the laundromat's colours on a thin shaft with a hooked handle. The origin is at the grip,
+// the shaft runs up +Y; open 0..1 folds the canopy against the shaft
+export function makeUmbrella({ a = '#E8742A', b = '#F4ECD8', r = 0.56, len = 0.86 } = {}) {
+  const root = new THREE.Group(), canopy = new THREE.Group(), n = 8, OL = { w: 0.008, min: 1, max: 3 };
+  const ma = toonMat({ color: a, rim: 0.2 }), mb = toonMat({ color: b, rim: 0.2 }); ma.side = mb.side = THREE.DoubleSide;
+  for (let i = 0; i < n; i++) {
+    const p = part(new THREE.ConeGeometry(r, 0.27, 2, 1, true, i * TAU / n, TAU / n), i % 2 ? mb : ma, { outline: OL }); canopy.add(p);
+  }
+  canopy.position.y = len + 0.02; root.add(canopy);
+  const metal = toonMat({ color: '#3A3F4C', rim: 0.3 });
+  const shaft = part(cyl(0.009, 0.009, len + 0.16, 8), metal, { outline: false }); shaft.position.y = (len + 0.16) / 2; root.add(shaft);
+  const hook = part(new THREE.TorusGeometry(0.045, 0.012, 6, 14, Math.PI), toonMat({ color: '#6B3A22' }), { outline: OL }); hook.rotation.z = Math.PI; hook.position.set(0.045, 0, 0); root.add(hook);
+  const grip = part(cyl(0.014, 0.014, 0.12, 8), toonMat({ color: '#6B3A22' }), { outline: OL }); grip.position.y = 0.06; root.add(grip);
+  return { root, set(open = 1) { canopy.scale.set(lerp(0.12, 1, open), lerp(2.6, 1, open), lerp(0.12, 1, open)); } };
+}
