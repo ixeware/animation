@@ -287,7 +287,8 @@ export function makeBurrito(labelText = null) {
   const OLB = { w: 0.006, min: 1.2, max: 3.6 }, g = new THREE.Group();
   const fm = toonMat({ map: foil, rim: 0.12, rimColor: '#E8F0FF', spec: 0.12, specSize: 0.93 });
   if (labelText) {
-    g.add(part(tube([V(-0.1, 0, 0), V(-0.086, 0, 0), V(-0.04, 0, 0), V(0.04, 0, 0), V(0.086, 0, 0), V(0.1, 0, 0)], [0.022, 0.036, 0.04, 0.04, 0.036, 0.022], { seg: 14, up: V(0, 0, 1) }), fm, { outline: OLB }));
+    // rings evenly spaced along it, so that the letters on the tape keep their width
+    g.add(part(tube([-0.1, -0.086, -0.064, -0.043, -0.021, 0, 0.021, 0.043, 0.064, 0.086, 0.1].map(x => V(x, 0, 0)), [0.022, 0.036, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.036, 0.022], { seg: 14, up: V(0, 0, 1), capSteps: 2 }), fm, { outline: OLB }));
   } else {
     const tort = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#C9A46A'; c.fillRect(0, 0, w, h); const r = srand(3); for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(150,96,44,${rr(r, 0.25, 0.6)})`; c.beginPath(); c.ellipse(r() * w, r() * h, rr(r, 5, 16), rr(r, 4, 11), r() * 3, 0, TAU); c.fill(); } });
     g.add(part(tube([V(-0.04, 0, 0), V(0.04, 0, 0), V(0.088, 0, 0), V(0.1, 0, 0)], [0.036, 0.037, 0.035, 0.026], { seg: 14, up: V(0, 0, 1) }), toonMat({ map: tort, rim: 0.15 }), { outline: OLB }));
