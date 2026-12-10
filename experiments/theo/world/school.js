@@ -395,8 +395,8 @@ export function makeYard() {
     const ao2 = g.createLinearGradient(0, 44, 0, 112); ao2.addColorStop(0, 'rgba(50,22,10,0.32)'); ao2.addColorStop(1, 'rgba(50,22,10,0)'); g.fillStyle = ao2; g.fillRect(0, 44, w, 68);
   }, { aniso: 16 });
   const brick = toonMat({ color: '#C96C47' }), main = part(new THREE.BoxGeometry(64, 9.5, 12), [brick, brick, toonMat({ color: '#E6D9BE' }), brick, toonMat({ map: faceT, bands: [-0.5, 0.1, 0.85] }), brick], { outline: OL }); main.position.set(0, 4.75, Y.face - 6); scene.add(main);
-  const trim = [placed(box(64.7, 0.42, 0.5), { p: [0, 9.36, Y.face + 0.25] })];      // a cornice, sills and lintels: relief for the sun to catch
-  for (let i = 0; i < 17; i++) { const wx = -32 + (i + 0.5) * 64 / 17; if (Math.abs(wx) < 6.4) continue; for (const top of [9.5 - 78 / 64, 9.5 - 352 / 64]) trim.push(placed(box(2.75, 0.1, 0.2), { p: [wx, top - 2.125 - 0.18, Y.face + 0.1] }), placed(box(2.75, 0.14, 0.12), { p: [wx, top + 0.2, Y.face + 0.06] })); }
+  const trim = [placed(box(64.7, 0.42, 0.54), { p: [0, 9.36, Y.face + 0.23] })];      // a cornice, sills and lintels: relief for the sun to catch. They run 4 cm into the wall: a part that only touches it flickers along the line
+  for (let i = 0; i < 17; i++) { const wx = -32 + (i + 0.5) * 64 / 17; if (Math.abs(wx) < 6.4) continue; for (const top of [9.5 - 78 / 64, 9.5 - 352 / 64]) trim.push(placed(box(2.75, 0.1, 0.24), { p: [wx, top - 2.125 - 0.18, Y.face + 0.08] }), placed(box(2.75, 0.14, 0.16), { p: [wx, top + 0.2, Y.face + 0.04] })); }
   scene.add(part(merged(trim), toonMat({ color: '#F4E9D0', bands: [-0.4, 0.1, 0.8] }), { outline: OLT }));
   const entT = canvasTex(1152, 1104, (g, w, h) => {
     const m = 96; g.fillStyle = '#F4E8CE'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(150,120,70,0.14)'; for (let y = 0; y < h; y += 48) g.fillRect(0, y, w, 3);

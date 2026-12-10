@@ -100,6 +100,11 @@ export function makeKit(S, TL, cues, q) {
   });
   // a stack of quiz papers
   prop('stack', () => ({ root: part(new THREE.BoxGeometry(0.215, 0.032, 0.28), toonMat({ color: '#F1EDE2' }), { outline: { w: 0.003, min: 1, max: 2.6 } }) }));
+  // an open book: its reader stands at its -Z, pages up. K.read(actor) holds it in front of the chest of whoever reads it
+  prop('book', () => { const g = new THREE.Group(), cover = toonMat({ color: '#2FA39B' }), page = toonMat({ color: '#FBF6EA' });
+    for (const s of [-1, 1]) { const h = new THREE.Group(), cv = part(new THREE.BoxGeometry(0.15, 0.012, 0.21), cover, { outline: { w: 0.003, min: 1, max: 2.6 } }), pg = part(new THREE.BoxGeometry(0.138, 0.014, 0.196), page, { outline: false }); cv.position.set(s * 0.075, 0, 0); pg.position.set(s * 0.073, 0.011, 0); h.add(cv, pg); h.rotation.z = s * 0.2; g.add(h); }
+    g.rotation.order = 'YXZ'; return { root: g }; });
+  K.read = (actor, { tilt = 0.95, out = 0.25, drop = 0.26 } = {}) => { const b = show(K.book, K.set.scene), r = actor.fig.root.position, sh = A.dimsOf(actor.d).shY; b.root.position.set(r.x + Math.sin(actor.rot) * out, r.y + sh - drop, r.z + Math.cos(actor.rot) * out); b.root.rotation.set(-tilt, actor.rot, 0); return b; };
   // a band over Theo's eyes
   prop('blindfold', () => { const g = new THREE.Group(), m = toonMat({ color: '#1F3F6E' }), R = 0.175; const band = part(new THREE.CylinderGeometry(R * 1.035, R * 1.035, 0.074, 36, 1, true), m, { outline: { w: 0.006, min: 1.2, max: 3.4 } }); band.material.side = THREE.DoubleSide; g.add(band);
     for (const [x, r] of [[0.05, 0.5], [-0.045, -0.35]]) { const tail = part(new THREE.BoxGeometry(0.05, 0.16, 0.012), m, { outline: { w: 0.005, min: 1, max: 3 } }); tail.position.set(x, -0.07, -R * 1.06); tail.rotation.set(0.25, 0, r); g.add(tail); } const knot = part(new THREE.SphereGeometry(0.03, 12, 8), m, { outline: false }); knot.position.set(0, 0, -R * 1.07); g.add(knot); return { root: g }; });

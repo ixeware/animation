@@ -98,6 +98,13 @@ export const MIA = {
   calm: { browIn: 0.40, browOut: 0.415, eyeH: 0.105, eyeW: 0.145, iris: 0.082, pupil: 0.038, lookX: 0, lookY: -0.01, lidDrop: 0.22, mw: 0.11, my: -0.57, smile: 0.03, open: 0.0, teeth: 0, skew: 0.012, sweat: 0, gloom: 0, wob: 0, crease: 0, tilt: 0.012 },
   ask: { browIn: 0.44, browOut: 0.42, eyeH: 0.125, eyeW: 0.145, iris: 0.082, pupil: 0.038, lookX: 0, lookY: 0, lidDrop: 0.05, mw: 0.09, my: -0.58, smile: 0.02, open: 0.03, teeth: 0, skew: 0.02, sweat: 0, gloom: 0, wob: 0, crease: 0, tilt: 0.012 },
 };
+Object.assign(MIA, {
+  read: { ...MIA.calm, eyeH: 0.07, lidDrop: 0.6, lookY: -0.09, smile: 0.02 },                                                              // eyes on her book
+  flat: { ...MIA.calm, browIn: 0.31, browOut: 0.405, eyeH: 0.085, lidDrop: 0.42, mw: 0.1, smile: -0.035, skew: 0.03 },          // not impressed
+  laugh: { ...MIA.calm, browIn: 0.45, browOut: 0.44, eyeH: 0.028, lidDrop: 0.2, mw: 0.2, smile: 0.1, open: 0.11, teeth: 1 },
+  warm: { ...MIA.calm, browIn: 0.43, browOut: 0.43, eyeH: 0.118, lidDrop: 0.12, mw: 0.15, smile: 0.085, open: 0.015 },
+  talk: { ...MIA.calm, browIn: 0.445, browOut: 0.43, eyeH: 0.115, lidDrop: 0.1, mw: 0.14, smile: 0.06, open: 0.07, teeth: 1 },
+});
 
 // ---- the builder ----------------------------------------------------------------------------------------------------------
 const Wk = [[-1, 0], [-0.975, 0.36], [-0.87, 0.62], [-0.66, 0.755], [-0.45, 0.79], [-0.1, 0.8], [0.25, 0.8], [0.55, 0.76], [0.78, 0.63], [0.93, 0.38], [1, 0]];
