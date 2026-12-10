@@ -26,7 +26,9 @@ export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export { THREE, A, P, HUD, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, overshoot, mixPose, poseTrack, project, GYM, ROOM, CAF, YARD, HALL, ST, LM, POSE, runPose, lensRain };
 const YAX = V(0, 1, 0), _sv = V(0, 0, 0);
 // the picture of a school day: clear contrast, a little cool in the shadows
-const DAY = { bloom: [0.4, 0.7, 0.9], vig: 0.26, sat: 1.15, contrast: 1.1, shadowTint: [0.004, 0.012, 0.04] };
+// school interiors at golden hour, as in the Fable demo: warm tint, lilac shadows, sun shafts from the windows (post.js),
+// more glow, and a stronger depth of field (dofK multiplies every shot's blur)
+const DAY = { bloom: [0.42, 0.7, 0.9], vig: 0.3, sat: 1.12, contrast: 1.08, tint: [1.04, 1.0, 0.92], shadowTint: [0.022, 0.006, 0.042], shaft: 0.03, shaftColor: [1.0, 0.8, 0.55], dofK: 1.5 };
 
 // Theo's faces in this episode
 export const TF = { ...THEO,
@@ -184,7 +186,8 @@ export function makeKit(S, TL, cues, q) {
     const f = o.focus || [K.tgt.x, K.tgt.z]; if (set.focus) set.focus(f[0], f[1]);
     set.update(o.time ?? c.t, camera, { ...K.set0, ...(o.set || {}) });
     const lo = o.loadOut ? clamp((c.lt - (c.dur - o.loadOut)) / o.loadOut) : 0, li = o.loadIn ? 1 - clamp(c.lt / o.loadIn) : 0, k = Math.max(lo, li, o.load || 0), at = o.loadAt || null, pre = K.pre;
-    return { post: { blur: 0, bloom: [0.35, 0.6, 0.92], exposure: 1, vig: 0.2, sat: 1.1, time: c.t, ...K.post0, ...post },
+    const pp = { blur: 0, bloom: [0.35, 0.6, 0.92], exposure: 1, vig: 0.2, sat: 1.1, time: c.t, dofK: 1.3, ...K.post0, ...post }; pp.blur *= pp.dofK;
+    return { post: pp,
       overlay: g => { if (pre) pre(g); if (overlay) overlay(g); if (k > 0) HUD.collapse(g, k, at); HUD.grain(g, c.f, o.grain ?? 0.028); } };
   };
   K.flat = (c, bg, overlay, o = {}) => ({ blank: bg, overlay: g => { overlay(g); const lo = o.loadOut ? clamp((c.lt - (c.dur - o.loadOut)) / o.loadOut) : 0, li = o.loadIn ? 1 - clamp(c.lt / o.loadIn) : 0; if (Math.max(lo, li) > 0) HUD.collapse(g, Math.max(lo, li), o.loadAt || null); HUD.grain(g, c.f, o.grain ?? 0.04); } });

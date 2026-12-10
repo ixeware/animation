@@ -5,7 +5,9 @@
 //   makeCafeteria()  long tables for three hundred, glass wall, serving line
 //   makeYard()       the front of the school under a blue sky, lawn, steps, buses, people walking
 import * as THREE from 'three';
-import { toonMat, part } from '../engine/toon.js';
+import { toonMat as baseToon, part } from '../engine/toon.js';
+// every surface of the school takes the room light: in a room with sunlit windows (roomLight) the sun reaches it only through them
+const toonMat = (o = {}) => baseToon({ room: true, ...o });
 import { rbox, box, cyl, placed, merged } from '../engine/geo.js';
 import { canvasTex, srand, rr, TAU, clamp, lerp } from '../engine/util.js';
 import { makeCrowd } from './crowd.js';
@@ -16,6 +18,10 @@ const hdr = (c, k) => new THREE.Color(c).multiplyScalar(k);
 export const NAVY = '#1F3F6E', GOLD = '#F2B92E', CREAM = '#F3E9D2';
 const OL = { w: 0.012, min: 1.2, max: 4 }, OLT = { w: 0.007, min: 1, max: 3 };
 
+// golden hour inside (as in the Fable demo the user liked): warm sun, lilac sky light, peach bounce from the floor, warm haze
+const GOLDEN = { color: '#FFDDB2', sky: '#D2CCF2', ground: '#E9C7A4' }, HAZE = '#E9D3BE';
+// a window for the sun shafts of engine/post.js: centre, half axes across and up, panes
+const win = (c, u, v, cols = 1, rows = 1) => ({ c, u, v, cols, rows });
 // sun through the windows plus the light of the sky; focus() moves the shadow map to where the shot looks
 function daylight(scene, { dir, key = 2.0, color = '#FFF2DE', sky = '#D5E0FF', ground = '#C9B08A', hemi = 0.95, size = 15, far = 90, map = 2048 }) {
   const keyDir = V(...dir).normalize(), H = new THREE.HemisphereLight(sky, ground, hemi), L = new THREE.DirectionalLight(color, key);
@@ -110,7 +116,7 @@ function boardBase(g, w, h) {      // the scoreboard when nothing else is on it
 }
 export function makeGym() {
   const scene = new THREE.Scene(), G = GYM; scene.background = new THREE.Color('#C9DBF2');
-  const sun = daylight(scene, { dir: [0.3, 0.55, 0.78], key: 2.0, hemi: 0.95, ground: '#D9B98A', size: 16 }), kd = sun.keyDir;
+  const sun = daylight(scene, { dir: [0.32, 0.36, 0.88], key: 2.1, hemi: 0.95, ...GOLDEN, size: 16 }), kd = sun.keyDir; scene.fog = new THREE.FogExp2(HAZE, 0.018);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(38, 17.4), toonMat({ map: gymFloorTex(), bands: [-0.4, 0.15, 0.8] })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.004; floor.receiveShadow = true; scene.add(floor);
   const sub = new THREE.Mesh(new THREE.PlaneGeometry(2 * G.X, 2 * G.Z), toonMat({ color: '#B98F5C' })); sub.rotation.x = -Math.PI / 2; sub.position.y = -0.02; scene.add(sub);
   const wet = makeWetGround({ y: -0.001, rect: [-G.X, G.X, -8.68, 8.68], puddles: [] }); scene.add(wet.mesh);
@@ -124,19 +130,19 @@ export function makeGym() {
   const tr = new THREE.Mesh(merged(truss), toonMat({ color: '#3C455E' })); scene.add(tr);
   scene.add(new THREE.Mesh(merged(lampG), new THREE.MeshBasicMaterial({ color: hdr('#FFF6DC', 1.5), fog: false })));
   // windows in the wall behind the main camera, their shafts and the light they lay on the court
-  const pane = paneTex(4, 3), paneM = new THREE.MeshBasicMaterial({ map: pane, color: hdr('#FFFFFF', 1.9), fog: false }), shaftT = canvasTex(64, 256, (g, w, h) => {
+  const pane = paneTex(4, 3), paneM = new THREE.MeshBasicMaterial({ map: pane, color: hdr('#FFEACB', 2.5), fog: false }), shaftT = canvasTex(64, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,240,205,0.9)'); gr.addColorStop(1, 'rgba(255,240,205,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const e = g.createLinearGradient(0, 0, w, 0); e.addColorStop(0, 'rgba(0,0,0,1)'); e.addColorStop(0.25, 'rgba(0,0,0,0)'); e.addColorStop(0.75, 'rgba(0,0,0,0)'); e.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = e; g.fillRect(0, 0, w, h);
   }, { srgb: false });
-  const shaftM = new THREE.MeshBasicMaterial({ map: shaftT, color: hdr('#FFE9C2', 0.5), transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), quads = [];
+  const shaftM = new THREE.MeshBasicMaterial({ map: shaftT, color: hdr('#FFE9C2', 0.5), transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), quads = [], windows = [];
   for (let i = 0; i < 7; i++) {
-    const x = -15 + i * 5, w = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.2), paneM); w.position.set(x, 6.7, G.Z - 0.02); w.rotation.y = Math.PI; scene.add(w);
+    const x = -15 + i * 5, w = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.2), paneM); w.position.set(x, 6.7, G.Z - 0.02); w.rotation.y = Math.PI; scene.add(w); windows.push(win([x, 6.7, G.Z], [1.8, 0, 0], [0, 1.6, 0], 4, 3));
     const fl = y => [-kd.x * y / kd.y, G.Z - kd.z * y / kd.y], [ax, az] = fl(8.3), [bx, bz] = fl(5.1);
     quads.push([[x - 1.8 + ax, az], [x + 1.8 + ax, az], [x + 1.8 + bx, Math.min(bz, 8.6)], [x - 1.8 + bx, Math.min(bz, 8.6)]]);
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute([x - 1.8, 8.3, G.Z - 0.1, x + 1.8, 8.3, G.Z - 0.1, x + 1.8 + (ax + bx) / 2, 0.05, (az + bz) / 2, x - 1.8 + (ax + bx) / 2, 0.05, (az + bz) / 2], 3));
-    sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); sg.setIndex([0, 1, 2, 0, 2, 3]); const sh = new THREE.Mesh(sg, shaftM); sh.renderOrder = 6; scene.add(sh);
+    sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); sg.setIndex([0, 1, 2, 0, 2, 3]); const sh = new THREE.Mesh(sg, shaftM); sh.renderOrder = 6; sh.visible = false; scene.add(sh);      // replaced by the volumetric shafts
   }
-  scene.add(sunPatches(quads, 0.004, 0.26));
+  // (the painted sun patches gave way to the room light)
   // bleachers: wooden seats, navy risers
   const seatM = toonMat({ color: '#D8A862' }), riseM = toonMat({ color: '#2B4C86' }), seats = [];
   for (const s of [-1, 1]) for (let r = 0; r < G.rows; r++) {
@@ -180,10 +186,10 @@ export function makeGym() {
   for (let i = 0; i < NC; i++) { cd.push([rr(cr, -17, 17), rr(cr, -8, 8), cr(), rr(cr, 0.12, 0.3), cr() * 9, rr(cr, 1, 4)]); conf.setColorAt(i, cc.set(['#F2B92E', '#FFFFFF', '#3B7DD8', '#E8533A', '#F28A1E'][i % 5])); }
   conf.frustumCulled = false; conf.visible = false; scene.add(conf);
   return {
-    scene, keyDir: kd, focus: sun.focus, sun, crowd, fill, balls, bball, hoops, seats,
+    scene, keyDir: kd, focus: sun.focus, sun, crowd, fill, balls, bball, hoops, seats, windows, roomLight: true, roomFill: 1.7,
     board: sb.draw,
     // crowd: options of the crowd (cheer, laugh, look, face); confetti 0..1; sheen: how glossy the floor is
-    update(t, camera, { crowd: co = {}, confetti = 0, sheen = 0.07 } = {}) {
+    update(t, camera, { crowd: co = {}, confetti = 0, sheen = 0.13 } = {}) {
       crowd.update(t, co); wet.update(t, { wet: 0.6, rain: 0, sheen });
       conf.visible = confetti > 0.001; conf.count = Math.round(NC * clamp(confetti));
       if (conf.visible) { for (let i = 0; i < conf.count; i++) { const d = cd[i], u = (t * d[3] + d[2]) % 1; cp.set(d[0] + Math.sin(t * 1.3 + d[4]) * 0.5, 9.2 - u * 9.4, d[1] + Math.cos(t * 1.1 + d[4]) * 0.5); cq.setFromEuler(ce.set(t * d[5] + d[4], t * d[5] * 0.7, d[4])); conf.setMatrixAt(i, cm.compose(cp, cq, cs)); } conf.instanceMatrix.needsUpdate = true; }
@@ -199,7 +205,7 @@ function boardBaseRoom(g, w, h) {
 }
 export function makeClassroom() {
   const scene = new THREE.Scene(), R = ROOM; scene.background = new THREE.Color('#DCEBFA');
-  const sun = daylight(scene, { dir: [-0.72, 0.56, 0.4], key: 2.0, size: 8, far: 40, sky: '#DDE6FF', ground: '#D8C8A8', hemi: 0.95 });
+  const sun = daylight(scene, { dir: [-0.8, 0.45, 0.4], key: 2.1, size: 8, far: 40, ...GOLDEN, hemi: 0.95 }); scene.fog = new THREE.FogExp2(HAZE, 0.03);
   const floorT = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#D9C8A6'; g.fillRect(0, 0, w, h); const r = srand(6); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { g.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.10)' : 'rgba(120,90,50,0.06)'; g.fillRect(i * 128, j * 128, 128, 128); } for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(90,70,40,${rr(r, 0.05, 0.16)})`; g.fillRect(r() * w, r() * h, 3, 3); } }, { repeat: [3, 2.6] });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * R.X, 2 * R.Z), toonMat({ map: floorT, bands: [-0.4, 0.15, 0.8] })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const wA = stripeWall(2 * R.X, R.H, { top: '#F8EBC6', band: '#63BDB2', line: '#FFFFFF', bandH: 1.0, px: 128 }), wB = stripeWall(2 * R.Z, R.H, { top: '#F8EBC6', band: '#63BDB2', line: '#FFFFFF', bandH: 1.0, px: 128 });
@@ -219,14 +225,14 @@ export function makeClassroom() {
   poster(0.8, 1.1, (g, w, h) => { g.fillStyle = '#F28A1E'; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.font = '86px Anton'; g.fillText('TRY', w / 2, 120); g.fillText('AGAIN', w / 2, 210); g.font = '34px Caveat'; g.fillText('(mistakes are data)', w / 2, 270); }, [R.X - 0.02, 1.95, 2.3], -Math.PI / 2);
   poster(1.6, 1.0, (g, w, h) => { g.fillStyle = '#BFE0F2'; g.fillRect(0, 0, w, h); g.fillStyle = '#7AC25A'; const r = srand(12); for (let i = 0; i < 9; i++) { g.beginPath(); g.ellipse(r() * w, r() * h, rr(r, 30, 90), rr(r, 20, 60), r() * 3, 0, TAU); g.fill(); } g.strokeStyle = '#FFFFFF'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8); }, [1.6, 2.0, R.Z - 0.02], Math.PI);
   // windows on the left, sun on the floor
-  const paneM = new THREE.MeshBasicMaterial({ map: paneTex(2, 2), color: hdr('#FFFFFF', 1.8), fog: false }), quads = [], kd = sun.keyDir;
+  const paneM = new THREE.MeshBasicMaterial({ map: paneTex(2, 2), color: hdr('#FFE8C4', 2.4), fog: false }), quads = [], kd = sun.keyDir, windows = [];
   for (const z of [-2.2, 0.3, 2.8]) {
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.5), paneM); w.position.set(-R.X + 0.02, 1.95, z); w.rotation.y = Math.PI / 2; scene.add(w);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.5), paneM); w.position.set(-R.X + 0.02, 1.95, z); w.rotation.y = Math.PI / 2; scene.add(w); windows.push(win([-R.X, 1.95, z], [0, 0, 0.85], [0, 0.75, 0], 2, 2));
     const fr = part(merged([placed(box(0.08, 0.08, 1.86), { p: [0, 0.79, 0] }), placed(box(0.16, 0.06, 1.9), { p: [0.04, -0.78, 0] })]), toonMat({ color: '#FFFFFF' }), { outline: OLT }); fr.position.set(-R.X + 0.04, 1.95, z); scene.add(fr);
     const fl = y => [-R.X - kd.x * y / kd.y, -kd.z * y / kd.y], [ax, az] = fl(2.7), [bx, bz] = fl(1.2);
     quads.push([[ax, z - 0.85 + az], [ax, z + 0.85 + az], [bx, z + 0.85 + bz], [bx, z - 0.85 + bz]]);
   }
-  scene.add(sunPatches(quads, 0.004, 0.3));
+  // (the painted sun patches gave way to the room light)
   // desks and chairs
   const dG = [], cG = [], seats = [];
   for (const z of R.rows) for (const x of R.cols) {
@@ -242,7 +248,7 @@ export function makeClassroom() {
   const pr = srand(21), sheets = part(merged(seats.filter((_, i) => i !== theoSeat).map(s => placed(box(0.215, 0.003, 0.28), { p: [s.x + rr(pr, -0.03, 0.03), R.deskY + 0.022, s.z - 0.48], r: [0, rr(pr, -0.25, 0.25), 0] }))), toonMat({ color: '#F1EDE2' }), { outline: false }); sheets.visible = false; scene.add(sheets);
   crowd.layout(seats.filter((_, i) => i !== theoSeat));
   return {
-    scene, keyDir: kd, focus: sun.focus, sun, crowd, seats, theoSeat: seats[theoSeat], desk: i => V(seats[i].x, R.deskY + 0.02, seats[i].z - 0.5), board: bd.draw,
+    scene, keyDir: kd, focus: sun.focus, sun, crowd, seats, windows, roomLight: true, roomFill: 1.7, theoSeat: seats[theoSeat], desk: i => V(seats[i].x, R.deskY + 0.02, seats[i].z - 0.5), board: bd.draw,
     update(t, camera, { crowd: co = {}, quiz = false } = {}) { sheets.visible = !!quiz; crowd.update(t, co); },
   };
 }
@@ -269,7 +275,7 @@ export function makeTray({ color = '#2FB6B0', pile = false } = {}) {
 }
 export function makeCafeteria() {
   const scene = new THREE.Scene(), C = CAF; scene.background = new THREE.Color('#D6E8FA');
-  const sun = daylight(scene, { dir: [-0.62, 0.62, 0.42], key: 1.95, size: 17, far: 70, sky: '#DDE6FF', ground: '#DCCBA6', hemi: 1.0 }), kd = sun.keyDir;
+  const sun = daylight(scene, { dir: [-0.75, 0.42, 0.42], key: 2.1, size: 17, far: 70, ...GOLDEN, hemi: 1.0 }), kd = sun.keyDir; scene.fog = new THREE.FogExp2(HAZE, 0.02);
   const floorT = canvasTex(512, 512, (g, w, h) => { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { g.fillStyle = (i + j) % 2 ? '#F3EAD6' : '#BFE3DD'; g.fillRect(i * 128, j * 128, 128, 128); } g.strokeStyle = 'rgba(90,110,110,0.22)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.stroke(); } }, { repeat: [12.5, 8.33], aniso: 16 });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * C.X, 2 * C.Z), toonMat({ map: floorT, bands: [-0.4, 0.15, 0.8] })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   // walls: the far one has the kitchen hatch, the left one is glass
@@ -282,12 +288,13 @@ export function makeCafeteria() {
   scene.add(wallPlane(30, 4.6, farT, { pos: [0, 2.3, -C.Z] }));
   const wS = stripeWall(20, 4.6, { top: '#F8EBC6', band: '#F28A1E', line: '#FFFFFF', bandH: 1.1, px: 100 }), wN = stripeWall(30, 4.6, { top: '#F8EBC6', band: '#F28A1E', line: '#FFFFFF', bandH: 1.1, px: 100 });
   scene.add(wallPlane(30, 4.6, wN, { pos: [0, 2.3, C.Z], ry: Math.PI }), wallPlane(20, 4.6, wS, { pos: [C.X, 2.3, 0], ry: -Math.PI / 2 }));
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(20, 4.6), new THREE.MeshBasicMaterial({ map: gardenTex(), color: hdr('#FFFFFF', 1.12), fog: false })); glass.position.set(-C.X, 2.3, 0); glass.rotation.y = Math.PI / 2; scene.add(glass);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(20, 4.6), new THREE.MeshBasicMaterial({ map: gardenTex(), color: hdr('#FFF0D6', 1.3), fog: false })); glass.position.set(-C.X, 2.3, 0); glass.rotation.y = Math.PI / 2; scene.add(glass);
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * C.X, 2 * C.Z), toonMat({ color: '#F4EFE4' })); ceil.rotation.x = Math.PI / 2; ceil.position.y = C.H; scene.add(ceil);
   const lamps = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) lamps.push(placed(box(1.8, 0.05, 0.5), { p: [-12.5 + i * 5, C.H - 0.03, -7.5 + j * 5] }));
   scene.add(new THREE.Mesh(merged(lamps), new THREE.MeshBasicMaterial({ color: hdr('#FFFBEA', 1.5), fog: false })));
-  const quads = []; for (let i = 0; i < 9; i++) { const z0 = -C.Z + i * 20 / 9 + 0.12, z1 = z0 + 20 / 9 - 0.24, f = y => [-C.X - kd.x * y / kd.y, -kd.z * y / kd.y], [ax, az] = f(4.3), [bx, bz] = f(0.35); quads.push([[ax, z0 + az], [ax, z1 + az], [bx, z1 + bz], [bx, z0 + bz]]); }
-  scene.add(sunPatches(quads, 0.004, 0.24));
+  const quads = [], windows = []; for (let i = 0; i < 9; i++) { const z0 = -C.Z + i * 20 / 9 + 0.12, z1 = z0 + 20 / 9 - 0.24, f = y => [-C.X - kd.x * y / kd.y, -kd.z * y / kd.y], [ax, az] = f(4.3), [bx, bz] = f(0.35); quads.push([[ax, z0 + az], [ax, z1 + az], [bx, z1 + bz], [bx, z0 + bz]]); windows.push(win([-C.X, 2.325, (z0 + z1) / 2], [0, 0, (z1 - z0) / 2], [0, 1.975, 0], 1, 2)); }
+  const wet = makeWetGround({ y: 0.002, rect: [-C.X, C.X, -C.Z, C.Z], puddles: [] }); scene.add(wet.mesh);      // polished tiles
+  // (the painted sun patches gave way to the room light)
   // serving line with the menu above it
   const steel = toonMat({ color: '#C9D0DA', spec: 0.2, specSize: 0.9 }), counter = part(rbox(17, 0.95, 0.9, 0.03), [steel, steel, steel, steel, toonMat({ color: '#1F3F6E' }), steel], { outline: OL }); counter.position.set(0, 0.475, -8.9); scene.add(counter);
   const pans = []; for (let i = 0; i < 10; i++) pans.push(placed(box(1.3, 0.06, 0.5), { p: [-7.2 + i * 1.6, 0.98, -8.95] }));
@@ -318,9 +325,9 @@ export function makeCafeteria() {
   crowd.layout([...used, ...line, ...staff]);
   crowd.tint(used.map((s, i) => (s.team ? i : -1)).filter(i => i >= 0), '#1F3F6E', '#E8E0CC'); crowd.tint([used.length + line.length, used.length + line.length + 1], '#FFFFFF');
   return {
-    scene, keyDir: kd, focus: sun.focus, sun, crowd, seats: used, board: menu.draw, nSeated: used.length,
+    scene, keyDir: kd, focus: sun.focus, sun, crowd, seats: used, board: menu.draw, nSeated: used.length, windows, roomLight: true, roomFill: 1.7,
     // crowd: options of the crowd (eat, laugh, look, lookK, aim, freeze, face)
-    update(t, camera, { crowd: co = {} } = {}) { crowd.update(t, { eat: 1, ...co }); },
+    update(t, camera, { crowd: co = {}, sheen = 0.09 } = {}) { crowd.update(t, { eat: 1, ...co }); wet.update(t, { wet: 0.6, rain: 0, sheen }); },
   };
 }
 
@@ -468,7 +475,7 @@ const lockerTex = () => canvasTex(128, 768, (g, w, h) => {      // one door: ven
 });
 export function makeHall() {
   const scene = new THREE.Scene(), C = HALL; scene.background = new THREE.Color('#EAF2FB');
-  const sun = daylight(scene, { dir: [-0.42, 0.72, 0.55], key: 1.9, size: 9, far: 44, sky: '#E4ECFF', ground: '#D8C8A8', hemi: 1.0 }), kd = sun.keyDir;
+  const sun = daylight(scene, { dir: [-0.42, 0.72, 0.55], key: 1.9, size: 9, far: 44, ...GOLDEN, hemi: 1.0 }), kd = sun.keyDir; scene.fog = new THREE.FogExp2(HAZE, 0.024);
   const floorT = canvasTex(512, 512, (g, w, h) => {
     g.fillStyle = '#E4D9C2'; g.fillRect(0, 0, w, h); const r = srand(14);
     for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { g.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.16)' : 'rgba(110,90,60,0.07)'; g.fillRect(i * 64, j * 64, 64, 64); }
@@ -486,8 +493,9 @@ export function makeHall() {
   scene.add(new THREE.Mesh(merged(lampG), new THREE.MeshBasicMaterial({ color: hdr('#FFF8E6', 1.12), fog: false })), sunPatches(glow, 0.004, 0.1, '#FFF4DC'));
   // the doors to the yard at the far end: glass, and daylight on the floor in front of them
   const exitF = part(box(2.56, 2.5, 0.16), toonMat({ color: '#56627E' }), { outline: OL }); exitF.position.set(0, 1.25, -C.Z + 0.02); scene.add(exitF);
-  const glassM = new THREE.MeshBasicMaterial({ map: paneTex(1, 3), color: hdr('#FFFFFF', 1.15), fog: false });
-  for (const sx of [-1, 1]) { const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 2.16), glassM); gl.position.set(sx * 0.6, 1.2, -C.Z + 0.13); scene.add(gl); }
+  const glassM = new THREE.MeshBasicMaterial({ map: paneTex(1, 3), color: hdr('#FFE7C0', 2.4), fog: false }), windows = [];
+  for (const sx of [-1, 1]) { const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 2.16), glassM); gl.position.set(sx * 0.6, 1.2, -C.Z + 0.13); scene.add(gl); windows.push(win([sx * 0.6, 1.2, -C.Z + 0.13], [0.54, 0, 0], [0, 1.08, 0], 1, 3)); }
+  const wet = makeWetGround({ y: 0.002, rect: [-C.X, C.X, -C.Z, C.Z], puddles: [] }); scene.add(wet.mesh);      // polished floor
   const exitT = canvasTex(160, 64, (g, w, h) => { g.fillStyle = '#2E9B57'; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '52px Anton'; g.fillText('EXIT', w / 2, h / 2 + 3); });
   const exitS = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.24), new THREE.MeshBasicMaterial({ map: exitT, color: hdr('#FFFFFF', 1.05), fog: false })); exitS.position.set(0, 2.78, -C.Z + 0.03); scene.add(exitS);
   scene.add(sunPatches([[[-1.1, -C.Z + 0.2], [1.1, -C.Z + 0.2], [1.7, -C.Z + 4.6], [-1.7, -C.Z + 4.6]]], 0.006, 0.26));
@@ -528,8 +536,8 @@ export function makeHall() {
   for (const z of [-13.6, -11.4, -9.2, 6.1, 11.7, 13.5]) list.push({ x: 1.44, z: z + rr(pr, -0.3, 0.3), rot: Math.PI / 2 + rr(pr, -0.6, 0.6), pack: pr() < 0.5 });
   const crowd = makeCrowd(list.length, { seed: 61, shadow: true, rim: 0.12 }); scene.add(crowd.group); crowd.layout(list);
   return {
-    scene, keyDir: kd, focus: sun.focus, sun, crowd, people: list, jamAt,
+    scene, keyDir: kd, focus: sun.focus, sun, crowd, people: list, jamAt, windows, shaftDir: V(0.12, 0.3, -1).normalize(),
     jam(k) { jamP.rotation.y = -1.83 * k; },
-    update(t, camera, { crowd: co = {}, empty = false } = {}) { crowd.group.visible = !empty; crowd.update(t, co); },
+    update(t, camera, { crowd: co = {}, empty = false, sheen = 0.11 } = {}) { crowd.group.visible = !empty; crowd.update(t, co); wet.update(t, { wet: 0.6, rain: 0, sheen }); },
   };
 }

@@ -1,5 +1,6 @@
-// Frame finishing: MSAA scene render (linear, half-float) -> depth of field -> bloom -> grade + vignette -> sRGB.
-// (The gym's window-shaft pass of the demo is location-specific and lives with that location.)
+// Frame finishing: MSAA scene render (linear, half-float) -> sun shafts -> depth of field -> bloom -> grade + vignette -> sRGB.
+// Sun shafts (as in the Fable demo): a quarter-resolution ray march through the light that windows let in. A location lists
+// its windows (centre, half axes, panes) and the direction to the sun; p.shaft is the strength (0: off).
 import * as THREE from 'three';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
@@ -16,20 +17,81 @@ export class Post {
     this.dofRT = new THREE.WebGLRenderTarget(w, h, hf);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.35, 0.6, 0.9);
 
+    // sun shafts: march each view ray to the depth of the scene; a point is lit when the way from it to the sun passes
+    // through a window (mullions included). Dust: value noise drifting in time. Phase: brighter looking towards the sun.
+    this.shaftRT = new THREE.WebGLRenderTarget(w / 4, h / 4, hf);
+    const NWIN = 12, v4 = () => Array.from({ length: NWIN }, () => new THREE.Vector4());
+    this.shaftMat = new THREE.ShaderMaterial({
+      uniforms: { tDepth: { value: null }, uNF: { value: new THREE.Vector2(0.1, 100) }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() },
+        uWc: { value: v4() }, uWu: { value: v4() }, uWv: { value: v4() }, uNW: { value: 0 }, uKey: { value: new THREE.Vector3(0, 1, 0) },
+        uShaft: { value: new THREE.Vector4(1, 0.8, 0.55, 0) }, uTime: { value: 0 }, uMaxD: { value: 40 } },
+      vertexShader: VS,
+      fragmentShader: /* glsl */`
+        #include <packing>
+        #define NWIN ${NWIN}
+        uniform sampler2D tDepth; uniform vec2 uNF; uniform mat4 uInvProj; uniform mat4 uCamWorld;
+        uniform vec4 uWc[ NWIN ]; uniform vec4 uWu[ NWIN ]; uniform vec4 uWv[ NWIN ]; uniform int uNW; uniform vec3 uKey;
+        uniform vec4 uShaft; uniform float uTime; uniform float uMaxD;
+        varying vec2 vUv;
+        float h31( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+        float vnoise( vec3 x ) {
+          vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
+          return mix( mix( mix( h31( i ), h31( i + vec3( 1, 0, 0 ) ), f.x ), mix( h31( i + vec3( 0, 1, 0 ) ), h31( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
+                      mix( mix( h31( i + vec3( 0, 0, 1 ) ), h31( i + vec3( 1, 0, 1 ) ), f.x ), mix( h31( i + vec3( 0, 1, 1 ) ), h31( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
+        }
+        // window i: centre uWc.xyz, half axes uWu.xyz (across) and uWv.xyz (up); panes: uWc.w columns, uWu.w rows
+        float winLight( vec3 P ) {
+          float l = 0.0;
+          for ( int i = 0; i < NWIN; i ++ ) {
+            if ( i >= uNW ) break;
+            vec3 c = uWc[ i ].xyz, U = uWu[ i ].xyz, Vv = uWv[ i ].xyz, n = cross( U, Vv );
+            float dn = dot( uKey, n ); if ( abs( dn ) < 1e-6 ) continue;
+            float t = dot( c - P, n ) / dn; if ( t <= 0.0 ) continue;
+            vec3 Hh = P + uKey * t - c;
+            float a = dot( Hh, U ) / dot( U, U ), b = dot( Hh, Vv ) / dot( Vv, Vv );
+            if ( abs( a ) > 1.0 || abs( b ) > 1.0 ) continue;
+            float e = ( 1.0 - smoothstep( 0.9, 1.0, abs( a ) ) ) * ( 1.0 - smoothstep( 0.9, 1.0, abs( b ) ) );
+            float ca = fract( ( a * 0.5 + 0.5 ) * max( uWc[ i ].w, 1.0 ) ), cb = fract( ( b * 0.5 + 0.5 ) * max( uWu[ i ].w, 1.0 ) );
+            float bars = smoothstep( 0.0, 0.06, ca ) * smoothstep( 1.0, 0.94, ca ) * smoothstep( 0.0, 0.06, cb ) * smoothstep( 1.0, 0.94, cb );
+            l += e * mix( 1.0, bars, step( 1.5, uWc[ i ].w + uWu[ i ].w ) );
+          }
+          return l;
+        }
+        void main() {
+          vec4 v = uInvProj * vec4( vUv * 2.0 - 1.0, 1.0, 1.0 ); vec3 dv = normalize( v.xyz / v.w );
+          vec3 dw = normalize( mat3( uCamWorld ) * dv ), ro = uCamWorld[ 3 ].xyz;
+          float z = - perspectiveDepthToViewZ( texture2D( tDepth, vUv ).x, uNF.x, uNF.y );
+          float maxD = min( z / max( - dv.z, 1e-3 ), uMaxD );
+          const int N = 40;
+          float st = maxD / float( N ), jit = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+          float acc = 0.0;
+          for ( int i = 0; i < N; i ++ ) {
+            vec3 P = ro + dw * ( ( float( i ) + jit ) * st );
+            float l = winLight( P );
+            if ( l > 0.001 ) acc += l * ( 0.5 + 0.9 * vnoise( P * vec3( 0.9, 1.6, 1.6 ) + vec3( uTime * 0.11, - uTime * 0.05, uTime * 0.07 ) ) ) * st;
+          }
+          float c = max( dot( dw, uKey ), 0.0 );
+          gl_FragColor = vec4( uShaft.rgb * acc * uShaft.a * ( 0.6 + 0.9 * c * c * c * c ), 1.0 );
+        }`,
+      depthTest: false, depthWrite: false,
+    });
+
     // pass 1: colour + signed circle of confusion (pixels) in alpha; monotonic in depth, so it also orders samples
     this.cocMat = new THREE.ShaderMaterial({
-      uniforms: { tColor: { value: null }, tDepth: { value: null }, uNF: { value: new THREE.Vector2(0.1, 100) }, uDof: { value: new THREE.Vector4(5, 12, 0.05, 0) } },
+      uniforms: { tColor: { value: null }, tDepth: { value: null }, uNF: { value: new THREE.Vector2(0.1, 100) }, uDof: { value: new THREE.Vector4(5, 12, 0.05, 0) },
+        tShaft: { value: this.shaftRT.texture }, uShaftOn: { value: 0 } },
       vertexShader: VS,
       fragmentShader: /* glsl */`
         #include <packing>
         uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uNF; uniform vec4 uDof;   // focus, blur px at infinity, sharp range, near gain
+        uniform sampler2D tShaft; uniform float uShaftOn;
         varying vec2 vUv;
         void main() {
           float z = - perspectiveDepthToViewZ( texture2D( tDepth, vUv ).x, uNF.x, uNF.y );
           float s = 1.0 - uDof.x / max( z, 1e-3 );                     // -inf .. 1
           float m = max( abs( s ) - uDof.z, 0.0 ) * sign( s );
           float coc = clamp( m * uDof.y * ( s < 0.0 ? uDof.w : 1.0 ), -uDof.y * 1.6, uDof.y );
-          gl_FragColor = vec4( texture2D( tColor, vUv ).rgb, coc );
+          gl_FragColor = vec4( texture2D( tColor, vUv ).rgb + uShaftOn * texture2D( tShaft, vUv ).rgb, coc );
         }`,
       depthTest: false, depthWrite: false,
     });
@@ -95,6 +157,17 @@ export class Post {
     const r = this.r;
     r.setRenderTarget(this.sceneRT); r.setClearColor(0x000000, 1); r.clear();
     r.render(scene, camera);
+    // shafts: p.shaft strength, p.win the location's windows, p.sunDir towards the sun, p.shaftColor, p.shaftFar (m)
+    const sh = p.shaft ?? 0, cu = this.cocMat.uniforms;
+    if (sh > 0 && p.win && p.win.length) {
+      const u = this.shaftMat.uniforms, sc = p.shaftColor || [1.0, 0.8, 0.55], n = Math.min(p.win.length, u.uWc.value.length);
+      u.tDepth.value = this.sceneRT.depthTexture; u.uNF.value.set(camera.near, camera.far);
+      u.uInvProj.value.copy(camera.projectionMatrixInverse); u.uCamWorld.value.copy(camera.matrixWorld);
+      for (let i = 0; i < n; i++) { const w = p.win[i]; u.uWc.value[i].set(...w.c, w.cols || 1); u.uWu.value[i].set(...w.u, w.rows || 1); u.uWv.value[i].set(...w.v, 0); }
+      u.uNW.value = n; u.uKey.value.copy(p.sunDir).normalize(); u.uShaft.value.set(sc[0], sc[1], sc[2], sh); u.uTime.value = p.time ?? 0; u.uMaxD.value = p.shaftFar ?? 40;
+      this.quad.material = this.shaftMat; r.setRenderTarget(this.shaftRT); this.quad.render(r);
+      cu.uShaftOn.value = 1;
+    } else cu.uShaftOn.value = 0;
     const blur = p.blur ?? 0;
     if (blur > 0.01) {
       const u = this.cocMat.uniforms;

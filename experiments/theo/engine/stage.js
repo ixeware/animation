@@ -17,7 +17,14 @@ export function makeStage() {
   const check = { nearK: 1, jitter: null };
 
   // call at the start of a shot, before the cast is posed: drawn faces are shaded by hand for this key light
-  function use(loc) { active = loc; U.keyDir.copy(loc.keyDir); return loc; }
+  // a location with roomLight lets the sun onto its room surfaces only through loc.windows (toonMat room: true)
+  function use(loc) {
+    active = loc; U.keyDir.copy(loc.keyDir);
+    const w = loc.roomLight && loc.windows ? loc.windows.slice(0, 12) : [];
+    w.forEach((x, i) => { U.uWc.value[i].set(...x.c, x.cols || 1); U.uWu.value[i].set(...x.u, x.rows || 1); U.uWv.value[i].set(...x.v, 0); });
+    U.uNW.value = w.length; U.uRoomFill.value = w.length ? (loc.roomFill ?? 1.6) : 1;
+    return loc;
+  }
 
   function render(p = {}) {
     const scene = p.scene || active.scene;
@@ -27,7 +34,8 @@ export function makeStage() {
     const fog = scene.fog;
     if (fog) U.uInkFog.value.set(fog.color.r, fog.color.g, fog.color.b, fog.density); else U.uInkFog.value.set(0, 0, 0, 0);
     U.uTime.value = p.time ?? 0;
-    post.render(scene, camera, p);
+    // a location with windows (loc.windows, loc.shaftDir or its key light) gets sun shafts where the shot asks for p.shaft
+    post.render(scene, camera, active && active.windows ? { win: active.windows, sunDir: active.shaftDir || active.keyDir, ...p } : p);
   }
   return { glc, renderer, post, camera, use, render, check, get loc() { return active; }, get scene() { return active && active.scene; } };
 }

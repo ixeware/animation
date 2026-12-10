@@ -7,12 +7,42 @@ export const U = {
   uInkFog: { value: new THREE.Vector4(0.6, 0.6, 0.7, 0.02) },   // rgb fog colour (linear), a = density (exp2)
   uTime: { value: 0 },
   keyDir: new THREE.Vector3(0.3, 0.8, 0.5).normalize(),   // world direction towards the key light of the active location
+  // room light (the Fable demo's look): in a location with sunlit windows, surfaces made with toonMat({ room: true }) get the
+  // key light only where the way to the sun passes through a window, mullions included; stage.use() fills these.
+  uWc: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, uWu: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) },
+  uWv: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, uNW: { value: 0 },
+  uRoomFill: { value: 1 },      // sky light on room surfaces (they lose the sun outside the patches; characters keep theirs)
 };
+// window i: centre uWc.xyz, half axes uWu.xyz (across) and uWv.xyz (up), panes uWc.w x uWu.w; penumbra grows with distance
+const ROOM_GLSL = /* glsl */`
+  uniform vec4 uWc[ 12 ]; uniform vec4 uWu[ 12 ]; uniform vec4 uWv[ 12 ]; uniform int uNW; uniform vec3 uSunDir; uniform float uRoomFill;
+  varying vec3 vWPos;
+  float winBars( float d, float b, float soft ) { return ( b / ( b + 2.0 * soft ) ) * ( 1.0 - smoothstep( b * 0.5, b * 0.5 + 2.0 * soft, d ) ); }
+  float roomLight( vec3 P ) {
+    if ( uNW == 0 ) return 1.0;
+    float m = 0.0;
+    for ( int i = 0; i < 12; i ++ ) {
+      if ( i >= uNW ) break;
+      vec3 c = uWc[ i ].xyz, U = uWu[ i ].xyz, Vv = uWv[ i ].xyz, n = cross( U, Vv );
+      float dn = dot( uSunDir, n ); if ( abs( dn ) < 1e-6 ) continue;
+      float t = dot( c - P, n ) / dn; if ( t <= 0.02 ) continue;
+      vec3 Hh = P + uSunDir * t - c;
+      float hu = length( U ), hv = length( Vv ), ua = dot( Hh, U ) / hu, va = dot( Hh, Vv ) / hv, soft = 0.012 + t * 0.006;
+      float a = smoothstep( hu + soft, hu - soft, abs( ua ) ) * smoothstep( hv + soft, hv - soft, abs( va ) );
+      if ( a > 0.0 ) {
+        float pw = 2.0 * hu / max( uWc[ i ].w, 1.0 ), ph = 2.0 * hv / max( uWu[ i ].w, 1.0 );
+        a *= 1.0 - winBars( pw * 0.5 - abs( fract( ( ua + hu ) / pw ) - 0.5 ) * pw, 0.07, soft );
+        a *= 1.0 - winBars( ph * 0.5 - abs( fract( ( va + hv ) / ph ) - 0.5 ) * ph, 0.07, soft );
+      }
+      m = max( m, a );
+    }
+    return m;
+  }`;
 export const INK = '#17121F';
 
 // bands: [t1, t2, mid] — light factor is 0 below t1, `mid` between t1 and t2, 1 above t2 (t1 = t2 gives two tones)
 export function toonMat(o = {}) {
-  const { bands = [0.1, 0.1, 0], rim = 0, rimColor = '#FFF3DC', spec = 0, specSize = 0.9, patch = null, ...rest } = o;
+  const { bands = [0.1, 0.1, 0], rim = 0, rimColor = '#FFF3DC', spec = 0, specSize = 0.9, patch = null, room = false, bounce = 0.35, ...rest } = o;
   const m = new THREE.MeshToonMaterial(rest);
   const rc = new THREE.Color(rimColor);
   const u = {
@@ -20,6 +50,7 @@ export function toonMat(o = {}) {
     uRim: { value: new THREE.Vector4(rc.r, rc.g, rc.b, rim) },
     uSpec: { value: new THREE.Vector2(spec, specSize) },
     uSunDir: { value: U.keyDir },
+    ...(room ? { uWc: U.uWc, uWu: U.uWu, uWv: U.uWv, uNW: U.uNW, uRoomFill: U.uRoomFill } : {}),
   };
   m.userData.u = u;
   m.onBeforeCompile = sh => {
@@ -51,9 +82,22 @@ export function toonMat(o = {}) {
           outgoingLight += vec3( uSpec.x ) * smoothstep( uSpec.y - ws, uSpec.y + ws, sd );
         }
         #include <opaque_fragment>`);
+    if (room) {      // room light: the key light only through the windows, a little warm bounce where the sun lands
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+        .replace('#include <project_vertex>', `#include <project_vertex>
+          #ifdef USE_INSTANCING
+            vWPos = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;
+          #else
+            vWPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+          #endif`);
+      sh.fragmentShader = sh.fragmentShader.replace('uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uSpec; uniform vec3 uSunDir;', 'uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uSpec;\n' + ROOM_GLSL)
+        .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;',
+          `float wl = roomLight( vWPos );
+           vec3 outgoingLight = reflectedLight.directDiffuse * wl + reflectedLight.indirectDiffuse * ( uRoomFill + ${bounce.toFixed(2)} * wl ) + totalEmissiveRadiance;`);
+    }
     if (patch) patch(sh);
   };
-  m.customProgramCacheKey = () => 'toon' + (patch ? patch.toString().length + ':' + (o.patchKey || '') : '');
+  m.customProgramCacheKey = () => 'toon' + (room ? 'R' + bounce : '') + (patch ? patch.toString().length + ':' + (o.patchKey || '') : '');
   return m;
 }
 
