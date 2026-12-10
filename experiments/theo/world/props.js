@@ -81,11 +81,11 @@ function odometer(g, loads) {
     g.fillStyle = gr; g.fillRect(x, y0, cw, ch);
   }
 }
-function stamp(g, k) {
+function stamp(g, k, text = 'FRI 4:07:31 PM') {
   if (k <= 0.01) return;
   g.save(); g.translate(640, 892); g.rotate(-0.07); g.globalAlpha = 0.9 * clamp(k); const s = 1 + (1 - clamp(k)) * 0.5; g.scale(s, s);
   g.strokeStyle = ORANGE; g.fillStyle = ORANGE; g.lineWidth = 9; g.beginPath(); g.roundRect(-300, -64, 600, 128, 14); g.stroke(); g.lineWidth = 3; g.beginPath(); g.roundRect(-286, -50, 572, 100, 8); g.stroke();
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '82px Bebas'; g.fillText('SAVED', -176, 6); g.font = '50px Elite'; g.fillText('FRI 4:07:31 PM', 96, 8);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '82px Bebas'; g.fillText('SAVED', -176, 6); g.font = '50px Elite'; g.fillText(text, 96, 8);
   g.globalCompositeOperation = 'destination-out'; const r = srand(8);       // worn ink
   for (let i = 0; i < 260; i++) { g.globalAlpha = rr(r, 0.2, 0.8); g.fillRect(rr(r, -300, 300), rr(r, -64, 64), rr(r, 2, 16), rr(r, 1, 4)); }
   g.restore();
@@ -116,7 +116,7 @@ export function makeTicket({ px = 2048, curl = 0.35, twist = 0.2 } = {}) {
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
   const back = canvasTex(512, 320, (b, w, h) => { b.scale(w / 1600, h / 1000); paper(b, 0.5); b.fillStyle = 'rgba(176,84,74,0.35)'; b.font = '170px Pacifico'; b.textAlign = 'center'; b.textBaseline = 'middle'; b.save(); b.translate(800, 500); b.rotate(-0.2); b.fillText("June's", 0, 0); b.restore(); });
   const mf = toonMat({ map: tex, emissive: new THREE.Color('#ffffff'), emissiveMap: tex, emissiveIntensity: 0, bands: [-0.2, 0.25, 0.72] });
-  const mb = toonMat({ map: back, bands: [-0.2, 0.25, 0.72] }), edge = toonMat({ color: '#E3BDA8' });
+  const mb = toonMat({ map: back, emissive: new THREE.Color('#ffffff'), emissiveMap: back, emissiveIntensity: 0, bands: [-0.2, 0.25, 0.72] }), edge = toonMat({ color: '#E3BDA8' });
   const geo = new THREE.BoxGeometry(TW, TH, 0.0012, 24, 6, 1), p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) / (TW / 2), y = p.getY(i) / (TH / 2); p.setZ(i, p.getZ(i) + curl * 0.012 * (x * x - 0.3) + twist * 0.006 * x * y + 0.0016 * Math.sin(x * 5 + y * 3) * curl); }
   geo.computeVertexNormals();
@@ -125,7 +125,7 @@ export function makeTicket({ px = 2048, curl = 0.35, twist = 0.2 } = {}) {
   const group = new THREE.Group(); group.add(mesh);
   let key = '';
   function set(st = {}) {
-    const s = { rev: [1, 1, 1, 1, 1, 1], hot: 0, loads: 0, stamp: 0, wear: 0, wet: 0, crop: null, ...st };
+    const s = { rev: [1, 1, 1, 1, 1, 1], hot: 0, loads: 0, stamp: 0, saved: 'FRI 4:07:31 PM', wear: 0, wet: 0, crop: null, ...st };      // saved: the time on the stamp
     const k = JSON.stringify(s, (_, v) => (typeof v === 'number' ? Math.round(v * 500) / 500 : v));
     if (k === key) return; key = k;
     const [u0, v0, u1, v1] = s.crop || [0, 0, 1, 1], kx = CW / ((u1 - u0) * 1600), ky = CH / ((v1 - v0) * 1000);
@@ -133,11 +133,11 @@ export function makeTicket({ px = 2048, curl = 0.35, twist = 0.2 } = {}) {
     paper(g, s.wear); form(g);
     TYPED.forEach((row, i) => drawTyped(g, row, s.rev[i] ?? 1, s.hot));
     if (s.loads !== null) odometer(g, s.loads);
-    stamp(g, s.stamp); wearAndWater(g, s.wear, s.wet);
+    stamp(g, s.stamp, s.saved); wearAndWater(g, s.wear, s.wet);
     tex.repeat.set(1 / (u1 - u0), 1 / (v1 - v0)); tex.offset.set(-u0 / (u1 - u0), -(1 - v1) / (v1 - v0)); tex.needsUpdate = true;
   }
   set({});
-  return { group, mesh, TW, TH, set, glow(k) { mf.emissiveIntensity = k; } };
+  return { group, mesh, TW, TH, set, glow(k, kb = 0) { mf.emissiveIntensity = k; mb.emissiveIntensity = kb; } };      // kb: the back glows too (seen from below)
 }
 
 // ---- marks on the road: how Theo's memory has measured this crossing ---------------------------------------------------------
@@ -236,4 +236,57 @@ export function makeUmbrella({ a = '#E8742A', b = '#F4ECD8', r = 0.56, len = 0.8
   const hook = part(new THREE.TorusGeometry(0.045, 0.012, 6, 14, Math.PI), toonMat({ color: '#6B3A22' }), { outline: OL }); hook.rotation.z = Math.PI; hook.position.set(0.045, 0, 0); root.add(hook);
   const grip = part(cyl(0.014, 0.014, 0.12, 8), toonMat({ color: '#6B3A22' }), { outline: OL }); grip.position.y = 0.06; root.add(grip);
   return { root, set(open = 1) { canopy.scale.set(lerp(0.12, 1, open), lerp(2.6, 1, open), lerp(0.12, 1, open)); } };
+}
+
+// ---- the curb (ep.1, section XIII): a large fries, a cast made of a magazine, an arm in a towel -----------------------------------
+const OLS = { w: 0.004, min: 1, max: 2 };
+// a large fries in a red carton; origin at the carton's foot, +Y up
+export function makeFries({ color = '#D8342B', n = 18, seed = 4 } = {}) {
+  const root = new THREE.Group(), r = srand(seed);
+  const art = canvasTex(512, 128, (g, w, h) => {
+    g.fillStyle = color; g.fillRect(0, 0, w, h); g.fillStyle = '#FFD84A'; g.fillRect(0, h - 26, w, 12);
+    for (let i = 0; i < 4; i++) { const cx = w * (i + 0.5) / 4, cy = h * 0.44; g.fillStyle = '#FFFFFF'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, rad = k % 2 ? 16 : 38; g.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } g.closePath(); g.fill(); }
+  });
+  const box = toonMat({ map: art, rim: 0.2 }); box.side = THREE.DoubleSide;
+  const carton = part(new THREE.CylinderGeometry(0.066, 0.046, 0.13, 4, 1, true), box, { outline: OLS }); carton.rotation.y = Math.PI / 4; carton.position.y = 0.065; root.add(carton);
+  const fm = [toonMat({ color: '#F2C14E' }), toonMat({ color: '#E2A73A' })];
+  for (let i = 0; i < n; i++) {
+    const f = part(new THREE.BoxGeometry(0.011, rr(r, 0.09, 0.13), 0.011), fm[i % 2], { outline: false });
+    f.position.set(rr(r, -0.034, 0.034), 0.1 + rr(r, 0, 0.03), rr(r, -0.024, 0.024)); f.rotation.set(rr(r, -0.3, 0.3), rr(r, 0, 3), rr(r, -0.3, 0.3)); root.add(f);
+  }
+  return { root };
+}
+// a cast made of a rolled magazine and silver tape, around a forearm along +Y; origin at its middle
+export function makeMagCast({ len = 0.22, r = 0.05 } = {}) {
+  const root = new THREE.Group();
+  // the cover faces the tube's -Z (u 0.5); the tube stretches the picture 1.4 times along its length, so the type is drawn squashed
+  const cover = canvasTex(512, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#8A47E0'); gr.addColorStop(0.5, '#29B6E8'); gr.addColorStop(1, '#8A47E0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.save(); g.translate(w / 2, 0); g.scale(1, 0.72); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#FFE14A'; g.font = '104px Anton'; g.fillText('RAD!', 0, h * 0.5);
+    g.fillStyle = '#FFFFFF'; g.font = '36px Bebas'; g.fillText('TOP 50 KICKFLIPS', 0, h * 0.95); g.fillText('ISSUE 112', 0, h * 1.17); g.restore();
+    g.fillStyle = '#FF4D6D'; g.beginPath(); g.ellipse(w * 0.67, h * 0.17, 34, 24, 0, 0, TAU); g.fill();
+    g.fillStyle = '#FFFFFF'; g.font = '24px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NEW', w * 0.67, h * 0.18);
+  });
+  const tubeM = toonMat({ map: cover, rim: 0.15 }); tubeM.side = THREE.DoubleSide;
+  root.add(part(new THREE.CylinderGeometry(r, r * 1.06, len, 18, 1, true), tubeM, { outline: OLS }));
+  const tape = toonMat({ color: '#C3C8D2', rim: 0.45, rimColor: '#FFFFFF' });
+  for (const y of [-0.4, 0.02, 0.4]) { const b = part(new THREE.CylinderGeometry(r * 1.09, r * 1.09, 0.032, 18, 1, true), tape, { outline: false }); b.position.y = y * len; root.add(b); }
+  return { root };
+}
+// an arm in a laundromat towel: the wrap around a forearm that runs along -Y from the wrist (a hand group's frame). Its strap is
+// a separate prop, laid by the caller from the wrap to the other shoulder (unit length along +Y)
+const towelTex = () => canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#F4ECD8'; g.fillRect(0, 0, w, h); g.fillStyle = '#E8742A'; for (let i = 0; i < 4; i++) g.fillRect(0, 14 + i * 64, w, 20);
+  g.fillStyle = '#B4521A'; g.font = '42px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText("JUNE'S", w / 2, h / 2);
+});
+export function makeSling() {      // a rolled towel round the forearm and a knot at the wrist
+  const root = new THREE.Group(), m = toonMat({ map: towelTex(), color: '#D3C9B6', rim: 0.12 }), OL = { w: 0.006, min: 1, max: 3 };
+  const wrap = part(new THREE.CapsuleGeometry(0.07, 0.15, 4, 12), m, { outline: OL }); wrap.position.y = -0.11; wrap.scale.set(1.08, 1, 0.92); root.add(wrap);
+  const knot = part(new THREE.SphereGeometry(0.042, 10, 8), m, { outline: OL }); knot.position.set(0, 0.03, 0.035); knot.scale.set(1.35, 0.8, 1); root.add(knot);
+  return { root };
+}
+export function makeStrap() {
+  const root = new THREE.Group(); root.add(part(new THREE.BoxGeometry(0.07, 1, 0.016), toonMat({ map: towelTex(), color: '#D3C9B6', rim: 0.1 }), { outline: { w: 0.005, min: 1, max: 2 } }));
+  return { root };
 }
