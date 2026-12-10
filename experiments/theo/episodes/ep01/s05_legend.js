@@ -246,6 +246,38 @@ export function add(K) {
     for (let i = 0; i < n; i++) { const ex = rr(r, -170, 20), top = rr(r, 60, 150), qx = hx + ex, qy = hy + rr(r, -8, 8); g.strokeStyle = 'rgba(27,21,36,0.5)'; g.lineWidth = 4; g.beginPath(); g.moveTo(fx, fy - 96); g.quadraticCurveTo((fx + qx) / 2, hy - top * 2, qx, qy); g.stroke(); g.strokeStyle = '#D9362F'; g.lineWidth = 5; g.beginPath(); g.moveTo(qx - 9, qy - 9); g.lineTo(qx + 9, qy + 9); g.moveTo(qx + 9, qy - 9); g.lineTo(qx - 9, qy + 9); g.stroke(); }
     g.restore(); HUD.stamp(g, 'KEPT', x + w - 150, y + h + 70, clamp((lt - kept) / 0.09), { size: 150, rot: -0.08, color: '#2E9B4F' });
   };
+  // ---- drawn insert (Miko style): his body on paper; every load hands back the same arms, the memory alone comes along -------
+  const bodyInsert = c => {
+    const t0 = K.time('l066', 'your') - 0.05, t = c.t - t0, SK = K.SK, sd = SK.boil(c.f), sub = SK.sub, tm = K.time('l066', 'only') - t0;
+    K.in(c, 'studio'); K.set.look('#F1E2C8', [0.55, 0.7, 0.6]);
+    const th = K.theo.at(0, 0, 18).face(t < tm ? 'calm' : 'smirk'); K.blind();
+    th.pose({ ...A.stand(th.d, { lean: 2 }), handR: [-0.34, 0.86, 0.14], handL: [0.34, 0.86, 0.14], elbowR: [-1, -0.4, -0.2], elbowL: [1, -0.4, -0.2], palmR: [0, 0.2, 1], palmL: [0, 0.2, 1], fingersR: [-0.3, 1, 0.2], fingersL: [0.3, 1, 0.2], curlR: 0.2, curlL: 0.2 });
+    cam(c, [0.75, 1.05, 3.95], [0.62, 0.92, 0], 30, { push: 0.03, hand: 0.15 });
+    const hd = K.px(th.w('headC')), arm = K.px(th.w('elL')), wr = K.px(th.w('wrL')), kn = K.px(th.w('knL'));      // his left: the screen's right
+    return K.out(c, K.drawn(c, t0, { line: 0.45, color: 0.4, delay: 0.2 }), g => {
+      const fade = sub(t, tm, tm + 0.3), a = 1 - 0.6 * fade;
+      g.save(); g.globalAlpha = a;
+      g.globalAlpha = 1 - fade;      // the heading gives its place to MEMORY
+      SK.write(g, 'YOUR BODY', 1420, 170, { size: 84, font: 'Marker', weight: 400, prog: sub(t, 0.15, 0.45), seed: sd });
+      SK.write(g, 'every load', 1420, 255, { size: 62, prog: sub(t, 0.35, 0.6), seed: sd });
+      g.globalAlpha = a;
+      [[arm, 'STRENGTH', 1240, 400], [wr, 'TIRED ARMS', 1240, 580], [kn, 'TIRED LEGS', 1240, 760]].forEach(([p, w, x, y], i) => {
+        const k0 = 0.45 + i * 0.32;
+        SK.arrow(g, [x - 250, y], [p[0] + 40, p[1]], { prog: sub(t, k0, k0 + 0.25), bend: 0.12, seed: sd + i * 3, w: 7 });
+        SK.write(g, w, x - 200, y, { size: 64, font: 'Marker', weight: 400, align: 'left', prog: sub(t, k0 + 0.1, k0 + 0.35), seed: sd + i });
+        SK.loop(g, x + 290, y, 34, sub(t, k0 + 0.25, k0 + 0.45), sd + i, { color: SK.RED });
+        SK.write(g, 'RESET', x + 350, y, { size: 56, font: 'Marker', weight: 400, color: SK.RED, align: 'left', prog: sub(t, k0 + 0.3, k0 + 0.5), seed: sd + i });
+      });
+      g.restore();
+      // the one thing that comes along
+      const ring = SK.arc(hd[0], hd[1] - 6, 150, 140, -2.2, 4.2, 48);      // a ring round the head: marker glow under an ink line
+      SK.ink(g, ring, { w: 30, color: SK.YELLOW, alpha: 0.85, prog: sub(t, tm, tm + 0.35), seed: sd, wob: 3 });
+      SK.ink(g, ring, { w: 8, prog: sub(t, tm + 0.05, tm + 0.4), seed: sd + 1 });
+      SK.write(g, 'MEMORY', hd[0] + 200, hd[1] - 40, { size: 96, font: 'Marker', weight: 400, color: SK.BLUE, align: 'left', prog: sub(t, tm + 0.25, tm + 0.55), seed: sd, rot: -0.06 });
+      SK.check(g, hd[0] + 600, hd[1] - 60, 70, sub(t, tm + 0.5, tm + 0.7), sd);
+      SK.write(g, 'comes with you', hd[0] + 215, hd[1] + 50, { size: 60, align: 'left', prog: sub(t, tm + 0.55, tm + 0.9), seed: sd });
+    });
+  };
   TL.line('l066',
     c => {      // the catch
       gymIn(c, BOARD0); const th = K.theo.at(0, 0, 90).face('skeptic'); bandUp();
@@ -253,17 +285,8 @@ export function add(K) {
       const hd = th.w('headC'); cam(c, [1.75, 1.45, 1.3], [hd.x + 0.05, hd.y - 0.14, hd.z], 30, { push: 0.1, hand: 0.4 });
       return K.out(c, { focus: K.pos.distanceTo(hd), blur: 4, range: 0.5 }, g => HUD.bigWord(g, 'THE CATCH', W * 0.75, H * 0.2, c.lt - 0.2, { size: 140, f: c.f }), { set: hush(hd) });
     }, 'your',
-    c => {      // every load hands him the same arms
-      const per = 0.62, s = (c.lt % per) / per, u = 0.8 * ease.out(s), gym = gymIn(c, BOARD0), th = K.theo.at(0, 0, 90).face('calm'); th.pose(A.shoot(th.d, u)); K.blind();
-      const b = gym.bball; b.visible = u < A.SHOT_AT; b.position.copy(th.w('wrR')).lerp(th.w('wrL'), 0.45).add(V(0.02, 0.13, 0));
-      cam(c, [2.9, 1.3, 2.5], [0.95, 1.2, -0.2], 32, { push: 0.05, hand: 0.4 });
-      return K.out(c, {}, g => { if (c.lt > per) HUD.flash(g, 0.45 * (1 - s / 0.14)); HUD.stats(g, ['YOUR BODY', 'EVERY LOAD'], [['STRENGTH', 'RESET', 0.03], ['TIRED ARMS', 'RESET', 0.03], ['SWEAT', 'RESET', 0.03]], c.lt - 0.1, { x: 1130, y: 250 }); }, { set: hush(th.w('headC')) });
-    }, 'only',
-    c => {      // and what comes along
-      const gym = gymIn(c, BOARD0), th = K.theo.at(0, 0, 90).face('calm'); th.pose(A.shoot(th.d, 0.08)); K.blind(); const b = gym.bball; b.visible = true; b.position.copy(th.w('wrR')).lerp(th.w('wrL'), 0.45).add(V(0.02, 0.13, 0));
-      const hd = th.w('headC'); cam(c, [1.6, 1.56, 1.1], [hd.x + 0.36, hd.y + 0.02, hd.z - 0.24], 26, { push: 0.1, hand: 0.4 });
-      return K.out(c, { focus: K.pos.distanceTo(hd), blur: 5, range: 0.4 }, g => memory(g, c.lt, K.px(hd), c.word('memory') + 0.25), { set: hush(hd) });
-    });
+    bodyInsert, 'only',      // drawn insert (was the shot with HUD.stats, then the memory close-up)
+    bodyInsert);
 
   // ---- 067 "So you don't get stronger. You get exact." --------------------------------------------------------------------------
   TL.line('l067',
@@ -350,7 +373,7 @@ export function add(K) {
   s('l063', 0, 'blip', { dt: 0.05 }); s('l063', 'have', 'odometer', { dt: 0.22, dur: 1.05, gain: 0.6 }); s('l064', 'save', 'save', { gain: 0.8 }); s('l064', 'save', 'boom', { dt: 0.5, gain: 0.35 });
   s('l065', 0, 'thud', { dt: 0.43, gain: 0.7 }); s('l065', 0, 'buzz', { dt: 0.47, gain: 0.4 }); s('l065', 'load', 'load', { gain: 0.7 }); s('l065', 'miss#2', 'bonk', { dt: 0.27, gain: 0.7 }); s('l065', 'load#2', 'load', { gain: 0.7 });
   for (let i = 0; i < 6; i++) s('l065', { at: 2.06 }, 'tick', { dt: i * 4 / 30, gain: 1.4 });
-  s('l066', 0, 'pluck', { dt: 0.25 }); for (let i = 1; i < 4; i++) s('l066', 'your', 'rewind', { dt: 0.05 + i * 0.62, dur: 0.3, gain: 0.45 }); s('l066', 'memory', 'chime', { dt: 0.25, gain: 0.5 });
+  s('l066', 0, 'pluck', { dt: 0.25 }); s('l066', 'your', 'scribble', { dur: 0.8, dt: -0.05 }); s('l066', 'only', 'scribble', { dur: 0.5 }); for (let i = 1; i < 4; i++) s('l066', 'your', 'rewind', { dt: 0.05 + i * 0.62, dur: 0.3, gain: 0.45 }); s('l066', 'memory', 'chime', { dt: 0.25, gain: 0.5 });
   s('l067', 'stronger', 'pluck'); for (let i = 0; i < 9; i++) s('l067', 'you#2', 'tick', { dt: 0.06 + i * 0.06, gain: 1.1 }); s('l067', 'exact', 'ding', { gain: 0.4 });
   s('l068', 0, 'air', { to: tSw, gain: 0.7 }); s('l068', 0, 'heart', { gain: 0.7 }); s('l068', 'hundred', 'heart', { gain: 0.7 }); s('l068', 0, 'odometer', { dt: 0.1, dur: 0.95, gain: 0.5 }); s('l068', { at: tRel - 0.75 - TL.byId.get('l068').t0 }, 'inhale', { dur: 0.6, gain: 0.6 }); s('l068', { at: tRel - 0.05 - TL.byId.get('l068').t0 }, 'squeak');
   s('l069', 'net', 'swish'); s('l069', 'net', 'thud', { dt: 0.5, gain: 0.4 }); s('l070', 0, 'gasp', { gain: 0.6 }); s('l070', 'detonates', 'boom', { gain: 0.45 }); s('l070', 'detonates', 'cheer', { to: T('l071', 'you'), gain: 0.5 });

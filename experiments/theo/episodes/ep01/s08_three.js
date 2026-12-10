@@ -155,31 +155,43 @@ export function add(K) {
     g.restore();
   };
   const streaks = (g, x, y, n, t, seed = 1) => { g.save(); g.fillStyle = 'rgba(255,255,255,0.5)'; for (let i = 0; i < n; i++) { const q = (i * 0.618 + seed * 0.37) % 1, w = 120 + 260 * ((i * 0.37 + t * 3) % 1); g.fillRect(x - w - 60 - 200 * q, y - 260 + 520 * ((i * 0.283 + seed) % 1), w, 9); } g.restore(); };
+  // ---- drawn insert (Miko style): the fastest race ever run, drawn on paper; his first twenty metres in 2.9 s ---------------------
+  // a sprinter as a brush pictogram (no likeness): thick ink limbs over a marker body, phase ph of the stride
+  const runner = (g, SK, x, y, s, ph, prog, sd) => {
+    const a = Math.sin(ph * TAU), b = Math.cos(ph * TAU), P = (u, v) => [x + u * s, y + v * s];
+    const hip = P(0, 0), sh = P(0.18, -0.62), head = P(0.3, -0.86);
+    const lim = [[sh, P(0.18 + 0.32 * a, -0.42), P(0.38 + 0.3 * a, -0.5 + 0.12 * b)], [sh, P(0.18 - 0.32 * a, -0.42), P(-0.05 - 0.3 * a, -0.36 - 0.1 * b)],
+      [hip, P(0.3 * a + 0.12, 0.3), P(0.3 * a - 0.12 + 0.1 * b, 0.62)], [hip, P(-0.3 * a + 0.12, 0.3), P(-0.3 * a - 0.12 - 0.1 * b, 0.62)]];
+    SK.inks(g, [[hip, sh], ...lim], { w: s * 0.15, prog, seed: sd, color: SK.INK });
+    SK.inks(g, [[hip, sh], ...lim], { w: s * 0.09, prog: SK.sub(prog, 0.3, 1), seed: sd + 1, color: SK.YELLOW, wob: 1 });
+    if (prog > 0.5) { g.save(); g.fillStyle = SK.YELLOW; g.strokeStyle = SK.INK; g.lineWidth = s * 0.04; g.beginPath(); g.arc(head[0], head[1], s * 0.13 * SK.sub(prog, 0.5, 0.7), 0, TAU); g.fill(); g.stroke(); g.restore(); }
+  };
+  const boltInsert = c => {
+    const t0 = K.time('l098', 'in') - 0.05, t = c.t - t0, SK = K.SK, sd = SK.boil(c.f), sub = SK.sub, tn = K.time('l098', 'needed') - t0;
+    return K.flat(c, '#F8F1E4', g => {
+      SK.paper(g, W, H, { color: '#EEF3E2', seed: 5 });
+      const y0 = 700, x0 = 260, x20 = 1520;      // the track: start line, then twenty metres
+      SK.marker(g, [[120, y0 - 40], [1800, y0 - 40], [1800, y0 + 120], [120, y0 + 120]], '#E0805C', sub(t, 0.1, 0.6), { seed: sd, alpha: 0.55 });
+      SK.inks(g, [[[100, y0 - 40], [1820, y0 - 44]], [[100, y0 + 120], [1820, y0 + 124]], [[x0, y0 - 60], [x0, y0 + 140]]], { w: 7, prog: sub(t, 0, 0.45), seed: sd });
+      SK.write(g, 'Berlin, 2009', 140, 170, { size: 80, align: 'left', prog: sub(t, 0.15, 0.5), seed: sd });
+      SK.write(g, 'the fastest 100 m ever run', 140, 260, { size: 62, align: 'left', prog: sub(t, 0.35, 0.8), seed: sd });
+      SK.bigNum(g, '9.58 s', 1560, 210, { size: 140, color: '#FFFFFF', prog: sub(t, 0.6, 0.8), seed: sd, rot: -0.04 });
+      const k = clamp((t - tn) / 2.0), rx = lerp(x0 + 40, x20 + 60, 1 - Math.pow(1 - k, 1.6));      // the first twenty metres
+      runner(g, SK, t < tn ? x0 + 40 : rx, y0 - 10, 260, t * 2.2, sub(t, 0.2, 0.7), sd);
+      SK.ink(g, [[x20, y0 - 60], [x20, y0 + 140]], { w: 7, prog: sub(t, tn - 0.1, tn + 0.1), seed: sd + 4 });
+      SK.write(g, '20 m', x20, y0 + 190, { size: 70, prog: sub(t, tn, tn + 0.25), seed: sd });
+      SK.arrow(g, [x0, y0 + 220], [x20 - 10, y0 + 220], { prog: sub(t, tn, tn + 0.5), bend: -0.04, seed: sd, w: 7 });
+      SK.bigNum(g, '2.9 s', 960, 470, { size: 190, prog: sub(t, tn + 0.35, tn + 0.55), seed: sd + 2 });
+      SK.write(g, 'his first twenty', 960, 580, { size: 64, prog: sub(t, tn + 0.5, tn + 0.9), seed: sd });
+    });
+  };
   TL.line('l098',
     c => K.flat(c, '#0A5A30', g => {      // the fastest man there is
       turf(g); const t = c.lt, x = W * 0.19 + 50 * ease.out(clamp(t / 0.6)); streaks(g, x - 60, H * 0.56, 9, t); sprinter(g, x, H * 0.6, 2.4, 0.1 + t * 1.5);
       HUD.label(g, 'USAIN BOLT', W * 0.66, H * 0.42, 230, { pop: ease.out(clamp(t / 0.14)) }); HUD.label(g, 'THE FASTEST MAN EVER TIMED', W * 0.66, H * 0.61, 70, { color: GOLD, pop: ease.out(clamp((t - 0.14) / 0.14)) });
     }), 'in',
-    c => K.flat(c, '#0A5A30', g => {      // the race: a hundred metres in 9.58
-      turf(g); track(g, H * 0.48, H * 0.88); const tEnd = c.dur - 0.5, u = clamp(c.lt / tEnd), x0 = 170, x1 = W - 190, x = lerp(x0, x1, Math.pow(u, 1.25));
-      g.fillStyle = '#FFFFFF'; g.fillRect(x0 - 6, H * 0.48, 12, H * 0.4); for (let i = 0; i < 10; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#FFFFFF' : HUD.INK; g.fillRect(x1 + j * 22, H * 0.48 + i * H * 0.04, 22, H * 0.04); }
-      if (u < 1) streaks(g, x - 40, H * 0.66, 6, c.lt, 2); sprinter(g, x, H * 0.69, 1.3, u < 1 ? c.lt * 4.3 : 0.12);
-      HUD.label(g, 'BERLIN, 2009', 150, H * 0.15, 120, { align: 'left', pop: ease.out(clamp(c.lt / 0.14)) }); HUD.label(g, '100 m FINAL', 150, H * 0.3, 70, { align: 'left', color: GOLD, pop: ease.out(clamp((c.lt - 0.1) / 0.14)) });
-      clock(g, 9.58 * u, W - 250, H * 0.2, 210, { color: u < 1 ? '#FFFFFF' : GOLD });
-      if (u >= 1) HUD.stamp(g, 'WORLD RECORD', W * 0.5, H * 0.405, clamp((c.lt - tEnd) / 0.14), { size: 80, color: '#FFFFFF', rot: -0.03 });
-    }), 'needed',
-    c => K.flat(c, '#0A5A30', g => {      // his first twenty metres, and the five after them
-      turf(g); const y0 = H * 0.45, y1 = H * 0.8, M = m => 190 + m * 56; track(g, y0, y1);
-      const tRun = c.word('seconds') - 0.1, u = clamp(c.lt / tRun), tD = c.lt - (c.word('twenty') + 0.15), kd = ease.out(clamp(tD / 0.16));
-      for (const [m, txt] of [[0, 'START'], [10, '10 m'], [20, '20 m']]) { g.fillStyle = '#FFFFFF'; g.fillRect(M(m) - 5, y0, 10, y1 - y0); HUD.label(g, txt, M(m), y1 + 66, 60); }
-      if (kd > 0) {      // where Dev is
-        g.save(); g.globalAlpha = kd; g.fillStyle = HUD.INK; g.fillRect(M(25) - 9, y0 - 150, 18, y1 - y0 + 150); g.fillStyle = HUD.ORANGE; g.fillRect(M(25) - 4, y0 - 145, 8, y1 - y0 + 140);
-        g.fillStyle = HUD.INK; g.beginPath(); g.roundRect(M(25) + 2, y0 - 156, 236, 116, 10); g.fill(); g.fillStyle = HUD.ORANGE; g.beginPath(); g.roundRect(M(25) + 8, y0 - 146, 220, 96, 6); g.fill(); g.restore();
-        HUD.label(g, 'DEV', M(25) + 118, y0 - 94, 76, { pop: kd }); HUD.label(g, '25 m', M(25), y1 + 66, 60, { color: HUD.ORANGE, pop: kd }); HUD.label(g, 'YOU HAVE 3.0 s', 150, H * 0.3, 84, { align: 'left', pop: ease.out(clamp((tD - 0.2) / 0.16)), color: HUD.ORANGE });
-      }
-      if (u < 1) streaks(g, M(20 * Math.pow(u, 1.3)) - 40, H * 0.6, 6, c.lt, 4); sprinter(g, M(20 * Math.pow(u, 1.3)), H * 0.63, 1.3, u < 1 ? c.lt * 4.3 : 0.12);
-      HUD.label(g, 'HIS FIRST 20 METERS', 150, H * 0.14, 110, { align: 'left', pop: ease.out(clamp(c.lt / 0.14)) }); clock(g, 2.9 * u, W - 250, H * 0.2, 210, { dec: 1, color: u < 1 ? '#FFFFFF' : GOLD });
-    }));
+    boltInsert, 'needed',      // drawn insert (was the race card, then the first-twenty card)
+    boltInsert);
 
   // ---- 099 "You're in wet sneakers, and you start by turning around." ----------------------------------------------------------------
   const uturn = (g, x, y, s, k) => {      // the sign for it
@@ -300,7 +312,7 @@ export function add(K) {
   s('l096', { at: 0.05 }, 'thud', { gain: 0.6 }); for (const i of [0, 1, 2]) s('l096', 'three', 'tick', { dt: 0.1 + i * 0.16 }); s('l096', 'the', 'impact', { dt: 0.05, gain: 0.45 }); s('l096', 'the', 'freeze', { dt: 0.15 });
   s('l097', { at: -0.15 }, 'music', { id: 'hook', to: T('l100', 0) - 0.45, gain: 1.05 }); s('l100', { at: 0 }, 'music', { id: 'hook', to: T('l101', 0) - 0.42, gain: 1.05 }); s('l101', { at: 0 }, 'music', { id: 'hook', to: tWhite, gain: 1.05 }); s('l097', { at: -0.1 }, 'whoosh', { gain: 0.6 }); for (const at of [0.05, 0.32, 0.56, 0.78]) s('l097', { at }, 'step', { gain: 0.7 });
   s('l097', 'dev', 'heart'); for (const i of [0, 1, 2, 3, 4, 5]) s('l097', 'twenty', 'step', { dt: 0.1 + i * 0.24, gain: 0.5 });
-  s('l098', { at: -0.1 }, 'whoosh', { gain: 0.45 }); s('l098', 'in', 'whoosh', { gain: 0.45 }); s('l098', 'in', 'odometer', { dt: 0.15, gain: 0.55 }); s('l098', 'needed', 'ding', { dt: -0.5, gain: 0.6 }); s('l098', 'needed', 'whoosh', { gain: 0.45 });
+  s('l098', { at: -0.1 }, 'whoosh', { gain: 0.45 }); s('l098', 'in', 'scribble', { dur: 0.7, dt: -0.05 }); s('l098', 'needed', 'scribble', { dur: 0.5 }); s('l098', 'in', 'whoosh', { gain: 0.45 }); s('l098', 'in', 'odometer', { dt: 0.15, gain: 0.55 }); s('l098', 'needed', 'ding', { dt: -0.5, gain: 0.6 }); s('l098', 'needed', 'whoosh', { gain: 0.45 });
   s('l098', 'seconds', 'ding', { dt: -0.1, gain: 0.6 }); s('l098', 'twenty', 'blip', { dt: 0.15 });
   s('l099', { at: 0.25 }, 'splash'); s('l099', 'and', 'pluck', { dt: 0.1, gain: 0.5 }); s('l099', 'turning', 'squeak', { dt: 0.08 }); s('l099', 'turning', 'tick', { dt: 0.63 });
   s('l100', { at: -0.42 }, 'load'); s('l100', { at: 0 }, 'pluck', { gain: 0.5 }); s('l100', 'you', 'whoosh', { gain: 0.6 }); for (const i of [0, 1, 2, 3, 4, 5]) s('l100', 'you', 'step', { dt: 0.06 + i * 0.19, gain: 0.7 });

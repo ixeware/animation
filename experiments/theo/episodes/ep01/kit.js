@@ -21,6 +21,8 @@ import { makeVan } from '../../world/van.js';
 import { makeTicket, makeChalk, makeSplash, makeUmbrella } from '../../world/props.js';
 import { lensRain } from '../../world/weather.js';
 import { makeBiscuit } from '../../world/biscuit.js';
+import { makeStudio } from '../../world/studio.js';
+import * as SK from '../../world/sketch.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export { THREE, A, P, HUD, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, overshoot, mixPose, poseTrack, project, GYM, ROOM, CAF, YARD, HALL, ST, LM, POSE, runPose, lensRain };
@@ -48,7 +50,7 @@ const blinkAt = (t, seed) => { const p = 3.3 + (seed % 1.4), x = (t + seed * 1.7
 export function makeKit(S, TL, cues, q) {
   const camera = S.camera, sets = {}, cast = {}, props = {};
   const K = { S, TL, cues, q, camera, set: null, name: null, tgt: V(0, 0, 0), pos: V(0, 0, 0), shade: 1, post0: {}, set0: {} };
-  const MAKE = { gym: makeGym, room: makeClassroom, caf: makeCafeteria, yard: makeYard, hall: makeHall, street: makeStreet, laundry: makeLaundromat };
+  const MAKE = { gym: makeGym, room: makeClassroom, caf: makeCafeteria, yard: makeYard, hall: makeHall, street: makeStreet, laundry: makeLaundromat, studio: makeStudio };
   K.loc = name => sets[name] || (sets[name] = MAKE[name]());
 
   // ---- the cast -------------------------------------------------------------------------------------------------------------
@@ -189,6 +191,15 @@ export function makeKit(S, TL, cues, q) {
     const pp = { blur: 0, bloom: [0.35, 0.6, 0.92], exposure: 1, vig: 0.2, sat: 1.1, time: c.t, dofK: 1.3, ...K.post0, ...post }; pp.blur *= pp.dofK;
     return { post: pp,
       overlay: g => { if (pre) pre(g); if (overlay) overlay(g); if (k > 0) HUD.collapse(g, k, at); HUD.grain(g, c.f, o.grain ?? 0.028); } };
+  };
+  // ---- drawn inserts (Miko style): the cast in the studio, the frame drawn on as it plays (lines first, then colour) --------------
+  // K.in(c, 'studio') then K.set.look(bg, keyDir); pose the cast; return K.out(c, K.drawn(c, t0), overlay).
+  // t0: when the insert began (it may run over several shots); line / color: seconds the lines and the colour take.
+  K.SK = SK; K.THREE = THREE; K.toonMat = toonMat; K.part = part;
+  K.drawn = (c, t0, { line = 0.5, color = 0.45, delay = 0.3, paper = [0.97, 0.945, 0.89], ...post } = {}) => {
+    const lt = c.t - t0, bg = K.set.bg;
+    return { blur: 0, bloom: [0, 0, 1], vig: 0.14, sat: 1.1, contrast: 1.04, tint: [1, 1, 1], shadowTint: [0, 0, 0], shaft: 0, dofK: 1,
+      sketch: { line: clamp(lt / line), color: clamp((lt - delay) / color), seed: SK.boil(c.f), paper, bg: [bg.r, bg.g, bg.b] }, ...post };
   };
   K.flat = (c, bg, overlay, o = {}) => ({ blank: bg, overlay: g => { overlay(g); const lo = o.loadOut ? clamp((c.lt - (c.dur - o.loadOut)) / o.loadOut) : 0, li = o.loadIn ? 1 - clamp(c.lt / o.loadIn) : 0; if (Math.max(lo, li) > 0) HUD.collapse(g, Math.max(lo, li), o.loadAt || null); HUD.grain(g, c.f, o.grain ?? 0.04); } });
   K.todo = c => ({ blank: '#2A2733', overlay: g => { g.fillStyle = '#8E88A6'; g.font = '60px Bebas'; g.textAlign = 'center'; g.fillText(`${c.line.id}  ·  ${c.shot.t0.toFixed(1)} s`, W / 2, H / 2); } });

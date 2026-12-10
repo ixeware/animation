@@ -15,6 +15,31 @@ export function add(K) {
   const { TL, cam } = K, C = K.camera;
   const streak = (g, a, b, px, color = '255,90,70') => { const p = K.px(a), q = K.px(b); if (p[2] > 1 || q[2] > 1) return; const gr = g.createLinearGradient(p[0], p[1], q[0], q[1]); gr.addColorStop(0, `rgba(${color},0)`); gr.addColorStop(1, `rgba(${color},0.75)`); g.save(); g.strokeStyle = gr; g.lineWidth = px; g.lineCap = 'round'; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.restore(); };
   const ha = (g, c, k) => { if (k <= 0.05) return; const r = srand(8); for (let i = 0; i < 16; i++) { const t0 = r(), x = rr(r, 0.06, 0.94) * W, y = rr(r, 0.1, 0.9) * H, s = rr(r, 60, 150), rot = rr(r, -0.3, 0.3), word = r() < 0.5 ? 'HA' : 'HA!', u = (c.lt * 1.4 + t0) % 1; if (u < 0.6) HUD.label(g, word, x, y - 30 * u, s, { rot, alpha: k * (1 - u / 0.6), color: '#FFE08A', pop: u / 0.1 }); } };
+  // ---- drawn insert (Miko style): Brick mid-throw drawn on blue paper; the eye, its 0.25 s and the half second it leaves ----------
+  let ball = null;
+  const throwInsert = c => {
+    const t0 = K.time('l041', 'your') - 0.05, t = c.t - t0, SK = K.SK, sd = SK.boil(c.f), sub = SK.sub;
+    K.in(c, 'studio'); K.set.look('#BCD9F0', [0.6, 0.65, 0.55]);
+    const br = K.brick.at(0, 0, 28).face('strain'); br.pose(A.throwBall(br.d, 0.4 + 0.08 * clamp(t / 1.8)));
+    if (!ball) ball = K.part(new K.THREE.SphereGeometry(0.115, 28, 18), K.toonMat({ color: '#D9362F', rim: 0.15 }), { outline: { w: 0.008, min: 1.5, max: 4 } });
+    if (ball.parent !== K.set.scene) K.set.scene.add(ball);
+    ball.position.copy(br.fig.handR.localToWorld(V(0.0, 0.1, 0.09)));      // in the palm: fingers +y, palm +z
+    cam(c, [0.55, 1.0, 3.05], [0.95, 1.28, 0], 36, { push: 0.04, hand: 0.15 });
+    return K.out(c, K.drawn(c, t0, { line: 0.45, color: 0.4, delay: 0.22, paper: [0.82, 0.9, 0.97] }), g => {
+      SK.eye(g, 1290, 300, 105, sub(t, 0.2, 0.62), sd);
+      SK.bigNum(g, '0.25 s', 1590, 300, { size: 150, prog: sub(t, 0.5, 0.66), seed: sd });
+      SK.write(g, 'just to notice', 1470, 440, { size: 70, prog: sub(t, 0.6, 0.95), seed: sd });
+      const bx = 1000, by = 640, bw = 820, bh = 100, n = K.time('l041', 'half#2') - t0;      // the half second, from 'half (of that)' on
+      SK.bar(g, bx, by, bw / 2, bh, 1, '#7F93C9', sub(t, n - 0.25, n + 0.1), sd);
+      SK.bar(g, bx + bw / 2, by, bw / 2, bh, 1, SK.ORANGE, sub(t, n + 0.05, n + 0.4), sd + 4);
+      SK.write(g, 'EYES NOTICE', bx + bw / 4, by + bh / 2, { size: 56, font: 'Marker', weight: 400, prog: sub(t, n - 0.05, n + 0.25), seed: sd });
+      SK.write(g, 'TIME TO MOVE', bx + bw * 0.75, by + bh / 2, { size: 56, font: 'Marker', weight: 400, prog: sub(t, n + 0.25, n + 0.5), seed: sd });
+      [['0', 0], ['0.25', 0.5], ['0.50 s', 1]].forEach(([s, k], i) => SK.write(g, s, bx + bw * k, by + bh + 50, { size: 54, prog: sub(t, n - 0.1 + i * 0.15, n + 0.1 + i * 0.15), seed: sd + i }));
+      SK.arrow(g, [1250, 400], [bx + 150, by - 18], { prog: sub(t, n - 0.3, n), bend: 0.25, seed: sd });
+      const k = clamp((t - n) / 0.55);      // the ball along the half second
+      if (t > n) { g.save(); g.fillStyle = '#D9362F'; g.strokeStyle = SK.INK; g.lineWidth = 7; g.beginPath(); g.arc(bx + bw * k, by - 46, 34, 0, TAU); g.fill(); g.stroke(); g.restore(); }
+    });
+  };
   const pk = d => { const p = A.pockets(d); return { handL: p.handL, handR: p.handR, elbowL: [0.45, -0.1, -1], elbowR: [-0.45, -0.1, -1], curlL: p.curlL, curlR: p.curlR }; };
 
   // ================================================== the gym at dodgeball ========================================================
@@ -129,8 +154,8 @@ export function add(K) {
         HUD.label(g, '0.50 s', (a[0] + b[0]) / 2, a[1] - 120, 190, { color: HUD.ORANGE, pop: (c.lt - 0.1) / 0.12 }); HUD.label(g, '12 m', lerp(a[0], b[0], 0.24), a[1] + 96, 110, { pop: (c.lt - 0.3) / 0.12 });
       });
     }, 'your',
-    c => K.flat(c, '#F7ECE4', g => { HUD.eyeInsert(g, { t: c.t, u: c.u, f: c.f, flash: 0, what: 'ball' }); HUD.label(g, '0.25 s', 340, 560, 190, { color: HUD.ORANGE, pop: (c.lt - 0.2) / 0.12 }); HUD.label(g, 'JUST TO NOTICE', 340, 700, 76, { pop: (c.lt - 0.34) / 0.12 }); }, { grain: 0 }), 'half#2',
-    c => K.flat(c, '#15101C', g => budget(g, c.lt)), 'notice',
+    throwInsert, 'half#2',      // a drawn insert over both: the eye, then the half-second budget (were HUD.eyeInsert and budget())
+    throwInsert, 'notice',
     c => {      // which leaves nothing
       const gym = gymIn(c), th = theo('ouch'), hit = c.lt - 0.1, on = hit >= 0, k = smooth(clamp(hit / 0.1));
       th.pose({ ...A.stand(th.d, { lean: -4 - 16 * k }), head: [-26 * k, 0, 0], handL: [0.3 + 0.1 * k, 0.9 + 0.3 * k, 0.1], handR: [-0.3 - 0.1 * k, 0.9 + 0.3 * k, 0.1] });
@@ -289,7 +314,7 @@ export function add(K) {
   s('l039', { at: -0.05 }, 'music', { id: 'pep', to: T('l041', 0) + 1.1 + 2.6 });      // the band lands on the frame where the ball stops
   s('l039', 0, 'air', { to: T('l051', 0) }); s('l039', 0, 'whoosh'); s('l039', 0, 'murmur', { to: T('l041', 'notice'), gain: 0.5 }); s('l039', 'gym', 'squeak'); s('l039', 'gym', 'ref', { dt: 0.2 }); s('l039', 'dodgeball', 'whoosh', { dt: 0.13 }); s('l039', 'dodgeball', 'bonk', { dt: 0.6 });
   s('l040', 'brick', 'click'); s('l040', 'varsity', 'thud'); s('l040', 'he', 'whoosh', { dt: 0.7 }); s('l040', 'ball', 'boom', { dt: 0.2, gain: 0.7 }); s('l040', 'ball', 'slap', { dt: 0.2 }); s('l040', 'ball', 'gasp', { dt: 0.42 }); s('l040', 'ball', 'chime', { dt: 0.32, gain: 0.5 });
-  s('l041', 0, 'whoosh', { dt: 0.62 }); s('l041', 0, 'freeze', { dt: 1.1 }); s('l041', 'in', 'blip', { dt: 0.1 }); s('l041', 'your', 'tick', { gain: 1.6 }); s('l041', 'your', 'blip', { dt: 0.2 }); s('l041', 'half#2', 'blip'); s('l041', 'half#2', 'blip', { dt: 0.3 }); s('l041', 'notice', 'bonk', { dt: 0.1 }); s('l041', 'notice', 'impact', { dt: 0.1, gain: 0.35 });
+  s('l041', 0, 'whoosh', { dt: 0.62 }); s('l041', 'your', 'scribble', { dur: 0.7, dt: -0.05 }); s('l041', 'half#2', 'scribble', { dur: 0.5 });      // the drawn insert s('l041', 0, 'freeze', { dt: 1.1 }); s('l041', 'in', 'blip', { dt: 0.1 }); s('l041', 'your', 'tick', { gain: 1.6 }); s('l041', 'your', 'blip', { dt: 0.2 }); s('l041', 'half#2', 'blip'); s('l041', 'half#2', 'blip', { dt: 0.3 }); s('l041', 'notice', 'bonk', { dt: 0.1 }); s('l041', 'notice', 'impact', { dt: 0.1, gain: 0.35 });
   s('l042', 0, 'squeak'); s('l042', 0, 'load', { dt: 0.62 }); s('l042', 'already', 'blip', { dt: 0.25 }); s('l042', 'already', 'music', { id: 'pizz', to: T('l047', 'not') + 0.3 });
   s('l043', 0, 'load', { gain: 0.7 }); s('l043', 0, 'whoosh', { dt: 0.85 }); s('l044', 0, 'load', { gain: 0.7 }); s('l044', 0, 'whoosh', { dt: 0.68 }); s('l044', 'duck', 'squeak'); s('l045', 0, 'load', { gain: 0.7 }); s('l045', 0, 'whoosh', { dt: 0.98 });
   s('l046', 0, 'whoosh', { dt: 0.75 }); for (let i = 0; i < 14; i++) { s('l046', 'you', 'whoosh', { dt: 0.086 + i * GAP - 0.05, gain: 0.5, dur: 0.25 }); s('l046', 'you', 'tick', { dt: 0.1 + i * GAP - 0.05, gain: 1.5 }); }

@@ -126,11 +126,44 @@ export class Post {
       uniforms: {
         tDiffuse: { value: this.dofRT.texture }, uGrade: { value: new THREE.Vector4(1, 1.05, 1.08, 0.35) }, uTint: { value: new THREE.Vector3(1, 1, 1) },
         uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uShadowTint: { value: new THREE.Vector3(0, 0, 0) },
+        // drawn mode (Miko-style inserts): x lines drawn 0..1, y colour laid 0..1, z on, w boil seed; paper, ink, studio background
+        uSketch: { value: new THREE.Vector4(0, 0, 0, 0) }, uPaper: { value: new THREE.Vector3(0.97, 0.94, 0.88) }, uInk: { value: new THREE.Vector3(0.1, 0.08, 0.13) },
+        uBg: { value: new THREE.Vector3(1, 1, 1) }, uPx: { value: new THREE.Vector2(1 / w, 1 / h) },
       },
       vertexShader: VS,
       fragmentShader: /* glsl */`
         uniform sampler2D tDiffuse; uniform vec4 uGrade; uniform vec3 uTint; uniform vec4 uFlash; uniform vec3 uShadowTint;
         varying vec2 vUv;
+        uniform vec4 uSketch; uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uBg; uniform vec2 uPx;
+        float hh( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+        float vn( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+          return mix( mix( hh( i ), hh( i + vec2( 1, 0 ) ), f.x ), mix( hh( i + vec2( 0, 1 ) ), hh( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+        float lum( vec2 uv ) { return dot( texture2D( tDiffuse, uv ).rgb, vec3( 0.2126, 0.7152, 0.0722 ) ); }
+        // the picture as a drawing: ink where the toon render has its outlines or a step in light, paper where the studio
+        // background shows, flat colour with a halftone in the shade; lines are drawn on first, then the colour is laid in
+        vec3 sketch( vec3 g ) {
+          vec2 j = ( vec2( hh( vec2( uSketch.w, 1.7 ) ), hh( vec2( uSketch.w, 9.1 ) ) ) - 0.5 ) * uPx * 2.0;      // line boil
+          vec2 uv = vUv + j * ( 0.5 + vn( vUv * 7.0 + uSketch.w ) );
+          float e = 0.0;
+          for ( int k = 0; k < 4; k ++ ) { vec2 o = vec2( k < 2 ? 1.0 : 0.0, k < 2 ? 0.0 : 1.0 ) * ( k == 1 || k == 3 ? 2.0 : 1.0 ) * uPx;
+            e = max( e, abs( lum( uv + o ) - lum( uv - o ) ) / ( 0.06 + lum( uv ) ) ); }
+          vec3 raw = texture2D( tDiffuse, uv ).rgb;
+          float lr = dot( raw, vec3( 0.2126, 0.7152, 0.0722 ) );
+          float ink = max( smoothstep( 0.035, 0.012, lr ), smoothstep( 0.9, 1.8, e ) );
+          float subj = smoothstep( 0.02, 0.08, distance( raw, uBg ) );
+          float n = vn( vUv * vec2( 7.0, 4.0 ) + 3.1 ) * 0.6 + vn( vUv * vec2( 23.0, 13.0 ) ) * 0.4;
+          float d = clamp( 0.55 * ( vUv.x * 0.75 + ( 1.0 - vUv.y ) * 0.25 ) + 0.45 * n, 0.0, 1.0 );
+          float lineOn = smoothstep( d - 0.03, d + 0.03, uSketch.x * 1.08 );
+          float colOn = smoothstep( d - 0.1, d + 0.06, uSketch.y * 1.18 );
+          float grain = vn( vUv / uPx * 0.35 ) * 0.5 + vn( vUv / uPx * 0.07 ) * 0.5;
+          vec3 paper = uPaper * ( 0.955 + 0.06 * grain );
+          float lg = dot( g, vec3( 0.333 ) );
+          vec2 hp = vUv / uPx / 7.0; hp = mat2( 0.707, -0.707, 0.707, 0.707 ) * hp;
+          float dots = smoothstep( 0.32, 0.22, length( fract( hp ) - 0.5 ) ) * ( 1.0 - smoothstep( 0.28, 0.5, lg ) );
+          vec3 col = g * ( 1.0 - 0.2 * dots ) * ( 0.94 + 0.08 * grain );
+          vec3 c = mix( paper, col, colOn * subj );
+          return mix( c, uInk, clamp( ink * lineOn * subj, 0.0, 1.0 ) * 0.94 );
+        }
         vec3 toSRGB( vec3 c ) { return mix( c * 12.92, 1.055 * pow( max( c, 1e-5 ), vec3( 1.0 / 2.4 ) ) - 0.055, step( 0.0031308, c ) ); }
         void main() {
           vec3 c = texture2D( tDiffuse, vUv ).rgb * uGrade.x * uTint;
@@ -144,6 +177,7 @@ export class Post {
           vec2 d = ( vUv - 0.5 ) * vec2( 1.0, 0.72 );
           float v = smoothstep( 0.32, 0.78, length( d ) );
           g *= 1.0 - uGrade.w * v;
+          if ( uSketch.z > 0.5 ) g = sketch( g );
           g = mix( g, uFlash.rgb, uFlash.a );
           gl_FragColor = vec4( clamp( g, 0.0, 1.0 ), 1.0 );
         }`,
@@ -192,6 +226,9 @@ export class Post {
     const t = p.tint || [1, 1, 1]; o.uTint.value.set(t[0], t[1], t[2]);
     const f = p.flash || [1, 1, 1, 0]; o.uFlash.value.set(f[0], f[1], f[2], f[3]);
     const st = p.shadowTint || [0, 0, 0]; o.uShadowTint.value.set(st[0], st[1], st[2]);
+    // p.sketch: { line, color, seed, paper, ink, bg } (bg: the studio background colour, linear) -> drawn mode
+    const sk = p.sketch; o.uSketch.value.set(sk ? sk.line ?? 1 : 0, sk ? sk.color ?? 1 : 0, sk ? 1 : 0, sk ? sk.seed ?? 0 : 0);
+    if (sk) { o.uPaper.value.set(...(sk.paper || [0.97, 0.94, 0.88])); o.uInk.value.set(...(sk.ink || [0.1, 0.08, 0.13])); o.uBg.value.set(...(sk.bg || [1, 1, 1])); }
     this.quad.material = this.outMat; r.setRenderTarget(null); this.quad.render(r);
   }
 }

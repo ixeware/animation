@@ -409,13 +409,27 @@ export function add(K) {
     });
 
   // ---- 123 "A trained ear reacts in about fifteen hundredths of a second. Faster than the eye. Faster than thought." -------------------
+  // ---- drawn insert (Miko style): Brick in his stance, drawn; the count reaches his ear and his legs go in 0.15 s -----------------
+  const countInsert = c => {
+    const t0 = K.time('l123', 0) - 0.05, t = c.t - t0, SK = K.SK, sd = SK.boil(c.f), sub = SK.sub, tf = K.time('l123', 'fifteen') - t0;
+    K.in(c, 'studio'); K.set.look('#C9D6EE', [0.45, 0.75, 0.5]);
+    const br = K.brick.at(0, 0, -62).face('blank'); br.pose(A.lineStance(br.d, { drive: 0 }));
+    cam(c, [-0.35, 0.75, 3.1], [0.55, 0.62, 0], 34, { push: 0.04, hand: 0.15 });
+    const hd = K.px(br.w('headC')), kn = K.px(br.w('knR'));
+    return K.out(c, K.drawn(c, t0, { line: 0.45, color: 0.4, delay: 0.2 }), g => {
+      SK.write(g, '"SET! HUT!"', 1560, 170, { size: 96, font: 'Marker', weight: 400, color: SK.RED, prog: sub(t, 0.1, 0.4), seed: sd, rot: -0.07 });
+      SK.waves(g, hd[0] + 150, hd[1] - 30, 120, sub(t, 0.3, 0.6), sd, { dir: -1 });
+      SK.ear(g, hd[0] + 420, hd[1] - 20, 95, sub(t, 0.5, 0.95), sd);
+      SK.arrow(g, [hd[0] + 430, hd[1] + 100], [kn[0] + 90, kn[1] - 20], { prog: sub(t, tf - 0.2, tf + 0.2), bend: -0.3, seed: sd, w: 9, color: SK.RED });
+      SK.write(g, 'ear', hd[0] + 560, hd[1] - 20, { size: 64, prog: sub(t, 0.8, 1.05), seed: sd });
+      SK.write(g, 'legs', kn[0] + 330, kn[1] - 50, { size: 64, prog: sub(t, tf + 0.1, tf + 0.35), seed: sd });
+      SK.bigNum(g, '0.15 s', 1520, 520, { size: 180, prog: sub(t, tf, tf + 0.2), seed: sd });
+      SK.write(g, 'no time to think', 1520, 650, { size: 62, prog: sub(t, tf + 0.4, tf + 0.85), seed: sd });
+    });
+  };
   TL.line('l123',
-    c => K.flat(c, NIGHT, g => bypass(g, c.lt, { solved: true, tq: c.word('reacts') - 0.32 })), 'fifteen',
-    c => K.flat(c, NIGHT, g => {      // fifteen hundredths: what that is of three seconds
-      dusk(g); const k = clamp((c.lt - 0.05) / 0.8), v = 0.15 * k, done = k >= 1;
-      dial(g, W * 0.27, H * 0.47, 230, v, done ? GOLD : HUD.ORANGE); HUD.label(g, 'OF 3 SECONDS', W * 0.27, H * 0.47 + 320, 76, { font: 'Bebas' });
-      clock(g, v, W * 0.82, H * 0.45, 330, { dec: 2, color: done ? GOLD : '#FFFFFF' }); HUD.label(g, 'EAR TO LEGS', W * 0.67, H * 0.74, 110, { pop: ease.out(clamp((c.lt - 0.95) / 0.12)) });
-    }), 'faster',
+    countInsert, 'fifteen',      // drawn insert (was bypass(), then the dial and the 0.15 s clock)
+    countInsert, 'faster',
     c => K.flat(c, NIGHT, g => race(g, c.lt)), 'faster#2',
     c => K.flat(c, NIGHT, g => race(g, 10 + c.lt, 10)));
 
@@ -485,7 +499,7 @@ export function add(K) {
   s('l120', { at: 0.1 }, 'heart'); s('l120', { at: 0.45 }, 'ding', { gain: 0.6 }); s('l120', 'thursday', 'rewind', { dt: -0.14, dur: 0.5 }); s('l120', 'thursday', 'cheer', { to: T('l122', 'they'), gain: 0.5 }); s('l120', 'the', 'thud', { dt: 0.3, gain: 0.6 });
   s('l121', 'hut', 'whoosh'); s('l121', 'hut', 'impact', { dt: 0.05, gain: 0.35 }); s('l121', 'hut', 'squeak', { dt: 0.2 });
   s('l122', { at: 0.15 }, 'blip'); s('l122', 'they', 'swish'); s('l122', 'count', 'ding', { dt: -0.08, gain: 0.6 });
-  s('l123', { at: 0.05 }, 'switch'); s('l123', 'reacts', 'ding', { dt: -0.05, gain: 0.6 }); for (let i = 0; i < 6; i++) s('l123', 'fifteen', 'tick', { dt: 0.02 + i * 0.13 }); s('l123', 'hundredths', 'thud', { dt: 0.25, gain: 0.6 });
+  s('l123', { at: 0.05 }, 'switch'); s('l123', { at: 0 }, 'scribble', { dur: 0.7 }); s('l123', 'fifteen', 'scribble', { dur: 0.4 }); s('l123', 'reacts', 'ding', { dt: -0.05, gain: 0.6 }); for (let i = 0; i < 6; i++) s('l123', 'fifteen', 'tick', { dt: 0.02 + i * 0.13 }); s('l123', 'hundredths', 'thud', { dt: 0.25, gain: 0.6 });
   s('l123', 'faster', 'swish'); s('l123', 'eye', 'blip', { dt: -0.1 }); s('l123', 'faster#2', 'swish'); s('l123', 'thought', 'buzz', { gain: 0.3 });
   const r0 = T('l124', 0) - 0.09, L3 = (T('l124', 'ten') - 0.05 - r0) / 3; for (let i = 0; i < 3; i++) { cuesAt(r0 + i * L3 + 0.03, 'whoosh', { gain: 0.5 }); cuesAt(r0 + i * L3 + 0.08, 'impact', { gain: 0.3 }); }
   s('l124', { at: 0 }, 'cheer', { to: T('l124', 'ten'), gain: 0.35 }); s('l124', 'ten', 'odometer', { dur: 0.9, gain: 0.55 }); s('l124', 'thousand', 'thud', { dt: 0.2, gain: 0.6 }); s('l124', 'thousand', 'ding', { dt: 0.2, gain: 0.6 });
