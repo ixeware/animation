@@ -250,11 +250,11 @@ export function makeKit(S, TL, cues, q) {
   // the game's notice in the corner through the loop: which of Friday's loads this is, and the clock of the loop (tau: seconds
   // since the save). t: seconds since the number changed; bar: the three seconds running out
   // over: the clock is allowed past 4:07:34 (load 612): the seconds past the end count up in gold
-  K.loadTag = (g, n, { t = 1, tau = 0, bar = false, x = 84, y = 60, over = false } = {}) => {
+  K.loadTag = (g, n, { t = 1, tau = 0, bar = false, x = 84, y = 60, over = false, clock = null, alpha = 1 } = {}) => {
     if (t < 0) return; const k = ease.out(clamp(t / 0.14)), pop = 1 + 0.2 * pulse(t, 0.02, 0.25), left = clamp(1 - tau / 3), h = bar ? 168 : 150, txt = 'LOAD ' + n, hot = left < 0.34 ? '#FF5A4A' : HUD.ORANGE;
     g.save(); g.font = '56px Pixel'; const w = Math.max(470, g.measureText(txt).width + (bar ? 250 : 90));
-    g.translate(x - 40 * (1 - k), y); g.globalAlpha = k; g.fillStyle = 'rgba(20,14,30,0.78)'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill(); g.fillStyle = HUD.ORANGE; g.fillRect(0, 0, 12, h);
-    g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#FFFFFF'; g.font = '36px Elite'; g.fillText('FRI  4:07:' + (31 + Math.min(over ? 9 : 3, Math.floor(tau + 1e-6))) + ' PM', 40, 44);
+    g.translate(x - 40 * (1 - k), y); g.globalAlpha = k * alpha; g.fillStyle = 'rgba(20,14,30,0.78)'; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill(); g.fillStyle = HUD.ORANGE; g.fillRect(0, 0, 12, h);
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#FFFFFF'; g.font = '36px Elite'; g.fillText(clock || 'FRI  4:07:' + (31 + Math.min(over ? 9 : 3, Math.floor(tau + 1e-6))) + ' PM', 40, 44);
     g.save(); g.translate(40, 102); g.scale(pop, pop); g.fillStyle = HUD.ORANGE; g.font = '56px Pixel'; g.fillText(txt, 0, 0); g.restore();
     if (bar && over && tau > 3) { g.textAlign = 'right'; g.fillStyle = '#FFD23F'; g.font = '44px Pixel'; g.fillText('+' + (tau - 3).toFixed(1), w - 26, 102); g.fillRect(12, h - 12, w - 12, 12); }
     else if (bar) { g.textAlign = 'right'; g.fillStyle = left < 0.34 ? '#FF5A4A' : '#FFFFFF'; g.font = '44px Pixel'; g.fillText((3 * left).toFixed(1), w - 26, 102); g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(12, h - 12, w - 12, 12); g.fillStyle = hot; g.fillRect(12, h - 12, (w - 12) * left, 12); }
