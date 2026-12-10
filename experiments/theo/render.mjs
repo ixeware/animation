@@ -13,10 +13,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));      // also on Windows
 const ROOT = path.resolve(HERE, '../..');
 const REL = path.relative(ROOT, HERE).split(path.sep).join('/');
 const args = process.argv.slice(2);
@@ -37,8 +38,14 @@ const server = http.createServer((req, res) => {
 const PORT = server.address().port;
 const extra = (typeof opt('q') === 'string' ? opt('q') : '').split(',').filter(Boolean).map(s => '&' + s).join('');
 
+// --gpu: the machine's graphics card (Windows: Direct3D through ANGLE) instead of SwiftShader on the CPU; --channel msedge|chrome:
+// an installed browser instead of Playwright's own; --headed if a headless browser gets no GPU. The first page prints [gl] renderer.
 const LAUNCH = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
   '--disable-gpu-vsync', '--force-color-profile=srgb', '--disable-web-security'] };
+if (opt('gpu')) LAUNCH.args = ['--ignore-gpu-blocklist', '--enable-gpu', '--use-gl=angle', `--use-angle=${process.platform === 'win32' ? 'd3d11' : 'default'}`,
+  '--disable-gpu-vsync', '--force-color-profile=srgb', '--disable-web-security'];
+if (typeof opt('channel') === 'string') LAUNCH.channel = opt('channel');
+if (opt('headed')) LAUNCH.headless = false;
 // one browser per worker: pages of one browser share a single GPU process, so they would render one at a time
 async function openPage() {
   const browser = await chromium.launch(LAUNCH);
@@ -47,6 +54,7 @@ async function openPage() {
   page.on('pageerror', e => console.error('[pageerror]', e.message, e.stack?.split('\n').slice(0, 5).join(' | ')));
   await page.goto(`http://127.0.0.1:${PORT}/${REL}/index.html?ep=${EP}${extra}`);
   await page.waitForFunction('window.READY === true', null, { timeout: 300000 });
+  if (!openPage.said) { openPage.said = true; console.log('[gl]', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info'); return g ? g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) : 'no webgl2'; })); }
   return { browser, page };
 }
 const shot = async (page, t, f, quality = 95) => {
@@ -57,8 +65,8 @@ const shot = async (page, t, f, quality = 95) => {
 function sheet(files, labels, out, cols, cell) {
   const a = [];
   files.forEach((f, i) => a.push('-label', labels[i], f));
-  execFileSync('montage', [...a, '-tile', `${cols}x`, '-geometry', `${cell}x${Math.round(cell * H / W)}+3+3`, '-background', '#111', '-fill', '#FFE94A',
-    '-font', 'DejaVu-Sans-Bold', '-pointsize', String(Math.max(11, Math.round(cell / 30))), '-quality', '88', out]);
+  try { execFileSync('montage', [...a, '-tile', `${cols}x`, '-geometry', `${cell}x${Math.round(cell * H / W)}+3+3`, '-background', '#111', '-fill', '#FFE94A',
+    '-font', 'DejaVu-Sans-Bold', '-pointsize', String(Math.max(11, Math.round(cell / 30))), '-quality', '88', out]); } catch { console.error('no contact sheet: ImageMagick montage is missing'); }
 }
 // ---- frame check ----------------------------------------------------------------------------------------------------------
 // A render is allowed only for shots that were checked with exactly these sources (see README, "Проверка кадров").
@@ -68,7 +76,8 @@ function sourcesHash() {      // everything a frame is made of: engine, sets, th
   const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(p); } };
   for (const d of ['engine', 'world', `episodes/${EP}`]) walk(path.join(HERE, d));
   const h = crypto.createHash('sha1').update(extra);
-  for (const p of files.sort()) h.update(path.relative(HERE, p)).update(fs.readFileSync(p));
+  const rel = p => path.relative(HERE, p).split(path.sep).join('/');      // the same hash on Windows
+  for (const p of files.sort((a, b) => rel(a) < rel(b) ? -1 : rel(a) > rel(b) ? 1 : 0)) h.update(rel(p)).update(fs.readFileSync(p));
   return h.digest('hex').slice(0, 16);
 }
 const readJson = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
@@ -243,7 +252,7 @@ try {
       return out;
     }));
     const list = path.join(BUILD, 'parts.txt');
-    fs.writeFileSync(list, parts.filter(Boolean).map(p => `file '${p}'`).join('\n'));
+    fs.writeFileSync(list, parts.filter(Boolean).map(p => `file '${p.split(path.sep).join('/')}'`).join('\n'));
     const outFile = path.join(BUILD, typeof opt('out') === 'string' ? opt('out') : 'video.mp4');
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', outFile]);
     parts.filter(Boolean).forEach(p => fs.unlinkSync(p));
