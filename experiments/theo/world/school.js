@@ -140,7 +140,8 @@ export function makeGym() {
   // bleachers: wooden seats, navy risers
   const seatM = toonMat({ color: '#D8A862' }), riseM = toonMat({ color: '#2B4C86' }), seats = [];
   for (const s of [-1, 1]) for (let r = 0; r < G.rows; r++) {
-    const hgt = G.seat0 + r * G.rowH, b = part(new THREE.BoxGeometry(31.4, hgt, G.rowD), [riseM, riseM, seatM, riseM, riseM, riseM], { outline: OL }); b.position.set(0, hgt / 2, s * (G.row0 + (r + 0.5) * G.rowD)); scene.add(b);
+    // each row runs 5 cm into the row behind it: with their faces in one plane, the ink edge of a row's back fought with the riser behind it, a line of flicker along every seat
+    const hgt = G.seat0 + r * G.rowH, b = part(new THREE.BoxGeometry(31.4, hgt, G.rowD + 0.05), [riseM, riseM, seatM, riseM, riseM, riseM], { outline: OL }); b.position.set(0, hgt / 2, s * (G.row0 + (r + 0.5) * G.rowD + 0.025)); scene.add(b);
     for (let i = 0; i < 46; i++) seats.push({ x: -14.85 + i * 0.66, y: hgt, z: s * (G.row0 + r * G.rowD + 0.34), rot: s > 0 ? Math.PI : 0, sit: 1, side: s, row: r });
   }
   // hoops

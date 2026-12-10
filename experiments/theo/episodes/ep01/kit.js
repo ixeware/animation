@@ -51,7 +51,7 @@ export function makeKit(S, TL, cues, q) {
 
   // ---- the cast -------------------------------------------------------------------------------------------------------------
   class Actor {
-    constructor(name, raw, faces) { Object.assign(this, { name, raw, fig: raw.fig, d: raw.fig.dim, faces, on: false, opts: {} }); raw.fig.root.visible = false; }
+    constructor(name, raw, faces, seed) { Object.assign(this, { name, raw, fig: raw.fig, d: raw.fig.dim, faces, on: false, opts: {}, seed: seed ?? name.length * 7.3 }); raw.fig.root.visible = false; }
     // into the current location: a place on the floor, heading in degrees (0 faces +Z, 90 faces +X), height of the floor
     at(x, z, rot = 0, y = 0) { const r = this.fig.root; if (r.parent !== K.set.scene) K.set.scene.add(r); r.visible = true; r.position.set(x, y, z); r.rotation.set(0, rot * DEG, 0); r.scale.setScalar(1); r.updateMatrixWorld(true); this.on = true; this.opts = {}; this.tintC = null; this.rot = rot * DEG; return this; }
     off() { this.on = false; this.fig.root.visible = false; return this; }
@@ -68,7 +68,12 @@ export function makeKit(S, TL, cues, q) {
       return [clamp(-Math.atan2(p.y - hy, Math.hypot(x, z)) / DEG, -40, 40), clamp(Math.atan2(x, z) / DEG - chest, -max, max), 0];
     }
   }
-  const MAKERS = { theo: () => { const t = makeTheo({ bag: true }); t.holdBag(null); return [t, TF]; }, dev: () => [P.makeDev(), P.DEV], brick: () => [P.makeBrick(), P.BRICK], mia: () => [P.makeMia(), P.MIA], june: () => [P.makeJune(), P.JUNE], teacher: () => [P.makeTeacher(), P.TEACH], principal: () => [P.makePrincipal(), P.PRINC] };
+  const MAKERS = { theo: () => { const t = makeTheo({ bag: true }); t.holdBag(null); return [t, TF]; }, dev: () => [P.makeDev(), P.DEV], brick: () => [P.makeBrick(), P.BRICK], mia: () => [P.makeMia(), P.MIA], june: () => [P.makeJune(), P.JUNE], teacher: () => [P.makeTeacher(), P.TEACH], principal: () => [P.makePrincipal(), P.PRINC],
+    // Brick's team, in the same jackets: three linemen and the quarterback
+    m1: () => [P.makeBrick({ skin: '#8A5A3C', hair: '#17141A', num: '54', stubble: false, faceSize: 1024, look: { iris: '#4A3020', irisRim: '#20140C', brow: '#17141A', scar: false } }), P.BRICK, 11.3],
+    m2: () => [P.makeBrick({ skin: '#F0C3A0', hair: '#B5532A', num: '66', stubble: false, faceSize: 1024, look: { iris: '#5E8A5A', irisRim: '#2A4028', brow: '#8A3E1E', scar: false } }), P.BRICK, 23.9],
+    m3: () => [P.makeBrick({ skin: '#C9925F', hair: '#2A2220', num: '71', faceSize: 1024, look: { iris: '#5A3A22', irisRim: '#2A1A10', brow: '#2A2220', scar: false } }), P.BRICK, 37.1],
+    qb: () => [P.makeBrick({ skin: '#E8B58E', hair: '#D9B45A', num: '12', stubble: false, faceSize: 1024, look: { iris: '#4E7FB8', irisRim: '#24405E', brow: '#A8843A', scar: false } }), P.BRICK, 51.7] };
   for (const n of Object.keys(MAKERS)) Object.defineProperty(K, n, { get() { return cast[n] || (cast[n] = new Actor(n, ...MAKERS[n]())); } });
 
   // ---- props ----------------------------------------------------------------------------------------------------------------
@@ -122,7 +127,7 @@ export function makeKit(S, TL, cues, q) {
     K.shade = o.shade ?? 1; K.post0 = name === 'gym' || name === 'room' || name === 'caf' ? { ...DAY } : name === 'yard' ? { ...DAY, bloom: [0.3, 0.7, 0.95] } : {}; K.set0 = {}; K.pre = name === 'yard' ? sunLeak : null;
     if (cast.dev && cast.dev.b1) cast.dev.b1.visible = cast.dev.b2.visible = false;      // his burritos stay on the street
     if (cast.theo) { const t = cast.theo; t.raw.holdBag(null); t.fig.head.visible = true; t.raw.headMat.color.setScalar(1); }
-    if (name === 'gym') { set.fill(o.fill || 'rally'); set.board(...(o.board || [''])); set.balls.forEach(b => { b.visible = false; b.scale.setScalar(1); }); set.bball.visible = false; }
+    if (name === 'gym') { set.fill(o.fill || 'rally'); set.board(...(o.board || [''])); set.balls.forEach(b => { b.visible = false; b.scale.setScalar(1); }); set.bball.visible = false; set.hoops.forEach(h => h.net.scale.set(1, 1, 1)); }
     if (name === 'room' || name === 'caf') set.board(...(o.board || ['']));
     if (name === 'street') { set.setMood(!!o.night); set.hydrant.position.x = ST.hydrant[0]; K.shade = o.shade ?? 0.86; K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.32, sat: 1.08 }; K.set0 = { rainAmt: 1, sheen: 0.12 }; }
     if (name === 'laundry') {      // o.lights: 'on' (open, warm) | 'dim' (closing time) | 'off'
@@ -157,7 +162,7 @@ export function makeKit(S, TL, cues, q) {
   // o.set: options of the location's update; o.loadOut / o.loadIn: seconds of the LOAD fold at the end / start of the shot
   K.out = (c, post = {}, overlay = null, o = {}) => {
     const set = K.set;
-    for (const n of Object.keys(cast)) { const a = cast[n]; if (!a.on) continue; const u = { blink: blinkAt(c.t, n.length * 7.3), shade: o.shade ?? K.shade, ...a.opts }; a.raw.update(o.time ?? c.t, n === 'theo' ? { wind: 0.04, swing: 0, ...u } : u); if (a.tintC && a.raw.face && a.raw.face.mat) a.raw.face.mat.color.setRGB(...a.tintC); }
+    for (const n of Object.keys(cast)) { const a = cast[n]; if (!a.on) continue; const u = { blink: blinkAt(c.t, a.seed), shade: o.shade ?? K.shade, ...a.opts }; a.raw.update(o.time ?? c.t, n === 'theo' ? { wind: 0.04, swing: 0, ...u } : u); if (a.tintC && a.raw.face && a.raw.face.mat) a.raw.face.mat.color.setRGB(...a.tintC); }
     if (K.name === 'laundry') K.bis.update(o.time ?? c.t, K.bisFx);
     const f = o.focus || [K.tgt.x, K.tgt.z]; if (set.focus) set.focus(f[0], f[1]);
     set.update(o.time ?? c.t, camera, { ...K.set0, ...(o.set || {}) });

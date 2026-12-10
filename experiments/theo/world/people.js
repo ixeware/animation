@@ -177,7 +177,7 @@ function makePerson(o) {
 }
 
 // ---- Brick: varsity jacket, buzz cut, a head taller than Theo -----------------------------------------------------------
-function jacketTex() {
+function jacketTex(num = '07') {
   return canvasTex(2048, 1024, (g, w, h) => {
     const NAVY = '#263C70', GOLD = '#E9B23C', CREAM = '#F3EBD8';
     g.fillStyle = NAVY; g.fillRect(0, 0, w, h);
@@ -189,13 +189,14 @@ function jacketTex() {
     g.strokeStyle = '#1B2B54'; g.lineWidth = 12; g.lineCap = 'round';
     for (const s of [-1, 1]) { const x = s > 0 ? w * 0.085 : w * 0.915; g.beginPath(); g.moveTo(x - 60 * s, h * 0.69); g.lineTo(x + 30 * s, h * 0.80); g.stroke(); }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = CREAM; g.font = '150px Graduate'; g.fillText('GULLS', w * 0.5, h * 0.27);
-    g.font = '330px Graduate'; g.lineWidth = 22; g.strokeStyle = GOLD; g.strokeText('07', w * 0.5, h * 0.56); g.fillText('07', w * 0.5, h * 0.56);
+    g.font = '330px Graduate'; g.lineWidth = 22; g.strokeStyle = GOLD; g.strokeText(num, w * 0.5, h * 0.56); g.fillText(num, w * 0.5, h * 0.56);
     // drawn folds at the sides
     g.strokeStyle = 'rgba(14,20,44,0.5)'; g.lineWidth = 9;
     for (const s of [1, -1]) { const u = x => (s > 0 ? x : 1 - x) * w; for (const [a, b, c, e] of [[0.19, 0.5, 0.24, 0.62], [0.2, 0.66, 0.26, 0.76], [0.3, 0.52, 0.34, 0.68]]) { g.beginPath(); g.moveTo(u(a), h * b); g.quadraticCurveTo(u((a + c) / 2) + 14 * s, h * (b + e) / 2 + 10, u(c), h * e); g.stroke(); } }
   }, { aniso: 8 });
 }
-export function makeBrick() {
+// o: another member of his team in the same jacket: { skin, hair, look, stubble, num, faceSize }
+export function makeBrick(o = {}) {
   const hairline = th => {
     const a = Math.abs(th); let lat;
     if (a < 36) lat = 36.5 - 2.5 * Math.cos(a / 36 * Math.PI); else if (a < 56) lat = lerp(39, 22, (a - 36) / 20); else if (a < 72) lat = lerp(22, -6, (a - 56) / 16);
@@ -204,8 +205,8 @@ export function makeBrick() {
   };
   const p = makePerson({
     dims: { hipH: 0.98, hipW: 0.105, hipDrop: -0.045, spine: 0.345, shoulder: [0.232, 0.2, -0.005], neck: [0, 0.285, 0.008], headUp: 0.155, upperArm: 0.33, foreArm: 0.29, thigh: 0.47, shin: 0.435, ankleH: 0.08 },
-    HS: 0.148, skin: '#E0A681', hair: '#7A5A34', hairline, stubble: true, jaw: 0, look: { iris: '#6F8CA8', irisRim: '#2E4258', brow: '#4A3218', scar: true }, face: BRICK.bored, rimColor: '#FFDDB0',
-    torso: { profile: [[0.001, -0.385], [0.13, -0.385], [0.17, -0.37], [0.176, -0.33], [0.172, -0.24], [0.176, -0.12], [0.196, 0.0], [0.214, 0.09], [0.222, 0.16], [0.205, 0.215], [0.15, 0.255], [0.098, 0.28], [0.083, 0.305], [0.001, 0.305]], sz: 0.7, tex: jacketTex() },
+    HS: 0.148, skin: o.skin || '#E0A681', hair: o.hair || '#7A5A34', hairline, stubble: o.stubble ?? true, jaw: 0, look: { iris: '#6F8CA8', irisRim: '#2E4258', brow: '#4A3218', scar: true, ...(o.look || {}) }, face: BRICK.bored, rimColor: '#FFDDB0', ...(o.faceSize ? { faceSize: o.faceSize } : {}),
+    torso: { profile: [[0.001, -0.385], [0.13, -0.385], [0.17, -0.37], [0.176, -0.33], [0.172, -0.24], [0.176, -0.12], [0.196, 0.0], [0.214, 0.09], [0.222, 0.16], [0.205, 0.215], [0.15, 0.255], [0.098, 0.28], [0.083, 0.305], [0.001, 0.305]], sz: 0.7, tex: jacketTex(o.num) },
     arms: { r: [0.078, 0.066, 0.056], color: '#D8CFBB', cuff: '#E0A935' }, neckR: 0.07, pants: '#2D3142', legR: [0.098, 0.072, 0.056], shoes: { upper: '#2A2C3A', sole: '#E9E4DA', accent: '#E0A935', s: 1.28, high: true }, hand: 1.12,
   });
   const collar = part(new THREE.TorusGeometry(0.08, 0.016, 10, 28), toonMat({ color: '#E0A935' }), { outline: p.OL }); collar.rotation.x = Math.PI / 2 - 0.12; collar.position.set(0, 0.296, 0.004); p.fig.chest.add(collar);
@@ -362,6 +363,7 @@ export const TEACH = {
 export const PRINC = {
   beam: { ...FACE0, browIn: 0.44, browOut: 0.44, eyeH: 0.05, mw: 0.3, smile: 0.12, open: 0.11, teeth: 1, crease: 0.6 },
   announce: { ...FACE0, browIn: 0.47, browOut: 0.46, eyeH: 0.1, lidDrop: 0.1, mw: 0.26, my: -0.59, smile: 0.04, open: 0.17, teeth: 1, crease: 0.6 },
+  stunned: { ...FACE0, browIn: 0.54, browOut: 0.48, eyeH: 0.155, iris: 0.058, pupil: 0.024, lidDrop: 0, mw: 0.1, my: -0.6, smile: -0.03, open: 0.12, crease: 0.2 },
 };
 const ringHair = (top, side, back) => th => { const a = Math.abs(th); return a < 48 ? lerp(top, top - 4, a / 48) : a < 92 ? lerp(top - 4, side, (a - 48) / 44) : lerp(side, back, (a - 92) / 88); };
 // round glasses in front of the eyes (skull units: the eyes are at x = +-0.3, y = 0.045)
