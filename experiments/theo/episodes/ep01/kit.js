@@ -1,0 +1,160 @@
+// The episode's kit: the cast and the locations (built on first use), and the few calls every shot is made of.
+//   K.in(c, 'gym', { fill: 'rally' })      choose the location; everyone leaves the stage
+//   K.theo.at(x, z, deg).pose(...).face('smirk')
+//   K.cam(c, [pos], [target], fov, { push, to, orbit, shake })
+//   return K.out(c, post, overlay, { set: {...location options}, loadOut: 0.25 })
+// Drawn inserts with no 3D return K.flat(c, colour, overlay).
+import * as THREE from 'three';
+import { look, project } from '../../engine/stage.js';
+import { W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, overshoot } from '../../engine/util.js';
+import { mixPose, poseTrack } from '../../engine/rig.js';
+import { toonMat, part } from '../../engine/toon.js';
+import { canvasTex } from '../../engine/util.js';
+import { makeTheo, THEO, POSE, runPose } from '../../world/theo.js';
+import * as P from '../../world/people.js';
+import * as A from '../../world/acts.js';
+import * as HUD from '../../world/hud.js';
+import { makeGym, makeClassroom, makeCafeteria, makeYard, makeTray, GYM, ROOM, CAF, YARD } from '../../world/school.js';
+import { makeStreet, ST } from '../../world/street.js';
+import { makeLaundromat, LM } from '../../world/laundromat.js';
+import { makeVan } from '../../world/van.js';
+import { makeTicket, makeChalk } from '../../world/props.js';
+import { lensRain } from '../../world/weather.js';
+
+export const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export { THREE, A, P, HUD, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, overshoot, mixPose, poseTrack, project, GYM, ROOM, CAF, YARD, ST, LM, POSE, runPose, lensRain };
+const YAX = V(0, 1, 0);
+
+// Theo's faces in this episode
+export const TF = { ...THEO,
+  say: { ...THEO.neutral, mouthW: 0.1, mouthO: 0.085, lid: 0.18 },
+  grin: { ...THEO.smirk, lid: 0.16, browIn: 0.33, browOut: 0.36, mouthW: 0.2, mouthC: 0.06, mouthO: 0.07, teeth: 1, bags: 0.2 },
+  proud: { ...THEO.smirk, lid: 0.34, browIn: 0.3, browOut: 0.35, mouthW: 0.16, mouthC: 0.055, bags: 0.2 },
+  panic: { ...THEO.dread, gloom: 0, shine: 0, mouthW: 0.17, mouthO: 0.07, bags: 0.4 },
+  ouch: { ...THEO.scream, eye: 0.6, lid: 0.5, mouthW: 0.2, mouthO: 0.16, sweat: 0, tongue: 0 },
+  calm: { ...THEO.neutral, lid: 0.3, mouthC: 0.02, bags: 0.3 },
+  tired: { ...THEO.deadpan, lid: 0.5, bags: 1 },
+  shout: { ...THEO.scream, sweat: 0, eye: 1, eyeS: 0.9 },
+};
+// the loop of Friday 4:07 PM: loop time tau runs from the save (0) to the hit (3 s)
+export const LOOP = { hit: [24.3, -2.3], vanV: 14, vanFront: 2.85, devV: 1.25, run: 107.4 * DEG, runV: 7.4 };
+const blinkAt = (t, seed) => { const p = 3.3 + (seed % 1.4), x = (t + seed * 1.7) % p; return x < 0.13 ? Math.sin(x / 0.13 * Math.PI) : 0; };
+
+export function makeKit(S, TL, cues, q) {
+  const camera = S.camera, sets = {}, cast = {}, props = {};
+  const K = { S, TL, cues, q, camera, set: null, name: null, tgt: V(0, 0, 0), pos: V(0, 0, 0), shade: 1, post0: {}, set0: {} };
+  const MAKE = { gym: makeGym, room: makeClassroom, caf: makeCafeteria, yard: makeYard, street: makeStreet, laundry: makeLaundromat };
+  K.loc = name => sets[name] || (sets[name] = MAKE[name]());
+
+  // ---- the cast -------------------------------------------------------------------------------------------------------------
+  class Actor {
+    constructor(name, raw, faces) { Object.assign(this, { name, raw, fig: raw.fig, d: raw.fig.dim, faces, on: false, opts: {} }); raw.fig.root.visible = false; }
+    // into the current location: a place on the floor, heading in degrees (0 faces +Z, 90 faces +X), height of the floor
+    at(x, z, rot = 0, y = 0) { const r = this.fig.root; if (r.parent !== K.set.scene) K.set.scene.add(r); r.visible = true; r.position.set(x, y, z); r.rotation.set(0, rot * DEG, 0); r.scale.setScalar(1); r.updateMatrixWorld(true); this.on = true; this.opts = {}; this.rot = rot * DEG; return this; }
+    pose(p) { this.fig.pose(p); return this; }
+    // a face by name or as an object; o: options of the character's update (shade, wind ...)
+    face(e, o) { this.raw.setFace(typeof e === 'string' ? this.faces[e] : e); if (o) Object.assign(this.opts, o); return this; }
+    // world position of a solved joint: 'headC', 'chest', 'wrL', 'wrR', 'hip' ...
+    w(j = 'headC') { return this.fig.world(j); }
+    // head angles [pitch, yaw, 0] that look at a world point, for a pose's `head` (chest: the pose's chest yaw)
+    eyes(p, chest = 0, max = 70) {
+      const r = this.fig.root.position, dx = p.x - r.x, dz = p.z - r.z, c = Math.cos(this.rot), s = Math.sin(this.rot), x = dx * c - dz * s, z = dx * s + dz * c, hy = r.y + A.dimsOf(this.d).headY;
+      return [clamp(-Math.atan2(p.y - hy, Math.hypot(x, z)) / DEG, -40, 40), clamp(Math.atan2(x, z) / DEG - chest, -max, max), 0];
+    }
+  }
+  const MAKERS = { theo: () => { const t = makeTheo({ bag: true }); t.holdBag(null); return [t, TF]; }, dev: () => [P.makeDev(), P.DEV], brick: () => [P.makeBrick(), P.BRICK], mia: () => [P.makeMia(), P.MIA], june: () => [P.makeJune(), P.JUNE], teacher: () => [P.makeTeacher(), P.TEACH], principal: () => [P.makePrincipal(), P.PRINC] };
+  for (const n of Object.keys(MAKERS)) Object.defineProperty(K, n, { get() { return cast[n] || (cast[n] = new Actor(n, ...MAKERS[n]())); } });
+
+  // ---- props ----------------------------------------------------------------------------------------------------------------
+  // an object made on first use; put(parent) shows it in this shot (K.in hides them all)
+  const prop = (name, make) => Object.defineProperty(K, name, { get() { if (!props[name]) { props[name] = make(); props[name].root.visible = false; } return props[name]; } });
+  const show = (o, parent) => { if (o.root.parent !== parent) parent.add(o.root); o.root.visible = true; return o; };
+  prop('ticket', () => { const t = makeTicket({ px: 2048 }); t.root = t.group; return t; });
+  // the ticket in someone's hand (fingers +Y, palm +Z in the hand's frame); state: what is printed on it
+  K.hold = (actor, side = 'L', state = {}, { glow = 0.12, s = 1 } = {}) => { const t = show(K.ticket, actor.fig['hand' + side]); t.root.position.set(side === 'L' ? -0.012 : 0.012, 0.118, 0.032); t.root.rotation.set(0, 0, 0); t.root.scale.setScalar(s); t.set({ stamp: 0, wear: 0, wet: 0, loads: 0, ...state }); t.glow(glow); return t; };
+  // a test paper with a grade in red
+  prop('paper', () => {
+    const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; let cur = null;
+    const mesh = part(new THREE.BoxGeometry(0.215, 0.003, 0.28), [0, 1, 2, 3, 4, 5].map(i => (i === 2 ? toonMat({ map: tex, bands: [-0.5, 0.1, 0.9] }) : toonMat({ color: '#FFFFFF' }))), { outline: { w: 0.002, min: 1, max: 2.4 } });
+    const draw = grade => { if (grade === cur) return; cur = grade; g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 600, 800); g.fillStyle = '#1B1524'; g.font = '34px Elite'; g.textAlign = 'left'; g.fillText('POP QUIZ  ·  PERIOD 5', 40, 62); g.font = '700 40px Caveat'; g.fillText('Name:  Theo', 40, 116);
+      const r = srand(5); for (let i = 0; i < 10; i++) { const y = 176 + i * 60; g.fillStyle = '#1B1524'; g.font = '26px Elite'; g.fillText(`${i + 1}.`, 40, y); g.fillStyle = 'rgba(27,21,36,0.5)'; g.fillRect(86, y - 12, rr(r, 180, 330), 7); g.fillStyle = '#2A4FA8'; g.font = '700 40px Caveat'; g.fillText('ABCD'[Math.floor(r() * 4)], 470, y + 4); }
+      if (grade) { g.save(); g.translate(430, 150); g.rotate(-0.16); g.strokeStyle = '#D9362F'; g.fillStyle = '#D9362F'; g.lineWidth = 9; g.font = '700 150px Caveat'; g.textAlign = 'center'; g.fillText(grade, 0, 40); g.beginPath(); g.ellipse(0, 0, 150, 92, 0, 0.3, TAU + 0.5); g.stroke(); g.restore(); }
+      tex.needsUpdate = true; };
+    draw(null); return { root: mesh, draw };
+  });
+  // a band over Theo's eyes
+  prop('blindfold', () => { const g = new THREE.Group(), m = toonMat({ color: '#1F3F6E' }), R = 0.175; const band = part(new THREE.CylinderGeometry(R * 1.035, R * 1.035, 0.074, 36, 1, true), m, { outline: { w: 0.006, min: 1.2, max: 3.4 } }); band.material.side = THREE.DoubleSide; g.add(band);
+    for (const [x, r] of [[0.05, 0.5], [-0.045, -0.35]]) { const tail = part(new THREE.BoxGeometry(0.05, 0.16, 0.012), m, { outline: { w: 0.005, min: 1, max: 3 } }); tail.position.set(x, -0.07, -R * 1.06); tail.rotation.set(0.25, 0, r); g.add(tail); } const knot = part(new THREE.SphereGeometry(0.03, 12, 8), m, { outline: false }); knot.position.set(0, 0, -R * 1.07); g.add(knot); return { root: g }; });
+  K.blind = () => { const b = show(K.blindfold, K.theo.fig.head); b.root.position.set(0, K.theo.d.headUp + 0.012, 0); return b; };
+  prop('van', () => { const v = makeVan(); return v; });
+  prop('chalk', () => { const c = makeChalk(26, ''); const g = new THREE.Group(); g.add(c); return { root: g }; });
+  prop('trayT', () => ({ root: makeTray({ color: '#2FB6B0' }) })); prop('trayD', () => ({ root: makeTray({ color: '#E8533A', pile: true }) }));
+  K.show = (name, x, y, z, ry = 0) => { const o = show(K[name], K.set.scene); o.root.position.set(x, y, z); o.root.rotation.set(0, ry, 0); return o; };
+
+  // ---- a shot -----------------------------------------------------------------------------------------------------------------
+  K.in = (c, name, o = {}) => {
+    const set = K.loc(name); K.set = set; K.name = name; S.use(set);
+    for (const n of Object.keys(cast)) { cast[n].on = false; cast[n].fig.root.visible = false; }
+    for (const n of Object.keys(props)) props[n].root.visible = false;
+    K.shade = o.shade ?? 1; K.post0 = {}; K.set0 = {};
+    if (cast.theo) cast.theo.raw.holdBag(null);
+    if (name === 'gym') { set.fill(o.fill || 'rally'); set.board(...(o.board || [''])); set.balls.forEach(b => { b.visible = false; }); set.bball.visible = false; }
+    if (name === 'room' || name === 'caf') set.board(...(o.board || ['']));
+    if (name === 'street') { set.setMood(!!o.night); set.hydrant.position.x = ST.hydrant[0]; K.shade = o.shade ?? 0.86; K.post0 = { bloom: [0.4, 0.65, 0.9], vig: 0.32, sat: 1.08 }; K.set0 = { rainAmt: 1, sheen: 0.12 }; }
+    if (name === 'laundry') { K.post0 = { bloom: [0.4, 0.65, 0.93], vig: 0.4 }; }
+    return set;
+  };
+  // pos, tgt: [x, y, z]. o.to: [[pos], [tgt]] to travel to; push: part of the way to the target; orbit: degrees round the target;
+  // drift: [x, y, z] sideways travel; shake: metres (decay: per second); hand: breath of a hand-held camera (0 for none)
+  K.cam = (c, pos, tgt, fov = 30, o = {}) => {
+    const e = o.lin ? c.u : (o.ease || smooth)(c.u), p = V(...pos), t = V(...tgt);
+    if (o.to) { p.lerp(V(...o.to[0]), e); t.lerp(V(...o.to[1]), e); }
+    if (o.push) p.lerp(t, o.push * e);
+    if (o.orbit) { const d = p.clone().sub(t); d.applyAxisAngle(YAX, o.orbit * DEG * (e - 0.5)); p.copy(t).add(d); }
+    if (o.drift) { const dv = V(...o.drift).multiplyScalar(e - 0.5); p.add(dv); t.add(dv); }
+    if (o.shake) { const a = o.shake * (o.decay ? Math.exp(-Math.max(0, c.lt - (o.from || 0)) * o.decay) : 1) * (c.lt >= (o.from || 0) ? 1 : 0); p.add(V(noise1(c.t * 19, 1) * a, noise1(c.t * 21, 2) * a, noise1(c.t * 17, 3) * a)); t.add(V(noise1(c.t * 23, 4) * a, noise1(c.t * 18, 5) * a, 0)); }
+    const hd = (o.hand ?? 1) * 0.004 * p.distanceTo(t); p.add(V(noise1(c.t * 0.8, 11) * hd, noise1(c.t * 0.95, 12) * hd, 0));
+    look(camera, p, t, o.zoom ? fov * lerp(1, o.zoom, e) : fov, o.roll || 0);
+    K.tgt.copy(t); K.pos.copy(p); return K;
+  };
+  // post: overrides of the picture (blur, focus, range, bloom, exposure, vig, sat ...); overlay: g => 2D drawing;
+  // o.set: options of the location's update; o.loadOut / o.loadIn: seconds of the LOAD fold at the end / start of the shot
+  K.out = (c, post = {}, overlay = null, o = {}) => {
+    const set = K.set;
+    for (const n of Object.keys(cast)) { const a = cast[n]; if (!a.on) continue; const u = { blink: blinkAt(c.t, n.length * 7.3), shade: o.shade ?? K.shade, ...a.opts }; a.raw.update(o.time ?? c.t, n === 'theo' ? { wind: 0.04, swing: 0, ...u } : u); }
+    const f = o.focus || [K.tgt.x, K.tgt.z]; if (set.focus) set.focus(f[0], f[1]);
+    set.update(o.time ?? c.t, camera, { ...K.set0, ...(o.set || {}) });
+    const lo = o.loadOut ? clamp((c.lt - (c.dur - o.loadOut)) / o.loadOut) : 0, li = o.loadIn ? 1 - clamp(c.lt / o.loadIn) : 0, k = Math.max(lo, li, o.load || 0), at = o.loadAt || null;
+    return { post: { blur: 0, bloom: [0.35, 0.6, 0.92], exposure: 1, vig: 0.2, sat: 1.1, time: c.t, ...K.post0, ...post },
+      overlay: g => { if (overlay) overlay(g); if (k > 0) HUD.collapse(g, k, at); HUD.grain(g, c.f, o.grain ?? 0.028); } };
+  };
+  K.flat = (c, bg, overlay, o = {}) => ({ blank: bg, overlay: g => { overlay(g); const lo = o.loadOut ? clamp((c.lt - (c.dur - o.loadOut)) / o.loadOut) : 0, li = o.loadIn ? 1 - clamp(c.lt / o.loadIn) : 0; if (Math.max(lo, li) > 0) HUD.collapse(g, Math.max(lo, li), o.loadAt || null); HUD.grain(g, c.f, o.grain ?? 0.04); } });
+  K.todo = c => ({ blank: '#2A2733', overlay: g => { g.fillStyle = '#8E88A6'; g.font = '60px Bebas'; g.textAlign = 'center'; g.fillText(`${c.line.id}  ·  ${c.shot.t0.toFixed(1)} s`, W / 2, H / 2); } });
+  // pixel of a world point; and of an actor's joint
+  K.px = v => project(v, camera);
+  // sound: a cue on a line. where: a word of the line, a fraction of it, or { at / after / before } seconds
+  K.sfx = (id, where, sfx, o = {}) => { const l = TL.byId.get(id), t = TL.cutTime(l, where) + (typeof where === 'string' ? 0.05 : 0) + (o.dt || 0); const { dt, ...rest } = o; cues.push({ t: +Math.max(0, t).toFixed(3), sfx, ...rest }); return t; };
+  K.time = (id, where) => TL.cutTime(TL.byId.get(id), where) + (typeof where === 'string' ? 0.05 : 0);
+
+  // ---- Friday 4:07 PM: everyone at their place at loop time tau (ported from the first version of the cold open) -----------------
+  const burritos = () => { if (K.dev.b1) return; const d = K.dev; d.b1 = P.makeBurrito(); d.b2 = P.makeBurrito('THEO (sorry)'); d.b1.position.set(0.045, 0.066, 0.047); d.fig.handR.add(d.b1); d.b2.position.set(-0.045, 0.066, 0.047); d.b2.rotation.set(-1.9, 0, Math.PI); d.fig.handL.add(d.b2); };
+  K.carry = (d, ph, bite = 0) => {
+    const w = P.walkPose(d, ph, { stride: 0.25, swing: 0, lean: 2 }), y = d.hipH + d.spine - 0.02, cu = [0.5, 0.74, 0.76, 0.78, 0.8], bob = 0.012 * Math.cos(2 * TAU * ph);
+    return { ...w, handL: [0.15, y - 0.05 + bob, 0.25], handR: [-0.13 + 0.07 * bite, y + 0.05 + 0.2 * bite + bob, 0.25 - 0.03 * bite], elbowL: [0.9, -0.7, -0.3], elbowR: [-0.9, -0.7, -0.3],
+      fingersL: [-0.3, 0.12, 1], fingersR: [0.3 + 0.2 * bite, 0.12 + 0.5 * bite, 1], palmL: [-1, 0, 0.1], palmR: [1, 0, 0.1], curlL: cu, curlR: cu, head: [10 + 6 * bite, 6 * Math.sin(TAU * ph), 0] };
+  };
+  K.firm = { ...POSE.stand, hip: [0, 0.79, 0], chest: [4, 0, 0], handL: [0.215, 0.7, 0.02], handR: [-0.215, 0.7, 0.02], footL: [0.115, 0.065, 0.03], footR: [-0.115, 0.065, -0.03], footRotL: [0, 14, 0], footRotR: [0, -14, 0], curlL: 0.9, curlR: 0.95 };
+  K.brickWait = d => ({ ...P.standPose(d, { armOut: 0.02, lean: -2 }), hip: [0.02, d.hipH - 0.012, 0], handL: [0.17, 0.99, 0.1], handR: [-0.17, 0.99, 0.1], elbowL: [1, -0.1, -0.7], elbowR: [-1, -0.1, -0.7], curlL: 0.9, curlR: 0.9, footL: [0.14, d.ankleH, 0.05], footRotL: [0, 24, 0] });
+  K.miaWait = d => ({ ...P.standPose(d), handR: [-0.08, 0.98, 0.16], elbowR: [-0.9, -0.5, -0.3], fingersR: [0.4, 0.9, 0.1], palmR: [0.3, 0, 1], curlR: 0.7, head: [0, 0, 0] });
+  K.loop = (c, { tau = 0, bite = 0, night = false } = {}) => {
+    const st = K.in(c, 'street', { night }); burritos();
+    const vx = LOOP.hit[0] + LOOP.vanFront + LOOP.vanV * (3 - tau), van = show(K.van, st.scene); van.root.position.set(vx, 0, ST.vanZ); van.root.rotation.y = -Math.PI / 2; van.update(c.t, { dist: LOOP.vanV * tau, speed: LOOP.vanV });
+    const dz = LOOP.hit[1] - LOOP.devV * (3 - tau), dev = K.dev.at(LOOP.hit[0], dz, 0, dz < -ST.ROAD - 0.05 ? ST.CURB : 0).face('hum'); dev.pose(K.carry(dev.d, (((dz / 1.0) % 1) + 1) % 1, bite));
+    const th = K.theo.at(ST.theo[0], ST.theo[2], LOOP.run / DEG, ST.theo[1]).face('dread').pose(K.firm); th.raw.holdBag('R'); th.opts = { wind: 0.12 };
+    K.mia.at(-2.2, 6.0, 109, ST.CURB).face('ask').pose(K.miaWait(K.mia.d));
+    K.brick.at(25.9, -5.25, -62, ST.CURB).face('bored').pose(K.brickWait(K.brick.d));
+    st.hemi.intensity = 1.5; st.shelterL.intensity = 6;
+    return { st, vx, dz, van };
+  };
+  return K;
+}

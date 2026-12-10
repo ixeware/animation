@@ -1,0 +1,1346 @@
+{
+ "episode": "ep01",
+ "part": "whole episode, 9-minute cut of script_v2",
+ "voice": {
+  "provider": "ElevenLabs",
+  "name": "Mike Mills - Engaging Social Media",
+  "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+  "model_id": "eleven_v4",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.2,
+   "use_speaker_boost": true,
+   "speed": 1.08
+  },
+  "takes": {}
+ },
+ "blocks": {
+  "A": "hook: fast, low, certain",
+  "B": "title beat, flat",
+  "C": "light, dry humour",
+  "D": "reading the ticket aloud, deadpan",
+  "E": "cafeteria: wry, building to the yell, then deadpan",
+  "F": "conspiratorial, quick",
+  "G": "sports-commentary energy",
+  "H": "softer, amused",
+  "I": "big, building to the shot",
+  "J": "the fun drains out",
+  "K": "aside to the viewer, quick",
+  "L": "quiet, then dread",
+  "M": "tense, clipped",
+  "N": "worn down, then noticing",
+  "O": "desperate",
+  "P": "the idea arrives",
+  "Q": "the climax: held breath, then release",
+  "R": "relief, then temptation, then June",
+  "S": "warm, slow",
+  "T": "tender, then the tag"
+ },
+ "lines": [
+  {
+   "id": "l001",
+   "block": "A",
+   "chapter": "0 · Cold open",
+   "text": "One save slot.",
+   "est": 0.99,
+   "gap": 0.35
+  },
+  {
+   "id": "l002",
+   "block": "A",
+   "chapter": "0 · Cold open",
+   "text": "Say \"save,\" and this second is yours. Say \"load,\" and you're back in it.",
+   "est": 3.84,
+   "gap": 0.3
+  },
+  {
+   "id": "l003",
+   "block": "A",
+   "chapter": "0 · Cold open",
+   "text": "Level one: you ace a test you never studied for.",
+   "est": 3.05,
+   "gap": 0.3
+  },
+  {
+   "id": "l004",
+   "block": "A",
+   "chapter": "0 · Cold open",
+   "text": "Level two: you dodge fourteen dodgeballs without blinking.",
+   "est": 3.73,
+   "gap": 0.3
+  },
+  {
+   "id": "l005",
+   "block": "A",
+   "chapter": "0 · Cold open",
+   "text": "Level four: a blindfolded half-court shot in front of the whole school.",
+   "est": 4.19,
+   "gap": 0.3
+  },
+  {
+   "id": "l006",
+   "block": "A",
+   "chapter": "0 · Cold open",
+   "text": "And level nine?",
+   "est": 1.05,
+   "gap": 0.45
+  },
+  {
+   "id": "l007",
+   "block": "A",
+   "chapter": "0 · Cold open",
+   "text": "At level nine, you'd trade them all for three more seconds.",
+   "est": 3.04,
+   "gap": 0.3
+  },
+  {
+   "id": "l008",
+   "block": "A",
+   "chapter": "0 · Cold open",
+   "text": "Because you're about to save at the worst second of your life.",
+   "est": 3.21,
+   "gap": 0.7
+  },
+  {
+   "id": "l009",
+   "block": "B",
+   "chapter": "0 · Cold open",
+   "text": "It starts on a Monday.",
+   "est": 1.33,
+   "gap": 0.6
+  },
+  {
+   "id": "l010",
+   "block": "C",
+   "chapter": "I · Level Zero",
+   "text": "Your name is Theo. You're sixteen. Your stats are not impressive.",
+   "est": 4.48,
+   "gap": 0.3
+  },
+  {
+   "id": "l011",
+   "block": "C",
+   "chapter": "I · Level Zero",
+   "text": "You live above your grandma June's laundromat.",
+   "est": 2.59,
+   "gap": 0.3
+  },
+  {
+   "id": "l012",
+   "block": "C",
+   "chapter": "I · Level Zero",
+   "text": "Dryer number seven has been broken for twenty years. Last night, it dinged.",
+   "est": 4.36,
+   "gap": 0.3
+  },
+  {
+   "id": "l013",
+   "block": "C",
+   "chapter": "I · Level Zero",
+   "text": "One laundry ticket. Still warm.",
+   "est": 2.36,
+   "gap": 0.45
+  },
+  {
+   "id": "l014",
+   "block": "D",
+   "chapter": "I · Level Zero",
+   "text": "\"One save slot. Say 'save' to save. Say 'load' to return.\"",
+   "est": 3.74,
+   "gap": 0.3
+  },
+  {
+   "id": "l015",
+   "block": "D",
+   "chapter": "I · Level Zero",
+   "text": "\"A new save erases the old one. No refunds.\"",
+   "est": 2.76,
+   "gap": 0.5
+  },
+  {
+   "id": "l016",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "You bring it to school. Obviously.",
+   "est": 2.48,
+   "gap": 0.3
+  },
+  {
+   "id": "l017",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "This is Dev. Your one friend. Since second grade.",
+   "est": 3.68,
+   "gap": 0.3
+  },
+  {
+   "id": "l018",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "\"Bro. That's a laundry ticket.\"",
+   "est": 2.25,
+   "gap": 0.3
+  },
+  {
+   "id": "l019",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "He's right. So you test it right there. In a cafeteria holding three hundred people.",
+   "est": 5.33,
+   "gap": 0.3
+  },
+  {
+   "id": "l020",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "\"Save.\"",
+   "est": 0.59,
+   "gap": 0.6
+  },
+  {
+   "id": "l021",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "Then you do the thing from your nightmares.",
+   "est": 2.36,
+   "gap": 0.3
+  },
+  {
+   "id": "l022",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "You climb on the table and yell, \"I LOVE CAFETERIA PIZZA!\"",
+   "est": 2.87,
+   "gap": 0.55
+  },
+  {
+   "id": "l023",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "Silence. Then one voice.",
+   "est": 2.02,
+   "gap": 0.4
+  },
+  {
+   "id": "l024",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "\"Sit down, laundry boy.\"",
+   "est": 1.33,
+   "gap": 0.45
+  },
+  {
+   "id": "l025",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "Three hundred people laugh at once. Your soul leaves your body.",
+   "est": 3.84,
+   "gap": 0.3
+  },
+  {
+   "id": "l026",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "\"Load.\"",
+   "est": 0.59,
+   "gap": 0.6
+  },
+  {
+   "id": "l027",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "You're in your seat. Tray full. Nobody's looking.",
+   "est": 3.74,
+   "gap": 0.3
+  },
+  {
+   "id": "l028",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "Three hundred people. Zero memories. Just you.",
+   "est": 3.62,
+   "gap": 0.3
+  },
+  {
+   "id": "l029",
+   "block": "E",
+   "chapter": "I · Level Zero",
+   "text": "You do it nine more times. For science.",
+   "est": 2.65,
+   "gap": 0.7
+  },
+  {
+   "id": "l030",
+   "block": "F",
+   "chapter": "II · Level 1: Cheater",
+   "text": "Gamers have a name for this. Save scumming.",
+   "est": 2.88,
+   "gap": 0.3
+  },
+  {
+   "id": "l031",
+   "block": "F",
+   "chapter": "II · Level 1: Cheater",
+   "text": "Save before every risk. Reload until you win.",
+   "est": 2.99,
+   "gap": 0.3
+  },
+  {
+   "id": "l032",
+   "block": "F",
+   "chapter": "II · Level 1: Cheater",
+   "text": "In a game, it's cheating. In high school, it's a superpower.",
+   "est": 3.56,
+   "gap": 0.3
+  },
+  {
+   "id": "l033",
+   "block": "F",
+   "chapter": "II · Level 1: Cheater",
+   "text": "Fifth period. Pop quiz. You save at the door.",
+   "est": 3.45,
+   "gap": 0.3
+  },
+  {
+   "id": "l034",
+   "block": "F",
+   "chapter": "II · Level 1: Cheater",
+   "text": "First try: forty percent.",
+   "est": 2.08,
+   "gap": 0.3
+  },
+  {
+   "id": "l035",
+   "block": "F",
+   "chapter": "II · Level 1: Cheater",
+   "text": "But she reads the answers out loud. You listen. Then: load.",
+   "est": 4.65,
+   "gap": 0.45
+  },
+  {
+   "id": "l036",
+   "block": "F",
+   "chapter": "II · Level 1: Cheater",
+   "text": "Second try: one hundred.",
+   "est": 2.02,
+   "gap": 0.3
+  },
+  {
+   "id": "l037",
+   "block": "F",
+   "chapter": "II · Level 1: Cheater",
+   "text": "The ticket prints a new line by itself. Level one: Cheater.",
+   "est": 4.14,
+   "gap": 0.3
+  },
+  {
+   "id": "l038",
+   "block": "F",
+   "chapter": "II · Level 1: Cheater",
+   "text": "Eight to go. How far would you take it?",
+   "est": 2.59,
+   "gap": 0.7
+  },
+  {
+   "id": "l039",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "Tuesday. Gym. Dodgeball.",
+   "est": 2.6,
+   "gap": 0.3
+  },
+  {
+   "id": "l040",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "You've met Brick. Varsity left guard. He throws like the ball owes him money.",
+   "est": 4.99,
+   "gap": 0.3
+  },
+  {
+   "id": "l041",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "His throw crosses the gym in half a second. Your eyes need half of that just to notice.",
+   "est": 4.81,
+   "gap": 0.3
+  },
+  {
+   "id": "l042",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "Unless you've already seen it.",
+   "est": 1.79,
+   "gap": 0.4
+  },
+  {
+   "id": "l043",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "Load. Lean left.",
+   "est": 1.62,
+   "gap": 0.3
+  },
+  {
+   "id": "l044",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "Load. Duck.",
+   "est": 1.4,
+   "gap": 0.3
+  },
+  {
+   "id": "l045",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "Load. Don't even look.",
+   "est": 1.91,
+   "gap": 0.3
+  },
+  {
+   "id": "l046",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "From Brick's side, you just dodged fourteen in a row with your hands in your pockets.",
+   "est": 4.24,
+   "gap": 0.3
+  },
+  {
+   "id": "l047",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "The whole gym is laughing. Not at you.",
+   "est": 2.59,
+   "gap": 0.3
+  },
+  {
+   "id": "l048",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "Level two: Untouchable.",
+   "est": 2.02,
+   "gap": 0.5
+  },
+  {
+   "id": "l049",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "Remember the fourteen dodgeballs.",
+   "est": 2.02,
+   "gap": 0.3
+  },
+  {
+   "id": "l050",
+   "block": "G",
+   "chapter": "III · Level 2: Untouchable",
+   "text": "Because you do the one thing you can't take back. You save.",
+   "est": 3.56,
+   "gap": 0.7
+  },
+  {
+   "id": "l051",
+   "block": "H",
+   "chapter": "IV · Level 3: Smooth",
+   "text": "And then there's Mia.",
+   "est": 1.33,
+   "gap": 0.3
+  },
+  {
+   "id": "l052",
+   "block": "H",
+   "chapter": "IV · Level 3: Smooth",
+   "text": "You've wanted to talk to her for two years. Now you can't fail.",
+   "est": 3.73,
+   "gap": 0.3
+  },
+  {
+   "id": "l053",
+   "block": "H",
+   "chapter": "IV · Level 3: Smooth",
+   "text": "Attempt one: you call her \"Maya.\"",
+   "est": 2.31,
+   "gap": 0.3
+  },
+  {
+   "id": "l054",
+   "block": "H",
+   "chapter": "IV · Level 3: Smooth",
+   "text": "Attempt nine: she laughs. You keep attempt nine.",
+   "est": 3.68,
+   "gap": 0.3
+  },
+  {
+   "id": "l055",
+   "block": "H",
+   "chapter": "IV · Level 3: Smooth",
+   "text": "By Wednesday, she thinks nobody has ever gotten her like this.",
+   "est": 3.21,
+   "gap": 0.3
+  },
+  {
+   "id": "l056",
+   "block": "H",
+   "chapter": "IV · Level 3: Smooth",
+   "text": "She's met you thirty-one times. Level three: Smooth.",
+   "est": 3.85,
+   "gap": 0.7
+  },
+  {
+   "id": "l057",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "Thursday. Pep rally. Four hundred people in one gym.",
+   "est": 3.85,
+   "gap": 0.3
+  },
+  {
+   "id": "l058",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "The football team opens it the way they open every play.",
+   "est": 2.93,
+   "gap": 0.3
+  },
+  {
+   "id": "l059",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "\"Blue eighty! Set! Hut!\"",
+   "est": 2.43,
+   "gap": 0.5
+  },
+  {
+   "id": "l060",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "Then the principal holds up a basketball.",
+   "est": 2.3,
+   "gap": 0.3
+  },
+  {
+   "id": "l061",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "\"Anyone who makes it from half court, blindfolded, cancels homework for the entire school.\"",
+   "est": 4.52,
+   "gap": 0.3
+  },
+  {
+   "id": "l062",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "Nobody ever makes it. Call it one in a thousand.",
+   "est": 3.05,
+   "gap": 0.3
+  },
+  {
+   "id": "l063",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "Fine. You have a thousand tries.",
+   "est": 2.36,
+   "gap": 0.3
+  },
+  {
+   "id": "l064",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "\"Save.\"",
+   "est": 0.59,
+   "gap": 0.5
+  },
+  {
+   "id": "l065",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "Miss. Load. Miss. Load.",
+   "est": 3.0,
+   "gap": 0.3
+  },
+  {
+   "id": "l066",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "Here's the catch. Your body resets with every load. Only your memory comes with you.",
+   "est": 5.33,
+   "gap": 0.3
+  },
+  {
+   "id": "l067",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "So you don't get stronger. You get exact.",
+   "est": 2.76,
+   "gap": 0.3
+  },
+  {
+   "id": "l068",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "Attempt two hundred and six.",
+   "est": 1.67,
+   "gap": 0.55
+  },
+  {
+   "id": "l069",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "Nothing but net.",
+   "est": 1.11,
+   "gap": 0.45
+  },
+  {
+   "id": "l070",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "The gym detonates.",
+   "est": 1.22,
+   "gap": 0.6
+  },
+  {
+   "id": "l071",
+   "block": "I",
+   "chapter": "V · Level 4: Legend",
+   "text": "Four hundred people saw one shot. You took two hundred and six. Level four: Legend.",
+   "est": 5.79,
+   "gap": 0.7
+  },
+  {
+   "id": "l072",
+   "block": "J",
+   "chapter": "VI · Level 5: Psychic",
+   "text": "By now you've lived this week more than once.",
+   "est": 2.41,
+   "gap": 0.3
+  },
+  {
+   "id": "l073",
+   "block": "J",
+   "chapter": "VI · Level 5: Psychic",
+   "text": "You know who trips on the stairs. Which locker jams. What's for lunch.",
+   "est": 4.65,
+   "gap": 0.3
+  },
+  {
+   "id": "l074",
+   "block": "J",
+   "chapter": "VI · Level 5: Psychic",
+   "text": "Level five: Psychic. It's the first level that isn't fun.",
+   "est": 4.08,
+   "gap": 0.5
+  },
+  {
+   "id": "l075",
+   "block": "J",
+   "chapter": "VI · Level 5: Psychic",
+   "text": "And remember the fine print. A new save erases the old one.",
+   "est": 3.56,
+   "gap": 0.3
+  },
+  {
+   "id": "l076",
+   "block": "J",
+   "chapter": "VI · Level 5: Psychic",
+   "text": "Tuesday's dodgeballs are permanent. Brick's face is permanent.",
+   "est": 3.96,
+   "gap": 0.3
+  },
+  {
+   "id": "l077",
+   "block": "J",
+   "chapter": "VI · Level 5: Psychic",
+   "text": "And Dev invites you to wing night. You're busy perfecting Thursday.",
+   "est": 4.07,
+   "gap": 0.3
+  },
+  {
+   "id": "l078",
+   "block": "J",
+   "chapter": "VI · Level 5: Psychic",
+   "text": "He stops asking on Friday.",
+   "est": 1.56,
+   "gap": 0.5
+  },
+  {
+   "id": "l079",
+   "block": "J",
+   "chapter": "VI · Level 5: Psychic",
+   "text": "Five levels in four days. Four left.",
+   "est": 2.54,
+   "gap": 0.6
+  },
+  {
+   "id": "l080",
+   "block": "K",
+   "chapter": "Subscribe",
+   "text": "Quick thing. You can't reload this video. You can subscribe.",
+   "est": 4.25,
+   "gap": 0.3
+  },
+  {
+   "id": "l081",
+   "block": "K",
+   "chapter": "Subscribe",
+   "text": "One click. Saves automatically.",
+   "est": 2.42,
+   "gap": 0.6
+  },
+  {
+   "id": "l082",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "Friday. The first rain all week.",
+   "est": 2.36,
+   "gap": 0.3
+  },
+  {
+   "id": "l083",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "Mia is waiting under the laundromat awning.",
+   "est": 2.41,
+   "gap": 0.3
+  },
+  {
+   "id": "l084",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "You're holding a bag of clean towels and a question about the spring dance.",
+   "est": 3.84,
+   "gap": 0.3
+  },
+  {
+   "id": "l085",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "So you do what you always do before something scary.",
+   "est": 2.76,
+   "gap": 0.3
+  },
+  {
+   "id": "l086",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "\"Save.\"",
+   "est": 0.59,
+   "gap": 0.55
+  },
+  {
+   "id": "l087",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "\"Save what?\" says Mia.",
+   "est": 1.8,
+   "gap": 0.4
+  },
+  {
+   "id": "l088",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "And behind you, a horn.",
+   "est": 1.33,
+   "gap": 0.3
+  },
+  {
+   "id": "l089",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "Across the street. The crosswalk. Dev.",
+   "est": 3.22,
+   "gap": 0.3
+  },
+  {
+   "id": "l090",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "He's carrying two burritos. One is for you.",
+   "est": 2.88,
+   "gap": 0.3
+  },
+  {
+   "id": "l091",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "He was coming to make up.",
+   "est": 1.45,
+   "gap": 0.45
+  },
+  {
+   "id": "l092",
+   "block": "L",
+   "chapter": "VII · Friday, 4:07 PM",
+   "text": "The van doesn't stop.",
+   "est": 1.33,
+   "gap": 1.0
+  },
+  {
+   "id": "l093",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "You don't remember deciding to say it.",
+   "est": 2.13,
+   "gap": 0.5
+  },
+  {
+   "id": "l094",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "\"Save what?\" says Mia.",
+   "est": 1.8,
+   "gap": 0.3
+  },
+  {
+   "id": "l095",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "You're back. Under the awning. And you understand what you've done.",
+   "est": 4.59,
+   "gap": 0.3
+  },
+  {
+   "id": "l096",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "You saved three seconds before the worst moment of your life.",
+   "est": 3.21,
+   "gap": 0.45
+  },
+  {
+   "id": "l097",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "You run. Dev is twenty-five meters away.",
+   "est": 2.71,
+   "gap": 0.3
+  },
+  {
+   "id": "l098",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "Usain Bolt, in the fastest race ever run, needed two point nine seconds for his first twenty.",
+   "est": 4.58,
+   "gap": 0.3
+  },
+  {
+   "id": "l099",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "You're in wet sneakers, and you start by turning around.",
+   "est": 2.93,
+   "gap": 0.6
+  },
+  {
+   "id": "l100",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "Load. You run faster. You're nine meters short.",
+   "est": 3.62,
+   "gap": 0.5
+  },
+  {
+   "id": "l101",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "Load. You don't run. You yell his name.",
+   "est": 3.17,
+   "gap": 0.3
+  },
+  {
+   "id": "l102",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "Dev hears you. Dev stops. Dev turns around to wave. In the middle of the lane.",
+   "est": 5.45,
+   "gap": 0.6
+  },
+  {
+   "id": "l103",
+   "block": "M",
+   "chapter": "VIII · Three Seconds",
+   "text": "You never yell his name again.",
+   "est": 1.73,
+   "gap": 0.6
+  },
+  {
+   "id": "l104",
+   "block": "N",
+   "chapter": "IX · Witness",
+   "text": "Your legs reset every time. So you train the only thing you keep: the start.",
+   "est": 4.88,
+   "gap": 0.3
+  },
+  {
+   "id": "l105",
+   "block": "N",
+   "chapter": "IX · Witness",
+   "text": "By load fifty, your first step is flawless. Level six: Perfect Start.",
+   "est": 4.59,
+   "gap": 0.3
+  },
+  {
+   "id": "l106",
+   "block": "N",
+   "chapter": "IX · Witness",
+   "text": "You're still six meters short.",
+   "est": 1.79,
+   "gap": 0.6
+  },
+  {
+   "id": "l107",
+   "block": "N",
+   "chapter": "IX · Witness",
+   "text": "\"Save what?\" You used to love that smile.",
+   "est": 2.65,
+   "gap": 0.3
+  },
+  {
+   "id": "l108",
+   "block": "N",
+   "chapter": "IX · Witness",
+   "text": "Now it's the sound a door makes when it locks.",
+   "est": 2.41,
+   "gap": 0.6
+  },
+  {
+   "id": "l109",
+   "block": "N",
+   "chapter": "IX · Witness",
+   "text": "Load two hundred. You stop running. You start looking.",
+   "est": 3.96,
+   "gap": 0.3
+  },
+  {
+   "id": "l110",
+   "block": "N",
+   "chapter": "IX · Witness",
+   "text": "The driver isn't a monster. His light is green. His foot is already on the brake.",
+   "est": 5.1,
+   "gap": 0.3
+  },
+  {
+   "id": "l111",
+   "block": "N",
+   "chapter": "IX · Witness",
+   "text": "And at the bus stop, two steps from Dev: Brick.",
+   "est": 2.93,
+   "gap": 0.3
+  },
+  {
+   "id": "l112",
+   "block": "N",
+   "chapter": "IX · Witness",
+   "text": "He sees the van first. And he freezes. It isn't cowardice. It's wiring.",
+   "est": 5.22,
+   "gap": 0.3
+  },
+  {
+   "id": "l113",
+   "block": "N",
+   "chapter": "IX · Witness",
+   "text": "Level seven: Witness. You know everything about these three seconds. Except how to stop them.",
+   "est": 6.36,
+   "gap": 0.7
+  },
+  {
+   "id": "l114",
+   "block": "O",
+   "chapter": "X · Fourteen Dodgeballs",
+   "text": "Load. You point and scream: \"BRICK! GRAB HIM!\"",
+   "est": 3.97,
+   "gap": 0.3
+  },
+  {
+   "id": "l115",
+   "block": "O",
+   "chapter": "X · Fourteen Dodgeballs",
+   "text": "Brick hears you. Brick looks at you. And Brick remembers fourteen dodgeballs.",
+   "est": 5.1,
+   "gap": 0.3
+  },
+  {
+   "id": "l116",
+   "block": "O",
+   "chapter": "X · Fourteen Dodgeballs",
+   "text": "He doesn't move.",
+   "est": 1.11,
+   "gap": 0.6
+  },
+  {
+   "id": "l117",
+   "block": "O",
+   "chapter": "X · Fourteen Dodgeballs",
+   "text": "You saved over Tuesday. You can't go back and be decent.",
+   "est": 3.45,
+   "gap": 0.3
+  },
+  {
+   "id": "l118",
+   "block": "O",
+   "chapter": "X · Fourteen Dodgeballs",
+   "text": "You try \"please.\" You try his full name. Words take too long.",
+   "est": 4.08,
+   "gap": 0.3
+  },
+  {
+   "id": "l119",
+   "block": "O",
+   "chapter": "X · Fourteen Dodgeballs",
+   "text": "You need something that moves Brick before Brick decides.",
+   "est": 3.1,
+   "gap": 0.7
+  },
+  {
+   "id": "l120",
+   "block": "P",
+   "chapter": "XI · Blue Eighty",
+   "text": "And then you remember Thursday. The pep rally.",
+   "est": 3.05,
+   "gap": 0.4
+  },
+  {
+   "id": "l121",
+   "block": "P",
+   "chapter": "XI · Blue Eighty",
+   "text": "\"Blue eighty! Set! Hut!\"",
+   "est": 2.43,
+   "gap": 0.45
+  },
+  {
+   "id": "l122",
+   "block": "P",
+   "chapter": "XI · Blue Eighty",
+   "text": "Linemen don't watch the ball. They listen for the count.",
+   "est": 3.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l123",
+   "block": "P",
+   "chapter": "XI · Blue Eighty",
+   "text": "A trained ear reacts in about fifteen hundredths of a second. Faster than the eye. Faster than thought.",
+   "est": 6.24,
+   "gap": 0.3
+  },
+  {
+   "id": "l124",
+   "block": "P",
+   "chapter": "XI · Blue Eighty",
+   "text": "Brick has heard that count ten thousand times.",
+   "est": 2.53,
+   "gap": 0.3
+  },
+  {
+   "id": "l125",
+   "block": "P",
+   "chapter": "XI · Blue Eighty",
+   "text": "Level eight: Listener. The first level you didn't earn alone.",
+   "est": 4.31,
+   "gap": 0.8
+  },
+  {
+   "id": "l126",
+   "block": "Q",
+   "chapter": "XII · Load 612",
+   "text": "\"Save what?\" says Mia.",
+   "est": 1.8,
+   "gap": 0.3
+  },
+  {
+   "id": "l127",
+   "block": "Q",
+   "chapter": "XII · Load 612",
+   "text": "Three seconds. You don't run.",
+   "est": 2.25,
+   "gap": 0.3
+  },
+  {
+   "id": "l128",
+   "block": "Q",
+   "chapter": "XII · Load 612",
+   "text": "You turn to the one person who hates you most.",
+   "est": 2.41,
+   "gap": 0.4
+  },
+  {
+   "id": "l129",
+   "block": "Q",
+   "chapter": "XII · Load 612",
+   "text": "\"BLUE EIGHTY! SET! HUT!\"",
+   "est": 2.43,
+   "gap": 0.5
+  },
+  {
+   "id": "l130",
+   "block": "Q",
+   "chapter": "XII · Load 612",
+   "text": "Brick's face doesn't change. His legs do.",
+   "est": 2.82,
+   "gap": 0.3
+  },
+  {
+   "id": "l131",
+   "block": "Q",
+   "chapter": "XII · Load 612",
+   "text": "Two steps.",
+   "est": 0.82,
+   "gap": 0.4
+  },
+  {
+   "id": "l132",
+   "block": "Q",
+   "chapter": "XII · Load 612",
+   "text": "He hits Dev like a blocking sled.",
+   "est": 1.85,
+   "gap": 0.45
+  },
+  {
+   "id": "l133",
+   "block": "Q",
+   "chapter": "XII · Load 612",
+   "text": "The van takes the burritos. And nothing else.",
+   "est": 2.99,
+   "gap": 0.8
+  },
+  {
+   "id": "l134",
+   "block": "Q",
+   "chapter": "XII · Load 612",
+   "text": "Three point two seconds. You've never been here before.",
+   "est": 3.5,
+   "gap": 0.8
+  },
+  {
+   "id": "l135",
+   "block": "R",
+   "chapter": "XIII · Not Perfect",
+   "text": "Dev is on the sidewalk, yelling. Yelling is good.",
+   "est": 3.1,
+   "gap": 0.3
+  },
+  {
+   "id": "l136",
+   "block": "R",
+   "chapter": "XIII · Not Perfect",
+   "text": "\"My WRIST! Also my BURRITOS!\"",
+   "est": 2.14,
+   "gap": 0.3
+  },
+  {
+   "id": "l137",
+   "block": "R",
+   "chapter": "XIII · Not Perfect",
+   "text": "Broken wrist. Six weeks in a cast. Brick's shoulder is dislocated. He'll miss the playoffs.",
+   "est": 6.25,
+   "gap": 0.3
+  },
+  {
+   "id": "l138",
+   "block": "R",
+   "chapter": "XIII · Not Perfect",
+   "text": "You can feel the word in your mouth. One more load. A cleaner run.",
+   "est": 4.36,
+   "gap": 0.3
+  },
+  {
+   "id": "l139",
+   "block": "R",
+   "chapter": "XIII · Not Perfect",
+   "text": "You've done six hundred. What's one more?",
+   "est": 2.82,
+   "gap": 0.6
+  },
+  {
+   "id": "l140",
+   "block": "R",
+   "chapter": "XIII · Not Perfect",
+   "text": "Then a hand lands on your shoulder. June.",
+   "est": 2.76,
+   "gap": 0.3
+  },
+  {
+   "id": "l141",
+   "block": "R",
+   "chapter": "XIII · Not Perfect",
+   "text": "\"Clean enough,\" she says.",
+   "est": 1.39,
+   "gap": 0.45
+  },
+  {
+   "id": "l142",
+   "block": "R",
+   "chapter": "XIII · Not Perfect",
+   "text": "\"You wash a shirt forever, there's no shirt left.\"",
+   "est": 2.53,
+   "gap": 0.3
+  },
+  {
+   "id": "l143",
+   "block": "R",
+   "chapter": "XIII · Not Perfect",
+   "text": "She has no idea what she's talking about. She's exactly right.",
+   "est": 3.79,
+   "gap": 0.8
+  },
+  {
+   "id": "l144",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "An hour later. The curb outside the laundromat.",
+   "est": 3.1,
+   "gap": 0.3
+  },
+  {
+   "id": "l145",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "Dev, with a cast made of a magazine and tape. Brick, with his arm in a laundromat towel.",
+   "est": 4.75,
+   "gap": 0.3
+  },
+  {
+   "id": "l146",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "One large fries, split four ways.",
+   "est": 1.85,
+   "gap": 0.3
+  },
+  {
+   "id": "l147",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "Nothing about this moment is perfect.",
+   "est": 2.13,
+   "gap": 0.5
+  },
+  {
+   "id": "l148",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "You take out the ticket. Friday, four oh seven and thirty-one seconds. The worst second of your life.",
+   "est": 6.01,
+   "gap": 0.3
+  },
+  {
+   "id": "l149",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "As long as it's in that slot, you can always go back to it.",
+   "est": 2.87,
+   "gap": 0.6
+  },
+  {
+   "id": "l150",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "\"Save.\"",
+   "est": 0.59,
+   "gap": 0.8
+  },
+  {
+   "id": "l151",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "The old one is gone.",
+   "est": 1.22,
+   "gap": 0.3
+  },
+  {
+   "id": "l152",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "And the ticket prints its last line. Level nine: Done Reloading.",
+   "est": 4.42,
+   "gap": 0.5
+  },
+  {
+   "id": "l153",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "It was never a skill. It was a decision.",
+   "est": 2.65,
+   "gap": 0.5
+  },
+  {
+   "id": "l154",
+   "block": "S",
+   "chapter": "XIV · Save",
+   "text": "You can never fix that wrist. Or that shoulder. You can also never lose them again.",
+   "est": 5.22,
+   "gap": 0.8
+  },
+  {
+   "id": "l155",
+   "block": "T",
+   "chapter": "XV · Save What",
+   "text": "\"You keep saying that,\" says Mia. \"Save what?\"",
+   "est": 2.76,
+   "gap": 0.3
+  },
+  {
+   "id": "l156",
+   "block": "T",
+   "chapter": "XV · Save What",
+   "text": "Six hundred and twelve times, you didn't have an answer.",
+   "est": 2.93,
+   "gap": 0.3
+  },
+  {
+   "id": "l157",
+   "block": "T",
+   "chapter": "XV · Save What",
+   "text": "You look at the curb. The fries. The idiots.",
+   "est": 3.4,
+   "gap": 0.5
+  },
+  {
+   "id": "l158",
+   "block": "T",
+   "chapter": "XV · Save What",
+   "text": "\"This.\"",
+   "est": 0.59,
+   "gap": 0.9
+  },
+  {
+   "id": "l159",
+   "block": "T",
+   "chapter": "XV · Save What",
+   "text": "A perfect run isn't a life. It's a recording of one.",
+   "est": 3.22,
+   "gap": 0.3
+  },
+  {
+   "id": "l160",
+   "block": "T",
+   "chapter": "XV · Save What",
+   "text": "Life is the run you stop reloading.",
+   "est": 1.96,
+   "gap": 0.8
+  },
+  {
+   "id": "l161",
+   "block": "T",
+   "chapter": "XV · Save What",
+   "text": "So: one slot, and you can't overwrite it. What moment do you save?",
+   "est": 4.36,
+   "gap": 0.3
+  },
+  {
+   "id": "l162",
+   "block": "T",
+   "chapter": "XV · Save What",
+   "text": "Tell me in the comments.",
+   "est": 1.45,
+   "gap": 0.8
+  },
+  {
+   "id": "l163",
+   "block": "T",
+   "chapter": "XV · Save What",
+   "text": "Oh. And dryer seven? It just dinged again.",
+   "est": 3.34,
+   "gap": 1.2
+  }
+ ]
+}

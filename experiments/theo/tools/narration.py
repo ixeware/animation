@@ -75,20 +75,49 @@ def envelope(x, hop=0.01):
     return np.sqrt(np.mean(x[:k * n].reshape(k, n) ** 2, axis=1) + 1e-12), hop
 
 
-def pause_near(env, hop, thr, t, back=1.0, fwd=0.2, min_len=0.06):
-    """the silence between two lines: the quiet run that ends closest to t (the aligned start of the next line).
-    Aligned times are not trusted: some models keep the pause inside the last word and start the next one late."""
-    i0, i1 = max(0, int((t - back) / hop)), min(len(env), int((t + fwd) / hop))
-    quiet = env[i0:i1] <= thr; runs, k = [], 0
-    while k < len(quiet):
-        if quiet[k]:
+def quiet_runs(env, hop, thr, min_len=0.06, blip=0.04):
+    """silences of a take; two of them with only a click between (up to `blip` seconds of sound) count as one"""
+    q = env <= thr; runs, k = [], 0
+    while k < len(q):
+        if q[k]:
             m = k
-            while m < len(quiet) and quiet[m]: m += 1
-            if (m - k) * hop >= min_len: runs.append(((i0 + k) * hop, (i0 + m) * hop))
+            while m < len(q) and q[m]: m += 1
+            if (m - k) * hop >= min_len:
+                if runs and k * hop - runs[-1][1] <= blip + 1e-9: runs[-1] = (runs[-1][0], m * hop)
+                else: runs.append((k * hop, m * hop))
             k = m
         else: k += 1
-    if not runs: return None
-    return min(runs, key=lambda r: abs(r[1] - t))
+    return runs
+
+
+def pauses(env, hop, thr, marks, tol=0.7, miss=0.8):
+    """the silence after each line of a take, for all its lines at once.
+    marks: (aligned end of the line's last word, aligned start of the next line) for lines 1..n-1.
+    eleven_v4 times words in two ways, sometimes both inside one take:
+      A  true times: the pause lies between the end of the last word and the start of the next line;
+      B  the pause is kept inside the last word, whose END then sits on the end of the pause (within 0.07 s), while the
+         START of the next word comes up to 0.6 s late (a one-word line can land inside the pause that follows it).
+    So a quiet run is scored by how well it fits A or B, whichever is closer; the cuts stay in order and no pause serves
+    two cuts. Returns (run or None, cost) per cut."""
+    runs = quiet_runs(env, hop, thr); m = len(runs); INF = 1e9
+    def cost(j, mk):
+        r, (e, n) = runs[j], mk
+        d = min(abs(r[1] - e), abs(r[0] - e) + abs(r[1] - n))
+        return d if d <= tol else INF
+    # f[j]: cheapest placement of the cuts so far when j runs have been passed (runs[j - 1] is the last one used, 0: none)
+    f = [0.0] + [INF] * m; steps = []
+    for mk in marks:
+        g, how = [INF] * (m + 1), [None] * (m + 1)
+        best, arg = INF, 0                                           # the cheapest f[k] for k <= j
+        for j in range(m + 1):
+            if f[j] + miss < g[j]: g[j], how[j] = f[j] + miss, (j, None, miss)   # no pause found for this cut
+            if f[j] < best: best, arg = f[j], j
+            if j < m and best + cost(j, mk) < g[j + 1]: g[j + 1], how[j + 1] = best + cost(j, mk), (arg, j, cost(j, mk))
+        steps.append(how); f = g
+    j = min(range(m + 1), key=lambda k: f[k]); out = []
+    for how in reversed(steps):
+        j, r, c = how[j]; out.append((runs[r] if r is not None else None, c))
+    return out[::-1]
 
 
 def assemble(script, takes_dir, pick, tmp, prefix=''):
@@ -116,10 +145,10 @@ def assemble(script, takes_dir, pick, tmp, prefix=''):
             n = len(words_of(ln['text'])); ws = aw[k:k + n]; k += n
             spans.append((ws, ws[0][1], aw[k][1] if k < len(aw) else len(x) / SR))
         on = np.nonzero(env > thr)[0]; first, last = on[0] * hop, (on[-1] + 1) * hop
-        cuts = []                                                    # (end of line i, start of line i + 1)
-        for i in range(len(spans) - 1):
-            r = pause_near(env, hop, thr, spans[i][2])
-            cuts.append(r if r else (spans[i][0][-1][2], spans[i][2]))
+        found = pauses(env, hop, thr, [(sp[0][-1][2], sp[2]) for sp in spans[:-1]])
+        cuts = [r if r else (spans[i][0][-1][2], spans[i][2]) for i, (r, c) in enumerate(found)]     # (end of line i, start of line i + 1)
+        for i, (r, c) in enumerate(found):
+            if r is None or c > 0.15: print(f'  check {lns[i]["id"]}: ' + ('no pause after it, cut at the aligned time' if r is None else f'pause {r[0]:.2f}..{r[1]:.2f} fits the aligned times badly ({c:.2f} s): last word ends {spans[i][0][-1][2]:.2f}, next line starts {spans[i][2]:.2f}'))
         true = [((cuts[i - 1][1] if i else first), (cuts[i][0] if i < len(spans) - 1 else last)) for i in range(len(spans))]
         for i, (ln, (ws, a, nxt)) in enumerate(zip(lns, spans)):
             s, e = true[i]

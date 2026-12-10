@@ -315,3 +315,87 @@ export function walkPose(d, ph, { stride = 0.3, swing = 0.16, lean = 3, bob = 0.
     footL: [d.hipW + 0.01, L.y, L.z], footR: [-d.hipW - 0.01, R.y, R.z], footRotL: [L.pitch, 6, 0], footRotR: [R.pitch, -6, 0],
   };
 }
+
+// ---- more faces for the three of them --------------------------------------------------------------------------------------
+Object.assign(MIA, {
+  smile: { ...MIA.calm, eyeH: 0.09, lidDrop: 0.2, mw: 0.16, smile: 0.085, open: 0.02 },
+  laugh: { ...MIA.calm, browIn: 0.44, browOut: 0.44, eyeH: 0.034, lidDrop: 0.2, mw: 0.21, smile: 0.1, open: 0.11, teeth: 1 },
+  cold: { ...MIA.calm, browIn: 0.3, browOut: 0.4, eyeH: 0.075, lidDrop: 0.45, mw: 0.1, smile: -0.04, open: 0 },
+  worry: { ...MIA.calm, browIn: 0.5, browOut: 0.38, eyeH: 0.14, lidDrop: 0, mw: 0.1, smile: -0.04, open: 0.05 },
+  shock: { ...MIA.calm, browIn: 0.52, browOut: 0.46, eyeH: 0.17, iris: 0.062, pupil: 0.024, lidDrop: 0, mw: 0.12, smile: -0.02, open: 0.13 },
+});
+Object.assign(DEV, {
+  deadpan: { ...DEV.look, eyeH: 0.07, lidDrop: 0.5, mw: 0.12, smile: -0.01, open: 0, lookY: -0.05 },
+  chew: { ...DEV.look, eyeH: 0.06, lidDrop: 0.45, mw: 0.15, smile: 0.03, open: 0.03, lookY: -0.07 },
+  sad: { ...DEV.look, browIn: 0.5, browOut: 0.38, eyeH: 0.09, lidDrop: 0.3, mw: 0.12, smile: -0.05, open: 0, lookY: -0.06 },
+  yell: { ...DEV.look, browIn: 0.3, browOut: 0.46, eyeH: 0.05, lidDrop: 0.1, mw: 0.3, my: -0.6, smile: -0.02, open: 0.2, teeth: 1, sweat: 0.6 },
+  shock: { ...DEV.look, browIn: 0.52, browOut: 0.48, eyeH: 0.16, iris: 0.05, pupil: 0.02, mw: 0.14, open: 0.12 },
+});
+Object.assign(BRICK, {
+  glare: { ...BRICK.bored, browIn: 0.12, browOut: 0.4, eyeH: 0.07, lidDrop: 0.3, mw: 0.22, smile: -0.06, crease: 1 },
+  shame: { ...BRICK.blank, browIn: 0.38, browOut: 0.33, eyeH: 0.09, lookY: -0.07, mw: 0.2, smile: -0.06, sweat: 0.5 },
+  shout: { ...BRICK.strain, open: 0.24, mw: 0.36, eyeH: 0.08 },
+  laugh: { ...BRICK.grin, eyeH: 0.03, open: 0.18, smile: 0.12 },
+  set: { ...BRICK.bored, browIn: 0.16, browOut: 0.38, eyeH: 0.08, lidDrop: 0.2, mw: 0.2, smile: -0.03 },
+});
+
+// ---- the grown-ups: June (Theo's grandmother, the laundromat is hers), a teacher, the principal ---------------------------------
+const FACE0 = { browIn: 0.4, browOut: 0.4, eyeH: 0.09, eyeW: 0.13, iris: 0.074, pupil: 0.034, lookX: 0, lookY: -0.01, lidDrop: 0.25, mw: 0.16, my: -0.57, smile: 0.03, open: 0, teeth: 0, skew: 0, sweat: 0, gloom: 0, wob: 0, crease: 0.4, tilt: 0 };
+export const JUNE = {
+  warm: { ...FACE0, browIn: 0.42, eyeH: 0.07, lidDrop: 0.3, mw: 0.2, smile: 0.09, crease: 0.7, tilt: -0.01 },
+  firm: { ...FACE0, browIn: 0.34, eyeH: 0.085, mw: 0.14, smile: 0.012, crease: 0.7 },
+  talk: { ...FACE0, browIn: 0.42, eyeH: 0.08, mw: 0.17, smile: 0.05, open: 0.06, teeth: 1, crease: 0.7 },
+  wink: { ...FACE0, browIn: 0.42, eyeH: 0.03, lidDrop: 0.3, mw: 0.2, smile: 0.1, crease: 0.8 },
+};
+export const TEACH = {
+  strict: { ...FACE0, browIn: 0.3, eyeH: 0.085, lidDrop: 0.3, mw: 0.13, my: -0.58, smile: -0.03, crease: 0.5, tilt: 0.02 },
+  read: { ...FACE0, browIn: 0.36, eyeH: 0.07, lookY: -0.08, lidDrop: 0.5, mw: 0.13, open: 0.05, teeth: 1 },
+  stunned: { ...FACE0, browIn: 0.52, browOut: 0.46, eyeH: 0.15, iris: 0.06, pupil: 0.026, lidDrop: 0, mw: 0.11, open: 0.07 },
+};
+export const PRINC = {
+  beam: { ...FACE0, browIn: 0.44, browOut: 0.44, eyeH: 0.05, mw: 0.3, smile: 0.12, open: 0.11, teeth: 1, crease: 0.6 },
+  announce: { ...FACE0, browIn: 0.47, browOut: 0.46, eyeH: 0.1, lidDrop: 0.1, mw: 0.26, my: -0.59, smile: 0.04, open: 0.17, teeth: 1, crease: 0.6 },
+};
+const ringHair = (top, side, back) => th => { const a = Math.abs(th); return a < 48 ? lerp(top, top - 4, a / 48) : a < 92 ? lerp(top - 4, side, (a - 48) / 44) : lerp(side, back, (a - 92) / 88); };
+// round glasses in front of the eyes (skull units: the eyes are at x = +-0.3, y = 0.045)
+function addGlasses(p, color = '#8A2E2E', r = 0.2) {
+  const m = toonMat({ color }), g = new THREE.Group();
+  for (const s of [-1, 1]) { const rim = part(new THREE.TorusGeometry(r, 0.024, 8, 28), m, { outline: false }); rim.position.set(s * 0.3, 0.045, 0.955); rim.rotation.y = s * 0.16; g.add(rim); const arm = part(box(0.02, 0.02, 0.9), m, { outline: false }); arm.position.set(s * 0.62, 0.06, 0.45); arm.rotation.y = -s * 0.36; g.add(arm); }
+  const bridge = part(box(0.2, 0.024, 0.024), m, { outline: false }); bridge.position.set(0, 0.07, 0.985); g.add(bridge);
+  p.skull.add(g); return g;
+}
+const bun = (p, color, pos, r = 0.34) => { const b = part(ellipsoid(r, r * 0.85, r), toonMat({ color, rim: 0.3, rimColor: '#FFFFFF' }), { outline: { w: 0.0105, min: 1.6, max: 6 } }); b.position.set(...pos); p.skull.add(b); return b; };
+const buttons = (p, color, ys, z) => ys.forEach(y => { const b = part(cyl(0.013, 0.013, 0.008, 10), toonMat({ color }), { outline: false }); b.rotation.x = Math.PI / 2; b.position.set(0, y, z); p.fig.chest.add(b); });
+export function makeJune() {
+  const p = makePerson({
+    dims: { hipH: 0.76, hipW: 0.1, hipDrop: -0.04, spine: 0.27, shoulder: [0.168, 0.13, 0], neck: [0, 0.2, 0.005], headUp: 0.15, upperArm: 0.24, foreArm: 0.215, thigh: 0.365, shin: 0.345, ankleH: 0.065 },
+    HS: 0.152, skin: '#EFC9A6', hair: '#DAD7D2', hairline: ringHair(40, 12, -24), hairThick: 1.1, hairRim: '#FFFFFF', jaw: 0.06, look: { iris: '#6A5A3A', irisRim: '#3A2E1A', brow: '#B0ABA2', browW: 0.6 }, face: JUNE.warm, noseK: 0.85,
+    torso: { profile: [[0.001, -0.42], [0.2, -0.42], [0.228, -0.38], [0.234, -0.28], [0.226, -0.15], [0.206, -0.04], [0.19, 0.05], [0.18, 0.11], [0.16, 0.16], [0.125, 0.19], [0.09, 0.205], [0.07, 0.22], [0.001, 0.22]], sz: 0.8, color: '#DDA722' },
+    arms: { r: [0.068, 0.06, 0.05], color: '#DDA722', cuff: '#C28F14' }, neckR: 0.05, pants: '#6A5A78', legR: [0.09, 0.066, 0.052], shoes: { upper: '#F4F1EC', sole: '#D8D2C4', accent: '#E86A9A', s: 0.95 }, hand: 0.9,
+  });
+  addGlasses(p, '#8A2E2E'); bun(p, '#DAD7D2', [0, 0.72, -0.5]); buttons(p, '#7A5A12', [0.12, 0.03, -0.06, -0.15, -0.24], 0.165);
+  const collar = part(new THREE.TorusGeometry(0.066, 0.02, 10, 24), toonMat({ color: '#FFFFFF' }), { outline: p.OL }); collar.rotation.x = Math.PI / 2 - 0.12; collar.position.set(0, 0.208, 0.004); p.fig.chest.add(collar);
+  return p;
+}
+export function makeTeacher() {
+  const p = makePerson({
+    dims: { hipH: 0.9, hipW: 0.09, hipDrop: -0.04, spine: 0.3, shoulder: [0.17, 0.15, 0], neck: [0, 0.225, 0.005], headUp: 0.15, upperArm: 0.27, foreArm: 0.245, thigh: 0.435, shin: 0.4, ankleH: 0.07 },
+    HS: 0.148, skin: '#E9BE98', hair: '#5A2E22', hairline: ringHair(38, 10, -22), hairThick: 1.09, hairRim: '#C98A6A', jaw: -0.05, look: { iris: '#4A6A8A', irisRim: '#22364A', brow: '#4A2A1E', browW: 0.55, lash: true }, face: TEACH.strict, noseK: 0.8, earK: 0.85,
+    torso: { profile: [[0.001, -0.4], [0.165, -0.4], [0.185, -0.37], [0.18, -0.26], [0.158, -0.12], [0.15, -0.02], [0.16, 0.06], [0.158, 0.12], [0.145, 0.165], [0.115, 0.2], [0.085, 0.218], [0.064, 0.235], [0.001, 0.235]], sz: 0.74, color: '#2FA7A0' },
+    arms: { r: [0.058, 0.05, 0.043], color: '#2FA7A0', cuff: '#1F7F7A' }, neckR: 0.045, pants: '#3A3F52', legR: [0.078, 0.058, 0.046], shoes: { upper: '#2A2C3A', sole: '#1B1C24', accent: '#2A2C3A', s: 0.95 }, hand: 0.88,
+  });
+  addGlasses(p, '#C7382E', 0.19); bun(p, '#5A2E22', [0, 0.92, -0.2], 0.3); buttons(p, '#F4F1EC', [0.14, 0.05, -0.04], 0.125);
+  return p;
+}
+export function makePrincipal() {
+  const p = makePerson({
+    dims: { hipH: 0.93, hipW: 0.105, hipDrop: -0.045, spine: 0.32, shoulder: [0.215, 0.175, 0], neck: [0, 0.26, 0.006], headUp: 0.155, upperArm: 0.3, foreArm: 0.265, thigh: 0.445, shin: 0.415, ankleH: 0.078 },
+    HS: 0.152, skin: '#9A6A48', hair: '#C9C6C0', hairline: ringHair(86, 24, -18), hairThick: 1.05, hairRim: '#FFFFFF', jaw: 0.14, look: { iris: '#3A2A1A', irisRim: '#1E140A', brow: '#8A8680', browW: 0.9 }, face: PRINC.beam, noseK: 1.05,
+    torso: { profile: [[0.001, -0.4], [0.17, -0.4], [0.215, -0.38], [0.228, -0.3], [0.232, -0.16], [0.228, -0.04], [0.218, 0.05], [0.214, 0.12], [0.2, 0.18], [0.165, 0.225], [0.115, 0.255], [0.086, 0.27], [0.001, 0.27]], sz: 0.8, color: '#1F3F6E' },
+    arms: { r: [0.076, 0.066, 0.056], color: '#1F3F6E', cuff: '#FFFFFF' }, neckR: 0.062, pants: '#1B2C4E', legR: [0.098, 0.074, 0.058], shoes: { upper: '#2A2420', sole: '#14100E', accent: '#2A2420', s: 1.15 }, hand: 1.05,
+  });
+  const shirt = part(new THREE.CircleGeometry(0.075, 3, Math.PI / 2 + Math.PI), toonMat({ color: '#FFFFFF' }), { outline: false }); shirt.position.set(0, 0.175, 0.176); shirt.rotation.x = -0.2; p.fig.chest.add(shirt);
+  const tie = part(rbox(0.045, 0.24, 0.012, 0.005), toonMat({ color: '#F2B92E' }), { outline: p.OLT }); tie.position.set(0, 0.07, 0.185); tie.rotation.x = -0.06; p.fig.chest.add(tie);
+  return p;
+}
+export { makePerson };

@@ -1,0 +1,405 @@
+{
+ "out": "tts_takes_ep01",
+ "jobs": [
+  {
+   "id": "ep01_A_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "One save slot. Say \"save,\" and this second is yours. Say \"load,\" and you're back in it. Level one: you ace a test you never studied for. Level two: you dodge fourteen dodgeballs without blinking. Level four: a blindfolded half-court shot in front of the whole school. And level nine? At level nine, you'd trade them all for three more seconds. Because you're about to save at the worst second of your life.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": null,
+   "next_text": "It starts on a Monday."
+  },
+  {
+   "id": "ep01_B_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "It starts on a Monday.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "ve slot. Say \"save,\" and this second is yours. Say \"load,\" and you're back in it. Level one: you ace a test you never studied for. Level two: you dodge fourteen dodgeballs without blinking. Level four: a blindfolded half-court shot in front of the whole school. And level nine? At level nine, you'd trade them all for three more seconds. Because you're about to save at the worst second of your life.",
+   "next_text": "Your name is Theo. You're sixteen. Your stats are not impressive. You live above your grandma June's laundromat. Dryer number seven has been broken for twenty years. Last night, it dinged. One laundry ticket. Still warm."
+  },
+  {
+   "id": "ep01_C_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "Your name is Theo. You're sixteen. Your stats are not impressive. You live above your grandma June's laundromat. Dryer number seven has been broken for twenty years. Last night, it dinged. One laundry ticket. Still warm.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "It starts on a Monday.",
+   "next_text": "\"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\""
+  },
+  {
+   "id": "ep01_D_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "\"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\"",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Your name is Theo. You're sixteen. Your stats are not impressive. You live above your grandma June's laundromat. Dryer number seven has been broken for twenty years. Last night, it dinged. One laundry ticket. Still warm.",
+   "next_text": "You bring it to school. Obviously. This is Dev. Your one friend. Since second grade. \"Bro. That's a laundry ticket.\" He's right. So you test it right there. In a cafeteria holding three hundred people. \"Save.\" Then you do the thing from your nightmares. You climb on the table and yell, \"I LOVE CAFETERIA PIZZA!\" Silence. Then one voice. \"Sit down, laundry boy.\" Three hundred people laugh at once. Y"
+  },
+  {
+   "id": "ep01_E_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "You bring it to school. Obviously. This is Dev. Your one friend. Since second grade. \"Bro. That's a laundry ticket.\" He's right. So you test it right there. In a cafeteria holding three hundred people. \"Save.\" Then you do the thing from your nightmares. You climb on the table and yell, \"I LOVE CAFETERIA PIZZA!\" Silence. Then one voice. \"Sit down, laundry boy.\" Three hundred people laugh at once. Your soul leaves your body. \"Load.\" You're in your seat. Tray full. Nobody's looking. Three hundred people. Zero memories. Just you. You do it nine more times. For science.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "\"One save slot. Say 'save' to save. Say 'load' to return.\" \"A new save erases the old one. No refunds.\"",
+   "next_text": "Gamers have a name for this. Save scumming. Save before every risk. Reload until you win. In a game, it's cheating. In high school, it's a superpower. Fifth period. Pop quiz. You save at the door. First try: forty percent. But she reads the answers out loud. You listen. Then: load. Second try: one hundred. The ticket prints a new line by itself. Level one: Cheater. Eight to go. How far would you t"
+  },
+  {
+   "id": "ep01_F_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "Gamers have a name for this. Save scumming. Save before every risk. Reload until you win. In a game, it's cheating. In high school, it's a superpower. Fifth period. Pop quiz. You save at the door. First try: forty percent. But she reads the answers out loud. You listen. Then: load. Second try: one hundred. The ticket prints a new line by itself. Level one: Cheater. Eight to go. How far would you take it?",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": " holding three hundred people. \"Save.\" Then you do the thing from your nightmares. You climb on the table and yell, \"I LOVE CAFETERIA PIZZA!\" Silence. Then one voice. \"Sit down, laundry boy.\" Three hundred people laugh at once. Your soul leaves your body. \"Load.\" You're in your seat. Tray full. Nobody's looking. Three hundred people. Zero memories. Just you. You do it nine more times. For science.",
+   "next_text": "Tuesday. Gym. Dodgeball. You've met Brick. Varsity left guard. He throws like the ball owes him money. His throw crosses the gym in half a second. Your eyes need half of that just to notice. Unless you've already seen it. Load. Lean left. Load. Duck. Load. Don't even look. From Brick's side, you just dodged fourteen in a row with your hands in your pockets. The whole gym is laughing. Not at you. L"
+  },
+  {
+   "id": "ep01_G_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "Tuesday. Gym. Dodgeball. You've met Brick. Varsity left guard. He throws like the ball owes him money. His throw crosses the gym in half a second. Your eyes need half of that just to notice. Unless you've already seen it. Load. Lean left. Load. Duck. Load. Don't even look. From Brick's side, you just dodged fourteen in a row with your hands in your pockets. The whole gym is laughing. Not at you. Level two: Untouchable. Remember the fourteen dodgeballs. Because you do the one thing you can't take back. You save.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "have a name for this. Save scumming. Save before every risk. Reload until you win. In a game, it's cheating. In high school, it's a superpower. Fifth period. Pop quiz. You save at the door. First try: forty percent. But she reads the answers out loud. You listen. Then: load. Second try: one hundred. The ticket prints a new line by itself. Level one: Cheater. Eight to go. How far would you take it?",
+   "next_text": "And then there's Mia. You've wanted to talk to her for two years. Now you can't fail. Attempt one: you call her \"Maya.\" Attempt nine: she laughs. You keep attempt nine. By Wednesday, she thinks nobody has ever gotten her like this. She's met you thirty-one times. Level three: Smooth."
+  },
+  {
+   "id": "ep01_H_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "And then there's Mia. You've wanted to talk to her for two years. Now you can't fail. Attempt one: you call her \"Maya.\" Attempt nine: she laughs. You keep attempt nine. By Wednesday, she thinks nobody has ever gotten her like this. She's met you thirty-one times. Level three: Smooth.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "sses the gym in half a second. Your eyes need half of that just to notice. Unless you've already seen it. Load. Lean left. Load. Duck. Load. Don't even look. From Brick's side, you just dodged fourteen in a row with your hands in your pockets. The whole gym is laughing. Not at you. Level two: Untouchable. Remember the fourteen dodgeballs. Because you do the one thing you can't take back. You save.",
+   "next_text": "Thursday. Pep rally. Four hundred people in one gym. The football team opens it the way they open every play. \"Blue eighty! Set! Hut!\" Then the principal holds up a basketball. \"Anyone who makes it from half court, blindfolded, cancels homework for the entire school.\" Nobody ever makes it. Call it one in a thousand. Fine. You have a thousand tries. \"Save.\" Miss. Load. Miss. Load. Here's the catch."
+  },
+  {
+   "id": "ep01_I_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "Thursday. Pep rally. Four hundred people in one gym. The football team opens it the way they open every play. \"Blue eighty! Set! Hut!\" Then the principal holds up a basketball. \"Anyone who makes it from half court, blindfolded, cancels homework for the entire school.\" Nobody ever makes it. Call it one in a thousand. Fine. You have a thousand tries. \"Save.\" Miss. Load. Miss. Load. Here's the catch. Your body resets with every load. Only your memory comes with you. So you don't get stronger. You get exact. Attempt two hundred and six. Nothing but net. The gym detonates. Four hundred people saw one shot. You took two hundred and six. Level four: Legend.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "And then there's Mia. You've wanted to talk to her for two years. Now you can't fail. Attempt one: you call her \"Maya.\" Attempt nine: she laughs. You keep attempt nine. By Wednesday, she thinks nobody has ever gotten her like this. She's met you thirty-one times. Level three: Smooth.",
+   "next_text": "By now you've lived this week more than once. You know who trips on the stairs. Which locker jams. What's for lunch. Level five: Psychic. It's the first level that isn't fun. And remember the fine print. A new save erases the old one. Tuesday's dodgeballs are permanent. Brick's face is permanent. And Dev invites you to wing night. You're busy perfecting Thursday. He stops asking on Friday. Five le"
+  },
+  {
+   "id": "ep01_J_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "By now you've lived this week more than once. You know who trips on the stairs. Which locker jams. What's for lunch. Level five: Psychic. It's the first level that isn't fun. And remember the fine print. A new save erases the old one. Tuesday's dodgeballs are permanent. Brick's face is permanent. And Dev invites you to wing night. You're busy perfecting Thursday. He stops asking on Friday. Five levels in four days. Four left.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "e school.\" Nobody ever makes it. Call it one in a thousand. Fine. You have a thousand tries. \"Save.\" Miss. Load. Miss. Load. Here's the catch. Your body resets with every load. Only your memory comes with you. So you don't get stronger. You get exact. Attempt two hundred and six. Nothing but net. The gym detonates. Four hundred people saw one shot. You took two hundred and six. Level four: Legend.",
+   "next_text": "Quick thing. You can't reload this video. You can subscribe. One click. Saves automatically."
+  },
+  {
+   "id": "ep01_K_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "Quick thing. You can't reload this video. You can subscribe. One click. Saves automatically.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": " more than once. You know who trips on the stairs. Which locker jams. What's for lunch. Level five: Psychic. It's the first level that isn't fun. And remember the fine print. A new save erases the old one. Tuesday's dodgeballs are permanent. Brick's face is permanent. And Dev invites you to wing night. You're busy perfecting Thursday. He stops asking on Friday. Five levels in four days. Four left.",
+   "next_text": "Friday. The first rain all week. Mia is waiting under the laundromat awning. You're holding a bag of clean towels and a question about the spring dance. So you do what you always do before something scary. \"Save.\" \"Save what?\" says Mia. And behind you, a horn. Across the street. The crosswalk. Dev. He's carrying two burritos. One is for you. He was coming to make up. The van doesn't stop."
+  },
+  {
+   "id": "ep01_L_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "Friday. The first rain all week. Mia is waiting under the laundromat awning. You're holding a bag of clean towels and a question about the spring dance. So you do what you always do before something scary. \"Save.\" \"Save what?\" says Mia. And behind you, a horn. Across the street. The crosswalk. Dev. He's carrying two burritos. One is for you. He was coming to make up. The van doesn't stop.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Quick thing. You can't reload this video. You can subscribe. One click. Saves automatically.",
+   "next_text": "You don't remember deciding to say it. \"Save what?\" says Mia. You're back. Under the awning. And you understand what you've done. You saved three seconds before the worst moment of your life. You run. Dev is twenty-five meters away. Usain Bolt, in the fastest race ever run, needed two point nine seconds for his first twenty. You're in wet sneakers, and you start by turning around. Load. You run fa"
+  },
+  {
+   "id": "ep01_M_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "You don't remember deciding to say it. \"Save what?\" says Mia. You're back. Under the awning. And you understand what you've done. You saved three seconds before the worst moment of your life. You run. Dev is twenty-five meters away. Usain Bolt, in the fastest race ever run, needed two point nine seconds for his first twenty. You're in wet sneakers, and you start by turning around. Load. You run faster. You're nine meters short. Load. You don't run. You yell his name. Dev hears you. Dev stops. Dev turns around to wave. In the middle of the lane. You never yell his name again.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Friday. The first rain all week. Mia is waiting under the laundromat awning. You're holding a bag of clean towels and a question about the spring dance. So you do what you always do before something scary. \"Save.\" \"Save what?\" says Mia. And behind you, a horn. Across the street. The crosswalk. Dev. He's carrying two burritos. One is for you. He was coming to make up. The van doesn't stop.",
+   "next_text": "Your legs reset every time. So you train the only thing you keep: the start. By load fifty, your first step is flawless. Level six: Perfect Start. You're still six meters short. \"Save what?\" You used to love that smile. Now it's the sound a door makes when it locks. Load two hundred. You stop running. You start looking. The driver isn't a monster. His light is green. His foot is already on the bra"
+  },
+  {
+   "id": "ep01_N_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "Your legs reset every time. So you train the only thing you keep: the start. By load fifty, your first step is flawless. Level six: Perfect Start. You're still six meters short. \"Save what?\" You used to love that smile. Now it's the sound a door makes when it locks. Load two hundred. You stop running. You start looking. The driver isn't a monster. His light is green. His foot is already on the brake. And at the bus stop, two steps from Dev: Brick. He sees the van first. And he freezes. It isn't cowardice. It's wiring. Level seven: Witness. You know everything about these three seconds. Except how to stop them.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "your life. You run. Dev is twenty-five meters away. Usain Bolt, in the fastest race ever run, needed two point nine seconds for his first twenty. You're in wet sneakers, and you start by turning around. Load. You run faster. You're nine meters short. Load. You don't run. You yell his name. Dev hears you. Dev stops. Dev turns around to wave. In the middle of the lane. You never yell his name again.",
+   "next_text": "Load. You point and scream: \"BRICK! GRAB HIM!\" Brick hears you. Brick looks at you. And Brick remembers fourteen dodgeballs. He doesn't move. You saved over Tuesday. You can't go back and be decent. You try \"please.\" You try his full name. Words take too long. You need something that moves Brick before Brick decides."
+  },
+  {
+   "id": "ep01_O_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "Load. You point and scream: \"BRICK! GRAB HIM!\" Brick hears you. Brick looks at you. And Brick remembers fourteen dodgeballs. He doesn't move. You saved over Tuesday. You can't go back and be decent. You try \"please.\" You try his full name. Words take too long. You need something that moves Brick before Brick decides.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "e. Now it's the sound a door makes when it locks. Load two hundred. You stop running. You start looking. The driver isn't a monster. His light is green. His foot is already on the brake. And at the bus stop, two steps from Dev: Brick. He sees the van first. And he freezes. It isn't cowardice. It's wiring. Level seven: Witness. You know everything about these three seconds. Except how to stop them.",
+   "next_text": "And then you remember Thursday. The pep rally. \"Blue eighty! Set! Hut!\" Linemen don't watch the ball. They listen for the count. A trained ear reacts in about fifteen hundredths of a second. Faster than the eye. Faster than thought. Brick has heard that count ten thousand times. Level eight: Listener. The first level you didn't earn alone."
+  },
+  {
+   "id": "ep01_P_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "And then you remember Thursday. The pep rally. \"Blue eighty! Set! Hut!\" Linemen don't watch the ball. They listen for the count. A trained ear reacts in about fifteen hundredths of a second. Faster than the eye. Faster than thought. Brick has heard that count ten thousand times. Level eight: Listener. The first level you didn't earn alone.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "Load. You point and scream: \"BRICK! GRAB HIM!\" Brick hears you. Brick looks at you. And Brick remembers fourteen dodgeballs. He doesn't move. You saved over Tuesday. You can't go back and be decent. You try \"please.\" You try his full name. Words take too long. You need something that moves Brick before Brick decides.",
+   "next_text": "\"Save what?\" says Mia. Three seconds. You don't run. You turn to the one person who hates you most. \"BLUE EIGHTY! SET! HUT!\" Brick's face doesn't change. His legs do. Two steps. He hits Dev like a blocking sled. The van takes the burritos. And nothing else. Three point two seconds. You've never been here before."
+  },
+  {
+   "id": "ep01_Q_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "\"Save what?\" says Mia. Three seconds. You don't run. You turn to the one person who hates you most. \"BLUE EIGHTY! SET! HUT!\" Brick's face doesn't change. His legs do. Two steps. He hits Dev like a blocking sled. The van takes the burritos. And nothing else. Three point two seconds. You've never been here before.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "And then you remember Thursday. The pep rally. \"Blue eighty! Set! Hut!\" Linemen don't watch the ball. They listen for the count. A trained ear reacts in about fifteen hundredths of a second. Faster than the eye. Faster than thought. Brick has heard that count ten thousand times. Level eight: Listener. The first level you didn't earn alone.",
+   "next_text": "Dev is on the sidewalk, yelling. Yelling is good. \"My WRIST! Also my BURRITOS!\" Broken wrist. Six weeks in a cast. Brick's shoulder is dislocated. He'll miss the playoffs. You can feel the word in your mouth. One more load. A cleaner run. You've done six hundred. What's one more? Then a hand lands on your shoulder. June. \"Clean enough,\" she says. \"You wash a shirt forever, there's no shirt left.\" "
+  },
+  {
+   "id": "ep01_R_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "Dev is on the sidewalk, yelling. Yelling is good. \"My WRIST! Also my BURRITOS!\" Broken wrist. Six weeks in a cast. Brick's shoulder is dislocated. He'll miss the playoffs. You can feel the word in your mouth. One more load. A cleaner run. You've done six hundred. What's one more? Then a hand lands on your shoulder. June. \"Clean enough,\" she says. \"You wash a shirt forever, there's no shirt left.\" She has no idea what she's talking about. She's exactly right.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "\"Save what?\" says Mia. Three seconds. You don't run. You turn to the one person who hates you most. \"BLUE EIGHTY! SET! HUT!\" Brick's face doesn't change. His legs do. Two steps. He hits Dev like a blocking sled. The van takes the burritos. And nothing else. Three point two seconds. You've never been here before.",
+   "next_text": "An hour later. The curb outside the laundromat. Dev, with a cast made of a magazine and tape. Brick, with his arm in a laundromat towel. One large fries, split four ways. Nothing about this moment is perfect. You take out the ticket. Friday, four oh seven and thirty-one seconds. The worst second of your life. As long as it's in that slot, you can always go back to it. \"Save.\" The old one is gone. "
+  },
+  {
+   "id": "ep01_S_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "An hour later. The curb outside the laundromat. Dev, with a cast made of a magazine and tape. Brick, with his arm in a laundromat towel. One large fries, split four ways. Nothing about this moment is perfect. You take out the ticket. Friday, four oh seven and thirty-one seconds. The worst second of your life. As long as it's in that slot, you can always go back to it. \"Save.\" The old one is gone. And the ticket prints its last line. Level nine: Done Reloading. It was never a skill. It was a decision. You can never fix that wrist. Or that shoulder. You can also never lose them again.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": "lso my BURRITOS!\" Broken wrist. Six weeks in a cast. Brick's shoulder is dislocated. He'll miss the playoffs. You can feel the word in your mouth. One more load. A cleaner run. You've done six hundred. What's one more? Then a hand lands on your shoulder. June. \"Clean enough,\" she says. \"You wash a shirt forever, there's no shirt left.\" She has no idea what she's talking about. She's exactly right.",
+   "next_text": "\"You keep saying that,\" says Mia. \"Save what?\" Six hundred and twelve times, you didn't have an answer. You look at the curb. The fries. The idiots. \"This.\" A perfect run isn't a life. It's a recording of one. Life is the run you stop reloading. So: one slot, and you can't overwrite it. What moment do you save? Tell me in the comments. Oh. And dryer seven? It just dinged again."
+  },
+  {
+   "id": "ep01_T_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "\"You keep saying that,\" says Mia. \"Save what?\" Six hundred and twelve times, you didn't have an answer. You look at the curb. The fries. The idiots. \"This.\" A perfect run isn't a life. It's a recording of one. Life is the run you stop reloading. So: one slot, and you can't overwrite it. What moment do you save? Tell me in the comments. Oh. And dryer seven? It just dinged again.",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": " moment is perfect. You take out the ticket. Friday, four oh seven and thirty-one seconds. The worst second of your life. As long as it's in that slot, you can always go back to it. \"Save.\" The old one is gone. And the ticket prints its last line. Level nine: Done Reloading. It was never a skill. It was a decision. You can never fix that wrist. Or that shoulder. You can also never lose them again.",
+   "next_text": null
+  }
+ ]
+}
