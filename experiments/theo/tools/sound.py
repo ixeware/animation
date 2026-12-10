@@ -252,18 +252,91 @@ def hum7(dur=0.8, **_):
     x = (np.sin(2 * np.pi * 55 * t) + 0.5 * np.sin(2 * np.pi * 110.4 * t)) * e + (np.sin(2 * np.pi * 1046.5 * t) + 0.4 * np.sin(2 * np.pi * 2093 * t)) * np.exp(-np.maximum(t - dur * 0.5, 0) / 0.5) * (t > dur * 0.5) * 0.12
     return reverb(x, 1.6, 0.3)
 
+# ---- school: crowds, a bell, the yard, and the two sounds of the ticket ---------------------------------------------------------
+def murmur(dur, seed=109, **_):                                             # a lunch room: many tables talking at once, forks, trays
+    r = rng(seed); n = ns(dur); t = T(dur); out = np.zeros((n, 2))
+    for k in range(14):                                                   # each table: noise through one vowel, in syllables, louder and quieter
+        f = r.uniform(280, 900); x = bp(r.standard_normal(n), f * 0.8, f * 1.9)
+        syl = np.maximum(0, np.sin(2 * np.pi * r.uniform(2.6, 4.8) * t + r.uniform(0, 6.28))) ** r.uniform(1.5, 4) * (0.45 + 0.55 * np.sin(2 * np.pi * r.uniform(0.11, 0.4) * t + r.uniform(0, 6.28)) ** 2)
+        out += pan(x * syl, r.uniform(-0.8, 0.8))
+    out += pan(lp(r.standard_normal(n), 300) * 0.35, 0)                    # the room itself
+    for _ in range(int(dur * 1.6)):
+        i = int(r.integers(0, max(1, n - ns(0.2)))); f = r.uniform(2400, 5200); d = 0.12
+        ping = (np.sin(2 * np.pi * f * T(d)) + 0.5 * np.sin(2 * np.pi * f * 1.52 * T(d))) * decay(d, 0.025); seg = pan(ping * r.uniform(0.05, 0.16), r.uniform(-0.9, 0.9)); m = min(len(seg), n - i); out[i:i + m] += seg[:m]
+    return bed(dur, 0.3, 0.2)(out)
+def cheer(dur, seed=113, **_):                                              # a gym full of people on their feet: a roar, hands, a few whistles
+    r = rng(seed); n = ns(dur); t = T(dur); sw = 1 + 0.3 * np.sin(2 * np.pi * 0.7 * t + 1) + 0.2 * np.sin(2 * np.pi * 1.9 * t + 2)
+    out = np.stack([bp(r.standard_normal(n), 420, 2400) for _ in range(2)], 1) * sw[:, None]
+    for k in range(2):                                                    # clapping: thousands of short bursts
+        imp = (r.uniform(0, 1, n) < 110 / SR) * r.uniform(0.4, 1, n); kern = bp(r.standard_normal(ns(0.012)), 900, 4200) * decay(0.012, 0.003); out[:, k] += signal.fftconvolve(imp, kern)[:n] * 1.6
+    for _ in range(int(dur * 0.9)):
+        d = r.uniform(0.3, 0.6); f = r.uniform(1700, 2300); i = int(r.integers(0, max(1, n - ns(d)))); w = np.sin(glide(f, f * 1.35, d) + 0.5 * np.sin(2 * np.pi * 7 * T(d))) * np.hanning(ns(d)); out[i:i + len(w)] += pan(w * 0.1, r.uniform(-0.7, 0.7))[:n - i]
+    return out * (np.minimum(1, t / 0.18) * np.minimum(1, (dur - t) / max(0.2, 0.4 * dur)))[:, None]
+def laughs(dur, seed=127, **_):                                             # a room laughing at one person
+    r = rng(seed); n = ns(dur); t = T(dur); out = np.zeros((n, 2))
+    for k in range(34):
+        f0 = r.uniform(150, 430); per = r.uniform(1.1, 2.2); off = r.uniform(0, per); u = ((t + off) % per) / per
+        ha = np.maximum(0, np.sin(2 * np.pi * r.uniform(4.2, 6.4) * t + r.uniform(0, 6.28))) ** 2.2       # ha-ha-ha
+        src = saw(2 * np.pi * np.cumsum(f0 * (1 + 0.12 * ha - 0.1 * u)) / SR)
+        v = bp(src, 600, 1500) + 0.5 * bp(src, 1500, 3200) + 0.25 * bp(r.standard_normal(n), 1800, 5200)
+        out += pan(v * ha * np.exp(-(u / 0.55) ** 2) * r.uniform(0.5, 1), r.uniform(-0.9, 0.9))          # in fits that die away and start again
+    out += np.stack([bp(r.standard_normal(n), 500, 2600) for _ in range(2)], 1) * (0.6 + 0.4 * np.sin(2 * np.pi * 5.2 * t))[:, None] ** 2 * 2.0
+    return bed(dur, 0.1, 0.3)(out)
+def birds(dur, seed=131, **_):                                              # a school yard in the morning
+    r = rng(seed); n = ns(dur); out = pan(bp(r.standard_normal(n), 200, 1800) * 0.02, 0); t0 = r.uniform(0, 0.3)
+    while t0 < dur - 0.3:
+        f = r.uniform(2600, 4600); p = r.uniform(-0.8, 0.8); g = r.uniform(0.3, 1); tc = t0
+        for j in range(int(r.integers(2, 6))):
+            d = r.uniform(0.05, 0.11); x = np.sin(glide(f * r.uniform(0.9, 1.1), f * r.uniform(1.15, 1.5), d, 0.7)) * np.hanning(ns(d)); i = ns(tc); m = min(len(x), n - i)
+            if m > 0: out[i:i + m] += pan(x * g, p)[:m]
+            tc += d + r.uniform(0.03, 0.07)
+        t0 = tc + r.uniform(0.3, 1.0)
+    return bed(dur, 0.2, 0.2)(out)
+def air(dur, seed=193, **_): return bed(dur, 0.15, 0.15)(np.stack([lp(noise(dur, seed + k), 500) + 0.03 * np.sin(2 * np.pi * 120 * T(dur)) for k in range(2)], 1))   # a big room holding its breath
+def bell(dur=1.5, **_):                                                     # the school bell: a clapper on a steel gong
+    t = T(dur); strike = lp((np.sin(2 * np.pi * 27 * t) > 0.2).astype(float), 400)
+    ring = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((2140, 1), (3290, 0.7), (4470, 0.5), (5930, 0.3))) * (0.55 + 0.45 * strike)
+    return reverb(fade(ring, 0.004, 0.25), 1.2, 0.2)
+def save(**_):                                                             # SAVE: three glass notes going up, the air drawn in before them
+    x = np.zeros(ns(1.1))
+    for n_, t0, g in ((76, 0.0, 0.8), (83, 0.07, 0.8), (88, 0.14, 1.0)): y = bellnote(n_, 0.9); i = ns(t0); m = min(len(y), len(x) - i); x[i:i + m] += y[:m] * g
+    w = whoosh(151, 0.22, 900, 5200) * 0.35; x[:len(w)] += w
+    return reverb(x, 1.6, 0.3)
+def load(**_):                                                             # LOAD: the tape runs back, and the world snaps to
+    a = rewind(0.3, 157) * 0.7; d = 0.3; snap = np.sin(glide(140, 38, d, 0.5)) * decay(d, 0.08) + hp(noise(d, 158), 2500) * decay(d, 0.012) * 0.6
+    return reverb(np.concatenate([a, snap]), 1.2, 0.15)
+def bonk(**_):                                                             # a rubber ball off a head
+    d = 0.32; return np.sin(glide(310, 150, d, 0.35)) * decay(d, 0.06) + 0.5 * np.sin(glide(620, 280, d, 0.35)) * decay(d, 0.03) + bp(noise(d, 163), 300, 1500) * decay(d, 0.012) * 0.6
+def slap(**_): d = 0.18; return bp(noise(d, 167), 900, 5000) * decay(d, 0.018) + 0.5 * bp(noise(d, 168), 250, 900) * decay(d, 0.03) + 0.4 * np.sin(glide(190, 90, d)) * decay(d, 0.03)
+def gasp(dur=0.5, seed=173, **_):                                          # a room breathing in
+    r = rng(seed); out = np.zeros((ns(dur + 0.2), 2))
+    for k in range(9): x = inhale(dur * r.uniform(0.7, 1.0), seed + k); i = ns(r.uniform(0, 0.12)); out[i:i + len(x)] += pan(x * r.uniform(0.5, 1), r.uniform(-0.8, 0.8))
+    return out
+def squeak(**_):                                                           # a sneaker turning on a gym floor
+    d = 0.13; x = np.sin(glide(2300, 3100, d, 0.5) + 0.5 * np.sin(2 * np.pi * 95 * T(d))) * np.hanning(ns(d)) ** 0.6
+    return np.concatenate([x, np.zeros(ns(0.05)), x[:ns(0.08)] * 0.6])
+def swish(seed=181, **_): d = 0.3; return sweep(noise(d, seed), 5200, 1600, 1.4) * np.hanning(ns(d)) ** 0.8          # nothing but net
+def clatter(seed=191, **_):                                                # trays and forks jumping on a table
+    r = rng(seed); d = 0.55; x = np.zeros(ns(d))
+    for k in range(9):
+        f = r.uniform(1700, 5200); dd = r.uniform(0.05, 0.16); y = sum(a * np.sin(2 * np.pi * f * m * T(dd)) for m, a in ((1, 1), (1.47, 0.6), (2.09, 0.35))) * decay(dd, dd / 5)
+        i = ns(r.uniform(0, 0.3) ** 1.5); m = min(len(y), len(x) - i); x[i:i + m] += y[:m] * r.uniform(0.3, 1)
+    c = bp(noise(0.05, seed), 300, 2500) * decay(0.05, 0.01); x[:len(c)] += c * 0.8; return x
+
 SFX = dict(rain=rain, heart=heart, van=van, horn=horn, splash=splash, paper=paper, click=click, odometer=odometer, drops=drops, foil=foil, lock=lock, whoosh=whoosh, riser=riser,
            ghosts=ghosts, thud=thud, boom=boom, inhale=inhale, impact=impact, freeze=freeze, rewind=rewind, room=room, tap=tap, neon=neon, thunder=thunder, fwump=fwump, pat=pat, lint=lint,
            snore=snore, whistle=whistle, pad=pad, tick=tick, night=night, chip=chip, ding=ding, drumhum=drumhum, blip=blip, creak=creak, steam=steam, key=key, pluck=pluck2, switch=switch,
-           dark=dark, step=step, hum7=hum7)
+           dark=dark, step=step, hum7=hum7, murmur=murmur, cheer=cheer, laughs=laughs, birds=birds, air=air, bell=bell, save=save, load=load, bonk=bonk, slap=slap,
+           gasp=gasp, squeak=squeak, swish=swish, clatter=clatter)
 # How loud each effect plays before the master gain: peak in dBFS for short sounds, RMS for beds.
 # The yardstick is the voice: about -23.5 dBFS RMS while speaking, peaks (99.9 %) near -9.5. Anything that sounds under a
 # line stays under those peaks; the balance was set against the first two minutes of two Miko videos (see README).
 G = dict(rain=('rms', -40), room=('rms', -40), night=('rms', -46), neon=('rms', -42), pad=('rms', -38), drumhum=('rms', -38), chip=('rms', -36), dark=('rms', -32),
          heart=-15, van=-16, horn=-17, splash=-14, paper=-23, click=-15, odometer=-14, drops=-18, foil=-23, lock=-22, whoosh=-20, riser=-17, ghosts=-20, thud=-14, boom=-12, inhale=-17,
          impact=-10, freeze=-15, rewind=-18, tap=-21, thunder=-18, fwump=-18, pat=-22, lint=-23, snore=-19, whistle=-24, tick=-30, ding=-13, blip=-23, creak=-23, steam=-25, key=-24,
-         pluck=-17, switch=-12, step=-19, hum7=-15)
-BEDS = {'rain', 'room', 'night', 'neon', 'pad', 'drumhum', 'chip', 'dark'}
+         pluck=-17, switch=-12, step=-19, hum7=-15,
+         murmur=('rms', -36), cheer=('rms', -31), laughs=('rms', -31), birds=('rms', -40), air=('rms', -48), bell=-17, save=-13, load=-12, bonk=-13, slap=-13, gasp=-19, squeak=-24, swish=-18, clatter=-18)
+BEDS = {'rain', 'room', 'night', 'neon', 'pad', 'drumhum', 'chip', 'dark', 'murmur', 'cheer', 'laughs', 'birds', 'air'}
 
 
 # ---- music --------------------------------------------------------------------------------------------------------------
@@ -341,7 +414,54 @@ def music_mystery(dur):
         tt = T(d); p = sum(saw(2 * np.pi * mtof(root + k) * tt * (1 + e)) for k in (0, 7, 12) for e in (-0.003, 0.003))
         add(buf, fade(lp(p, 380), 0.5, 0.5) * 0.028, b * 8 * st)
     return fade(reverb(buf[:ns(dur)], 1.6, 0.3)[:ns(dur)], 0.3, 0.12)
-MUSIC = dict(hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5))      # piece, RMS in dBFS before ducking
+def drumkit():
+    kick = np.sin(glide(120, 42, 0.22, 0.5)) * decay(0.22, 0.06); snare = bp(noise(0.16, 211), 900, 5200) * decay(0.16, 0.035) + 0.5 * np.sin(glide(240, 170, 0.16)) * decay(0.16, 0.03)
+    return kick, snare, hp(noise(0.04, 223), 7500) * decay(0.04, 0.008)
+def music_pep(dur):
+    """Cold open: a pep-band groove in D minor - drums, a bouncing bass, brass stabs, then a tune; it lands on one held chord 2.6 s before its end."""
+    beat = 60 / 126; bar = 4 * beat; end = max(bar, dur - 2.6); buf = np.zeros((ns(dur) + 2 * SR, 2)); kick, snare, hat = drumkit()
+    prog = [(38, [62, 65, 69]), (34, [62, 65, 70]), (41, [60, 65, 69]), (36, [60, 64, 67])]                    # Dm, Bb, F, C
+    tune = [[74, 77, 81, 77], [74, 77, 82, 77], [72, 77, 81, 84], [72, 76, 79, 76]]
+    def brass(n, d): t = T(d); return lp(saw(2 * np.pi * mtof(n) * t) + saw(2 * np.pi * mtof(n) * 1.004 * t), 2400) * np.minimum(1, t / 0.012) * np.exp(-t / (d * 0.6))
+    for b in range(int(end / bar) + 1):
+        t0 = b * bar; root, ch = prog[b % 4]; full = b >= 2
+        for q in range(8):                                                # eighths
+            tq = t0 + q * beat / 2
+            if tq >= end - 0.01: break
+            add(buf, pan(hat, 0.3), tq, 0.1 if q % 2 else 0.06)
+            if full and q in (0, 3, 4): add(buf, kick, tq, 0.9)
+            if full and q in (2, 6): add(buf, snare, tq, 0.42)
+            n = root + (12 if q in (3, 6) else 0) + (7 if q == 7 else 0); tb = T(0.2)
+            add(buf, lp((sq(2 * np.pi * mtof(n) * tb, 0.4) * 0.5 + np.sin(2 * np.pi * mtof(n) * tb)) * decay(0.2, 0.08) * np.minimum(1, tb / 0.004), 600), tq, 0.34)
+        if b >= 4:                                                        # the band comes in
+            for off in ((1.5, 3.5) if b % 2 == 0 else (0.5, 1.5, 3)):
+                if t0 + off * beat < end - 0.01:
+                    for k, n in enumerate(ch): add(buf, pan(brass(n, 0.16), -0.3 + 0.3 * k), t0 + off * beat, 0.07)
+        if b >= 8:                                                        # and a tune over it
+            for k, n in enumerate(tune[b % 4]):
+                if t0 + k * beat < end - 0.01: add(buf, pan(pluck(mtof(n), 0.4, b * 4 + k, 0.6) * decay(0.4, 0.15), 0.25), t0 + k * beat, 0.22)
+    for k, n in enumerate([38, 50, 62, 65, 69, 74]): add(buf, pan(brass(n, 2.2), -0.4 + 0.16 * k), end, 0.09)      # the landing
+    add(buf, kick, end, 1.0); add(buf, snare, end, 0.5)
+    return fade(reverb(buf[:ns(dur)], 1.2, 0.16)[:ns(dur)], 0.01, 0.4)
+def music_pizz(dur):
+    """Lunch: plucked strings tiptoeing round C major, a tuba under them, a wood block on the off beat. It is cut off, not faded."""
+    beat = 60 / 108; bar = 4 * beat; buf = np.zeros((ns(dur) + 2 * SR, 2))
+    prog = [(36, [60, 64, 67]), (33, [60, 64, 69]), (38, [62, 65, 69]), (31, [59, 62, 67])]                    # C, Am, Dm, G
+    tune = [[72, 76, 79, 76, 84, 79, 76, 79], [72, 76, 81, 76, 84, 81, 76, 72], [74, 77, 81, 77, 86, 81, 77, 74], [74, 79, 83, 79, 86, 83, 79, 77]]
+    block = np.sin(2 * np.pi * 1320 * T(0.04)) * decay(0.04, 0.007)
+    for b in range(int(dur / bar) + 1):
+        t0 = b * bar; root, ch = prog[b % 4]
+        for q in (0, 2):                                                  # oom
+            tb = T(0.5); n = root + (7 if q else 0); add(buf, lp((np.sin(2 * np.pi * mtof(n) * tb) + 0.4 * tri(2 * np.pi * mtof(n + 12) * tb)) * decay(0.5, 0.16) * np.minimum(1, tb / 0.012), 500), t0 + q * beat, 0.5)
+        for q in (1, 3):                                                  # pah
+            for k, n in enumerate(ch): add(buf, pan(pluck(mtof(n), 0.3, b * 8 + q + k, 0.45) * decay(0.3, 0.07), -0.4 + 0.3 * k), t0 + q * beat + 0.006 * k, 0.2)
+            add(buf, pan(block, 0.5), t0 + q * beat, 0.1)
+        if b >= 1:
+            for k, n in enumerate(tune[b % 4]):                            # the tune in swung eighths, with a rest where it breathes
+                if k in (3, 7) and b % 2 == 1: continue
+                add(buf, pan(pluck(mtof(n), 0.35, b * 16 + k, 0.7) * decay(0.35, 0.1), -0.2), t0 + k * beat / 2 + (0.02 if k % 2 else 0), 0.3)
+    return fade(reverb(buf[:ns(dur)], 1.2, 0.14)[:ns(dur)], 0.01, 0.06)
+MUSIC = dict(hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
 
 
 # ---- assembly --------------------------------------------------------------------------------------------------------------
@@ -385,13 +505,16 @@ def master(x, target, tp=-1.0):                                            # one
     return y * db(-max(0.0, true_peak(y) - tp))
 
 def main():
-    ep = sys.argv[1]; build = HERE / 'build' / ep; info = json.loads((build / 'cues.json').read_text()); dur = info['duration']; N = ns(dur) + 1
+    ep = sys.argv[1]; build = HERE / 'build' / ep; info = json.loads((build / 'cues.json').read_text()); dur = info['duration']
+    if '--to' in sys.argv: dur = min(dur, float(sys.argv[sys.argv.index('--to') + 1]))      # an excerpt: the first seconds of the film
+    N = ns(dur) + 1
     target = float(sys.argv[sys.argv.index('--lufs') + 1]) if '--lufs' in sys.argv else -14.0
     vo = read(build / 'narration.wav'); vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
     vo = shelf(vo, 6500, -3.0)                                             # the TTS voice carries 5 dB more above 6 kHz than the reference mixes: take 3 back
     duck = envelope(vo)
     sfx, beds, mus = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros((N, 2)); report = []
     for c in info['cues']:
+        if c['t'] >= dur: continue
         name = c['sfx']; a = {k: v for k, v in c.items() if k not in ('t', 'sfx', 'gain', 'to', 'pan')}
         if 'to' in c: a['dur'] = c['to'] - c['t']
         if name == 'music':

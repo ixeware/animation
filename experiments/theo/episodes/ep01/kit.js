@@ -113,6 +113,7 @@ export function makeKit(S, TL, cues, q) {
     for (const n of Object.keys(cast)) { cast[n].on = false; cast[n].fig.root.visible = false; }
     for (const n of Object.keys(props)) props[n].root.visible = false;
     K.shade = o.shade ?? 1; K.post0 = name === 'gym' || name === 'room' || name === 'caf' ? { ...DAY } : name === 'yard' ? { ...DAY, bloom: [0.3, 0.7, 0.95] } : {}; K.set0 = {}; K.pre = name === 'yard' ? sunLeak : null;
+    if (cast.dev && cast.dev.b1) cast.dev.b1.visible = cast.dev.b2.visible = false;      // his burritos stay on the street
     if (cast.theo) { const t = cast.theo; t.raw.holdBag(null); t.fig.head.visible = true; t.raw.headMat.color.setScalar(1); }
     if (name === 'gym') { set.fill(o.fill || 'rally'); set.board(...(o.board || [''])); set.balls.forEach(b => { b.visible = false; }); set.bball.visible = false; }
     if (name === 'room' || name === 'caf') set.board(...(o.board || ['']));
@@ -166,7 +167,7 @@ export function makeKit(S, TL, cues, q) {
   K.time = (id, where) => TL.cutTime(TL.byId.get(id), where) + (typeof where === 'string' ? 0.05 : 0);
 
   // ---- Friday 4:07 PM: everyone at their place at loop time tau (ported from the first version of the cold open) -----------------
-  const burritos = () => { if (K.dev.b1) return; const d = K.dev; d.b1 = P.makeBurrito(); d.b2 = P.makeBurrito('THEO (sorry)'); d.b1.position.set(0.045, 0.066, 0.047); d.fig.handR.add(d.b1); d.b2.position.set(-0.045, 0.066, 0.047); d.b2.rotation.set(-1.9, 0, Math.PI); d.fig.handL.add(d.b2); };
+  const burritos = () => { if (K.dev.b1) { K.dev.b1.visible = K.dev.b2.visible = true; return; } const d = K.dev; d.b1 = P.makeBurrito(); d.b2 = P.makeBurrito('THEO (sorry)'); d.b1.position.set(0.045, 0.066, 0.047); d.fig.handR.add(d.b1); d.b2.position.set(-0.045, 0.066, 0.047); d.b2.rotation.set(-1.9, 0, Math.PI); d.fig.handL.add(d.b2); };
   K.carry = (d, ph, bite = 0) => {
     const w = P.walkPose(d, ph, { stride: 0.25, swing: 0, lean: 2 }), y = d.hipH + d.spine - 0.02, cu = [0.5, 0.74, 0.76, 0.78, 0.8], bob = 0.012 * Math.cos(2 * TAU * ph);
     return { ...w, handL: [0.15, y - 0.05 + bob, 0.25], handR: [-0.13 + 0.07 * bite, y + 0.05 + 0.2 * bite + bob, 0.25 - 0.03 * bite], elbowL: [0.9, -0.7, -0.3], elbowR: [-0.9, -0.7, -0.3],

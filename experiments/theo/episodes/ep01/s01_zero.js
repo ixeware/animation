@@ -21,7 +21,7 @@ export function add(K) {
   };
 
   // ================================================== the yard ==================================================================
-  const pk = d => { const p = A.pockets(d); return { handL: p.handL, handR: p.handR, elbowL: p.elbowL, elbowR: p.elbowR, curlL: p.curlL, curlR: p.curlR }; };
+  const pk = d => { const p = A.pockets(d); return { handL: p.handL, handR: p.handR, elbowL: [0.45, -0.1, -1], elbowR: [-0.45, -0.1, -1], curlL: p.curlL, curlR: p.curlR }; };      // elbows back, not out: walking, not posing
   const stride = (th, z, o = {}) => A.walk(th.d, (((-z / 1.08) % 1) + 1) % 1, { stride: 0.27, swing: 0.1, lean: 4, ...o });
 
   // ---- 010 "Your name is Theo. You're sixteen. Your stats are not impressive." ---------------------------------------------------
@@ -441,19 +441,21 @@ export function add(K) {
       dv.pose({ ...seat(dv, { lean: 14 }), head: [10, 0, 6] });
       cam(c, [-2.3, 1.42, -0.04], [-0.25, 0.92, 0], 36, { push: 0.04 });
       const a = K.px(th.w('headC'));
-      return K.out(c, { focus: 2.1, blur: 3, range: 0.8 }, g => { HUD.loads(g, 10); HUD.label(g, 'n = 10', a[0] + 10, a[1] - 190, 96, { rot: -0.05, pop: (c.lt - 0.3) / 0.15, color: '#FFE08A' }); });
+      return K.out(c, { focus: 2.1, blur: 3, range: 0.8 }, g => { HUD.loads(g, 10); HUD.label(g, 'n = 10', a[0] + 250, Math.max(150, a[1] - 60), 96, { rot: -0.05, pop: (c.lt - 0.3) / 0.15, color: '#FFE08A' }); });
     });
 
   // ================================================== sound =====================================================================
   const s = K.sfx, T = K.time, cues = K.cues;
   const keys = (id, a, b, n, db) => { const t0 = T(id, a) - 0.07, t1 = T(id, b) - 0.05 + db; for (let i = 0; i < n; i++) cues.push({ t: +(t0 + (t1 - t0) * (i + 0.5) / n).toFixed(3), sfx: 'key', gain: 0.5 }); };
+  s('l010', { at: -0.05 }, 'music', { id: 'lofi', to: T('l012', 'last') - 0.1 }); s('l013', 0, 'music', { id: 'mystery', to: T('l016', 0) - 0.25 });
+  s('l016', 'obviously', 'music', { id: 'pizz', to: T('l020', 0) - 0.15 }); s('l027', { at: 0.3 }, 'music', { id: 'pizz', to: T('l029', 'for') + 2.4 });
   s('l010', 0, 'birds', { dur: 4.8, gain: 0.5 }); s('l010', 'theo', 'whoosh', { gain: 0.4 }); s('l010', 'your#2', 'click');
   s('l011', 0, 'rain', { dur: 1.0, gain: 0.7 }); s('l011', 0, 'neon', { dur: 1.0 }); s('l011', 'grandma', 'room', { to: T('l016', 0) - 0.15, gain: 0.8 }); s('l011', 'grandma', 'pat', { dt: 0.2 }); s('l011', 'grandma', 'pat', { dt: 0.5 });
-  s('l012', 'dinged', 'ding'); s('l012', 'dinged', 'hum7', { to: T('l016', 0) - 0.15 }); s('l013', 0, 'steam', { dur: 1.6 }); s('l013', 'still', 'paper');
+  s('l012', 'dinged', 'ding'); s('l012', 'dinged', 'hum7', { dt: 0.25 }); s('l013', 0, 'steam', { dur: 1.6 }); s('l013', 'still', 'paper');
   keys('l014', 'one', 'slot', 11, 0.4); keys('l014', 'say', 'save#3', 19, 0.36); keys('l014', 'say#2', 'return', 21, 0.5); keys('l015', 'a', 'no', 42, 0.12);
   s('l016', 0, 'birds', { dur: 1.4, gain: 0.5 }); s('l016', 'obviously', 'murmur', { to: T('l022', 'i'), gain: 0.8 }); s('l017', 'dev', 'whoosh', { gain: 0.4 }); s('l018', 0, 'paper'); s('l019', 'in', 'riser', { dur: 1.2, gain: 0.5 });
   s('l020', 0, 'save', { dt: 0.1 }); s('l021', 0, 'thud', { dt: 0.12 }); s('l021', 0, 'clatter', { dt: 0.14 }); s('l021', 'from', 'gasp'); s('l022', 0, 'creak'); s('l022', 'i', 'impact'); s('l022', 'pizza', 'boom', { gain: 0.6 });
-  s('l023', 0, 'room', { dur: 2.5, gain: 0.5 }); s('l023', 'then', 'tick'); s('l024', 0, 'impact', { gain: 0.6 }); s('l024', 'laundry', 'thud');
+  s('l021', 0, 'dark', { to: T('l022', 'i') }); s('l021', 0, 'heart', { dt: 0.5 }); s('l021', 0, 'heart', { dt: 1.4 }); s('l023', 0, 'air', { to: T('l025', 0) + 0.4 }); s('l023', 'then', 'tick'); s('l024', 0, 'impact', { gain: 0.6 }); s('l024', 'laundry', 'thud');
   s('l025', 0, 'laughs', { dt: 0.4, to: T('l026', 0) + 0.5 }); s('l025', 'your', 'ghosts', { dur: 1.4 }); s('l026', 0, 'load', { dt: 0.46 });
   s('l027', 0, 'murmur', { to: T('l029', 0) - 0.1, gain: 0.8 }); s('l027', 0, 'blip', { dt: 0.35 });
   { const t0 = T('l029', 0) - 0.08, t1 = T('l029', 'for') - 0.1; for (let i = 0; i < 9; i++) { const t = +(t0 + (t1 - t0) * i / 9).toFixed(3); cues.push({ t, sfx: 'whoosh', gain: 0.45, dur: 0.2 }, { t: t + 0.03, sfx: 'laughs', gain: 0.6, dur: (t1 - t0) / 9 - 0.02 }, { t, sfx: 'blip', gain: 0.5 }); } }

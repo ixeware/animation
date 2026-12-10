@@ -251,7 +251,7 @@ export const CAF = { X: 15, Z: 10, H: 4.6, cols: [-10, -5, 0, 5, 10], rows: [-6.
 export function makeTray({ color = '#2FB6B0', pile = false } = {}) {
   const g = new THREE.Group(), add = (geo, col, p, o = {}) => { const m = part(geo, toonMat({ color: col, rim: 0.12 }), { outline: o.ol ?? OLT }); m.position.set(...p); if (o.r) m.rotation.set(...o.r); g.add(m); return m; };
   add(rbox(0.42, 0.016, 0.3, 0.008), color, [0, 0.008, 0]);
-  add(cyl(0.1, 0.085, 0.012, 20), '#FFFFFF', [-0.08, 0.022, 0.02]);
+  add(cyl(0.1, 0.085, 0.012, 20), '#ECE8DE', [-0.08, 0.022, 0.02]);      // not pure white: in the sun a white plate glows
   add(new THREE.CylinderGeometry(0.085, 0.085, 0.014, 3), '#F2B84B', [-0.08, 0.036, 0.02], { r: [0, 0.4, 0] });
   for (const [x, z] of [[-0.1, 0.0], [-0.06, 0.045], [-0.085, -0.03]]) add(cyl(0.014, 0.014, 0.004, 10), '#C7382E', [x, 0.045, z], { ol: false });
   add(rbox(0.055, 0.1, 0.055, 0.006), '#F4F1EC', [0.13, 0.066, -0.07]); add(box(0.057, 0.03, 0.057), '#3B7DD8', [0.13, 0.05, -0.07], { ol: false });
@@ -406,12 +406,16 @@ export function makeYard() {
     for (const cx of [w / 2 - 250, w / 2 + 250]) { g.fillStyle = '#E7D8B6'; g.fillRect(cx - 200, y0 - 26, 400, dh + 26); g.fillStyle = '#1A2233'; g.fillRect(cx - 176, y0, 352, dh); g.fillStyle = '#2B3A55'; g.fillRect(cx - 176, y0 + dh * 0.72, 352, dh * 0.28); g.fillStyle = NAVY; g.fillRect(cx - 176, y0, 46, dh); g.fillRect(cx + 130, y0, 46, dh); g.fillStyle = '#9FD0F2'; g.fillRect(cx - 168, y0 + 30, 30, dh * 0.5); g.fillRect(cx + 138, y0 + 30, 30, dh * 0.5); }
   }, { aniso: 16 });
   const stone = toonMat({ color: '#F1E4C8' }), ent = part(new THREE.BoxGeometry(12, 11.5, 3), [stone, stone, stone, stone, toonMat({ map: entT, bands: [-0.5, 0.1, 0.85] }), stone], { outline: OL }); ent.position.set(0, 5.75, Y.door - 1.5); scene.add(ent);
-  scene.add(part(merged([placed(box(9.6, 0.24, 2.1), { p: [0, Y.rise + 3.17, Y.door + 1.05] }), ...[-5.6, 5.6].map(x => placed(box(0.74, 11.5, 0.26), { p: [x, 5.75, Y.door + 0.13] }))]), stone, { outline: OL }));      // a canopy over the doors, piers at the corners
+  scene.add(part(merged([placed(box(9.6, 0.24, 2.4), { p: [0, Y.rise + 3.17, Y.door + 0.9] }), ...[-5.6, 5.6].map(x => placed(box(0.74, 11.56, 0.56), { p: [x, 5.75, Y.door - 0.02] }))]), stone, { outline: OL }));      // a canopy over the doors, piers at the corners
   const cEdge = part(box(9.66, 0.1, 2.14), toonMat({ color: NAVY }), { outline: false }); cEdge.position.set(0, Y.rise + 3.33, Y.door + 1.05); scene.add(cEdge);
-  const st = [placed(box(10, Y.rise, Y.landing - Y.door), { p: [0, Y.rise / 2, (Y.door + Y.landing) / 2] })];
-  for (let k = 1; k <= 4; k++) { const hgt = Y.rise * (1 - k / 5); st.push(placed(box(10, hgt, 0.4), { p: [0, hgt / 2, Y.landing + (k - 0.5) * 0.4] })); }
-  for (const s of [-1, 1]) st.push(placed(box(0.5, 1.15, Y.foot - Y.door + 0.2), { p: [s * 5.25, 0.575, (Y.door + Y.foot) / 2 + 0.1] }));
-  scene.add(part(merged(st), toonMat({ color: '#EADFC8', bands: [-0.4, 0.1, 0.8] }), { outline: OL }));
+  // the steps: one profile pulled across the entrance, so no face of one step lies on a face of another; it runs into the wall
+  // behind it, into the ground and into the cheek walls (parts that only touch flicker along the line where they meet)
+  const stepM = toonMat({ color: '#EADFC8', bands: [-0.4, 0.45, 0.84] }), prof = new THREE.Shape(), zy = [[Y.door - 0.3, -0.1], [Y.door - 0.3, Y.rise], [Y.landing, Y.rise]], seams = [];
+  for (let k = 1; k <= 4; k++) { const hgt = Y.rise * (1 - k / 5), z = Y.landing + (k - 1) * 0.4; zy.push([z, hgt], [z + 0.4, hgt]); seams.push(placed(box(10.4, 0.016, 0.016), { p: [0, hgt + 0.004, z + 0.004] })); }
+  zy.push([Y.foot, -0.1]); zy.forEach(([z, y], i) => (i ? prof.lineTo(-z, y) : prof.moveTo(-z, y)));
+  const stepsG = new THREE.ExtrudeGeometry(prof, { depth: 10.4, bevelEnabled: false }); stepsG.rotateY(Math.PI / 2); stepsG.translate(-5.2, 0, 0);
+  scene.add(part(stepsG, stepM, { outline: OL }), part(merged([-1, 1].map(sd => placed(box(0.5, 1.25, Y.foot - Y.door + 0.5), { p: [sd * 5.25, 0.525, (Y.door + Y.foot) / 2 - 0.05] }))), stepM, { outline: OL }));
+  scene.add(part(merged(seams), toonMat({ color: '#9A8B72' }), { outline: false, shadow: false }));
   // trees, hedge, flag, the sign on the lawn, benches, buses
   const trunks = [], crowns = [], r = srand(77), TREES = [[-8.3, -5.4], [9.2, -6.4], [-13, -3], [13, -3], [-21, 5], [21, 6], [-29, -5], [29, -4], [-27, 11], [27, 11], [-38, 2], [38, 3], [-46, -6], [46, -7], [-44, 12], [45, 12], [-36, 19], [36, 20], [-52, 4], [53, 5]];
   for (const [x, z] of TREES) { const s = rr(r, 0.85, 1.25); trunks.push(placed(cyl(0.2 * s, 0.3 * s, 2.6 * s, 8), { p: [x, 1.3 * s, z] })); for (const [dx, dy, dz, rad] of [[0, 4.2, 0, 1.9], [-1.1, 3.4, 0.3, 1.4], [1.0, 3.5, -0.2, 1.5], [0.2, 3.3, 1.0, 1.3], [0, 5.3, 0.1, 1.2]]) crowns.push(placed(new THREE.IcosahedronGeometry(rad * s, 1), { p: [x + dx * s, dy * s, z + dz * s], r: [r(), r(), r()] })); }

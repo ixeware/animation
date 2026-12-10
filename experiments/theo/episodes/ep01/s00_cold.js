@@ -150,9 +150,10 @@ export function add(K) {
 
   // ---- sound -------------------------------------------------------------------------------------------------------------------
   const s = K.sfx;
+  s('l001', { at: 0 }, 'music', { id: 'pep', to: K.time('l005', 'whole') + 2.6 }); s('l007', 0, 'music', { id: 'hook', to: K.time('l009', 0) - 0.15 });
   s('l001', { at: -0.3 }, 'cheer', { to: K.time('l003', 0) - 0.15, gain: 0.8 }); s('l002', 'save', 'save'); s('l002', 'say#2', 'bonk', { dt: 0.1 }); s('l002', 'load', 'load', { dt: 0.12 }); s('l002', 'and#2', 'whoosh', { dt: 0.45 });
   s('l003', { at: 0.1 }, 'slap'); s('l003', 'you', 'gasp'); s('l004', 0, 'squeak'); for (let i = 0; i < 9; i++) s('l004', { at: i * 0.3 }, 'whoosh', { gain: 0.5, dur: 0.25 }); s('l004', 'without', 'cheer', { dur: 1.6, gain: 0.7 });
-  s('l005', 0, 'room', { dur: 2.4 }); s('l005', 'whole', 'swish'); s('l005', 'whole', 'cheer', { dur: 1.6, dt: 0.1 }); s('l006', 0, 'key'); s('l006', 0.3, 'key'); s('l006', 0.6, 'riser', { dur: 0.8 });
+  s('l005', 0, 'air', { dur: 2.4 }); s('l005', 'whole', 'swish'); s('l005', 'whole', 'cheer', { dur: 1.6, dt: 0.1 }); s('l006', 0, 'key'); s('l006', 0.3, 'key'); s('l006', 0.6, 'riser', { dur: 0.8 });
   s('l007', 0, 'rain', { to: K.time('l009', 0) - 0.3 }); s('l007', 0, 'heart'); s('l007', 'for', 'heart'); s('l007', 'three', 'tick'); s('l007', 'more', 'tick'); s('l007', 'seconds', 'tick');
   s('l008', 'save', 'thud'); s('l008', 'worst', 'horn'); s('l008', 'worst', 'van', { dur: 1.9 }); s('l009', 0, 'bell'); s('l009', 0, 'birds', { dur: 3 });
 }
