@@ -102,20 +102,41 @@ def music_fx(m, fxs, n):
     return m * (gain * boost)[:, None]
 
 
-def mix_v2(b, meta, vv, n, dur, cfg):
+def even_sections(m, sections, meter):
+    """Bring every section of the music to the same loudness ('music_even' in the script's mix): the moods are written at
+    different levels, and one loud mood near the end otherwise pushes the quiet ones under hearing. Short ramps between."""
+    n = len(m); lv = []
+    for a, b in zip(sections, sections[1:]):
+        x = m[int(a['t'] * SR):min(n, int(b['t'] * SR))]
+        lv.append(meter.integrated_loudness(x) if len(x) > 0.45 * SR else -np.inf)
+    ref = np.median([v for v in lv if v > -60])
+    t, g = [], []
+    for (a, b), v in zip(zip(sections, sections[1:]), lv):
+        k = float(np.clip(ref - v, -14, 14)) if v > -60 else 0.0
+        r = min(0.12, (b['t'] - a['t']) / 3)
+        t += [a['t'] + r, b['t'] - r]; g += [k, k]
+    return m * 10 ** (np.interp(np.arange(n) / SR, t, g) / 20)[:, None]
+
+
+def mix_v2(b, meta, vv, n, dur, cfg, lv=None):
+    """lv: the voice loudness the bus is set against; given when there is no voice (see main), measured otherwise."""
     import pyloudnorm as pyln
     from scipy.signal import fftconvolve
     meter = pyln.Meter(SR)
-    lv = meter.integrated_loudness(vv)
-    # music, ducked under the voice and set `music_gap` LU below it
-    m = music.render(meta['music'], dur)[:n]
-    m = np.pad(m, ((0, n - len(m)), (0, 0)))
-    m = m * (1 - cfg.get('duck', 0.45) * np.clip(envelope(vv[:, 0], 0.25) * 2.2, 0, 1))[:, None]
-    # music EQ: 'music_air' dB of highs above 5 kHz (default +4), optional 'music_lp' low-pass to tame ringing tops
-    m = ffilter(m, f"highshelf=f=5000:g={cfg.get('music_air', 4)},equalizer=f=250:t=q:w=1:g=-2.5" + (f",lowpass=f={cfg['music_lp']}" if cfg.get('music_lp') else ''))[:n]
-    lm = meter.integrated_loudness(m)
-    m *= 10 ** ((lv - cfg.get('music_gap', 8) - lm) / 20)
-    m = music_fx(m, meta.get('musicFx', []), n)
+    lv = meter.integrated_loudness(vv) if lv is None else lv
+    # music, ducked under the voice and set `music_gap` LU below it (none if the scene has no music)
+    m = np.zeros((n, 2))
+    if meta.get('music'):
+        m = music.render(meta['music'], dur)[:n]
+        m = np.pad(m, ((0, n - len(m)), (0, 0)))
+        m = m * (1 - cfg.get('duck', 0.45) * np.clip(envelope(vv[:, 0], 0.25) * 2.2, 0, 1))[:, None]
+        # music EQ: 'music_air' dB of highs above 5 kHz (default +4), optional 'music_lp' low-pass to tame ringing tops
+        m = ffilter(m, f"highshelf=f=5000:g={cfg.get('music_air', 4)},equalizer=f=250:t=q:w=1:g=-2.5" + (f",lowpass=f={cfg['music_lp']}" if cfg.get('music_lp') else ''))[:n]
+        if cfg.get('music_even'):
+            m = even_sections(m, meta['music'], meter)
+        lm = meter.integrated_loudness(m)
+        m *= 10 ** ((lv - cfg.get('music_gap', 8) - lm) / 20)
+        m = music_fx(m, meta.get('musicFx', []), n)
     # SFX from the sample library (variants in turn), synth bank as the fallback
     bank, synth = load_samples(), sfx.render_all()
     fx = np.zeros((n, 2)); used = {}; r = np.random.default_rng(3)
@@ -139,7 +160,7 @@ def mix_v2(b, meta, vv, n, dur, cfg):
     st = short_term(fx, meter); act = st[st > -70]
     if len(act):  # the loud moments of the SFX bus land `sfx_gap` LU under the voice
         fx *= 10 ** ((lv - cfg.get('sfx_gap', 0.5) - np.percentile(act, 90)) / 20)
-    print(f'  v2: voice {lv:.1f} LUFS, music {lv - cfg.get("music_gap", 8):.1f}, sfx p90 {lv - cfg.get("sfx_gap", 0.5):.1f} LUFS; samples used: {sum(used.values())}')
+    print(f'  v2: voice {lv:.1f} LUFS{" (none, a reference)" if not np.abs(vv).max() else ""}, music {f'{lv - cfg.get("music_gap", 8):.1f}' if meta.get('music') else 'none'}, sfx p90 {lv - cfg.get("sfx_gap", 0.5):.1f} LUFS; samples used: {sum(used.values())}')
     return m, fx
 
 
@@ -148,6 +169,16 @@ def main(ep):
     meta = json.loads((b / 'cues.json').read_text())
     dur = meta['duration']
     n = int(dur * SR)
+
+    script = json.loads((Path(ep) / 'script.json').read_text())
+    cfg = script.get('mix', {})
+    if not (b / 'narration.wav').exists() and not script.get('phrases'):
+        # no voice at all (a moment built alone, as the hook of episodes/principles with only its hits): the SFX bus (and
+        # music, if any) of v2, set against a voice at -16 LUFS that is not there, and no loudness normalising after it, so
+        # the clip drops into a voiced edit at the channel's levels instead of being pumped up to -16 LUFS on its own
+        m, fx = mix_v2(b, meta, np.zeros((n, 2)), n, dur, cfg, lv=-16.0)
+        sf.write(b / 'stems_music.wav', m, SR); sf.write(b / 'stems_sfx.wav', fx, SR)
+        return finish(b, m + fx, norm=False)
 
     # voice: 24k -> 44.1k, clean + warm + compressed, slight room
     v, vsr = sf.read(b / 'narration.wav', dtype='float32')
@@ -161,8 +192,6 @@ def main(ep):
                    'aecho=0.8:0.5:28|47:0.12|0.08')
     v = v[:n]
 
-    script = json.loads((Path(ep) / 'script.json').read_text())
-    cfg = script.get('mix', {})
     if cfg.get('engine') == 'v2':
         vv = np.stack([v, v], 1)
         m, fx = mix_v2(b, meta, vv, n, dur, cfg)
@@ -218,10 +247,15 @@ def main(ep):
     return finish(b, mixd)
 
 
-def finish(b, mixd):
-    sf.write(b / 'mix_raw.wav', (mixd / max(1e-6, np.abs(mixd).max()) * 0.9).astype(np.float32), SR)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', b / 'mix_raw.wav', '-af',
-                    'alimiter=limit=0.9:attack=3:release=50,loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100', b / 'mix.wav'], check=True)
+def finish(b, mixd, norm=True):
+    """norm=False (no voice): the level stays as mixed, only the peaks are held under -1.5 dB."""
+    if norm:
+        sf.write(b / 'mix_raw.wav', (mixd / max(1e-6, np.abs(mixd).max()) * 0.9).astype(np.float32), SR)
+        af = 'alimiter=limit=0.9:attack=3:release=50,loudnorm=I=-16:TP=-1.5:LRA=11'
+    else:
+        sf.write(b / 'mix_raw.wav', mixd.astype(np.float32), SR)
+        af = 'alimiter=limit=0.84:attack=3:release=50:level=disabled'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', b / 'mix_raw.wav', '-af', af, '-ar', '44100', b / 'mix.wav'], check=True)
     if (b / 'video.mp4').exists():
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', b / 'video.mp4', '-i', b / 'mix.wav', '-map', '0:v', '-map', '1:a',
                         '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', b / 'final.mp4'], check=True)
