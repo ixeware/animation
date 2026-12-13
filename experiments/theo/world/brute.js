@@ -144,6 +144,7 @@ export function makeBrute() {
   for (const s of [-1, 1]) {
     const tr = part(ellipsoid(0.17, 0.085, 0.11), skin, { outline: OL }); tr.position.set(s * 0.15, 0.335, -0.035); tr.rotation.set(0.15, 0, -s * 0.42); f.chest.add(tr);
     const dl = part(ellipsoid(0.142, 0.15, 0.14), skin, { outline: OL }); dl.position.set(0, 0.035, 0); f['ua' + (s > 0 ? 'L' : 'R')].add(dl);
+    tr.userData.inkWith = dl.userData.inkWith = p.torso;      // screen-space ink: the shoulder mass is one shape with the trunk
   }
   // the waist of the trousers over the trunk, a belt with a steel buckle
   const pantsM = toonMat({ color: '#2E2B36', rim: 0.12, rimColor: '#FFD2A6' });

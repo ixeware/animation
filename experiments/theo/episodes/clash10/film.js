@@ -8,6 +8,8 @@ import { Timeline } from '../../engine/film.js';
 import { makeKit, V, A, HUD, W, H, TAU, DEG, clamp, lerp, smooth, ease, THREE, TF } from '../ep01/kit.js';
 import { THEO_BODY } from '../../world/theo.js';
 import { drawnOn, decorate, thinInk, softLook } from '../../engine/drawn.js';
+import { inkRoot, inkJoints, celLook } from '../../engine/ink.js';
+import { U } from '../../engine/toon.js';
 import { speedLines, impactFrame } from '../../engine/overlay.js';
 import { Streaks } from '../../engine/fx.js';
 import { makeSky, SKY, cloudMat, cloudGeo, dayLook } from '../../world/sky.js';
@@ -27,6 +29,10 @@ const SIDE = { theo: 'R', brute: 'L' };                         // both punch wi
 const POST = { bloom: [0.4, 0.6, 0.9], vig: 0.3, sat: 1.12, contrast: 1.07, tint: [1.03, 1.0, 0.96], shadowTint: [0.02, 0.0, 0.045], dofK: 1.2 };
 // Miko's muted daylight: less colour, flatter, cool shadows
 const POST_DAY = { bloom: [0.4, 0.55, 1.1], vig: 0.3, sat: 0.9, contrast: 1.0, tint: [0.99, 0.99, 1.02], shadowTint: [0.0, 0.008, 0.028] };
+// the drawn look (engine/ink.js, measured on Miko's 0:45 frame): one bold near-black line round each figure and round each arm,
+// none where parts meet, two flat tones (the shadow a crescent), a warm band inside the line on the side of the light
+const INKP = { K: 21, min: 2, max: 16, thr: 0.004, gap: 0.012, color: '#16141F', rim: { color: '#FFE2B8', K: 13, max: 9, a: 0.75 } };
+const CEL = { at: -0.35, soft: 0.015, rim: 0, other: 0.3 };
 // the wind-up: drawn back a second before the clash, held, thrown in the last tenth
 const cockAt = dt => (dt < -0.12 ? smooth(clamp((dt + 1.0) / 0.35)) : 1 - ease.in(clamp((dt + 0.12) / 0.1)));
 
@@ -53,6 +59,7 @@ export async function build(S, timing, q) {
   const TL = new Timeline(timing, { lead: 0 }), cues = [], K = makeKit(S, TL, cues, q), dev = q.get('dev');
   drawnOn(true);
   let sky = null; const loc0 = K.loc, day = q.get('look') !== 'sunset'; if (day) { dayLook(); Object.assign(POST, POST_DAY); }
+  const cel = q.get('cel') !== '0'; if (cel) POST.ink = INKP;      // --q cel=0: the old modelled look (hull outlines, soft shading)
   K.loc = n => (n === 'sky' ? sky || (sky = makeSky()) : loc0(n));
   K.addCast('brute', () => [makeBrute(), BRUTE, 4.1]);
   if (q.get('body') !== '1') THEO_BODY.v = 2;      // the Miko-like body
@@ -63,7 +70,8 @@ export async function build(S, timing, q) {
     const th = K.theo, br = K.brute, sc = sky.scene;
     if (day) softLook();
     decorate(th.raw, { seed: 8 }); decorate(br.raw, { seed: 3, folds: 4 });
-    if (day) { thinInk(th.fig.root); thinInk(br.fig.root); }
+    if (cel) for (const a of [th, br]) { inkJoints(a.fig); inkRoot(a.fig.root, { shadows: false }); celLook(a.fig.root, CEL); }
+    else if (day) { thinInk(th.fig.root); thinInk(br.fig.root); }
     const auraT = makeAura(th.fig.root, { color: '#4FD2FF', core: '#DDF8FF', w: 13 }), auraB = makeAura(br.fig.root, { color: '#FF6A1E', core: '#FFE0A8', w: 16 });
     const trailT = new Trail('#4FCFFF', { core: '#F2FDFF' }), trailB = new Trail('#FF6A1E', { core: '#FFF0C8' }); sc.add(trailT.mesh, trailB.mesh);
     const boom = new Blast(sc), streaks = new Streaks(170, 9); sc.add(streaks.mesh);
@@ -107,7 +115,7 @@ export async function build(S, timing, q) {
   };
   const sk = c => { K.in(c, 'sky'); return sky; };
   const head = a => a.w('headC'), faceDir = a => V(0, 0, 1).applyQuaternion(a.fig.head.getWorldQuaternion(new THREE.Quaternion()));
-  const out = (c, post = {}, overlay = null, o = {}) => K.out(c, { ...POST, ...post }, overlay, o);
+  const out = (c, post = {}, overlay = null, o = {}) => K.out(c, { ...POST, ...post, ...(q.get('dofoff') ? { blur: 0 } : {}) }, overlay, o);
   const bars = (g, k = 1) => { const h = 128 * k; g.fillStyle = '#050307'; g.fillRect(0, 0, W, h); g.fillRect(0, H - h, W, h); };      // cinema bars in the fight
   const flare = (g, x, y, col, c, r0 = 46) => {          // a far flyer: a hot core and a long horizontal streak of his colour
     const r = r0 * (1 + 0.12 * Math.sin(c.t * 37)), gr = g.createRadialGradient(x, y, 0, x, y, r);
@@ -165,7 +173,13 @@ export async function build(S, timing, q) {
     K.cam(c, [p.x, p.y, p.z], [e.x, e.y, e.z], fov, { push: 0.1, shake: 0.004, hand: 0.4 }); sky.aim(hd, 2);
     if (who === 'brute') a.raw._drawn.hands(false);
     for (const j of ['ua', 'fa', 'hand']) a.fig[j + (who === 'theo' ? 'R' : 'L')].visible = false;
-    return out(c, { focus: K.pos.distanceTo(e), blur: 6, range: 0.3 }, g => bars(g));
+    // the key cheated for the close-up (as a drawn shot would be lit): from above and left of the camera, so the face is lit and
+    // the shadow is a crescent on its far side, not half the face
+    const cq = K.camera.quaternion, kd = V(0, 0, 1).applyQuaternion(cq).multiplyScalar(0.72).addScaledVector(V(0, 1, 0).applyQuaternion(cq), 0.5).addScaledVector(V(1, 0, 0).applyQuaternion(cq), -0.48).normalize();
+    if (cel) U.keyDir.copy(kd);
+    const r = out(c, { focus: K.pos.distanceTo(e), blur: 6, range: 0.3 }, g => bars(g));
+    if (cel) { sky.key.position.copy(sky.key.target.position).addScaledVector(kd, 30); sky.key.updateMatrixWorld(); }
+    return r;
   };
   // ---- 7. the wide: two streaks closing over the city ------------------------------------------------------------------------------
   const converge = c => {
@@ -232,8 +246,9 @@ export async function build(S, timing, q) {
     const pos = V(C.x + 0.2, C.y - 0.8, C.z + 4.9).lerp(ht.clone().add(V(1.06, -1.18, 1.06)), e);       // ends under his face, looking up at it
     K.cam(c, pos.toArray(), [piv.x + 0.1 * (1 - e), piv.y + 0.12 * (1 - e), piv.z], lerp(34, 30, e), { hand: 0.4, shake: 0.03, decay: 1 }); sky.aim(C, 3);
     FX.boom.light.intensity = 1.0 + 1.4 * Math.exp(-c.lt * 2); FX.boom.light.position.copy(piv).add(V(0.6, -0.5, 1.4));
-    const b = FX.boom.update(bt, K.camera);
-    return out(c, { focus: K.pos.distanceTo(piv), blur: +(q.get('lblur') ?? 3), range: 1.2 }, g => { bars(g); }, { set: { boom: b } });
+    const b = FX.boom.update(bt, K.camera), lp = FX.boom.light.position, a0 = piv.clone().project(K.camera), a1 = lp.clone().project(K.camera);
+    const ink = cel ? { ...INKP, rim: { color: '#FFA24A', K: 14, max: 10, a: 0.95, dir: [(a1.x - a0.x) * W, (a1.y - a0.y) * H] } } : undefined;      // the fire's light on their edges
+    return out(c, { focus: K.pos.distanceTo(piv), blur: +(q.get('lblur') ?? 3), range: 1.2, ink }, g => { bars(g); }, { set: { boom: b } });
   };
 
   const devBoom = c => {

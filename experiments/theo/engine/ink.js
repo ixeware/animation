@@ -30,7 +30,7 @@ export function inkRoot(root, { shadows = true } = {}) {
   for (const o of parts) {
     const j = o.userData.inkJoin, jp = j && j.to && j.to.userData.inkId ? j.to.userData.inkId : 0, jr = jp ? j.r : 0;
     for (const c of o.children) if (c.userData.outline) c.visible = false;
-    o.layers.enable(INK_LAYER); if (!shadows) o.receiveShadow = false;
+    o.layers.enable(INK_LAYER); if (!shadows && !o.userData.inkShadow) o.receiveShadow = false;      // inkShadow: still takes cast shadows (a neck under the head)
     const ed = o.userData.inkEdge ? 1 : 0;
     o.onBeforeRender = (r, s, c, g, m) => { if (m.userData.isInk) { m.uniforms.uId.value = o.userData.inkId; m.uniforms.uJoin.value.set(jp, jr, ed); m.uniformsNeedUpdate = true; } };
   }
@@ -38,15 +38,39 @@ export function inkRoot(root, { shadows = true } = {}) {
   return parts.length;
 }
 
+// a rigged figure (engine/rig.js Figure): each limb grows out of its parent with no seam. The main mesh of each joint group (the
+// largest toon mesh directly in it) is joined to the main mesh of the group it hangs from, within a share of the bone's length
+// of the joint: upper arm to trunk, forearm to upper arm, thigh to pelvis, shin to thigh. Call before inkRoot.
+export function inkJoints(fig, { ua = 0.34, fa = 0.24, th = 0.3, sh = 0.2 } = {}) {
+  const main = g => {
+    let best = null, br = 0;
+    for (const o of g.children) {
+      if (!o.isMesh || o.userData.outline || o.userData.aura || o.userData.inkLine) continue;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const r = o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z); if (r > br) { br = r; best = o; }
+    }
+    return best;
+  };
+  const d = fig.dim, torso = main(fig.chest), pelvis = main(fig.pelvis);
+  for (const n of ['L', 'R']) {
+    const U = main(fig['ua' + n]), F = main(fig['fa' + n]), T = main(fig['th' + n]), S = main(fig['sh' + n]);
+    if (U && torso) U.userData.inkJoin = { to: torso, r: ua * d.upperArm };
+    if (F && U) F.userData.inkJoin = { to: U, r: fa * d.foreArm };
+    if (T && pelvis) T.userData.inkJoin = { to: pelvis, r: th * d.thigh };
+    if (S && T) S.userData.inkJoin = { to: T, r: sh * d.shin };
+  }
+}
+
 // flat cel shading on every toon material under root (drawn mode must be on for the soft edge width to apply): the key light's
-// step at `at` (below 0: the shadow only a crescent), other lights only on faces turned to them (N.L > other)
-export function celLook(root, { at = 0.08, soft = 0.035, rim = 0.12, reflex = 0, other = 0.6 } = {}) {
+// step at `at` (below 0: the shadow only a crescent), other lights only on faces turned to them (N.L > other), or with otherHi
+// above other a soft ramp from other to otherHi (a warm light grading across the form)
+export function celLook(root, { at = 0.08, soft = 0.035, rim = 0.12, reflex = 0, other = 0.6, otherHi = 0 } = {}) {
   root.traverse(o => {
     if (!o.isMesh || o.userData.outline || o.userData.aura) return;
     for (const m of [].concat(o.material)) {
       const u = m && m.userData && m.userData.u; if (!u || !u.uToon) continue;
       u.uToon.value.set(at, at, 1, u.uToon.value.w); u.uSpec.value.x = 0; u.uRim.value.w = Math.min(u.uRim.value.w, rim);
-      u.uDraw.value.set(0, soft, 0, reflex); if (u.uCel) u.uCel.value.set(1, other, 0, 0);
+      u.uDraw.value.set(0, soft, 0, reflex); if (u.uCel) u.uCel.value.set(1, other, otherHi, 0);
     }
   });
 }

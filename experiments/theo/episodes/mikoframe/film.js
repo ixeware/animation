@@ -98,8 +98,24 @@ const LOOKS = {
   11: { cel: { at: 0.1, soft: 0.04, rim: 0.1 }, inkPost: { K: 12, min: 2, max: 10, thr: 0.03, gap: 0.035, color: '#17131B' }, flatAmb: true },
   // 12: the line as wide as his (about 11 px at this distance, the same round the head, the trunk and the thin arms), a line wherever
   // one part lies in front of another (the arm by the trunk), none where parts meet; the shadow only a crescent on the far side
-  12: { cel: { at: -0.3, soft: 0.03, rim: 0, other: 0.93 }, inkPost: { K: 21, min: 2, max: 16, thr: 0.004, gap: 0.012, color: '#16141F', rim: { color: '#EBA868', K: 13, max: 9, a: 0.9 } },
+  12: { cel: { at: -0.3, soft: 0.03, rim: 0, other: 0.93 }, inkPost: { K: 21, min: 2, max: 16, thr: 0.004, gap: 0.012, color: '#16141F', rim: { color: '#FFB878', K: 13, max: 9, a: 0.9 } },
     keyDir: [-0.55, 0.62, 0.56], key: 1.15, hero: { delt: 0.62, neckY: 0.172, skin: '#DED6D4', head: '#E9E2E1', rim: 0 } },
+  // 13: his neck: the line round the head closed under the chin, a short neck (about 25 px showing) whose sides curve out into the
+  // shoulders, the head's shadow across its top, the light more from above (the shadow of the head a crescent along its bottom)
+  13: { keyDir: [-0.42, 0.75, 0.5], hero: { neckY: 0.196, neckFlare: true, headEdge: true, neckShadow: true, neckShade: 1 } },
+  // 14: the neck and the trapezius as one drawn piece, measured on his frame: the neck straight for 18 px under the head, right under
+  // the ball (it follows the head's tilt), its sides curving out (concave) into the shoulder line; the head's shadow painted on its
+  // top, its lower edge sloping down to his left; the trunk's top tucked under it
+  14: { hero: { trap: 'yoke', neckFlare: false, neckShadow: false, neckShade: 0,
+    yoke: { r: 0.055, yv: 0.155, prof: [[0, 0.055], [0.006, 0.058], [0.012, 0.0635], [0.018, 0.075], [0.024, 0.0935], [0.03, 0.117], [0.036, 0.128], [0.042, 0.134], [0.05, 0.135], [0.06, 0.13]],
+      follow: 0.5, back: 0.07, band: { y: 0.149, slope: -0.105, soft: 0.0012 } } },
+    pose: { shrugR: 0.008, shrugL: -0.016 } },      // the punching arm's shoulder up, the other down (his shoulder line tilts)
+  // 15: his light, measured on the frame: a cool blue-grey lit side over a lavender shadow (little contrast: a strong bluish sky,
+  // a weak key), a warm orange light from behind on his right that grades softly across the shoulders, neck and head (a ramp,
+  // not a step), the shadow a crescent down the far flank, only a thin one on the head; the head the trunk's colour
+  15: { ambC: '#A6AFCD', keyC: '#DFF7D1', key: 0.52, warmC: '#FFB51E', warm: 3.1, warmP: [-1.59, 1.83, 0.1],
+    cel: { at: 0.15, soft: 0.02, rim: 0, other: 0.1, otherHi: 0.75 }, headCel: { at: -0.38, other: 0.3, otherHi: 0.8 },
+    hero: { head: '#DED6D4', delt: 0.72 } },
 };
 
 // ---- the set: a night street of tall offices seen from low down, a lamp post beside him --------------------------------------------
@@ -285,6 +301,7 @@ export async function build(S, timing, q) {
   const lv = it === 1 ? [LOOKS[1]] : Object.keys(LOOKS).map(Number).filter(k => k <= it).sort((a, b) => a - b).map(k => LOOKS[k]);
   const LK = Object.assign({}, ...lv);
   for (const k of ['hero', 'pose', 'post']) LK[k] = Object.assign({}, ...lv.map(l => l[k] || {}));
+  for (const k of ['hero', 'pose']) if (q.get(k + 'J')) Object.assign(LK[k], JSON.parse(q.get(k + 'J').replace(/;/g, ',')));      // --q 'heroJ={"delt":0.8;"arm":0.7}' (trials; ; for , since --q splits on ,)
   const qv = k => q.get(k) ? q.get(k).split(',').map(Number) : null;
   drawnOn(!!LK.drawn);
   if (LK.ink) U.uInkStyle.value.set(...LK.ink);
@@ -309,8 +326,8 @@ export async function build(S, timing, q) {
     else decorate({ fig: hero.fig, _drawn: null }, { folds: 0, seed: 4 });
     lookOf(set.pole, LK.lookPole || 'prop'); lookOf(set.ring, LK.lookPole || 'prop'); lookOf(set.scene, LK.lookSet || 'set');
   }
-  if (LK.cel) { inkRoot(hero.fig.root, { shadows: false }); celLook(hero.fig.root, LK.cel); }
-  if (LK.flatAmb) set.scene.traverse(o => { if (o.isHemisphereLight) { const c = o.color.clone().lerp(o.groundColor, 0.35); o.color.copy(c); o.groundColor.copy(c); } });
+  if (LK.cel) { inkRoot(hero.fig.root, { shadows: false }); celLook(hero.fig.root, LK.cel); if (LK.headCel) celLook(hero.skull, { ...LK.cel, ...LK.headCel }); }
+  if (LK.flatAmb) set.scene.traverse(o => { if (o.isHemisphereLight) { const c = LK.ambC ? new THREE.Color(LK.ambC) : o.color.clone().lerp(o.groundColor, 0.35); o.color.copy(c); o.groundColor.copy(c); } });
   hero.fig.handRModel.group.updateMatrixWorld(true);
   const hit = hero.fig.handRModel.group.localToWorld(V(0, 0.1, 0.0));
   cracks(set.scene, hit, LK.crackSeed ?? 5, LK.crack || {});
@@ -320,10 +337,11 @@ export async function build(S, timing, q) {
     look(S.camera, CAM.pos, CAM.tgt, CAM.fov, LK.cam?.roll || 0);
     hero.update(c.t, { shade: 1 });
     const hd = hero.fig.world('headC');
-    return { post: { focus: S.camera.position.distanceTo(hd), blur: 8, range: 0.08, nearGain: 1, bloom: [0.3, 0.6, 0.9], exposure: 1, contrast: 1.05, sat: 1.0, vig: 0.3, time: c.t, ...(LK.post || {}), ...(LK.inkPost ? { ink: q.get('inkdbg') ? { ...LK.inkPost, color: '#FF0000' } : LK.inkPost } : {}) },
+    return { post: { focus: S.camera.position.distanceTo(hd), blur: 8, range: 0.08, nearGain: 1, bloom: [0.3, 0.6, 0.9], exposure: 1, contrast: 1.05, sat: 1.0, vig: 0.3, time: c.t, ...(LK.post || {}), ...(LK.inkPost ? { ink: { ...LK.inkPost, ...(q.get('inkdbg') ? { color: '#FF0000' } : {}), ...(q.get('norim') ? { rim: null } : {}) } } : {}) },
       overlay: g => HUD.grain(g, c.f, LK.grain ?? 0.028) };
   };
   // pixel positions of the head, its radius, the fist, the post, the horizon straight ahead (to fit the camera to the reference)
+  globalThis.HERO = hero; globalThis.CAMS = S.camera;
   globalThis.PROBE = () => {
     const hd = hero.fig.world('headC'), top = hd.clone().add(V(0, hero.R, 0)), px = v => project(v, S.camera).slice(0, 2).map(Math.round);
     return { head: px(hd), headR: px(hd)[1] - px(top)[1], fist: px(hit), poleL: px(V(POLE.x - POLE.r, 1.05, POLE.z)), poleR: px(V(POLE.x + POLE.r, 1.05, POLE.z)),

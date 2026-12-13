@@ -86,7 +86,7 @@ const DRAWN_GLSL = /* glsl */`
 
 // bands: [t1, t2, mid] — light factor is 0 below t1, `mid` between t1 and t2, 1 above t2 (t1 = t2 gives two tones)
 export function toonMat(o = {}) {
-  const { bands = [0.1, 0.1, 0], rim = 0, rimColor = '#FFF3DC', rimAll = 0, rimEdge = 0.66, spec = 0, specSize = 0.9, patch = null, room = false, bounce = 0.35, ...rest } = o;
+  const { bands = [0.1, 0.1, 0], rim = 0, rimColor = '#FFF3DC', rimAll = 0, rimEdge = 0.66, spec = 0, specSize = 0.9, patch = null, room = false, bounce = 0.35, shadeAttr = false, ...rest } = o;
   const m = new THREE.MeshToonMaterial(rest);
   const rc = new THREE.Color(rimColor);
   const u = {
@@ -98,8 +98,14 @@ export function toonMat(o = {}) {
     ...(room ? { uWc: U.uWc, uWu: U.uWu, uWv: U.uWv, uNW: U.uNW, uRoomFill: U.uRoomFill } : {}),
   };
   m.userData.u = u;
+  // shadeAttr: the geometry carries aShade (0..1), a shadow painted on per vertex that takes the key light away there (the band
+  // the head throws on the neck, drawn, not cast); its own program (the attribute is declared only here)
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
+    if (shadeAttr) {
+      sh.vertexShader = '#define SHADE_ATTR\nattribute float aShade; varying float vShade;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade;');
+      sh.fragmentShader = '#define SHADE_ATTR\nvarying float vShade;\n' + sh.fragmentShader;
+    }
     // every toon material knows its world position (room light, painted sets) and where its object's origin is in view
     // space (hatching travels with the object)
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos; varying vec3 vOrgV; varying float vPxK;')
@@ -122,10 +128,19 @@ export function toonMat(o = {}) {
           vec3 T = uToon.xyz;
           // cel (engine/ink.js celLook): the key light gives the two tones; any other light only lights the faces turned
           // right at it (a warm sliver down one edge), never a second band across the figure
-          if ( uCel.x > 0.5 && dot( lightDirection, normalize( ( viewMatrix * vec4( uSunDir, 0.0 ) ).xyz ) ) < 0.995 ) T = vec3( uCel.y, uCel.y, 1.0 );
+          // (uCel.z > uCel.y: a soft ramp from uCel.y to uCel.z instead, a warm light that grades across the form as his does)
+          bool isKey = dot( lightDirection, normalize( ( viewMatrix * vec4( uSunDir, 0.0 ) ).xyz ) ) >= 0.995;
+          if ( uCel.x > 0.5 && ! isKey ) {
+            if ( uCel.z > uCel.y ) return vec3( smoothstep( uCel.y, uCel.z, d ) );
+            T = vec3( uCel.y, uCel.y, 1.0 );
+          }
           float a = smoothstep( T.x - w, T.x + w, d );
           float b = smoothstep( T.y - w, T.y + w, d );
-          return vec3( T.z * a + ( 1.0 - T.z ) * b );
+          float k = 1.0;
+          #ifdef SHADE_ATTR
+            if ( isKey ) k = 1.0 - vShade;
+          #endif
+          return vec3( T.z * a + ( 1.0 - T.z ) * b ) * k;
         }`)
       .replace('#include <opaque_fragment>', /* glsl */`
         {
@@ -176,7 +191,7 @@ export function toonMat(o = {}) {
     }
     if (patch) patch(sh);
   };
-  m.customProgramCacheKey = () => 'toon2' + (room ? 'R' + bounce : '') + (patch ? patch.toString().length + ':' + (o.patchKey || '') : '');
+  m.customProgramCacheKey = () => 'toon2' + (room ? 'R' + bounce : '') + (patch ? patch.toString().length + ':' + (o.patchKey || '') : '') + (shadeAttr ? 'S' : '');
   return m;
 }
 

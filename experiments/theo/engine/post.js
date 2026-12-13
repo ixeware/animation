@@ -35,7 +35,9 @@ export class Post {
         uniform sampler2D tInk; uniform sampler2D tDepth; uniform vec2 uNF; varying vec2 vUv;
         void main() {
           vec4 s = texture2D( tInk, vUv ); float z = - perspectiveDepthToViewZ( texture2D( tDepth, vUv ).x, uNF.x, uNF.y );
-          bool seen = s.a > 0.5 && abs( s.r - z ) < 0.012 * s.r + 0.03;
+          // (only something NEARER than the inked part hides it: where the scene's depth is farther, that is the resolved MSAA
+          // depth of an edge pixel (a part's rim over itself), and the pixel is the part's)
+          bool seen = s.a > 0.5 && z > s.r - ( 0.012 * s.r + 0.03 );
           gl_FragColor = seen ? vec4( s.a > 1.5 ? - s.r : s.r, s.g, s.b, 1.0 ) : vec4( 0.0 );   // R depth (< 0: edge always drawn), G part id, B the part it melts into here
         }`,
       depthTest: false, depthWrite: false,
@@ -194,7 +196,8 @@ export class Post {
                 if ( texture2D( tVis, vUv + uRimDir * uPx * d ).g < 0.5 ) { rim = clamp( w - d + 1.0, 0.0, 1.0 ); break; }
               }
               float f = 1.0 - exp( - uInkFog.a * uInkFog.a * zr * zr );
-              col = mix( col, mix( uRimCol, uInkFog.rgb, clamp( f * 1.15, 0.0, 1.0 ) ), rim * uRimI.z );
+              vec3 lit = min( col * uRimCol * 2.2, vec3( 0.92 ) );      // (kept under the bloom threshold: a glowing rim washes the line out)      // the light's colour on this surface's own colour: orange on skin, a dull glow on a dark jacket
+              col = mix( col, mix( lit, uInkFog.rgb, clamp( f * 1.15, 0.0, 1.0 ) ), rim * uRimI.z );
             }
           }
           if ( ink > 0.0 ) { float f = 1.0 - exp( - uInkFog.a * uInkFog.a * z * z ); col = mix( col, mix( uInkCol, uInkFog.rgb, clamp( f * 1.15, 0.0, 1.0 ) ), ink ); }

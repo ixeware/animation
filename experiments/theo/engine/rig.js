@@ -100,7 +100,7 @@ export class Figure {
     for (const s of [1, -1]) {
       const n = s > 0 ? 'L' : 'R';
       // arm
-      const sh = P['shrug' + n] || 0;
+      const sh = P['shrug' + n] || 0; this['shrug' + n] = sh;
       const S = v('sh' + n, s * d.shoulder[0], d.shoulder[1] + sh, d.shoulder[2]).applyQuaternion(qC).add(cp);
       const T = _c.set(...P['hand' + n]).clone();
       const pole = new THREE.Vector3(...(P['elbow' + n] || [s * 0.35, -0.45, -1]));
