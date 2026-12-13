@@ -34,6 +34,7 @@ export function makeStage() {
     const fog = scene.fog;
     if (fog) U.uInkFog.value.set(fog.color.r, fog.color.g, fog.color.b, fog.density); else U.uInkFog.value.set(0, 0, 0, 0);
     U.uTime.value = p.time ?? 0;
+    if (p.ink) p = { ...p, ink: { ...p.ink, fog: U.uInkFog.value } };      // the ink line fades into the haze like the ink hulls did
     // a location with windows (loc.windows, loc.shaftDir or its key light) gets sun shafts where the shot asks for p.shaft
     post.render(scene, camera, active && active.windows ? { win: active.windows, sunDir: active.shaftDir || active.keyDir, ...p } : p);
   }

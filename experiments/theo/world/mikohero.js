@@ -127,7 +127,7 @@ export function makeMikoHero({ R = 0.18, o = {} } = {}) {
   }
   // bare trunk, the trousers' waist over its lower part
   const trunk = part(trunkGeo(), skin, { outline: OL }); f.chest.add(trunk);
-  const waist = part(trunkGeo(-1, -0.49, 0.006), pantsM, { outline: OL }); f.chest.add(waist);
+  const waist = part(trunkGeo(-1, -0.49, 0.006), pantsM, { outline: OL }); waist.userData.inkEdge = true; pel.userData.inkWith = waist; f.chest.add(waist);
   // neck: o.neck [top, bottom] radii; o.neckShade darkens its top, where the head shades it (vertex colours)
   const NK = o.neck || [0.043, 0.05], neckG = cyl(NK[0], NK[1], 0.13, 20);
   let neckM = skin;
@@ -137,19 +137,20 @@ export function makeMikoHero({ R = 0.18, o = {} } = {}) {
     for (let i = 0; i < pos.count; i++) { const k = lerp(1, o.neckShade, sm(s0, s1, pos.getY(i))); col[i * 3] = col[i * 3 + 1] = k; col[i * 3 + 2] = Math.min(1, k * 1.04); }
     neckG.setAttribute('color', new THREE.BufferAttribute(col, 3)); neckM = toonMat({ color: o.skin || MH.skin, ...RIM, bands, vertexColors: true });
   }
-  const neck = part(neckG, neckM, { outline: OL }); neck.position.set(0, 0.2, 0.004); f.chest.add(neck);
+  const neck = part(neckG, neckM, { outline: OL }); neck.position.set(0, 0.2, 0.004); neck.userData.inkWith = trunk; f.chest.add(neck);
   // arms: shoulder balls, muscled tubes, hands
   for (const n of ['L', 'R']) {
-    const D = o.delt ?? 1; f['ua' + n].add(part(ellipsoid(0.056 * D, 0.05 * D, 0.055 * D), skin, { outline: o.deltInk === false ? false : OL }));
-    f['ua' + n].add(part(muscleLimb(0.235, upperR), skin, { outline: OL }));
-    f['fa' + n].add(part(muscleLimb(0.215, foreR), skin, { outline: OL }));
+    const D = o.delt ?? 1, delt = part(ellipsoid(0.056 * D, 0.05 * D, 0.055 * D), skin, { outline: o.deltInk === false ? false : OL }); delt.userData.inkWith = trunk; f['ua' + n].add(delt);
+    const ua = part(muscleLimb(0.235, upperR), skin, { outline: OL }), fa = part(muscleLimb(0.215, foreR), skin, { outline: OL });
+    ua.userData.inkJoin = { to: trunk, r: 0.08 }; fa.userData.inkJoin = { to: ua, r: 0.05 };      // screen-space ink: no seam at shoulder or elbow
+    f['ua' + n].add(ua); f['fa' + n].add(fa);
     const hm = new Hand({ scale: o.hand ?? 1.0, color: o.skin || MH.skin, chunky: 1.22, left: n === 'L', outline: OLT }); f['hand' + n].add(hm.group); f['hand' + n + 'Model'] = hm;
     for (const m of hm.group.children) m.traverse(x => { if (x.isMesh && x.material.userData && x.material.userData.u) { x.material = skin; } });
   }
   // armband on the left upper arm, with a strap end and a buckle on its outside
   const bandM = toonMat({ map: bandTex(), ...RIM, bands }), strapM = toonMat({ color: MH.strap, rim: 0.12, bands });
   const band = part(tube([V(0, 0.105, 0), V(0, 0.15, 0)], [upperR(0.45) + 0.004, upperR(0.64) + 0.004], { seg: 24, cap: [false, false], up: V(1, 0, 0) }), bandM, { outline: OL });
-  band.material.side = THREE.DoubleSide; f.uaL.add(band);
+  band.material.side = THREE.DoubleSide; band.userData.inkEdge = true; f.uaL.add(band);
   const buckle = part(cyl(0.011, 0.011, 0.012, 14), strapM, { outline: OLT }); buckle.rotation.z = Math.PI / 2; buckle.position.set(upperR(0.55) + 0.01, 0.128, 0.0); f.uaL.add(buckle);
   const strap = part(tube([V(upperR(0.55) + 0.012, 0.128, 0), V(upperR(0.55) + 0.045, 0.112, -0.004), V(upperR(0.55) + 0.075, 0.09, -0.006)], 0.0055, { seg: 8, sx: 1, sz: 0.45 }), strapM, { outline: OLT });
   f.uaL.add(strap);

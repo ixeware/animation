@@ -177,8 +177,8 @@ export function makeTheo({ hair = 'spiky', bag = true, lite = false, body = THEO
     const m = toonMat({ map: pantsTex(n === 'L' ? 0.5 : 0), ...RIM });
     if (B2) {
       f['th' + n].add(part(limbP(0.385, u => 0.066 - 0.015 * u + 0.004 * bump(u, 0.3, 0.3), { seg: 18 }), m, { outline: OL }));
-      f['sh' + n].add(part(limbP(0.36, u => 0.046 + 0.008 * bump(u, 0.27, 0.2) - 0.008 * u, { seg: 18, sz: 1.06 }), m, { outline: OL }));
-      const kneeCap = part(ellipsoid(0.04, 0.05, 0.03), pantsM, { outline: OL }); kneeCap.position.set(0, 0.012, 0.024); f['sh' + n].add(kneeCap);
+      const shin = part(limbP(0.36, u => 0.046 + 0.008 * bump(u, 0.27, 0.2) - 0.008 * u, { seg: 18, sz: 1.06 }), m, { outline: OL }); f['sh' + n].add(shin);
+      const kneeCap = part(ellipsoid(0.04, 0.05, 0.03), pantsM, { outline: OL }); kneeCap.position.set(0, 0.012, 0.024); kneeCap.userData.inkWith = shin; f['sh' + n].add(kneeCap);
     } else {
     f['th' + n].add(part(limb(0.385, 0.064, 0.052, { seg: 16 }), m, { outline: OL }));
     f['sh' + n].add(part(limb(0.36, 0.052, 0.046, { seg: 16 }), m, { outline: OL }));
@@ -226,7 +226,7 @@ export function makeTheo({ hair = 'spiky', bag = true, lite = false, body = THEO
   for (const n of ['L', 'R']) {
     if (B2) {
       f['ua' + n].add(part(limbP(0.235, rUA, { seg: 18, sz: 0.95 }), char, { outline: OL }));
-      const delt = part(ellipsoid(0.055, 0.068, 0.052), char, { outline: OL }); delt.position.set(0, 0.016, 0); f['ua' + n].add(delt);      // the shoulder: deltoid under the jacket
+      const delt = part(ellipsoid(0.055, 0.068, 0.052), char, { outline: OL }); delt.position.set(0, 0.016, 0); delt.userData.inkWith = torso; f['ua' + n].add(delt);      // the shoulder: deltoid under the jacket
       const r0 = y => rUA(y / 0.235) + 0.0008;
       f['ua' + n].add(band(0.05, 0.118, r0(0.05), r0(0.118), orange), band(0.04, 0.05, r0(0.04) + 0.0003, r0(0.05) + 0.0003, white), band(0.118, 0.128, r0(0.118), r0(0.128), white));
       f['fa' + n].add(part(limbP(0.215, rFA, { seg: 16, sx: 1.1, sz: 0.88 }), skin, { outline: OL }));

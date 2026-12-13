@@ -4,18 +4,100 @@
 import * as THREE from 'three';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { INK, INK_LAYER, inkDepthMat } from './ink.js';
+import { U } from './toon.js';
 
 const VS = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }`;
 
 export class Post {
   constructor(renderer, w, h) {
     this.r = renderer; this.w = w; this.h = h;
+    globalThis.__POST = this;
     const hf = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     this.sceneRT = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true });
     this.sceneRT.depthTexture = new THREE.DepthTexture(w, h);
     this.cocRT = new THREE.WebGLRenderTarget(w, h, hf);
     this.dofRT = new THREE.WebGLRenderTarget(w, h, hf);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.35, 0.6, 0.9);
+    // screen-space ink (engine/ink.js): every inked part is drawn once more with its view depth and its id; a pixel of it is
+    // "seen" where that depth is the scene's. A pixel gets the line when a seen pixel of ANOTHER part (or of a figure, when the
+    // pixel is not on one) lies nearer the camera by more than a depth step, within the line's reach (px, wider for near things).
+    // The reach is a true round distance (a separable distance transform: the closest such pixel along the row, then down the
+    // column), so the line has one even width and a soft outer edge. Parts of one surface (a shoulder cap on the trunk) share an id.
+    const nf = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
+    this.inkRT = new THREE.WebGLRenderTarget(w, h, { ...nf, depthBuffer: true });
+    this.visRT = new THREE.WebGLRenderTarget(w, h, nf); this.inkHRT = new THREE.WebGLRenderTarget(w, h, nf); this.inkVRT = new THREE.WebGLRenderTarget(w, h, nf);
+    this.visMat = new THREE.ShaderMaterial({
+      uniforms: { tInk: { value: null }, tDepth: { value: null }, uNF: { value: new THREE.Vector2(0.1, 100) } },
+      vertexShader: VS,
+      fragmentShader: /* glsl */`
+        #include <packing>
+        uniform sampler2D tInk; uniform sampler2D tDepth; uniform vec2 uNF; varying vec2 vUv;
+        void main() {
+          vec4 s = texture2D( tInk, vUv ); float z = - perspectiveDepthToViewZ( texture2D( tDepth, vUv ).x, uNF.x, uNF.y );
+          bool seen = s.a > 0.5 && abs( s.r - z ) < 0.012 * s.r + 0.03;
+          gl_FragColor = seen ? vec4( s.a > 1.5 ? - s.r : s.r, s.g, s.b, 1.0 ) : vec4( 0.0 );   // R depth (< 0: edge always drawn), G part id, B the part it melts into here
+        }`,
+      depthTest: false, depthWrite: false,
+    });
+    const INKR = 18;      // the widest line (px) the passes can reach
+    const inkHead = /* glsl */`
+      #include <packing>
+      uniform sampler2D tVis; uniform sampler2D tDepth; uniform vec2 uNF; uniform vec2 uStep; uniform vec3 uW; uniform vec2 uT; varying vec2 vUv;
+      float reachOf( float z ) { return clamp( uW.x / max( z, 1e-3 ), uW.y, uW.z ); }
+      // the sample (depth zs, < 0 for a part whose edge is always drawn) lies in front of a pixel at depth z
+      bool front( float zs, float z ) { float a = abs( zs ); return a < z * ( 1.0 - uT.x ) - uT.y || ( zs < 0.0 && a < z * ( 1.0 + uT.x ) + uT.y ); }
+      // two parts draw no line between them where one is near its joint with the other (B: the part it melts into there)
+      bool apart( float ida, float ja, float idb, float jb ) { return abs( ida - idb ) > 0.5 && !( ja > 0.5 && abs( ja - idb ) < 0.5 ) && !( jb > 0.5 && abs( jb - ida ) < 0.5 ); }`;
+    // along the row: the closest seen pixel of another part that lies in front of this pixel (R offset px, G its depth, B its id)
+    this.inkHMat = new THREE.ShaderMaterial({
+      uniforms: { tVis: { value: null }, tDepth: { value: null }, uNF: { value: new THREE.Vector2(0.1, 100) }, uStep: { value: new THREE.Vector2(1 / w, 0) }, uW: { value: new THREE.Vector3(20, 2, 14) }, uT: { value: new THREE.Vector2(0.004, 0.012) } },
+      vertexShader: VS,
+      fragmentShader: inkHead + /* glsl */`
+        void main() {
+          vec4 c = texture2D( tVis, vUv );
+          float zc = - perspectiveDepthToViewZ( texture2D( tDepth, vUv ).x, uNF.x, uNF.y );
+          float best = 1e4, bg = 0.0, bz = 0.0, bid = 0.0, bj = 0.0;
+          for ( int i = 1; i <= ${INKR}; i ++ ) {
+            float fi = float( i ); if ( fi - uW.z > best ) break;
+            for ( int sg = -1; sg <= 1; sg += 2 ) {
+              vec4 s = texture2D( tVis, vUv + uStep * fi * float( sg ) );
+              if ( s.g < 0.5 || !front( s.r, zc ) || !apart( s.g, s.b, c.g, c.b ) ) continue;
+              float sd = fi - reachOf( abs( s.r ) );
+              if ( sd < best ) { best = sd; bg = fi; bz = s.r; bid = s.g; bj = s.b; }
+            }
+          }
+          gl_FragColor = best < 1e3 ? vec4( bg, bz, bid, bj ) : vec4( 0.0 );      // B > 0: found
+        }`,
+      depthTest: false, depthWrite: false,
+    });
+    // down the column: the signed distance (px) to the line's outer edge (R, < 0 inside the line) and the depth of its part (G)
+    this.inkVMat = new THREE.ShaderMaterial({
+      uniforms: { tH: { value: null }, tVis: { value: null }, tDepth: { value: null }, uNF: { value: new THREE.Vector2(0.1, 100) }, uStep: { value: new THREE.Vector2(0, 1 / h) }, uW: { value: new THREE.Vector3(20, 2, 14) }, uT: { value: new THREE.Vector2(0.004, 0.012) } },
+      vertexShader: VS,
+      fragmentShader: inkHead + /* glsl */`
+        uniform sampler2D tH;
+        void main() {
+          vec4 pv = texture2D( tVis, vUv );
+          float zp = - perspectiveDepthToViewZ( texture2D( tDepth, vUv ).x, uNF.x, uNF.y );
+          float best = 99.0, bz = 0.0;
+          for ( int j = -${INKR}; j <= ${INKR}; j ++ ) {
+            float fj = float( j ); vec2 uv = vUv + uStep * fj;
+            vec4 hh = texture2D( tH, uv );
+            if ( hh.b > 0.5 && front( hh.g, zp ) && apart( hh.b, hh.a, pv.g, pv.b ) ) {
+              float sd = sqrt( hh.r * hh.r + fj * fj ) - reachOf( abs( hh.g ) );
+              if ( sd < best ) { best = sd; bz = abs( hh.g ); }
+            }
+            vec4 v = texture2D( tVis, uv );       // the pixel straight above or below may itself be the nearer part
+            if ( v.g > 0.5 && front( v.r, zp ) && apart( v.g, v.b, pv.g, pv.b ) ) {
+              float sd = abs( fj ) - reachOf( abs( v.r ) );
+              if ( sd < best ) { best = sd; bz = abs( v.r ); }
+            }
+          }
+          gl_FragColor = vec4( best, bz, 0.0, 1.0 );
+        }`,
+      depthTest: false, depthWrite: false,
+    });
 
     // sun shafts: march each view ray to the depth of the scene; a point is lit when the way from it to the sun passes
     // through a window (mullions included). Dust: value noise drifting in time. Phase: brighter looking towards the sun.
@@ -79,19 +161,44 @@ export class Post {
     // pass 1: colour + signed circle of confusion (pixels) in alpha; monotonic in depth, so it also orders samples
     this.cocMat = new THREE.ShaderMaterial({
       uniforms: { tColor: { value: null }, tDepth: { value: null }, uNF: { value: new THREE.Vector2(0.1, 100) }, uDof: { value: new THREE.Vector4(5, 12, 0.05, 0) },
-        tShaft: { value: this.shaftRT.texture }, uShaftOn: { value: 0 } },
+        tShaft: { value: this.shaftRT.texture }, uShaftOn: { value: 0 },
+        tInkV: { value: this.inkVRT.texture }, uInk: { value: new THREE.Vector4(0, 0.035, 0.04, 0) }, uInkCol: { value: new THREE.Color('#1C1820') }, uInkFog: { value: new THREE.Vector4(0, 0, 0, 0) }, uPx: { value: new THREE.Vector2(1 / w, 1 / h) },
+        tVis: { value: this.visRT.texture }, uRimI: { value: new THREE.Vector4(0, 8, 0.85, 0) }, uRimCol: { value: new THREE.Color('#EBA868') }, uRimDir: { value: new THREE.Vector2(-0.7, 0.7) } },
       vertexShader: VS,
       fragmentShader: /* glsl */`
         #include <packing>
         uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uNF; uniform vec4 uDof;   // focus, blur px at infinity, sharp range, near gain
         uniform sampler2D tShaft; uniform float uShaftOn;
+        uniform sampler2D tInkV; uniform vec4 uInk; uniform vec3 uInkCol; uniform vec4 uInkFog; uniform vec2 uPx;   // uInk.x on
+        uniform sampler2D tVis; uniform vec4 uRimI; uniform vec3 uRimCol; uniform vec2 uRimDir;   // rim: px at 1 m, max px, strength, on; towards the light on screen
         varying vec2 vUv;
         void main() {
           float z = - perspectiveDepthToViewZ( texture2D( tDepth, vUv ).x, uNF.x, uNF.y );
+          float ink = 0.0;
+          if ( uInk.x > 0.5 ) {
+            vec4 iv = texture2D( tInkV, vUv ); ink = clamp( 0.5 - iv.r, 0.0, 1.0 );
+            if ( ink > 0.5 ) z = iv.g;      // the line is as sharp as the figure it outlines
+          }
           float s = 1.0 - uDof.x / max( z, 1e-3 );                     // -inf .. 1
           float m = max( abs( s ) - uDof.z, 0.0 ) * sign( s );
           float coc = clamp( m * uDof.y * ( s < 0.0 ? uDof.w : 1.0 ), -uDof.y * 1.6, uDof.y );
-          gl_FragColor = vec4( texture2D( tColor, vUv ).rgb + uShaftOn * texture2D( tShaft, vUv ).rgb, coc );
+          vec3 col = texture2D( tColor, vUv ).rgb + uShaftOn * texture2D( tShaft, vUv ).rgb;
+          // drawn rim: a band of the light's colour just inside the outline on the side the light comes from (only where the
+          // figure meets the background, not where an arm lies over the chest), the same width in pixels as a drawn one
+          if ( uRimI.w > 0.5 ) {
+            vec4 pv = texture2D( tVis, vUv );
+            if ( pv.g > 0.5 ) {
+              float zr = abs( pv.r ), w = clamp( uRimI.x / max( zr, 1e-3 ), 1.0, uRimI.y ), rim = 0.0;
+              for ( int i = 1; i <= 14; i ++ ) {
+                float d = float( i ); if ( d > w + 1.0 ) break;
+                if ( texture2D( tVis, vUv + uRimDir * uPx * d ).g < 0.5 ) { rim = clamp( w - d + 1.0, 0.0, 1.0 ); break; }
+              }
+              float f = 1.0 - exp( - uInkFog.a * uInkFog.a * zr * zr );
+              col = mix( col, mix( uRimCol, uInkFog.rgb, clamp( f * 1.15, 0.0, 1.0 ) ), rim * uRimI.z );
+            }
+          }
+          if ( ink > 0.0 ) { float f = 1.0 - exp( - uInkFog.a * uInkFog.a * z * z ); col = mix( col, mix( uInkCol, uInkFog.rgb, clamp( f * 1.15, 0.0, 1.0 ) ), ink ); }
+          gl_FragColor = vec4( col, coc );
         }`,
       depthTest: false, depthWrite: false,
     });
@@ -191,6 +298,29 @@ export class Post {
     const r = this.r;
     r.setRenderTarget(this.sceneRT); r.setClearColor(0x000000, 1); r.clear();
     r.render(scene, camera);
+    const ink = p.ink, cu0 = this.cocMat.uniforms;
+    if (ink && INK.roots.size) {
+      const mask = camera.layers.mask, ov = scene.overrideMaterial, bg = scene.background, fg = scene.fog, su = r.shadowMap.autoUpdate;
+      camera.layers.set(INK_LAYER); scene.overrideMaterial = inkDepthMat; scene.background = null; scene.fog = null; r.shadowMap.autoUpdate = false;
+      r.setRenderTarget(this.inkRT); r.setClearColor(0x000000, 0); r.clear(); r.render(scene, camera);
+      camera.layers.mask = mask; scene.overrideMaterial = ov; scene.background = bg; scene.fog = fg; r.shadowMap.autoUpdate = su;
+      const vu = this.visMat.uniforms; vu.tInk.value = this.inkRT.texture; vu.tDepth.value = this.sceneRT.depthTexture; vu.uNF.value.set(camera.near, camera.far);
+      this.quad.material = this.visMat; r.setRenderTarget(this.visRT); this.quad.render(r);
+      for (const [mat, src, dst, st] of [[this.inkHMat, null, this.inkHRT, [1 / this.w, 0]], [this.inkVMat, this.inkHRT, this.inkVRT, [0, 1 / this.h]]]) {
+        const u = mat.uniforms; u.tVis.value = this.visRT.texture; u.tDepth.value = this.sceneRT.depthTexture; u.uNF.value.set(camera.near, camera.far);
+        u.uStep.value.set(...st); u.uW.value.set(ink.K ?? 20, ink.min ?? 2, Math.min(ink.max ?? 14, 18)); u.uT.value.set(ink.thr ?? 0.004, ink.gap ?? 0.012);
+        if (src) u.tH.value = src.texture;
+        this.quad.material = mat; r.setRenderTarget(dst); this.quad.render(r);
+      }
+      cu0.uInk.value.set(1, 0, 0, 0); cu0.uInkCol.value.set(ink.color || '#1C1820'); cu0.uInkFog.value.copy(ink.fog || new THREE.Vector4(0, 0, 0, 0));
+      // rim: ink.rim = { color, K: px at 1 m, max px, a: strength, dir: [x, y] on screen towards the light (default: the key) }
+      const rm = ink.rim;
+      if (rm) {
+        cu0.uRimI.value.set(rm.K ?? 12, Math.min(rm.max ?? 8, 14), rm.a ?? 0.85, 1); cu0.uRimCol.value.set(rm.color || '#EBA868');
+        if (rm.dir) cu0.uRimDir.value.set(...rm.dir).normalize();
+        else { const kd = U.keyDir.clone().transformDirection(camera.matrixWorldInverse); cu0.uRimDir.value.set(kd.x, kd.y); if (cu0.uRimDir.value.lengthSq() < 1e-6) cu0.uRimDir.value.set(0, 1); cu0.uRimDir.value.normalize(); }
+      } else cu0.uRimI.value.w = 0;
+    } else { cu0.uInk.value.x = 0; cu0.uRimI.value.w = 0; }
     // shafts: p.shaft strength, p.win the location's windows, p.sunDir towards the sun, p.shaftColor, p.shaftFar (m)
     const sh = p.shaft ?? 0, cu = this.cocMat.uniforms;
     if (sh > 0 && p.win && p.win.length) {

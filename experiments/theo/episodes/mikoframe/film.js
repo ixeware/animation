@@ -8,6 +8,7 @@ import { Timeline } from '../../engine/film.js';
 import { look, project } from '../../engine/stage.js';
 import { toonMat, part, U } from '../../engine/toon.js';
 import { drawnOn, decorate, lookOf, inkLine, handDetail } from '../../engine/drawn.js';
+import { inkRoot, celLook } from '../../engine/ink.js';
 import { cyl, ellipsoid, rbox, box } from '../../engine/geo.js';
 import { srand, rr, lerp, clamp, DEG, TAU, W, H, canvasTex } from '../../engine/util.js';
 import { makeMikoHero, MIKO } from '../../world/mikohero.js';
@@ -92,6 +93,13 @@ const LOOKS = {
   9: { poleShade: [[1.0, 0.9, 0.82], [0.28, 0.36, 0.5]], poleK: [0.7, 1.2], poleRim: [0.5, 0.78], poleHL: [-0.5, 0.18, 0.07] },
   // 10: the mannequin tells: trapezius slopes run up into a short neck, no ink round the shoulder balls, ink of one even width
   10: { ink: [1, 0.08, 0, 6], hero: { trap: true, deltInk: false } },
+  // 11: drawn, not modelled: one closed bold line round the whole figure and round each arm (screen-space ink from depth, no line
+  // where parts meet, so no ball joints), two flat tones with a crisp edge, no highlights, a flat sky light (no 3D gradient)
+  11: { cel: { at: 0.1, soft: 0.04, rim: 0.1 }, inkPost: { K: 12, min: 2, max: 10, thr: 0.03, gap: 0.035, color: '#17131B' }, flatAmb: true },
+  // 12: the line as wide as his (about 11 px at this distance, the same round the head, the trunk and the thin arms), a line wherever
+  // one part lies in front of another (the arm by the trunk), none where parts meet; the shadow only a crescent on the far side
+  12: { cel: { at: -0.3, soft: 0.03, rim: 0, other: 0.93 }, inkPost: { K: 21, min: 2, max: 16, thr: 0.004, gap: 0.012, color: '#16141F', rim: { color: '#EBA868', K: 13, max: 9, a: 0.9 } },
+    keyDir: [-0.55, 0.62, 0.56], key: 1.15, hero: { delt: 0.62, neckY: 0.172, skin: '#DED6D4', head: '#E9E2E1', rim: 0 } },
 };
 
 // ---- the set: a night street of tall offices seen from low down, a lamp post beside him --------------------------------------------
@@ -301,6 +309,8 @@ export async function build(S, timing, q) {
     else decorate({ fig: hero.fig, _drawn: null }, { folds: 0, seed: 4 });
     lookOf(set.pole, LK.lookPole || 'prop'); lookOf(set.ring, LK.lookPole || 'prop'); lookOf(set.scene, LK.lookSet || 'set');
   }
+  if (LK.cel) { inkRoot(hero.fig.root, { shadows: false }); celLook(hero.fig.root, LK.cel); }
+  if (LK.flatAmb) set.scene.traverse(o => { if (o.isHemisphereLight) { const c = o.color.clone().lerp(o.groundColor, 0.35); o.color.copy(c); o.groundColor.copy(c); } });
   hero.fig.handRModel.group.updateMatrixWorld(true);
   const hit = hero.fig.handRModel.group.localToWorld(V(0, 0.1, 0.0));
   cracks(set.scene, hit, LK.crackSeed ?? 5, LK.crack || {});
@@ -310,7 +320,7 @@ export async function build(S, timing, q) {
     look(S.camera, CAM.pos, CAM.tgt, CAM.fov, LK.cam?.roll || 0);
     hero.update(c.t, { shade: 1 });
     const hd = hero.fig.world('headC');
-    return { post: { focus: S.camera.position.distanceTo(hd), blur: 8, range: 0.08, nearGain: 1, bloom: [0.3, 0.6, 0.9], exposure: 1, contrast: 1.05, sat: 1.0, vig: 0.3, time: c.t, ...(LK.post || {}) },
+    return { post: { focus: S.camera.position.distanceTo(hd), blur: 8, range: 0.08, nearGain: 1, bloom: [0.3, 0.6, 0.9], exposure: 1, contrast: 1.05, sat: 1.0, vig: 0.3, time: c.t, ...(LK.post || {}), ...(LK.inkPost ? { ink: q.get('inkdbg') ? { ...LK.inkPost, color: '#FF0000' } : LK.inkPost } : {}) },
       overlay: g => HUD.grain(g, c.f, LK.grain ?? 0.028) };
   };
   // pixel positions of the head, its radius, the fist, the post, the horizon straight ahead (to fit the camera to the reference)

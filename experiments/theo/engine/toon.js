@@ -93,7 +93,7 @@ export function toonMat(o = {}) {
     uToon: { value: new THREE.Vector4(bands[0], bands[1], bands[2], 0) },
     uRim: { value: new THREE.Vector4(rc.r, rc.g, rc.b, rim) }, uRimK: { value: new THREE.Vector2(rimAll, rimEdge) },
     uSpec: { value: new THREE.Vector2(spec, specSize) },
-    uSunDir: { value: U.keyDir },
+    uSunDir: { value: U.keyDir }, uCel: { value: new THREE.Vector4(0, 0.6, 0, 0) },
     uDraw: { value: new THREE.Vector4(0, 0, 0, 0) }, uDraw2: { value: new THREE.Vector4(7, 1, 0, 0) }, uDrawOn: U.uDrawOn, uBounce: U.uBounce, uRes: U.uRes,
     ...(room ? { uWc: U.uWc, uWu: U.uWu, uWv: U.uWv, uNW: U.uNW, uRoomFill: U.uRoomFill } : {}),
   };
@@ -114,14 +114,18 @@ export function toonMat(o = {}) {
         #endif`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <gradientmap_pars_fragment>', /* glsl */`
-        uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uRimK; uniform vec2 uSpec; uniform vec3 uSunDir;
+        uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uRimK; uniform vec2 uSpec; uniform vec3 uSunDir; uniform vec4 uCel;
         ${DRAWN_GLSL}
         vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
           float d = dot( normal, lightDirection );
           float w = max( max( fwidth( d ) * 0.9, 0.003 ), uDraw.y * uDrawOn );
-          float a = smoothstep( uToon.x - w, uToon.x + w, d );
-          float b = smoothstep( uToon.y - w, uToon.y + w, d );
-          return vec3( uToon.z * a + ( 1.0 - uToon.z ) * b );
+          vec3 T = uToon.xyz;
+          // cel (engine/ink.js celLook): the key light gives the two tones; any other light only lights the faces turned
+          // right at it (a warm sliver down one edge), never a second band across the figure
+          if ( uCel.x > 0.5 && dot( lightDirection, normalize( ( viewMatrix * vec4( uSunDir, 0.0 ) ).xyz ) ) < 0.995 ) T = vec3( uCel.y, uCel.y, 1.0 );
+          float a = smoothstep( T.x - w, T.x + w, d );
+          float b = smoothstep( T.y - w, T.y + w, d );
+          return vec3( T.z * a + ( 1.0 - T.z ) * b );
         }`)
       .replace('#include <opaque_fragment>', /* glsl */`
         {
@@ -133,7 +137,14 @@ export function toonMat(o = {}) {
           float fr = 1.0 - ndv;
           float wr = max( fwidth( fr ) * 0.9, 0.004 );
           float rimMask = smoothstep( uRimK.y - wr, uRimK.y + wr, fr ) * max( uRimK.x, smoothstep( -0.15, 0.2, ndl ) );   // uRimK.x 1: on every side
-          outgoingLight += uRim.rgb * uRim.a * rimMask;
+          // uRimK.y < 0: a band -uRimK.y px wide inside the silhouette, the same on a thin arm and a broad back (as drawn): the
+          // distance to the silhouette is about N.V over twice its change per pixel
+          // (painted over, not added: a band of the light's own colour)
+          if ( uRimK.y < 0.0 ) {
+            float dpx = ndv / ( 2.0 * max( fwidth( ndv ), 1e-4 ) );
+            rimMask = ( 1.0 - smoothstep( - uRimK.y - 0.8, - uRimK.y + 0.8, dpx ) ) * max( uRimK.x, smoothstep( 0.0, 0.25, ndl ) );
+            outgoingLight = mix( outgoingLight, uRim.rgb, clamp( uRim.a * rimMask, 0.0, 1.0 ) );
+          } else outgoingLight += uRim.rgb * uRim.a * rimMask;
           vec3 hv = normalize( sunV + geometryViewDir );
           float sd = dot( geometryNormal, hv );
           float ws = max( fwidth( sd ) * 0.9, 0.002 );
@@ -158,7 +169,7 @@ export function toonMat(o = {}) {
         }
         #include <opaque_fragment>`);
     if (room) {      // room light: the key light only through the windows, a little warm bounce where the sun lands
-      sh.fragmentShader = sh.fragmentShader.replace('uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uRimK; uniform vec2 uSpec; uniform vec3 uSunDir;', 'uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uRimK; uniform vec2 uSpec;\n' + ROOM_GLSL)
+      sh.fragmentShader = sh.fragmentShader.replace('uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uRimK; uniform vec2 uSpec; uniform vec3 uSunDir; uniform vec4 uCel;', 'uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uRimK; uniform vec2 uSpec; uniform vec4 uCel;\n' + ROOM_GLSL)
         .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;',
           `float wl = roomLight( vWPos );
            vec3 outgoingLight = reflectedLight.directDiffuse * wl + reflectedLight.indirectDiffuse * ( uRoomFill + ${bounce.toFixed(2)} * wl ) + totalEmissiveRadiance;`);
