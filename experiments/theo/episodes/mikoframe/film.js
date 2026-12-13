@@ -116,6 +116,16 @@ const LOOKS = {
   15: { ambC: '#A6AFCD', keyC: '#DFF7D1', key: 0.52, warmC: '#FFB51E', warm: 3.1, warmP: [-1.59, 1.83, 0.1],
     cel: { at: 0.15, soft: 0.02, rim: 0, other: 0.1, otherHi: 0.75 }, headCel: { at: -0.38, other: 0.3, otherHi: 0.8 },
     hero: { head: '#DED6D4', delt: 0.72 } },
+  // 16: his strokes, measured on the frame and mapped onto our trunk (rest coordinates: the shrug lifts the outer ends): bold
+  // collarbones low on the chest, each rising to its shoulder (the raised arm's side steeper), the sternum lower and longer, no
+  // abs, the belly lines running down and out, the navel lower; a slimmer waist; the head's shadow on the neck 1 cm longer; the trapezius
+  // line set per side (the raised arm's side up 16 mm, the other down 9)
+  16: { hero: { yoke: { band: { y: 0.14, slope: -0.105, soft: 0.0012 }, lift: [0.016, -0.0088] },
+    clav: { w: 0.0045, color: '#55546E', R: [[-0.062, 0.116], [-0.032, 0.11], [-0.004, 0.094]], L: [[0.024, 0.088], [0.057, 0.0905], [0.088, 0.094]] },
+    sternum: [[-0.003, 0.045], [-0.009, -0.014]], absRows: [], belly: [[0.047, -0.09], [0.056, -0.12], [0.066, -0.148]], flank: false,
+    navel: [[-0.024, -0.118], [-0.016, -0.126], [-0.008, -0.121]],
+    waist: [[-0.3, 1], [-0.2, 0.95], [-0.16, 0.9], [-0.1, 0.85], [-0.05, 0.87], [0, 0.92], [0.05, 0.97], [0.09, 1]] },
+    cel: { at: 0.3, soft: 0.02, rim: 0, other: 0.1, otherHi: 0.75 } },      // the shadow down his far flank as wide as his (armpit to hip)
 };
 
 // ---- the set: a night street of tall offices seen from low down, a lamp post beside him --------------------------------------------
@@ -301,6 +311,7 @@ export async function build(S, timing, q) {
   const lv = it === 1 ? [LOOKS[1]] : Object.keys(LOOKS).map(Number).filter(k => k <= it).sort((a, b) => a - b).map(k => LOOKS[k]);
   const LK = Object.assign({}, ...lv);
   for (const k of ['hero', 'pose', 'post']) LK[k] = Object.assign({}, ...lv.map(l => l[k] || {}));
+  if (LK.hero.yoke) LK.hero.yoke = Object.assign({}, ...lv.map(l => l.hero?.yoke || {}));      // a later look changes one setting of the neck
   for (const k of ['hero', 'pose']) if (q.get(k + 'J')) Object.assign(LK[k], JSON.parse(q.get(k + 'J').replace(/;/g, ',')));      // --q 'heroJ={"delt":0.8;"arm":0.7}' (trials; ; for , since --q splits on ,)
   const qv = k => q.get(k) ? q.get(k).split(',').map(Number) : null;
   drawnOn(!!LK.drawn);
@@ -326,6 +337,7 @@ export async function build(S, timing, q) {
     else decorate({ fig: hero.fig, _drawn: null }, { folds: 0, seed: 4 });
     lookOf(set.pole, LK.lookPole || 'prop'); lookOf(set.ring, LK.lookPole || 'prop'); lookOf(set.scene, LK.lookSet || 'set');
   }
+  if (q.get('celJ')) LK.cel = { ...LK.cel, ...JSON.parse(q.get('celJ').replace(/;/g, ',')) };      // trials: --q 'celJ={"at":0.25}'
   if (LK.cel) { inkRoot(hero.fig.root, { shadows: false }); celLook(hero.fig.root, LK.cel); if (LK.headCel) celLook(hero.skull, { ...LK.cel, ...LK.headCel }); }
   if (LK.flatAmb) set.scene.traverse(o => { if (o.isHemisphereLight) { const c = LK.ambC ? new THREE.Color(LK.ambC) : o.color.clone().lerp(o.groundColor, 0.35); o.color.copy(c); o.groundColor.copy(c); } });
   hero.fig.handRModel.group.updateMatrixWorld(true);

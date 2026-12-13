@@ -57,14 +57,15 @@ const TY2 = [[-1, -0.3], [-0.6, -0.18], [0, -0.04], [0.5, 0.075], [0.85, 0.15], 
 const XY3 = [...XY.slice(0, 7), [0.11, 0.128], [0.12, 0.118], [0.13, 0.09], [0.135, 0.05]];
 const ZY3 = [...ZY.slice(0, 7), [0.11, 0.077], [0.12, 0.07], [0.13, 0.055], [0.135, 0.035]];
 const TY3 = [[-1, -0.3], [-0.6, -0.18], [0, -0.04], [0.5, 0.075], [0.85, 0.125], [1, 0.135]];
-let XYp = XY, ZYp = ZY, TYp = TY;
+let XYp = XY, ZYp = ZY, TYp = TY, WAIST = null;      // WAIST [y, k]: the trunk's half-width times k (a slimmer waist)
+const XW = y => prof(XYp, y) * (WAIST ? prof(WAIST, y) : 1);
 const EXP = 2.5;
 let K_PEC = 1, K_ABS = 1, K_ARM = 1, K_FORE = 1, FORE_T = 1;      // relief of the pecs and the abs, thickness of the arms (set per hero before building)
 const pecs = (ax, y) => K_PEC * 0.011 * sm(0.0, 0.035, y) * (1 - sm(0.07, 0.11, y)) * sm(0.006, 0.03, ax) * (1 - sm(0.1, 0.125, ax));
 const absR = (ax, y) => (y > -0.02 || y < -0.15 || ax > 0.075 ? 0 : K_ABS * 0.004 * Math.pow(Math.sin(Math.PI * clamp((ax - 0.004) / 0.07)), 0.6));
 const front = (x, y) => { const ax = Math.abs(x); return pecs(ax, y) + absR(ax, y); };
 function trunkAt(th, y, off = 0) {
-  const s = Math.sin(th), c = Math.cos(th), X = prof(XYp, y) + off, Z = prof(ZYp, y) + off;
+  const s = Math.sin(th), c = Math.cos(th), X = XW(y) + off, Z = prof(ZYp, y) + off;
   const x = X * Math.sign(s) * Math.pow(Math.abs(s), 2 / EXP); let z = Z * Math.sign(c) * Math.pow(Math.abs(c), 2 / EXP);
   if (off < 0.004 && c > 0) z += front(x, y) * sm(0.25, 0.7, c);
   return V(x, y, z);
@@ -76,7 +77,7 @@ function trunkGeo(t0 = -1, t1 = 1, off = 0) {
   }, 72, 64);
 }
 function onTrunk(x, y, lift = 0.0012) {
-  const X = prof(XYp, y), s = clamp(Math.sign(x) * Math.pow(Math.min(1, Math.abs(x) / X), EXP / 2), -1, 1), th = Math.asin(s);
+  const X = XW(y), s = clamp(Math.sign(x) * Math.pow(Math.min(1, Math.abs(x) / X), EXP / 2), -1, 1), th = Math.asin(s);
   const p = trunkAt(th, y), e = 0.004, px = trunkAt(th + e, y), py = trunkAt(th, y + e), n = px.sub(p).cross(py.sub(p)).normalize();
   if (n.dot(V(Math.sin(th), 0, Math.cos(th))) < 0) n.negate();
   return [p.addScaledVector(n, lift), n];
@@ -155,6 +156,7 @@ function bandTex() {
 
 export function makeMikoHero({ R = 0.18, o = {} } = {}) {
   [XYp, ZYp, TYp] = o.trap === 'yoke' ? [XY3, ZY3, TY3] : o.trap ? [XY2, ZY2, TY2] : [XY, ZY, TY];
+  WAIST = o.waist || null;
   K_PEC = o.pecs ?? 1; K_ABS = o.abs ?? 1; K_ARM = o.arm ?? 1; K_FORE = o.fore ?? K_ARM; FORE_T = o.foreTaper ?? 1;
   const f = new Figure({ hipH: 0.80, hipW: 0.07, hipDrop: -0.035, spine: 0.27, shoulder: [0.132, 0.085, -0.004], neck: [0, o.neckY ?? 0.205, 0.004], headUp: R * 0.94,
     upperArm: 0.235, foreArm: 0.215, thigh: 0.385, shin: 0.36, ankleH: 0.065 });
@@ -185,7 +187,7 @@ export function makeMikoHero({ R = 0.18, o = {} } = {}) {
     const g = yokeGeo({ r: NK[0], ...o.yoke });
     neck = part(g, toonMat({ color: o.skin || MH.skin, ...RIM, bands, shadeAttr: !!o.yoke.band }), { outline: OL }); neck.position.set(0, 0, 0.004);
     // lift: [right side (-x, his right), left side (+x)] in m, or by default each side rises with that arm's shrug
-    const lift = o.yoke.lift ? () => o.yoke.lift : fig => [fig.shrugR || 0, fig.shrugL || 0];
+    const lk = o.yoke.liftK ?? 1, lift = o.yoke.lift ? () => o.yoke.lift : fig => [(fig.shrugR || 0) * lk, (fig.shrugL || 0) * lk];      // liftK: the trapezius line moves less than the shoulder joint
     yoke = { g, rest: g.attributes.position.array.slice(), last: '', k: o.yoke.follow ?? 0.67, back: o.yoke.back ?? 0, lift };
   } else if (o.neckFlare) {      // drawn: a short straight neck whose sides curve out into the shoulders (chest coordinates)
     const r = NK[0], P = [[0.001, 0.29], [r, 0.285], [r, 0.2], [r * 1.03, 0.178], [r * 1.12, 0.165], [r * 1.32, 0.153], [r * 1.7, 0.142], [r * 2.2, 0.134], [0.001, 0.12]];
@@ -236,17 +238,30 @@ export function makeMikoHero({ R = 0.18, o = {} } = {}) {
   const lines = new THREE.Group(); f.chest.add(lines);
   for (const s of [-1, 1]) {
     lines.add(trunkLine([[s * 0.012, 0.012], [s * 0.05, 0.0], [s * 0.088, 0.01], [s * 0.114, 0.04]], { ...LN, taper: [0.35, 0.45] }));       // under the pec
-    lines.add(trunkLine([[s * 0.03, 0.118], [s * 0.07, 0.112], [s * 0.1, 0.117]], { ...LT, taper: [0.45, 0.5] }));                          // collarbone
+    const CB = o.clav ? (o.clav[s < 0 ? 'R' : 'L'] || o.clav.keys.map(([x, y]) => [s * x, y])) : [[s * 0.03, 0.118], [s * 0.07, 0.112], [s * 0.1, 0.117]];
+    lines.add(trunkLine(CB, { ...(o.clav ? { ...LN, w: o.clav.w ?? 0.0028, max: 6, ...(o.clav.color ? { color: o.clav.color } : {}) } : LT), taper: [0.45, 0.5] }));                                // collarbone
     for (const y of o.absRows || [-0.035, -0.075]) lines.add(trunkLine([[s * 0.012, y], [s * 0.035, y - 0.004], [s * 0.055, y + 0.004]], { ...LT, taper: [0.45, 0.5] }));
-    lines.add(trunkLine([[s * 0.098, -0.05], [s * 0.085, -0.11], [s * 0.058, -0.16]], { ...LN, taper: [0.4, 0.5] }));                          // iliac line
-    lines.add(trunkLine([[s * 0.119, -0.01], [s * 0.121, -0.04], [s * 0.118, -0.07]], { ...LT, taper: [0.5, 0.5] }));                        // flank
+    const IL = o.belly ? o.belly.map(([x, y]) => [s * x, y]) : [[s * 0.098, -0.05], [s * 0.085, -0.11], [s * 0.058, -0.16]];
+    lines.add(trunkLine(IL, { ...(o.belly ? LT : LN), taper: [0.4, 0.5] }));                                                                      // iliac line (o.belly: his, down and out)
+    if (o.flank !== false) lines.add(trunkLine([[s * 0.119, -0.01], [s * 0.121, -0.04], [s * 0.118, -0.07]], { ...LT, taper: [0.5, 0.5] }));     // flank
   }
-  lines.add(trunkLine([[0, 0.075], [0, 0.03]], { ...LT, taper: [0.5, 0.4] }));                                                                   // sternum
-  lines.add(trunkLine([[-0.008, -0.098], [0, -0.11], [0.008, -0.098]], { ...LT, taper: [0.2, 0.2] }));                                       // navel
+  lines.add(trunkLine(o.sternum || [[0, 0.075], [0, 0.03]], { ...LT, taper: [0.5, 0.4] }));                                                                   // sternum
+  lines.add(trunkLine(o.navel || [[-0.008, -0.098], [0, -0.11], [0.008, -0.098]], { ...LT, taper: [0.2, 0.2] }));                                       // navel
   for (const n of ['L', 'R']) {
     const du = { L: 0.235, r0: upperR(0), r1: upperR(1), bulge: 0, sx: 1, sz: 1, rad: upperR }, df = { L: 0.215, r0: foreR(0), r1: foreR(1), bulge: 0, sx: 1, sz: 1, rad: foreR };
     f['ua' + n].add(limbPath(du, t => [0.35 + 0.45 * t, 0.3 + 0.2 * Math.sin(t * Math.PI)], { ...LT, taper: [0.45, 0.45] }));
     f['fa' + n].add(limbPath(df, t => [0.05 + 0.4 * t, 1.2 - 0.4 * t], { ...LT, taper: [0.4, 0.5] }), limbPath(df, t => [0.06 + 0.3 * t, 4.3 + 0.4 * t], { ...LT, taper: [0.4, 0.5] }));
+  }
+  // the trunk's top and the lines on it go down (or up) with the yoke's shoulder line, as far as the yoke's flare does at that x
+  const lifted = [];
+  if (yoke) {
+    const r = NK[0], lw = o.yoke.liftW ?? 0.07, of = (x, y) => Math.sign(x) * smooth(clamp((Math.abs(x) - r * 0.9) / lw)) * sm(0.04, 0.1, y);
+    for (const m of [trunk, ...lines.children]) for (const k of ['position', 'aPrev', 'aNext']) {      // a drawn line's neighbours too (its direction)
+      const a = m.geometry.attributes[k]; if (!a) continue;
+      const w = new Float32Array(a.count);
+      for (let i = 0; i < a.count; i++) w[i] = of(a.getX(i), a.getY(i));
+      if (w.some(v => v !== 0)) lifted.push({ m, a, rest: a.array.slice(), w });
+    }
   }
   // the yoke's neck follows the head's centre (chest coordinates, as far as it moved from rest), its normals turned by the shear
   const _q = new THREE.Quaternion(), _v = new THREE.Vector3();
@@ -256,6 +271,15 @@ export function makeMikoHero({ R = 0.18, o = {} } = {}) {
     _v.copy(f.J.headC).sub(f.chest.position).applyQuaternion(_q).sub(V(d.neck[0], d.neck[1] + d.headUp, d.neck[2]));
     const dx = _v.x * yoke.k, dz = _v.z * yoke.k, bk = yoke.back;      // back: the neck above the flare a little behind the ball, so the head's whole circle shows over it
     const [lL, lR] = yoke.lift(f);      // how far each side's shoulder line rises (m): with the shrug of that arm
+    const lk = lL.toFixed(6) + ',' + lR.toFixed(6);
+    if (lk !== yoke.lastLift) {
+      yoke.lastLift = lk;
+      for (const L of lifted) {
+        const A = L.a.array;
+        for (let i = 0; i < L.w.length; i++) { const l = L.w[i]; A[i * 3 + 1] = L.rest[i * 3 + 1] + (l < 0 ? -l * lL : l * lR); }
+        L.a.needsUpdate = true; L.m.geometry.computeBoundingSphere();
+      }
+    }
     const key = [dx, dz, lL, lR].map(v => v.toFixed(6)).join();
     if (key === yoke.last) return;
     yoke.last = key;
