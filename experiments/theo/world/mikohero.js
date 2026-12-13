@@ -8,6 +8,7 @@ import { Figure, Hand } from '../engine/rig.js';
 import { tube, ellipsoid, sculpt, prof, cyl, limb, lathe } from '../engine/geo.js';
 import { FaceDecal, decalGeo } from '../engine/faces.js';
 import { inkLine, limbPoint } from '../engine/drawn.js';
+import { makeYoke } from './yoke.js';
 import { lerp, clamp, smooth, TAU } from '../engine/util.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -88,45 +89,6 @@ function trunkLine(keys, o = {}) {
   for (let i = 0; i <= n; i++) { const q = crv.getPoint(i / n), [p, nn] = onTrunk(q.x, q.y, o.lift ?? 0.0012); pts.push(p); nor.push(nn); }
   return inkLine(pts, nor, o);
 }
-// ---- the neck and the trapezius in one piece, as Miko draws them: a round neck, straight for a little under the head, whose sides
-// curve out (concave) into the shoulder line. Chest coordinates, rings from inside the head down into the trunk. Y.prof [t, rx]: the
-// half-width t below yv (the depth grows by Y.zf of what the width grows). userData.w: how far each vertex follows the head (1 at
-// yv and up, falling to 0 over Y.wT below it: the neck shears under the ball as he cocks it, the flare stays on the shoulders), dw
-// its change with height (to turn the normals). Y.band: the head's shadow painted on the neck top (aShade), its lower edge at
-// y + slope * x, soft (m)
-function yokeGeo(Y) {
-  const r = Y.r, yv = Y.yv, sz = Y.sz ?? 0.92, zf = Y.zf ?? 0.25, seg = Y.seg ?? 72, top = Y.top ?? 0.3, P = Y.prof, tEnd = P[P.length - 1][0];
-  const wT = Y.wT ?? 0.03, wP = Y.wP ?? 2.2, [b0, b1] = Y.backW || [yv - 0.005, yv + 0.02];      // backW: where the neck leans back (Y.back), above the flare
-  const ys = [top + 0.012];
-  for (let y = top; y > yv + 0.03; y -= 0.02) ys.push(y);
-  for (let y = yv + 0.03; y > yv - tEnd - 1e-6; y -= 0.0012) ys.push(y);
-  const rings = ys.map((y, i) => {
-    if (i === 0) return [y, 0.002, 0.002];
-    const t = Math.max(0, yv - y), rx = t <= 0 ? r : prof(P, t); return [y, rx, r * sz + zf * (rx - r)];
-  });
-  const last = rings[rings.length - 1], yb = yv - tEnd;
-  rings.push([yb - 0.01, last[1] * 0.7, last[2] * 0.7], [yb - 0.02, 0.002, 0.002]);
-  const n = rings.length, pos = new Float32Array(n * seg * 3), shade = new Float32Array(n * seg), w = new Float32Array(n * seg), dw = new Float32Array(n * seg), wb = new Float32Array(n * seg), dwb = new Float32Array(n * seg), lw = new Float32Array(n * seg), idx = [];
-  const B = Y.band;
-  for (let i = 0; i < n; i++) {
-    const [y, rx, rz] = rings[i], u = clamp((y - (yv - wT)) / wT), ww = y >= yv ? 1 : 1 - Math.pow(1 - u, wP), dww = y >= yv || u <= 0 ? 0 : wP * Math.pow(1 - u, wP - 1) / wT;
-    const ub = clamp((y - b0) / (b1 - b0)), wbb = smooth(ub), dwbb = ub <= 0 || ub >= 1 ? 0 : 6 * ub * (1 - ub) / (b1 - b0);
-    for (let j = 0; j < seg; j++) {
-      const a = j / seg * TAU, k = i * seg + j, x = rx * Math.sin(a);
-      pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = rz * Math.cos(a); w[k] = ww; dw[k] = dww; wb[k] = wbb; dwb[k] = dwbb;
-      lw[k] = Math.sign(x) * smooth(clamp((Math.abs(x) - r * 0.9) / (Y.liftW ?? 0.07))) * (y < yv + 0.004 ? 1 : 0);      // the shoulder line lifts with a raised arm
-      if (B) { const e = B.y + (B.slope || 0) * x; shade[k] = smooth(clamp((y - e + B.soft) / (2 * B.soft))); }
-    }
-  }
-  for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) { const a = i * seg + j, b = i * seg + (j + 1) % seg, c = a + seg, d = b + seg; idx.push(a, c, b, b, c, d); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
-  if (B) g.setAttribute('aShade', new THREE.BufferAttribute(shade, 1));
-  g.computeVertexNormals();
-  g.userData.w = w; g.userData.dw = dw; g.userData.wb = wb; g.userData.dwb = dwb; g.userData.lw = lw;
-  return g;
-}
-
 // slim arms with a little muscle: radius along the limb (the drawn lines read it through userData.limb.rad)
 const bump = (u, c, w) => Math.exp(-(((u - c) / w) ** 2));
 function muscleLimb(L, rad, n = 16) {
@@ -183,12 +145,9 @@ export function makeMikoHero({ R = 0.18, o = {} } = {}) {
     neckG.setAttribute('color', new THREE.BufferAttribute(col, 3)); neckM = toonMat({ color: o.skin || MH.skin, ...RIM, bands, vertexColors: true });
   }
   let neck, yoke = null;
-  if (o.yoke) {
-    const g = yokeGeo({ r: NK[0], ...o.yoke });
-    neck = part(g, toonMat({ color: o.skin || MH.skin, ...RIM, bands, shadeAttr: !!o.yoke.band }), { outline: OL }); neck.position.set(0, 0, 0.004);
-    // lift: [right side (-x, his right), left side (+x)] in m, or by default each side rises with that arm's shrug
-    const lk = o.yoke.liftK ?? 1, lift = o.yoke.lift ? () => o.yoke.lift : fig => [(fig.shrugR || 0) * lk, (fig.shrugL || 0) * lk];      // liftK: the trapezius line moves less than the shoulder joint
-    yoke = { g, rest: g.attributes.position.array.slice(), last: '', k: o.yoke.follow ?? 0.67, back: o.yoke.back ?? 0, lift };
+  if (o.yoke) {      // the neck and the trapezius as one drawn piece (world/yoke.js); the trunk and its lines join its lift below
+    yoke = makeYoke(f, { r: NK[0], ...o.yoke }, toonMat({ color: o.skin || MH.skin, ...RIM, bands, shadeAttr: !!o.yoke.band }), { outline: OL });
+    neck = yoke.mesh;
   } else if (o.neckFlare) {      // drawn: a short straight neck whose sides curve out into the shoulders (chest coordinates)
     const r = NK[0], P = [[0.001, 0.29], [r, 0.285], [r, 0.2], [r * 1.03, 0.178], [r * 1.12, 0.165], [r * 1.32, 0.153], [r * 1.7, 0.142], [r * 2.2, 0.134], [0.001, 0.12]];
     neck = part(lathe(P, { seg: 32, sz: 0.92 }), skin, { outline: OL }); neck.position.set(0, 0, 0.004);
@@ -253,43 +212,8 @@ export function makeMikoHero({ R = 0.18, o = {} } = {}) {
     f['fa' + n].add(limbPath(df, t => [0.05 + 0.4 * t, 1.2 - 0.4 * t], { ...LT, taper: [0.4, 0.5] }), limbPath(df, t => [0.06 + 0.3 * t, 4.3 + 0.4 * t], { ...LT, taper: [0.4, 0.5] }));
   }
   // the trunk's top and the lines on it go down (or up) with the yoke's shoulder line, as far as the yoke's flare does at that x
-  const lifted = [];
-  if (yoke) {
-    const r = NK[0], lw = o.yoke.liftW ?? 0.07, of = (x, y) => Math.sign(x) * smooth(clamp((Math.abs(x) - r * 0.9) / lw)) * sm(0.04, 0.1, y);
-    for (const m of [trunk, ...lines.children]) for (const k of ['position', 'aPrev', 'aNext']) {      // a drawn line's neighbours too (its direction)
-      const a = m.geometry.attributes[k]; if (!a) continue;
-      const w = new Float32Array(a.count);
-      for (let i = 0; i < a.count; i++) w[i] = of(a.getX(i), a.getY(i));
-      if (w.some(v => v !== 0)) lifted.push({ m, a, rest: a.array.slice(), w });
-    }
-  }
-  // the yoke's neck follows the head's centre (chest coordinates, as far as it moved from rest), its normals turned by the shear
-  const _q = new THREE.Quaternion(), _v = new THREE.Vector3();
-  function shearYoke() {
-    if (!yoke) return;
-    const d = f.dim; _q.copy(f.chest.quaternion).invert();
-    _v.copy(f.J.headC).sub(f.chest.position).applyQuaternion(_q).sub(V(d.neck[0], d.neck[1] + d.headUp, d.neck[2]));
-    const dx = _v.x * yoke.k, dz = _v.z * yoke.k, bk = yoke.back;      // back: the neck above the flare a little behind the ball, so the head's whole circle shows over it
-    const [lL, lR] = yoke.lift(f);      // how far each side's shoulder line rises (m): with the shrug of that arm
-    const lk = lL.toFixed(6) + ',' + lR.toFixed(6);
-    if (lk !== yoke.lastLift) {
-      yoke.lastLift = lk;
-      for (const L of lifted) {
-        const A = L.a.array;
-        for (let i = 0; i < L.w.length; i++) { const l = L.w[i]; A[i * 3 + 1] = L.rest[i * 3 + 1] + (l < 0 ? -l * lL : l * lR); }
-        L.a.needsUpdate = true; L.m.geometry.computeBoundingSphere();
-      }
-    }
-    const key = [dx, dz, lL, lR].map(v => v.toFixed(6)).join();
-    if (key === yoke.last) return;
-    yoke.last = key;
-    const P = yoke.g.attributes.position, R0 = yoke.rest, U = yoke.g.userData, w = U.w, wb = U.wb, lw = U.lw;
-    for (let i = 0; i < P.count; i++) {
-      const k = i * 3, l = lw[i];
-      P.array[k] = R0[k] + dx * w[i]; P.array[k + 1] = R0[k + 1] + (l < 0 ? -l * lL : l * lR); P.array[k + 2] = R0[k + 2] + dz * w[i] - bk * wb[i];
-    }
-    P.needsUpdate = true; yoke.g.computeVertexNormals(); yoke.g.computeBoundingSphere();
-  }
+  if (yoke) yoke.addLifted([trunk, ...lines.children]);
+  const shearYoke = () => { if (yoke) yoke.update(); };
   let E = { ...MIKO.smug };
   return {
     fig: f, face, skull, R, headMat, skin, pantsM, wire, band, lines, OL, HOL, neck,

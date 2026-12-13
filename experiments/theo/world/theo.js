@@ -9,6 +9,7 @@ import { Figure, Hand } from '../engine/rig.js';
 import { FaceDecal, decalGeo, headTex, INK, drop } from '../engine/faces.js';
 import { canvasTex, lerp, clamp, DEG, TAU, noise1, smooth, srand, rr } from '../engine/util.js';
 import { sneaker, shadeDecal } from './parts.js';
+import { makeYoke } from './yoke.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const ORANGE = '#F28A1E';
@@ -163,7 +164,7 @@ function bagTex() {
 export const THEO_BODY = { v: 1 };
 export function makeTheo({ hair = 'spiky', bag = true, lite = false, body = THEO_BODY.v } = {}) {
   const R = 0.175, B2 = body === 2;
-  const f = new Figure({ hipH: 0.80, hipW: 0.07, hipDrop: -0.035, spine: 0.27, shoulder: [0.13, 0.112, 0], neck: [0, 0.165, 0.004], headUp: B2 ? 0.215 : 0.19,
+  const f = new Figure({ hipH: 0.80, hipW: 0.07, hipDrop: -0.035, spine: 0.27, shoulder: [0.13, 0.112, 0], neck: [0, 0.165, 0.004], headUp: B2 ? 0.25 : 0.19,
     upperArm: 0.235, foreArm: 0.215, thigh: 0.385, shin: 0.36, ankleH: 0.065 });
   const OL = { w: 0.0085, min: 1.4, max: 4.6 }, OLT = { w: 0.006, min: 1.1, max: 3.4 };
   const RIM = { rim: 0.2, rimColor: '#DCE6FF' };
@@ -204,6 +205,7 @@ export function makeTheo({ hair = 'spiky', bag = true, lite = false, body = THEO
   f.chest.add(torso);
   const hem = part(new THREE.TorusGeometry(0.117, 0.016, 10, 32), charD, { outline: OL }); hem.rotation.x = Math.PI / 2; hem.scale.set(1, 0.74, 1); hem.position.y = -0.318; f.chest.add(hem);
   // stand collar, open at the front, white inside
+  let yoke = null;
   if (B2) {
     // a low collar open in front: the neck, the hollow of the throat and the collarbones show
     const arc = []; for (let i = 0; i <= 24; i++) { const a = lerp(42, 318, i / 24) * DEG; arc.push(V(Math.sin(a) * 0.066, 0.186 + 0.006 * Math.cos(a) - 0.01 * smooth(clamp((Math.cos(a) - 0.3) / 0.5)), Math.cos(a) * 0.05)); }
@@ -212,9 +214,13 @@ export function makeTheo({ hair = 'spiky', bag = true, lite = false, body = THEO
     for (let i = 0; i < vp.count; i++) { const y = vp.getY(i); if (y < 0) vp.setX(i, vp.getX(i) * (1 + y / 0.04)); }
     vg.computeVertexNormals();
     const vee = part(vg, skin, { outline: false }); vee.position.set(0, 0.178, 0.05); vee.rotation.x = -0.32; f.chest.add(vee);
+    vee.userData.veeOf = true;
     f.chest.userData.collarbones = [[V(-0.006, 0.185, 0.058), V(-0.03, 0.19, 0.054), V(-0.05, 0.195, 0.046)], [V(0.006, 0.185, 0.058), V(0.03, 0.19, 0.054), V(0.05, 0.195, 0.046)]];
-    const neck = part(lathe([[0.001, 0], [0.064, 0], [0.056, 0.025], [0.049, 0.06], [0.047, 0.1], [0.048, 0.13], [0.001, 0.145]], { seg: 24, sz: 0.9 }), skin, { outline: OLT });
-    neck.position.set(0, 0.165, 0.004); f.chest.add(neck);
+    // the neck as Miko draws it (world/yoke.js): 3 cm of it straight under the ball (it follows the head's tilt and leans back a
+    // little, so the head's whole circle shows over it), the head's shadow painted across its top, flaring out inside the jacket
+    yoke = makeYoke(f, { r: 0.047, yv: 0.2, prof: [[0, 0.047], [0.01, 0.049], [0.02, 0.053], [0.035, 0.064]], sz: 0.9, follow: 0.5, back: 0.03,
+      band: { y: 0.224, slope: 0, soft: 0.0015 }, lift: [0, 0] }, toonMat({ color: SKIN, rim: 0.12, bands: [-0.3, 0.05, 0.62], shadeAttr: true }), { outline: OLT });
+    f.chest.traverse(o => { if (o.userData.veeOf) o.userData.inkWith = yoke.mesh; });      // the throat in the open collar and the neck: one drawn shape
   } else {
   const collarG = lathe([[0.05, 0.0], [0.07, 0.0], [0.073, 0.03], [0.0705, 0.058], [0.07, 0.0585], [0.058, 0.064], [0.052, 0.05], [0.05, 0.0]], { seg: 28, sz: 0.9, color: y => (y > 0.0583 ? WHITE : CHAR) });
   const collar = part(collarG, toonMat({ vertexColors: true, ...RIM }), { outline: OL }); collar.position.set(0, 0.176, 0.002); collar.rotation.x = -0.1; f.chest.add(collar);
@@ -325,6 +331,7 @@ export function makeTheo({ hair = 'spiky', bag = true, lite = false, body = THEO
       }
       shadeDecal(face, skull, shade, cool);
       face.update({ ...E, blink });
+      if (yoke) yoke.update();
     },
   };
   return api;

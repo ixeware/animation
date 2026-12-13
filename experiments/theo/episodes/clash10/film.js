@@ -68,6 +68,14 @@ export async function build(S, timing, q) {
   const setup = () => {
     if (FX) return FX;
     const th = K.theo, br = K.brute, sc = sky.scene;
+    if (cel) {      // Miko's light on the figures (they alone take the scene lights): a strong cool sky over a weaker key, so lit and shadow
+      // differ little, and the shadow lavender (the ground's bounce), as on his frames
+      // (measured on Theo's face: lit 210/202/199, shadow 150/142/165, as his 143/155/167 over 120/125/148): an even lavender sky
+      // light, the key yellow-green so that with it the lit side stays neutral
+      sky.hemi.color.set('#' + (q.get('hemiS') || 'B4B0D8')); sky.hemi.groundColor.set('#' + (q.get('hemiG') || 'B4B0D8'));
+      sky.hemi.intensity = +(q.get('hemiI') || 2.3); sky.key.intensity = +(q.get('keyI') || 1.35);
+      sky.key.color.set('#' + (q.get('keyC') || 'EEF5B8'));
+    }
     if (day) softLook();
     decorate(th.raw, { seed: 8 }); decorate(br.raw, { seed: 3, folds: 4 });
     if (cel) for (const a of [th, br]) { inkJoints(a.fig); inkRoot(a.fig.root, { shadows: false }); celLook(a.fig.root, CEL); }
