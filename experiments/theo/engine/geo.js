@@ -51,7 +51,9 @@ export function tube(pts, rad, { seg = 12, cap = [true, true], capSteps = 5, sx 
 export function limb(L, r0, r1, { seg = 14, bulge = 0, sx = 1, sz = 1, n = 7 } = {}) {
   const pts = [], rad = [];
   for (let i = 0; i < n; i++) { const u = i / (n - 1); pts.push(new THREE.Vector3(0, u * L, 0)); rad.push(r0 + (r1 - r0) * u + bulge * Math.sin(u * Math.PI)); }
-  return tube(pts, rad, { seg, sx, sz, up: new THREE.Vector3(1, 0, 0) });
+  const g = tube(pts, rad, { seg, sx, sz, up: new THREE.Vector3(1, 0, 0) });
+  g.userData.limb = { L, r0, r1, bulge, sx, sz };      // for drawn lines on its surface (engine/drawn.js)
+  return g;
 }
 
 // curved path helper: quadratic bezier sampled to n points

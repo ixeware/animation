@@ -35,7 +35,7 @@ export class Hand {
   constructor({ scale = 1, color = '#E2A985', chunky = 1, outline = { w: 0.006, min: 1.2, max: 4 }, left = false } = {}) {
     this.group = new THREE.Group();
     const inner = new THREE.Group(); inner.scale.set(left ? -scale : scale, scale, scale); this.group.add(inner);
-    const mat = toonMat({ color, rim: 0.12 });
+    const mat = toonMat({ color, rim: 0.12 }); this.mat = mat; this.inner = inner; this.dims = []; this.chunky = chunky;
     const P = (g, parent, p) => { const m = part(g, mat, { outline }); if (p) m.position.set(...p); parent.add(m); return m; };
     P(rbox(0.084, 0.098, 0.034 * chunky, 0.016), inner, [0, 0.05, 0]);
     this.fingers = [];
@@ -46,12 +46,12 @@ export class Hand {
       P(limb(l0, r, r * 0.96, { seg: 9, n: 3 }), j0);
       const j1 = new THREE.Group(); j1.position.y = l0; j0.add(j1); P(limb(l1, r * 0.96, r * 0.9, { seg: 9, n: 3 }), j1);
       const j2 = new THREE.Group(); j2.position.y = l1; j1.add(j2); P(limb(l2, r * 0.9, r * 0.82, { seg: 9, n: 3 }), j2);
-      this.fingers.push([j0, j1, j2]);
+      this.fingers.push([j0, j1, j2]); this.dims.push({ l: [l0, l1, l2], r: [r, r * 0.96, r * 0.9, r * 0.82], x: fx[k], y: fy[k] });
     }
     const t0 = new THREE.Group(); t0.position.set(0.036, 0.026, 0.008); inner.add(t0);
     P(limb(0.044, 0.0135 * chunky, 0.0125 * chunky, { seg: 9, n: 3 }), t0);
     const t1 = new THREE.Group(); t1.position.y = 0.044; t0.add(t1); P(limb(0.034, 0.0125 * chunky, 0.0105 * chunky, { seg: 9, n: 3 }), t1);
-    this.thumb = [t0, t1];
+    this.thumb = [t0, t1]; this.thumbDims = { l: [0.044, 0.034], r: [0.0135 * chunky, 0.0125 * chunky, 0.0105 * chunky] };
     this.curl([0.25, 0.3, 0.3, 0.35, 0.4]);
   }
   // c: [thumb, index, middle, ring, pinky] 0 (open) .. 1 (fist); spread fans the fingers.
