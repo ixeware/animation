@@ -86,12 +86,12 @@ const DRAWN_GLSL = /* glsl */`
 
 // bands: [t1, t2, mid] — light factor is 0 below t1, `mid` between t1 and t2, 1 above t2 (t1 = t2 gives two tones)
 export function toonMat(o = {}) {
-  const { bands = [0.1, 0.1, 0], rim = 0, rimColor = '#FFF3DC', spec = 0, specSize = 0.9, patch = null, room = false, bounce = 0.35, ...rest } = o;
+  const { bands = [0.1, 0.1, 0], rim = 0, rimColor = '#FFF3DC', rimAll = 0, rimEdge = 0.66, spec = 0, specSize = 0.9, patch = null, room = false, bounce = 0.35, ...rest } = o;
   const m = new THREE.MeshToonMaterial(rest);
   const rc = new THREE.Color(rimColor);
   const u = {
     uToon: { value: new THREE.Vector4(bands[0], bands[1], bands[2], 0) },
-    uRim: { value: new THREE.Vector4(rc.r, rc.g, rc.b, rim) },
+    uRim: { value: new THREE.Vector4(rc.r, rc.g, rc.b, rim) }, uRimK: { value: new THREE.Vector2(rimAll, rimEdge) },
     uSpec: { value: new THREE.Vector2(spec, specSize) },
     uSunDir: { value: U.keyDir },
     uDraw: { value: new THREE.Vector4(0, 0, 0, 0) }, uDraw2: { value: new THREE.Vector4(7, 1, 0, 0) }, uDrawOn: U.uDrawOn, uBounce: U.uBounce, uRes: U.uRes,
@@ -114,7 +114,7 @@ export function toonMat(o = {}) {
         #endif`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <gradientmap_pars_fragment>', /* glsl */`
-        uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uSpec; uniform vec3 uSunDir;
+        uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uRimK; uniform vec2 uSpec; uniform vec3 uSunDir;
         ${DRAWN_GLSL}
         vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
           float d = dot( normal, lightDirection );
@@ -132,7 +132,7 @@ export function toonMat(o = {}) {
           float ndl = dot( geometryNormal, sunV );
           float fr = 1.0 - ndv;
           float wr = max( fwidth( fr ) * 0.9, 0.004 );
-          float rimMask = smoothstep( 0.66 - wr, 0.66 + wr, fr ) * smoothstep( -0.15, 0.2, ndl );
+          float rimMask = smoothstep( uRimK.y - wr, uRimK.y + wr, fr ) * max( uRimK.x, smoothstep( -0.15, 0.2, ndl ) );   // uRimK.x 1: on every side
           outgoingLight += uRim.rgb * uRim.a * rimMask;
           vec3 hv = normalize( sunV + geometryViewDir );
           float sd = dot( geometryNormal, hv );
@@ -158,7 +158,7 @@ export function toonMat(o = {}) {
         }
         #include <opaque_fragment>`);
     if (room) {      // room light: the key light only through the windows, a little warm bounce where the sun lands
-      sh.fragmentShader = sh.fragmentShader.replace('uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uSpec; uniform vec3 uSunDir;', 'uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uSpec;\n' + ROOM_GLSL)
+      sh.fragmentShader = sh.fragmentShader.replace('uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uRimK; uniform vec2 uSpec; uniform vec3 uSunDir;', 'uniform vec4 uToon; uniform vec4 uRim; uniform vec2 uRimK; uniform vec2 uSpec;\n' + ROOM_GLSL)
         .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;',
           `float wl = roomLight( vWPos );
            vec3 outgoingLight = reflectedLight.directDiffuse * wl + reflectedLight.indirectDiffuse * ( uRoomFill + ${bounce.toFixed(2)} * wl ) + totalEmissiveRadiance;`);
