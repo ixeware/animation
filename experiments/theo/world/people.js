@@ -141,16 +141,16 @@ function makePerson(o) {
     f['foot' + n].add(sneaker({ ...o.shoes, outline: OL }));
   }
   const tm = o.torso.tex ? toonMat({ map: o.torso.tex, ...RIM }) : toonMat({ color: o.torso.color, ...RIM });
-  const torso = part(lathe(o.torso.profile, { seg: 40, sz: o.torso.sz ?? 0.7, uvY: true }), tm, { outline: OL }); f.chest.add(torso);
+  const torso = part(o.torso.geo || lathe(o.torso.profile, { seg: 40, sz: o.torso.sz ?? 0.7, uvY: true }), tm, { outline: OL }); f.chest.add(torso);
   const neckY = d.neck[1];
-  const neck = part(cyl(o.neckR * 0.9, o.neckR, 0.13, 16), skin, { outline: false }); neck.position.set(0, neckY + 0.06, 0.004); f.chest.add(neck);
+  const neck = part(cyl(o.neckR * 0.9, o.neckR, o.neckH ?? 0.13, 16), skin, { outline: false }); neck.position.set(0, neckY + (o.neckH ?? 0.13) * 0.46, 0.004); f.chest.add(neck);
   const ar = o.arms.r, up = toonMat({ color: o.arms.upper || o.arms.color, ...RIM }), fo = toonMat({ color: o.arms.fore || o.arms.color, ...RIM });
   for (const n of ['L', 'R']) {
     f['ua' + n].add(part(ellipsoid(ar[0] * 1.08, ar[0], ar[0] * 1.08), up, { outline: OL }));
-    f['ua' + n].add(part(limb(d.upperArm, ar[0], ar[1], { seg: 16, bulge: 0.006 }), up, { outline: OL }));
-    f['fa' + n].add(part(limb(d.foreArm, ar[1] * 1.05, ar[2], { seg: 16, bulge: 0.005 }), fo, { outline: OL }));
+    f['ua' + n].add(part(o.arms.upperGeo ? o.arms.upperGeo(d.upperArm) : limb(d.upperArm, ar[0], ar[1], { seg: 16, bulge: 0.006 }), up, { outline: OL }));
+    f['fa' + n].add(part(o.arms.foreGeo ? o.arms.foreGeo(d.foreArm) : limb(d.foreArm, ar[1] * 1.05, ar[2], { seg: 16, bulge: 0.005 }), fo, { outline: OL }));
     if (o.arms.cuff) { const cuff = part(cyl(ar[2] * 1.05, ar[2] * 1.1, 0.05, 16), toonMat({ color: o.arms.cuff }), { outline: OL }); cuff.position.y = d.foreArm - 0.03; f['fa' + n].add(cuff); }
-    const hm = new Hand({ scale: o.hand ?? 1, color: o.skin, chunky: 1.08, left: n === 'L', outline: OLT }); f['hand' + n].add(hm.group); f['hand' + n + 'Model'] = hm;
+    const hm = new Hand({ scale: o.hand ?? 1, color: o.skin, chunky: o.handChunky ?? 1.08, left: n === 'L', outline: OLT }); f['hand' + n].add(hm.group); f['hand' + n + 'Model'] = hm;
   }
   // head
   const HS = o.HS, skull = new THREE.Group(); skull.scale.setScalar(HS); skull.position.y = d.headUp; f.head.add(skull);
@@ -170,7 +170,7 @@ function makePerson(o) {
   if (o.hairThick) { hairMesh = part(hairShell(shape, o.hairline, o.hairThick), toonMat({ color: o.hair, rim: 0.32, rimColor: o.hairRim || '#6A6488' }), { outline: HOL }); skull.add(hairMesh); }
   let E = { ...o.face };
   return {
-    fig: f, face, skull, HS, hair: hairMesh, E: () => E, OL, OLT, RIM,
+    fig: f, face, skull, HS, hair: hairMesh, E: () => E, OL, OLT, RIM, skin, shape, headGeo,
     setFace(e) { E = e; },
     update(t, { blink = 0, shade = 1, cool = 1 } = {}) { shadeDecal(face, skull, shade, cool); face.update({ ...E, blink, time: Math.round(t * 30) / 30 }); },
   };
@@ -411,4 +411,4 @@ export function makePrincipal() {
   const tie = part(rbox(0.045, 0.24, 0.012, 0.005), toonMat({ color: '#F2B92E' }), { outline: p.OLT }); tie.position.set(0, 0.07, 0.185); tie.rotation.x = -0.06; p.fig.chest.add(tie);
   return p;
 }
-export { makePerson };
+export { makePerson, headShape, hairShell };

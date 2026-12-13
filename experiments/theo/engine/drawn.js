@@ -88,7 +88,7 @@ export function inkLine(pts, norms, o = {}) {
 }
 
 // ---- lines on a limb (engine/geo.js limb: along +Y from 0 to L, cross-section x = r sx cos a, z = -r sz sin a) ---------------
-function limbR(d, u) { return d.r0 + (d.r1 - d.r0) * u + d.bulge * Math.sin(u * Math.PI); }
+function limbR(d, u) { return d.rad ? d.rad(u) : d.r0 + (d.r1 - d.r0) * u + d.bulge * Math.sin(u * Math.PI); }
 export function limbPoint(d, u, a, lift = 0.0006) {
   const r = limbR(d, u) + lift; return [new THREE.Vector3(Math.cos(a) * r * d.sx, u * d.L, -Math.sin(a) * r * d.sz), new THREE.Vector3(Math.cos(a) / d.sx, 0, -Math.sin(a) / d.sz).normalize()];
 }

@@ -79,6 +79,8 @@ export function makeKit(S, TL, cues, q) {
     m3: () => [P.makeBrick({ skin: '#C9925F', hair: '#2A2220', num: '71', faceSize: 1024, look: { iris: '#5A3A22', irisRim: '#2A1A10', brow: '#2A2220', scar: false } }), P.BRICK, 37.1],
     qb: () => [P.makeBrick({ skin: '#E8B58E', hair: '#D9B45A', num: '12', stubble: false, faceSize: 1024, look: { iris: '#4E7FB8', irisRim: '#24405E', brow: '#A8843A', scar: false } }), P.BRICK, 51.7] };
   for (const n of Object.keys(MAKERS)) Object.defineProperty(K, n, { get() { return cast[n] || (cast[n] = new Actor(n, ...MAKERS[n]())); } });
+  // another episode's cast member: K.addCast('brute', () => [raw, faces, seed])
+  K.addCast = (n, make) => { if (!MAKERS[n]) { MAKERS[n] = make; Object.defineProperty(K, n, { get() { return cast[n] || (cast[n] = new Actor(n, ...MAKERS[n]())); } }); } return K; };
 
   // ---- props ----------------------------------------------------------------------------------------------------------------
   // an object made on first use; put(parent) shows it in this shot (K.in hides them all)

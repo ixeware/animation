@@ -321,6 +321,17 @@ def squeak(**_):                                                           # a s
     d = 0.13; x = np.sin(glide(2300, 3100, d, 0.5) + 0.5 * np.sin(2 * np.pi * 95 * T(d))) * np.hanning(ns(d)) ** 0.6
     return np.concatenate([x, np.zeros(ns(0.05)), x[:ns(0.08)] * 0.6])
 def swish(seed=181, **_): d = 0.3; return sweep(noise(d, seed), 5200, 1600, 1.4) * np.hanning(ns(d)) ** 0.8          # nothing but net
+def shing(f=2400, seed=211, **_):                                          # a stare in an anime: a bright metal ring
+    d = 1.2; t = T(d)
+    x = sum(np.sin(2 * np.pi * f * k * t * (1 + 0.0015 * np.sin(2 * np.pi * 6 * t))) * np.exp(-t * k / 0.5) / k for k in (1, 1.51, 2.02, 2.76))
+    x += hp(noise(d, seed), 5000) * decay(d, 0.02) * 0.6; x[:ns(0.004)] *= np.linspace(0, 1, ns(0.004))
+    return reverb(norm(x), 1.4, 0.3)
+def zap(dur=0.6, seed=223, **_):                                           # an aura or a bolt: crackle on a low electric buzz
+    r = rng(seed); n = ns(dur); x = np.zeros(n)
+    for _ in range(int(dur * 45)):
+        L = ns(r.uniform(0.004, 0.025)); i = int(r.integers(0, max(1, n - L))); x[i:i + L] += hp(r.standard_normal(L), 2500) * r.uniform(0.3, 1.0)
+    buzz = sq(2 * np.pi * 120 * T(dur)) * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * T(dur)))
+    return fade(norm(x) * 0.9 + lp(buzz, 1800) * 0.12, 0.01, 0.06)
 def clatter(seed=191, **_):                                                # trays and forks jumping on a table
     r = rng(seed); d = 0.55; x = np.zeros(ns(d))
     for k in range(9):
@@ -361,7 +372,7 @@ SFX = dict(rain=rain, heart=heart, van=van, horn=horn, splash=splash, paper=pape
            ghosts=ghosts, thud=thud, boom=boom, inhale=inhale, impact=impact, freeze=freeze, rewind=rewind, room=room, tap=tap, neon=neon, thunder=thunder, fwump=fwump, pat=pat, lint=lint,
            snore=snore, whistle=whistle, pad=pad, tick=tick, night=night, chip=chip, ding=ding, drumhum=drumhum, blip=blip, creak=creak, steam=steam, key=key, pluck=pluck2, switch=switch,
            dark=dark, step=step, hum7=hum7, murmur=murmur, cheer=cheer, laughs=laughs, birds=birds, air=air, bell=bell, save=save, load=load, bonk=bonk, slap=slap,
-           gasp=gasp, squeak=squeak, swish=swish, clatter=clatter,
+           gasp=gasp, squeak=squeak, swish=swish, clatter=clatter, shing=shing, zap=zap,
            win8=win8, die8=die8, levelup=levelup, buzz=buzz, chime=chime, scribble=scribble, ref=ref)
 # How loud each effect plays before the master gain: peak in dBFS for short sounds, RMS for beds.
 # The yardstick is the voice: about -23.5 dBFS RMS while speaking, peaks (99.9 %) near -9.5. Anything that sounds under a
@@ -370,7 +381,7 @@ G = dict(rain=('rms', -40), room=('rms', -40), night=('rms', -46), neon=('rms', 
          heart=-15, van=-16, horn=-17, splash=-14, paper=-23, click=-15, odometer=-14, drops=-18, foil=-23, lock=-22, whoosh=-20, riser=-17, ghosts=-20, thud=-14, boom=-12, inhale=-17,
          impact=-10, freeze=-15, rewind=-18, tap=-21, thunder=-18, fwump=-18, pat=-22, lint=-23, snore=-19, whistle=-24, tick=-30, ding=-13, blip=-23, creak=-23, steam=-25, key=-24,
          pluck=-17, switch=-12, step=-19, hum7=-15,
-         murmur=('rms', -36), cheer=('rms', -31), laughs=('rms', -31), birds=('rms', -40), air=('rms', -48), bell=-17, save=-13, load=-12, bonk=-13, slap=-13, gasp=-19, squeak=-24, swish=-18, clatter=-18,
+         murmur=('rms', -36), cheer=('rms', -31), laughs=('rms', -31), birds=('rms', -40), air=('rms', -48), bell=-17, save=-13, load=-12, bonk=-13, slap=-13, gasp=-19, squeak=-24, swish=-18, clatter=-18, shing=-19, zap=-22,
          win8=-22, die8=-24, levelup=-13, buzz=-21, chime=-15, scribble=-27, ref=-22)
 BEDS = {'rain', 'room', 'night', 'neon', 'pad', 'drumhum', 'chip', 'dark', 'murmur', 'cheer', 'laughs', 'birds', 'air'}
 
@@ -406,6 +417,52 @@ def music_hook(dur):
     hi = (np.sin(2 * np.pi * mtof(81) * t) + np.sin(2 * np.pi * mtof(81) * 1.003 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 11 * t)) * np.clip((t - 16.6) / 0.4, 0, 1) * np.clip((dur - 0.4 - t) / 0.3, 0, 1)
     add(buf, hi * 0.06, 0)                                                # what is left when he stops: one thin high line
     return reverb(buf[:ns(dur)], 1.6, 0.18)[:ns(dur)]
+
+def taiko(big=1.0, seed=0):
+    d = 0.5; x = np.sin(glide(100, 46, d, 0.5)) * decay(d, 0.16) + lp(noise(d, 300 + seed), 500) * decay(d, 0.03) * 0.8 + bp(noise(d, 400 + seed), 800, 3000) * decay(d, 0.008) * 0.3
+    x[:ns(0.003)] *= np.linspace(0, 1, ns(0.003)); return x * big
+
+def music_clash(dur):
+    """The flight to the clash: drums at 160 bpm and a driving bass in D minor under strings that swell; the drums stop for
+    the stare-down (2.85-3.95 s), a drum fill runs into the slow motion, a high tremolo holds it, everything stops at the hit (6.33 s)."""
+    buf = np.zeros((ns(dur) + SR, 2)); b = 0.375; t = T(dur); stare = lambda t0: 2.85 <= t0 < 3.95
+    for bar in range(int(dur / (4 * b)) + 1):
+        for k, bt in enumerate([0, 1.5, 2, 3, 3.5]):
+            t0 = (bar * 4 + bt) * b
+            if t0 < min(dur, 5.1) and not stare(t0): add(buf, pan(taiko(1.0 if bt in (0, 2) else 0.55, bar * 8 + k), 0.25 * np.sin(bar * 3 + k)), t0, 0.9)
+    for i in range(12):                                                    # the fill into the slow motion
+        t0 = 5.1 + i * b / 4
+        if t0 < min(dur, 5.85): add(buf, taiko(0.35 + 0.65 * i / 11, 90 + i), t0, 0.7)
+    seq = [38, 38, 50, 38, 41, 38, 48, 43]
+    for i in range(int(dur / (b / 2)) + 1):                                # the bass in eighths; every other bar a tone lower
+        t0 = i * b / 2
+        if t0 >= min(dur, 5.85) or stare(t0): continue
+        n = seq[i % 8] - (2 if (i // 16) % 2 else 0); d = 0.17
+        x = (saw(2 * np.pi * mtof(n) * T(d)) + 0.5 * saw(2 * np.pi * mtof(n) * 1.006 * T(d))) * decay(d, 0.08) * np.minimum(1, T(d) / 0.003)
+        add(buf, lp(x, 900), t0, 0.35)
+    for bar in range(int(dur / (4 * b)) + 1):                              # brass stabs on the bar lines
+        t0 = bar * 4 * b
+        if t0 >= min(dur, 5.85) or stare(t0): continue
+        d = 0.3; x = sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in (50, 53, 57) for dd in (-0.004, 0.004)) * decay(d, 0.12) * np.minimum(1, T(d) / 0.01)
+        add(buf, lp(x, 1600), t0, 0.06)
+    on = (t < 6.33).astype(float)
+    ch = sum(saw(2 * np.pi * mtof(n) * t * (1 + dd)) for n in (50, 53, 57, 62) for dd in (-0.003, 0.003))
+    add(buf, lp(ch, 1300) * (0.25 + 0.75 * np.clip(t / 6.0, 0, 1) ** 1.3) * 0.045 * on, 0)
+    drone = np.sin(2 * np.pi * mtof(26) * t) + 0.5 * np.sin(2 * np.pi * mtof(38) * t * 1.002)          # under the stare-down
+    add(buf, drone * np.clip((t - 2.8) / 0.1, 0, 1) * np.clip((4.0 - t) / 0.1, 0, 1) * 0.25, 0)
+    trem = sum(saw(2 * np.pi * mtof(n) * t) for n in (74, 81)) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 12 * t))) * np.clip((t - 5.85) / 0.15, 0, 1) * on
+    add(buf, lp(trem, 3000) * 0.04, 0)
+    return reverb(buf[:ns(dur)], 1.5, 0.2)[:ns(dur)]
+
+def music_after(dur):
+    """After the blast: a low held chord and a wordless choir; one drum and a stab on his grin, 0.65 s before the end."""
+    buf = np.zeros((ns(dur) + SR, 2)); t = T(dur); env = np.clip(t / 0.6, 0, 1) * np.clip((dur - t) / 0.4, 0, 1)
+    choir = sum(np.sin(2 * np.pi * mtof(n) * t * (1 + 0.004 * np.sin(2 * np.pi * 5.5 * t + n))) + 0.3 * np.sin(4 * np.pi * mtof(n) * t) for n in (50, 57, 62, 65, 69))
+    add(buf, choir * env * 0.05, 0); add(buf, lp(saw(2 * np.pi * mtof(26) * t) + saw(2 * np.pi * mtof(38) * t * 1.002), 300) * env * 0.12, 0)
+    g = max(0.0, dur - 0.65); add(buf, taiko(1.0, 7), g, 1.0)
+    d = 0.6; x = sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in (50, 57, 62, 65) for dd in (-0.004, 0.004)) * decay(d, 0.25) * np.minimum(1, T(d) / 0.01)
+    add(buf, lp(x, 2000), g, 0.08)
+    return reverb(buf[:ns(dur)], 1.6, 0.25)[:ns(dur)]
 
 def epiano(n, d):
     f = mtof(n); t = T(d); x = np.sin(2 * np.pi * f * t + 1.6 * np.sin(2 * np.pi * f * t) * np.exp(-t / 0.25)) + 0.3 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t / 0.12)
@@ -510,7 +567,7 @@ def music_chip(dur):
         if i % 4 == 2: add(buf, hp(noise(0.03, 300 + i), 6000) * decay(0.03, 0.008), i * st, 0.1)
         if i % 8 == 0: add(buf, np.sin(glide(180, 50, 0.09, 0.5)) * decay(0.09, 0.03), i * st, 0.3)
     n = ns(dur); return fade(np.stack([lp(buf[:n, 0], 9000), lp(buf[:n, 1], 9000)], 1), 0.005, 0.03)
-MUSIC = dict(chip8=(music_chip, -31), hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
+MUSIC = dict(clash=(music_clash, -30), after=(music_after, -33), chip8=(music_chip, -31), hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
 
 
 # ---- assembly --------------------------------------------------------------------------------------------------------------

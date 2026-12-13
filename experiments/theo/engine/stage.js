@@ -28,7 +28,7 @@ export function makeStage() {
 
   function render(p = {}) {
     const scene = p.scene || active.scene;
-    camera.near = NEAR * check.nearK;
+    camera.near = (p.near ?? NEAR) * check.nearK;          // a wide shot with nothing close may ask for a farther near plane (depth precision)
     if (check.jitter) camera.setViewOffset(W, H, check.jitter[0], check.jitter[1], W, H); else if (camera.view && camera.view.enabled) camera.clearViewOffset();
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
     const fog = scene.fog;
