@@ -30,14 +30,16 @@ const cockAt = dt => (dt < -0.12 ? smooth(clamp((dt + 1.0) / 0.35)) : 1 - ease.i
 // the head on the body's centre line (cock 0) or drawn back by the shoulder (1), the other arm back along the side, legs trailing
 function flyPose(a, cock, { strain = 0, t = 0 } = {}) {
   const d = a.d, m = A.dimsOf(d), side = SIDE[a.name], o = side === 'R' ? 'L' : 'R', s = side === 'R' ? -1 : 1, sh = strain * 0.012;
-  const ext = [s * 0.03, m.shY + m.arm * 0.95, -0.12], back = [s * (m.sx + 0.16), m.shY + 0.03, -0.2];
+  // the arm out past the side of the head, not through it (clearance = head + forearm + 3 cm)
+  const side_ = a.name === 'brute' ? 0.33 : 0.315;
+  const ext = [s * side_, m.shY + m.arm * 0.93, -0.08], back = [s * (m.sx + 0.16), m.shY + 0.03, -0.2];
   return {
     hip: [0, d.hipH, 0], hipRot: [0, 0, 0],
     chest: [-4 + 4 * strain, s * 24 * cock, s * 7 * cock],
     head: [-52 + 8 * cock + 6 * strain, -s * 8 * cock, 0],
     ['hand' + side]: lerp3(ext, back, cock).map((x, i) => x + sh * Math.sin(t * 61 + i * 2)), ['elbow' + side]: lerp3([s * 0.4, 0.1, -1], [s, -0.5, -0.5], cock),
     ['palm' + side]: [s * 0.3 * cock, 0, 1], ['curl' + side]: [0.85, 1, 1, 1, 1],
-    ['hand' + o]: lerp3([-s * (m.sx + 0.08), m.chestY - 0.22, -0.1], [-s * 0.06, m.shY + 0.2, 0.26], cock), ['elbow' + o]: [-s * 0.6, -0.3, -1], ['curl' + o]: [0.8, 0.95, 1, 1, 1],
+    ['hand' + o]: lerp3([-s * (m.sx + (a.name === 'brute' ? 0.22 : 0.08)), m.chestY - 0.22, -0.1], [-s * (side_ + (a.name === 'brute' ? 0.1 : 0)), m.shY + m.arm * 0.45, 0.1], cock),       // winding up, the other hand reaches ahead beside the head ['elbow' + o]: [-s * 0.6, -0.3, -1], ['curl' + o]: [0.8, 0.95, 1, 1, 1],
     ['foot' + side]: [s * 0.11, d.ankleH + 0.02, -0.06], ['foot' + o]: [-s * 0.12, d.ankleH + 0.3 * d.hipH / 0.8, -0.34 * d.hipH / 0.8],
     ['knee' + side]: [s * 0.1, 0, 1], ['knee' + o]: [-s * 0.1, -0.2, 1], ['footRot' + side]: [72, 0, 0], ['footRot' + o]: [44, 0, 0],
   };
@@ -236,6 +238,33 @@ export async function build(S, timing, q) {
   else TL.line('c1', burst, { at: 0.8 }, track, { at: 1.45 }, reveal, { at: 2.2 }, bruteClose, { at: 2.85 }, eyes('theo', 'resolve', 15), { at: 3.4 }, eyes('brute', 'grit', 15), { at: 3.95 },
     converge, { at: 4.8 }, otsTheo, { at: 5.35 }, otsBrute, { at: 5.85 }, clashSlow, { at: 6.33 }, impact, { at: 6.53 }, boomWide, { at: 7.85 }, shockPass, { at: 8.6 }, locked);
   TL.finish();
+  // ---- probe: how deep limbs go into heads, bodies and each other in the current frame (run through --eval, see README) -------------
+  const SZ = { theo: { head: 0.175, ua: 0.052, fa: 0.042, fist: 0.055, body: 0.13, leg: 0.06 }, brute: { head: 0.17, ua: 0.12, fa: 0.095, fist: 0.09, body: 0.27, leg: 0.12 } };
+  const segD = (p, a, b) => { const ab = b.clone().sub(a), u = clamp(p.clone().sub(a).dot(ab) / ab.lengthSq()); return p.distanceTo(a.clone().addScaledVector(ab, u)); };
+  const segSeg = (a, b, c2, d) => { let m = 1e9; for (let i = 0; i <= 12; i++) { const p = a.clone().lerp(b, i / 12); m = Math.min(m, segD(p, c2, d)); } return m; };
+  globalThis.PROBE = () => {
+    const out = [], on = a => a.fig.root.visible && a.fig.root.parent;
+    for (const a of [K.theo, K.brute]) {
+      if (!on(a)) continue; const z = SZ[a.name], w = j => a.w(j), hc = w('headC'), hip = w('hip'), nk = w('neck');
+      for (const sd of ['L', 'R']) {
+        const sh = w('sh' + sd), el = w('el' + sd), wr = w('wr' + sd);
+        const pu = z.head + z.ua - segD(hc, sh, el), pf = z.head + z.fa - segD(hc, el, wr), ph = z.head + z.fist - hc.distanceTo(wr);
+        const pb = z.body + z.fist - segD(wr, hip, nk);
+        if (Math.max(pu, pf, ph) > 0.01) out.push(`${a.name} arm${sd} in head ${(100 * Math.max(pu, pf, ph)).toFixed(0)}cm`);
+        if (pb > 0.03) out.push(`${a.name} hand${sd} in body ${(100 * pb).toFixed(0)}cm`);
+      }
+      const lg = 2 * z.leg - segSeg(w('knL'), w('anL'), w('knR'), w('anR')), lt = 2 * z.leg - segSeg(w('hjL'), w('knL'), w('hjR'), w('knR'));
+      if (Math.max(lg, lt) > 0.015) out.push(`${a.name} legs cross ${(100 * Math.max(lg, lt)).toFixed(0)}cm`);
+    }
+    if (on(K.theo) && on(K.brute)) {
+      const fT = K.theo.w('wrR'), fB = K.brute.w('wrL'), pf = SZ.theo.fist + SZ.brute.fist - fT.distanceTo(fB);
+      const pa = SZ.theo.fa + SZ.brute.fa - segSeg(K.theo.w('elR'), fT, K.brute.w('elL'), fB);
+      if (pf > 0.01) out.push(`fists overlap ${(100 * pf).toFixed(0)}cm`); if (pa > 0.01) out.push(`forearms overlap ${(100 * pa).toFixed(0)}cm`);
+      for (const [a, b] of [[K.theo, K.brute], [K.brute, K.theo]]) { const z = SZ[b.name], d = SZ[a.name].fist + z.head - a.w(a.name === 'theo' ? 'wrR' : 'wrL').distanceTo(b.w('headC')); if (d > 0) out.push(`${a.name} fist in ${b.name} head`); }
+    }
+    return out.join('; ');
+  };
+
   // ---- sound: no voice, music and effects carry it ----------------------------------------------------------------------------------
   if (!dev) cues.push(
     { t: 0, sfx: 'music', id: 'clash', gain: 0.7, to: 6.33 }, { t: 7.3, sfx: 'music', id: 'after', gain: 1, to: 10 },
