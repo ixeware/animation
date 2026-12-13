@@ -30,6 +30,20 @@ export function lookOf(root, preset, { force = false, skip = null } = {}) {
   });
 }
 
+// Miko's daylight look: thinner, slightly greyer ink on every outline under root, a calmer brush, soft gradient shading
+const thinned = new WeakSet();
+export function thinInk(root, { k = 0.7, color = '#221D28' } = {}) {
+  U.uInkStyle.value.y = 0.08; U.uInkStyle.value.z = 0;      // an even pen line in charcoal (measured on Miko's frame)
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    for (const m of [].concat(o.material)) {
+      const u = m && m.uniforms; if (!u || !u.uW || !u.uColor || thinned.has(m)) continue;
+      u.uW.value.x *= k; u.uW.value.z *= k; u.uColor.value.set(color); thinned.add(m);
+    }
+  });
+}
+export function softLook() { LOOK.figure[0] = [0, 0.2, 0, 0.1]; LOOK.head[0] = [0, 0.14, 0, 0.08]; LOOK.prop[0] = [0, 0.18, 0, 0.1]; }
+
 // ---- ink lines on a surface ---------------------------------------------------------------------------------------------
 const lineCache = new Map();
 export function inkLineMat({ w = 0.002, min = 1, max = 3.2, color = INK, lift = 0.0012, dash = [0, 1] } = {}) {
@@ -164,6 +178,7 @@ export function decorate(raw, { folds: nf = 5, seed = 1 } = {}) {
     const c = o.material.color; if (skin && c && !o.material.map && c.equals(skin)) return;      // bare skin: no folds
     folds(o, seed + (k++) * 1.37, { n: nf });
   });
+  for (const pts of (fig.chest.userData.collarbones || [])) fig.chest.add(inkLine(pts, pts.map(() => new THREE.Vector3(0, 0.3, 1).normalize()), { w: 0.0018, min: 0.9, max: 2.4, color: '#4A3A44' }));      // collarbones
   const hands = ['handLModel', 'handRModel'].map(n => fig[n]).filter(Boolean).map(h => handDetail(h));
   raw._drawn = { hands: on => hands.forEach(h => h.show(on)) };
   return raw._drawn;

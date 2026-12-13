@@ -4,7 +4,7 @@
 // the June's Laundromat bag. Nothing is downloaded: every part is built here.
 import * as THREE from 'three';
 import { toonMat, part } from '../engine/toon.js';
-import { tube, limb, bez, lathe, ellipsoid, rbox, cyl } from '../engine/geo.js';
+import { tube, limb, limbP, bump, bez, lathe, ellipsoid, rbox, cyl } from '../engine/geo.js';
 import { Figure, Hand } from '../engine/rig.js';
 import { FaceDecal, decalGeo, headTex, INK, drop } from '../engine/faces.js';
 import { canvasTex, lerp, clamp, DEG, TAU, noise1, smooth, srand, rr } from '../engine/util.js';
@@ -158,9 +158,12 @@ function bagTex() {
 // ---- the model ----------------------------------------------------------------------------------------------------------
 // hair: 'spiky' (the series look: short black hair in loose spikes, as in the first demo; the person asked for
 // normal hair, 2026-12-09) or 'curl' (bare ball head with one thick curl, the first idea, rejected)
-export function makeTheo({ hair = 'spiky', bag = true, lite = false } = {}) {
-  const R = 0.175;
-  const f = new Figure({ hipH: 0.80, hipW: 0.07, hipDrop: -0.035, spine: 0.27, shoulder: [0.13, 0.112, 0], neck: [0, 0.165, 0.004], headUp: 0.19,
+// body 2 (the Miko-like build): a neck you can see, sloped shoulders with deltoids, a chest under the jacket, muscle in the
+// forearms, knees and calves, softer hands with a thumb pad and knuckles. An episode sets THEO_BODY.v = 2 before the cast is made.
+export const THEO_BODY = { v: 1 };
+export function makeTheo({ hair = 'spiky', bag = true, lite = false, body = THEO_BODY.v } = {}) {
+  const R = 0.175, B2 = body === 2;
+  const f = new Figure({ hipH: 0.80, hipW: 0.07, hipDrop: -0.035, spine: 0.27, shoulder: [0.13, 0.112, 0], neck: [0, 0.165, 0.004], headUp: B2 ? 0.215 : 0.19,
     upperArm: 0.235, foreArm: 0.215, thigh: 0.385, shin: 0.36, ankleH: 0.065 });
   const OL = { w: 0.0085, min: 1.4, max: 4.6 }, OLT = { w: 0.006, min: 1.1, max: 3.4 };
   const RIM = { rim: 0.2, rimColor: '#DCE6FF' };
@@ -172,30 +175,71 @@ export function makeTheo({ hair = 'spiky', bag = true, lite = false } = {}) {
   const pel = part(ellipsoid(0.112, 0.1, 0.088), pantsM, { outline: OL }); pel.position.y = -0.03; f.pelvis.add(pel);
   for (const n of ['L', 'R']) {
     const m = toonMat({ map: pantsTex(n === 'L' ? 0.5 : 0), ...RIM });
+    if (B2) {
+      f['th' + n].add(part(limbP(0.385, u => 0.066 - 0.015 * u + 0.004 * bump(u, 0.3, 0.3), { seg: 18 }), m, { outline: OL }));
+      f['sh' + n].add(part(limbP(0.36, u => 0.046 + 0.008 * bump(u, 0.27, 0.2) - 0.008 * u, { seg: 18, sz: 1.06 }), m, { outline: OL }));
+      const kneeCap = part(ellipsoid(0.04, 0.05, 0.03), pantsM, { outline: OL }); kneeCap.position.set(0, 0.012, 0.024); f['sh' + n].add(kneeCap);
+    } else {
     f['th' + n].add(part(limb(0.385, 0.064, 0.052, { seg: 16 }), m, { outline: OL }));
     f['sh' + n].add(part(limb(0.36, 0.052, 0.046, { seg: 16 }), m, { outline: OL }));
+    }
     const cuff = part(cyl(0.05, 0.046, 0.04, 16), charD, { outline: OL }); cuff.position.y = 0.33; f['sh' + n].add(cuff);
     f['foot' + n].add(sneaker({ accent: ORANGE, outline: OL }));
   }
   // track jacket
-  const torso = part(lathe([[0.001, -0.33], [0.092, -0.33], [0.121, -0.32], [0.128, -0.29], [0.1265, -0.2], [0.124, -0.08], [0.1275, 0.0], [0.1295, 0.06],
-    [0.127, 0.095], [0.117, 0.128], [0.094, 0.16], [0.066, 0.183], [0.054, 0.2], [0.001, 0.2]], { seg: 40, sz: 0.74, uvY: true }), toonMat({ map: jacketTex(), ...RIM }), { outline: OL });
+  const torsoG = B2 ? lathe([[0.001, -0.33], [0.095, -0.33], [0.112, -0.32], [0.116, -0.29], [0.112, -0.2], [0.116, -0.1], [0.124, -0.02], [0.132, 0.05], [0.133, 0.09],
+    [0.125, 0.124], [0.108, 0.15], [0.088, 0.168], [0.072, 0.182], [0.062, 0.194], [0.001, 0.2]], { seg: 48, sz: 0.7, uvY: true })
+    : lathe([[0.001, -0.33], [0.092, -0.33], [0.121, -0.32], [0.128, -0.29], [0.1265, -0.2], [0.124, -0.08], [0.1275, 0.0], [0.1295, 0.06],
+    [0.127, 0.095], [0.117, 0.128], [0.094, 0.16], [0.066, 0.183], [0.054, 0.2], [0.001, 0.2]], { seg: 40, sz: 0.74, uvY: true });
+  if (B2) {      // the chest pushes the jacket out in front, the shoulder blades behind
+    const pos = torsoG.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ax = Math.abs(x);
+      if (z > 0) pos.setZ(i, z + 0.011 * bump(y, 0.065, 0.05) * (0.55 + 0.45 * smooth(clamp((ax - 0.008) / 0.04))) * (1 - smooth(clamp((ax - 0.1) / 0.035))));
+      else pos.setZ(i, z - 0.006 * bump(y, 0.075, 0.05) * smooth(clamp((ax - 0.01) / 0.05)) * (1 - smooth(clamp((ax - 0.1) / 0.03))));
+    }
+    torsoG.computeVertexNormals();
+  }
+  const torso = part(torsoG, toonMat({ map: jacketTex(), ...RIM }), { outline: OL });
   f.chest.add(torso);
   const hem = part(new THREE.TorusGeometry(0.117, 0.016, 10, 32), charD, { outline: OL }); hem.rotation.x = Math.PI / 2; hem.scale.set(1, 0.74, 1); hem.position.y = -0.318; f.chest.add(hem);
   // stand collar, open at the front, white inside
+  if (B2) {
+    // a low collar open in front: the neck, the hollow of the throat and the collarbones show
+    const arc = []; for (let i = 0; i <= 24; i++) { const a = lerp(42, 318, i / 24) * DEG; arc.push(V(Math.sin(a) * 0.066, 0.186 + 0.006 * Math.cos(a) - 0.01 * smooth(clamp((Math.cos(a) - 0.3) / 0.5)), Math.cos(a) * 0.05)); }
+    f.chest.add(part(tube(arc, 0.0105, { seg: 10, capSteps: 3 }), charD, { outline: OL }));
+    const vg = ellipsoid(0.05, 0.036, 0.011, 24, 14), vp = vg.getAttribute('position');
+    for (let i = 0; i < vp.count; i++) { const y = vp.getY(i); if (y < 0) vp.setX(i, vp.getX(i) * (1 + y / 0.04)); }
+    vg.computeVertexNormals();
+    const vee = part(vg, skin, { outline: false }); vee.position.set(0, 0.178, 0.05); vee.rotation.x = -0.32; f.chest.add(vee);
+    f.chest.userData.collarbones = [[V(-0.006, 0.185, 0.058), V(-0.03, 0.19, 0.054), V(-0.05, 0.195, 0.046)], [V(0.006, 0.185, 0.058), V(0.03, 0.19, 0.054), V(0.05, 0.195, 0.046)]];
+    const neck = part(lathe([[0.001, 0], [0.064, 0], [0.056, 0.025], [0.049, 0.06], [0.047, 0.1], [0.048, 0.13], [0.001, 0.145]], { seg: 24, sz: 0.9 }), skin, { outline: OLT });
+    neck.position.set(0, 0.165, 0.004); f.chest.add(neck);
+  } else {
   const collarG = lathe([[0.05, 0.0], [0.07, 0.0], [0.073, 0.03], [0.0705, 0.058], [0.07, 0.0585], [0.058, 0.064], [0.052, 0.05], [0.05, 0.0]], { seg: 28, sz: 0.9, color: y => (y > 0.0583 ? WHITE : CHAR) });
   const collar = part(collarG, toonMat({ vertexColors: true, ...RIM }), { outline: OL }); collar.position.set(0, 0.176, 0.002); collar.rotation.x = -0.1; f.chest.add(collar);
   const neck = part(cyl(0.036, 0.04, 0.09, 14), skin, { outline: false }); neck.position.set(0, 0.215, 0.002); f.chest.add(neck);
+  }
   // arms: sleeves rolled to the elbow, the chest stripe continues over the upper arm
   const band = (y0, y1, r0, r1, mat) => part(tube([V(0, y0, 0), V(0, y1, 0)], [r0, r1], { seg: 16, cap: [false, false], up: V(1, 0, 0) }), mat, { outline: false });
+  const rUA = u => 0.05 - 0.009 * u + 0.004 * bump(u, 0.42, 0.22), rFA = u => 0.03 + 0.006 * bump(u, 0.2, 0.22) - 0.005 * u;
   for (const n of ['L', 'R']) {
+    if (B2) {
+      f['ua' + n].add(part(limbP(0.235, rUA, { seg: 18, sz: 0.95 }), char, { outline: OL }));
+      const delt = part(ellipsoid(0.055, 0.068, 0.052), char, { outline: OL }); delt.position.set(0, 0.016, 0); f['ua' + n].add(delt);      // the shoulder: deltoid under the jacket
+      const r0 = y => rUA(y / 0.235) + 0.0008;
+      f['ua' + n].add(band(0.05, 0.118, r0(0.05), r0(0.118), orange), band(0.04, 0.05, r0(0.04) + 0.0003, r0(0.05) + 0.0003, white), band(0.118, 0.128, r0(0.118), r0(0.128), white));
+      f['fa' + n].add(part(limbP(0.215, rFA, { seg: 16, sx: 1.1, sz: 0.88 }), skin, { outline: OL }));
+      const roll = part(tube([V(0, -0.012, 0), V(0, 0.012, 0), V(0, 0.04, 0)], [0.046, 0.049, 0.045], { seg: 16, up: V(1, 0, 0) }), white, { outline: OL }); f['fa' + n].add(roll);
+    } else {
     f['ua' + n].add(part(limb(0.235, 0.051, 0.046, { seg: 16 }), char, { outline: OL }));
     f['ua' + n].add(band(0.05, 0.118, 0.0517, 0.0502, orange), band(0.04, 0.05, 0.0521, 0.0519, white), band(0.118, 0.128, 0.0504, 0.0502, white));
     f['fa' + n].add(part(limb(0.215, 0.041, 0.037, { seg: 14 }), skin, { outline: OL }));
     const roll = part(tube([V(0, -0.012, 0), V(0, 0.012, 0), V(0, 0.04, 0)], [0.051, 0.054, 0.052], { seg: 16, up: V(1, 0, 0) }), white, { outline: OL }); f['fa' + n].add(roll);
     f['fa' + n].add(band(0.05, 0.057, 0.0445, 0.0435, charD));
+    }
     if (lite) { const mit = part(ellipsoid(0.04, 0.055, 0.03), skin, { outline: OLT }); mit.position.y = 0.05; f['hand' + n].add(mit); }
-    else { const hm = new Hand({ scale: 0.86, color: SKIN, chunky: 1.2, left: n === 'L', outline: OLT }); f['hand' + n].add(hm.group); f['hand' + n + 'Model'] = hm; }
+    else { const hm = new Hand({ scale: 0.86, color: SKIN, chunky: B2 ? 1.0 : 1.2, left: n === 'L', outline: OLT, soft: B2 }); f['hand' + n].add(hm.group); f['hand' + n + 'Model'] = hm; }
   }
   // head
   const skull = new THREE.Group(); skull.scale.setScalar(R); skull.position.y = f.dim.headUp; f.head.add(skull);

@@ -19,7 +19,22 @@ export const SKYU = {
   uSun: { value: SKY.sun }, uZen: { value: PAL.zen }, uUp: { value: PAL.up }, uMid: { value: PAL.mid }, uLow: { value: PAL.low }, uHor: { value: PAL.hor }, uHorSun: { value: PAL.horSun },
   uGlow: { value: PAL.glow }, uCore: { value: PAL.core }, uFog: { value: SKY.fog }, uT: { value: 0 }, uFlash: { value: 0 },
   uBoom: { value: new THREE.Vector4(0, 140, 0, 0) }, uBoomCol: { value: C('#FFB36A') },
+  // how the ground and the towers take the light (sunset defaults; dayLook() changes them)
+  uGA: { value: V(0.36, 0.36, 0.55) }, uGS: { value: V(0.357, 0.231, 0.134) }, uLamp: { value: 2.5 },
+  uTLit: { value: V(1.45, 1.02, 0.72) }, uTShd: { value: V(0.5, 0.52, 0.8) }, uWin: { value: 0.1 }, uGlass: { value: 0.72 }, uInk: { value: new THREE.Vector4(0.07, 0.05, 0.1, 0.85) },
 };
+// the look: sunset (default) or Miko's muted daylight. Call dayLook() before makeSky().
+export const LOOK = { day: false };
+export function dayLook() {
+  if (LOOK.day) return; LOOK.day = true;
+  const set = (k, h) => PAL[k].set(h);
+  [['zen', '#3D649E'], ['up', '#5A7FB3'], ['mid', '#829DC2'], ['low', '#A8B8CD'], ['hor', '#BCC6D2'], ['horSun', '#D6D5CF'], ['glow', '#B9AE98'], ['core', '#FFFFFF'], ['sea', '#3F5872'],
+   ['cl', '#E2E5E9'], ['cm', '#C9CFD8'], ['cs', '#97A2B3'], ['cb', '#768397'], ['rim', '#D9DEE6']].forEach(([k, h]) => set(k, h));
+  SKY.sun.set(0.338, 0.616, 0.712).normalize(); SKY.fog = 0.0004; SKYU.uFog.value = SKY.fog;
+  SKYU.uGA.value.set(0.5, 0.53, 0.6); SKYU.uGS.value.set(0.52, 0.5, 0.45); SKYU.uLamp.value = 0;
+  SKYU.uTLit.value.set(1.18, 1.15, 1.08); SKYU.uTShd.value.set(0.56, 0.6, 0.7); SKYU.uWin.value = 0.0; SKYU.uGlass.value = 0.5; SKYU.uInk.value.set(0.11, 0.11, 0.13, 0.6);
+  FACADE.forEach((c, i) => c.set(['#B9B0A4', '#8E959F', '#9C8B7E', '#7B8796', '#B3AEA8', '#646E7B'][i]));
+}
 const NOISE = /* glsl */`
   float hh( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
   float vn( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
@@ -27,6 +42,7 @@ const NOISE = /* glsl */`
                 mix( mix( hh( i + vec3( 0, 0, 1 ) ), hh( i + vec3( 1, 0, 1 ) ), f.x ), mix( hh( i + vec3( 0, 1, 1 ) ), hh( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`;
 export const SKY_GLSL = /* glsl */`
   uniform vec3 uSun, uZen, uUp, uMid, uLow, uHor, uHorSun, uGlow, uCore, uBoomCol; uniform float uFog, uT, uFlash; uniform vec4 uBoom;
+  uniform vec3 uGA, uGS, uTLit, uTShd; uniform float uLamp, uWin, uGlass; uniform vec4 uInk;
   ${NOISE}
   vec3 skyCol( vec3 d, float disc ) {
     float h = max( d.y, 0.0 );
@@ -79,27 +95,27 @@ function paintDome() {
     // high cirrus: long thin strokes, pink on the sun side, lilac across from it
     for (let i = 0; i < 260; i++) {
       const az = rr(r, -Math.PI, Math.PI), el = rr(r, 18, 62) * DEG, len = rr(r, 120, 520), th = rr(r, 3, 12), k = sunward(az);
-      g.globalAlpha = rr(r, 0.18, 0.45) * (0.6 + 0.4 * k); g.fillStyle = mix('#B4A6DC', '#F6B6BE', k);
+      g.globalAlpha = rr(r, 0.18, 0.45) * (0.6 + 0.4 * k) * (LOOK.day ? 0.6 : 1); g.fillStyle = LOOK.day ? mix('#E3E8F0', '#F7F7F5', k) : mix('#B4A6DC', '#F6B6BE', k);
       wrap(px(az), x => { g.beginPath(); g.ellipse(x, py(el), len, th * (1 - el / 1.6), rr(r, -0.06, 0.06), 0, TAU); g.fill(); });
     }
     // clouds over the sea, between us and the sun: dark lilac banks with gold edges
     for (let i = 0; i < 70; i++) {
       const az = sunAz + rr(r, -1.3, 1.3), el = rr(r, 2.2, 11) * DEG, w = rr(r, 90, 360), h = rr(r, 7, 22), near = Math.exp(-Math.abs(az - sunAz) * 2.2);
       wrap(px(az), x => {
-        const y = py(el); g.globalAlpha = 0.85; g.fillStyle = mix('#9B7FA8', '#C98C92', near); g.beginPath(); g.ellipse(x, y, w, h, 0, 0, TAU); g.fill();
-        g.globalAlpha = 0.55 + 0.4 * near; g.fillStyle = mix('#F2B49A', '#FFE2A8', near); g.beginPath(); g.ellipse(x, y + h * 0.55, w * 0.92, h * 0.38, 0, 0, TAU); g.fill();
+        const y = py(el); g.globalAlpha = 0.85; g.fillStyle = LOOK.day ? mix('#B7C1CF', '#C9CFD8', near) : mix('#9B7FA8', '#C98C92', near); g.beginPath(); g.ellipse(x, y, w, h, 0, 0, TAU); g.fill();
+        g.globalAlpha = 0.55 + 0.4 * near; g.fillStyle = LOOK.day ? mix('#E9EDF2', '#F8F8F6', near) : mix('#F2B49A', '#FFE2A8', near); g.beginPath(); g.ellipse(x, y + h * 0.55, w * 0.92, h * 0.38, 0, 0, TAU); g.fill();
       });
     }
     // towers of cumulus over the land behind the city: lit full on by the low sun, lilac in their folds
     for (let i = 0; i < 9; i++) {
       const az = Math.PI + rr(r, -1.1, 1.1), H = rr(r, 120, 300), W0 = rr(r, 110, 260), x0 = px(az > Math.PI ? az - TAU : az), y0 = py(1.2 * DEG);
-      for (const [col, off, a] of [['#9D8DC4', 0, 0.95], ['#E4A8B8', -10, 0.9], ['#FFD3B4', -22, 0.85]]) {
+      for (const [col, off, a] of (LOOK.day ? [['#A3AEBF', 0, 0.95], ['#D2D8E1', -10, 0.9], ['#F5F6F8', -22, 0.85]] : [['#9D8DC4', 0, 0.95], ['#E4A8B8', -10, 0.9], ['#FFD3B4', -22, 0.85]])) {
         const rq = srand(200 + i); g.globalAlpha = a; g.fillStyle = col;
         for (let k = 0; k < 26; k++) { const u = rq(), rad = lerp(W0 * 0.5, W0 * 0.18, u) * rr(rq, 0.7, 1.1), x = x0 + rr(rq, -W0 * 0.6, W0 * 0.6) * (1 - u * 0.6), y = y0 - u * H; wrap(x, xx => { g.beginPath(); g.arc(xx + off * 0.3, y + off, Math.max(4, rad + off * 0.4), 0, TAU); g.fill(); }); }
       }
     }
     // mountains round the land side: two ridges, the far one paler
-    for (const [col, top, seed, a] of [['#A595C4', 3.4, 5, 0.9], ['#7E74A8', 2.1, 9, 1]]) {
+    for (const [col, top, seed, a] of (LOOK.day ? [['#A4B1C1', 3.4, 5, 0.9], ['#8593A6', 2.1, 9, 1]] : [['#A595C4', 3.4, 5, 0.9], ['#7E74A8', 2.1, 9, 1]])) {
       g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.moveTo(0, py(-0.1));
       for (let x = 0; x <= PW; x += 8) {
         const az = (x / PW - 0.5) * TAU, land = smooth(clamp((Math.abs(az - sunAz) - 1.15) / 0.5)), u = x / PW * TAU;
@@ -140,25 +156,25 @@ export const BLOCK = { a: 110, b: 72, ave: 16, st: 9 };
 function paintCity(lots) {
   return canvasTex(CW, CW, (g) => {
     const k = CW / CM, P = (x, z) => [(x / CM + 0.5) * CW, (0.5 - z / CM) * CW], r = srand(7);      // the texture's v runs with +z (flipY)
-    g.fillStyle = '#6E6670'; g.fillRect(0, 0, CW, CW);
+    const D = LOOK.day; g.fillStyle = D ? '#5E5F61' : '#6E6670'; g.fillRect(0, 0, CW, CW);
     // blocks (in the turned grid), each a patch of roofs; parks; the river
     g.save(); g.translate(CW / 2, CW / 2); g.scale(k, -k); g.rotate(SKY.grid);
     const N = 30;
     for (let i = -N; i < N; i++) for (let j = -N; j < N; j++) {
       const a0 = i * BLOCK.a + BLOCK.ave / 2, b0 = j * BLOCK.b + BLOCK.st / 2, aw = BLOCK.a - BLOCK.ave, bw = BLOCK.b - BLOCK.st, park = r() < 0.06;
-      g.fillStyle = park ? '#5B7550' : ['#8E8478', '#7D7B84', '#9A7E6A', '#6F7A82', '#857368'][Math.floor(r() * 5)]; g.fillRect(a0, b0, aw, bw);
-      if (park) { g.fillStyle = '#486441'; for (let t = 0; t < 30; t++) { g.beginPath(); g.arc(a0 + r() * aw, b0 + r() * bw, rr(r, 2, 5), 0, TAU); g.fill(); } continue; }
-      for (let t = 0; t < 4; t++) { g.fillStyle = `rgba(${r() < 0.5 ? '40,34,48' : '210,196,180'},${rr(r, 0.08, 0.22)})`; g.fillRect(a0 + r() * aw * 0.7, b0 + r() * bw * 0.7, rr(r, 12, 40), rr(r, 10, 30)); }
+      g.fillStyle = park ? (D ? '#5E7A4A' : '#5B7550') : (D ? ['#858079', '#76787C', '#8A7A6D', '#6C737A', '#7D756D'] : ['#8E8478', '#7D7B84', '#9A7E6A', '#6F7A82', '#857368'])[Math.floor(r() * 5)]; g.fillRect(a0, b0, aw, bw);
+      if (park) { g.fillStyle = D ? '#46613A' : '#486441'; for (let t = 0; t < 30; t++) { g.beginPath(); g.arc(a0 + r() * aw, b0 + r() * bw, rr(r, 2, 5), 0, TAU); g.fill(); } continue; }
+      for (let t = 0; t < 4; t++) { g.fillStyle = `rgba(${r() < 0.5 ? (D ? '40,42,46' : '40,34,48') : (D ? '205,203,198' : '210,196,180')},${rr(r, 0.08, 0.22)})`; g.fillRect(a0 + r() * aw * 0.7, b0 + r() * bw * 0.7, rr(r, 12, 40), rr(r, 10, 30)); }
     }
     // streetlights along the avenues
-    g.fillStyle = '#FFD68C'; for (let i = -N; i < N; i++) for (let s = -N * BLOCK.b; s < N * BLOCK.b; s += 26) { g.fillRect(i * BLOCK.a + 1, s, 2.2, 2.2); g.fillRect(i * BLOCK.a - 3.2, s + 13, 2.2, 2.2); }
+    g.fillStyle = D ? 'rgba(0,0,0,0)' : '#FFD68C'; for (let i = -N; i < N; i++) for (let s = -N * BLOCK.b; s < N * BLOCK.b; s += 26) { g.fillRect(i * BLOCK.a + 1, s, 2.2, 2.2); g.fillRect(i * BLOCK.a - 3.2, s + 13, 2.2, 2.2); }
     g.restore();
     // long shadows of the towers away from the sun
     const sx = -SKY.sun.x / Math.hypot(SKY.sun.x, SKY.sun.z), sz = -SKY.sun.z / Math.hypot(SKY.sun.x, SKY.sun.z), sl = Math.hypot(SKY.sun.x, SKY.sun.z) / SKY.sun.y;
-    g.fillStyle = 'rgba(38,30,62,0.42)';
+    g.fillStyle = D ? 'rgba(36,42,56,0.34)' : 'rgba(38,30,62,0.42)';
     for (const L of lots) { const len = Math.min(L.h * sl, 700), [x, y] = P(L.x, L.z), hw = Math.max(L.w, L.d) * 0.5 * k; g.beginPath(); g.moveTo(x - hw, y); g.lineTo(x + hw, y); g.lineTo(x + hw + sx * len * k, y - sz * len * k); g.lineTo(x - hw + sx * len * k, y - sz * len * k); g.closePath(); g.fill(); }
     // the river from the hills to the bay
-    g.strokeStyle = '#4A5C92'; g.lineWidth = 70 * k; g.lineCap = 'round'; g.beginPath();
+    g.strokeStyle = D ? '#4E6377' : '#4A5C92'; g.lineWidth = 70 * k; g.lineCap = 'round'; g.beginPath();
     for (let t = 0; t <= 1; t += 0.02) { const z = lerp(-3000, 1100, t), x = 700 + 260 * Math.sin(t * 5.1) - 500 * t; const [X, Y] = P(x, z); t ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke();
   });
 }
@@ -183,7 +199,7 @@ function makeGround(lots) {
           float far = smoothstep( 0.46, 0.5, max( abs( uv.x - 0.5 ), abs( uv.y - 0.5 ) ) );
           t = mix( t, vec3( 0.2, 0.18, 0.22 ) * ( 0.8 + 0.4 * vn( vec3( P.xz * 0.004, 0.0 ) ) ), far );
           float lamp = smoothstep( 0.7, 0.9, t.r ) * smoothstep( 0.45, 0.62, t.g ) * ( 1.0 - smoothstep( 0.32, 0.5, t.b ) );
-          col = t * ( vec3( 0.36, 0.36, 0.55 ) + vec3( 0.85, 0.55, 0.32 ) * 0.42 ) + t * lamp * 2.5;
+          col = t * ( uGA + uGS ) + t * lamp * uLamp;
         }
         col += boomLight( P, vec3( 0.0, 1.0, 0.0 ) ) * ( P.z > c ? 0.3 : 1.0 );
         gl_FragColor = vec4( fogged( col, P ) + uFlash, 1.0 );
@@ -242,7 +258,7 @@ function makeTowers(lots) {
       float edge( float m, float fw ) { return 1.0 - smoothstep( fw * 0.6, fw * 1.8, m ); }
       void main() {
         vec3 N = normalize( vN ), P = vP, base = vC; float ndl = dot( N, uSun );
-        vec3 lit = base * vec3( 1.45, 1.02, 0.72 ), shd = base * vec3( 0.5, 0.52, 0.8 );
+        vec3 lit = base * uTLit, shd = base * uTShd;
         float sunK = smoothstep( 0.02, 0.14, ndl ); vec3 col = mix( shd, lit, sunK );
         float top = step( 0.5, N.y ), dist = length( P - cameraPosition );
         if ( top < 0.5 ) {
@@ -251,9 +267,9 @@ function makeTowers(lots) {
           vec2 fw = fwidth( cell );
           float wx = smoothstep( 0.16 - fw.x, 0.16 + fw.x, f.x ) * ( 1.0 - smoothstep( 0.84 - fw.x, 0.84 + fw.x, f.x ) );
           float wy = smoothstep( 0.24 - fw.y, 0.24 + fw.y, f.y ) * ( 1.0 - smoothstep( 0.82 - fw.y, 0.82 + fw.y, f.y ) );
-          float on = step( hh( vec3( id, floor( vS.x * 7.0 + vS.z * 3.0 ) ) ), 0.1 );
+          float on = step( hh( vec3( id, floor( vS.x * 7.0 + vS.z * 3.0 ) ) ), uWin );
           vec3 R = reflect( normalize( P - cameraPosition ), N );
-          vec3 glass = skyCol( normalize( vec3( R.x, max( R.y, 0.03 ), R.z ) ), 0.0 ) * 0.72;
+          vec3 glass = skyCol( normalize( vec3( R.x, max( R.y, 0.03 ), R.z ) ), 0.0 ) * uGlass;
           glass = mix( glass, vec3( 1.0, 0.8, 0.46 ) * 1.15, on * 0.8 );
           float k = smoothstep( 0.5, 0.9, max( fw.x, fw.y ) );
           col = mix( mix( col, glass, wx * wy * ( 1.0 - k ) ), mix( col, glass, 0.38 ), k );
@@ -261,11 +277,11 @@ function makeTowers(lots) {
           // inked edges: the corners of the block and the roof line
           float ex = min( vL.x, 1.0 - vL.x ) * vS.x, ez = min( vL.z, 1.0 - vL.z ) * vS.z, et = ( 1.0 - vL.y ) * vS.y;
           float m = abs( N.x ) > 0.5 ? min( ez, et ) : min( ex, et );
-          col = mix( col, vec3( 0.07, 0.05, 0.1 ), edge( m, fwidth( m ) ) * ( 1.0 - smoothstep( 300.0, 900.0, dist ) ) * 0.85 );
+          col = mix( col, uInk.rgb, edge( m, fwidth( m ) ) * ( 1.0 - smoothstep( 300.0, 900.0, dist ) ) * uInk.a );
         } else {
           float m = min( min( vL.x, 1.0 - vL.x ) * vS.x, min( vL.z, 1.0 - vL.z ) * vS.z );
           col *= mix( 0.62, 0.95, smoothstep( 0.4, 1.4, m ) );
-          col = mix( col, vec3( 0.07, 0.05, 0.1 ), edge( m, fwidth( m ) ) * ( 1.0 - smoothstep( 300.0, 900.0, dist ) ) * 0.85 );
+          col = mix( col, uInk.rgb, edge( m, fwidth( m ) ) * ( 1.0 - smoothstep( 300.0, 900.0, dist ) ) * uInk.a );
         }
         col += boomLight( P, N );
         gl_FragColor = vec4( fogged( col, P ) + uFlash, 1.0 );
@@ -345,7 +361,7 @@ export function makeSky() {
   const dome = makeDome(); scene.add(dome);
   const lots = cityLots(), towers = makeTowers(lots); scene.add(makeGround(lots), towers);
   const clouds = makeClouds(); scene.add(clouds.grp);
-  const hemi = new THREE.HemisphereLight('#9CA8EE', '#C9907A', 1.1), key = new THREE.DirectionalLight('#FFD0A0', 2.4);
+  const hemi = LOOK.day ? new THREE.HemisphereLight('#C6D3EA', '#8C877D', 1.25) : new THREE.HemisphereLight('#9CA8EE', '#C9907A', 1.1), key = LOOK.day ? new THREE.DirectionalLight('#FFF3E3', 2.5) : new THREE.DirectionalLight('#FFD0A0', 2.4);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 60 });
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 3; scene.add(hemi, key, key.target);
   const aimAt = V(0, 140, 0);

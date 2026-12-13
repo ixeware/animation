@@ -56,6 +56,15 @@ export function limb(L, r0, r1, { seg = 14, bulge = 0, sx = 1, sz = 1, n = 7 } =
   return g;
 }
 
+// a limb with a muscle profile: rad(u) gives the radius from the root (u = 0) to the end (u = 1)
+export function limbP(L, rad, { seg = 16, sx = 1, sz = 1, n = 12 } = {}) {
+  const pts = []; for (let i = 0; i < n; i++) pts.push(new THREE.Vector3(0, (i / (n - 1)) * L, 0));
+  const g = tube(pts, rad, { seg, sx, sz, up: new THREE.Vector3(1, 0, 0) });
+  g.userData.limb = { L, r0: rad(0), r1: rad(1), bulge: 0, sx, sz, rad };      // for drawn lines on its surface (engine/drawn.js)
+  return g;
+}
+export const bump = (u, c, w) => Math.exp(-(((u - c) / w) ** 2));
+
 // curved path helper: quadratic bezier sampled to n points
 export function bez(a, b, c, n = 10) {
   const out = [];

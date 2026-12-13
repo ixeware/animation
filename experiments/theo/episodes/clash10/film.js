@@ -6,12 +6,14 @@
 //   node render.mjs --ep clash10 --shots          --q dev=brute: the rival turning round in the sky (stills 0,2.5,5,7.5)
 import { Timeline } from '../../engine/film.js';
 import { makeKit, V, A, HUD, W, H, TAU, DEG, clamp, lerp, smooth, ease, THREE, TF } from '../ep01/kit.js';
-import { drawnOn, decorate } from '../../engine/drawn.js';
+import { THEO_BODY } from '../../world/theo.js';
+import { drawnOn, decorate, thinInk, softLook } from '../../engine/drawn.js';
 import { speedLines, impactFrame } from '../../engine/overlay.js';
 import { Streaks } from '../../engine/fx.js';
-import { makeSky, SKY, cloudMat, cloudGeo } from '../../world/sky.js';
+import { makeSky, SKY, cloudMat, cloudGeo, dayLook } from '../../world/sky.js';
 import { makeBrute, BRUTE } from '../../world/brute.js';
 import { makeAura, Trail, Boom, BOOM, bolt } from '../../world/clashfx.js';
+import { Blast } from '../../world/blast.js';
 
 const C = SKY.C, X = V(1, 0, 0), TI = 6.25, VEL = 60;          // the clash: where, when (world time) and how fast they fly
 const Dof = tau => Math.max(0, VEL * (TI - tau));
@@ -23,6 +25,8 @@ const lerp3 = (a, b, u) => a.map((x, i) => lerp(x, b[i], u));
 const FIST = { theo: 0.05, brute: 0.085 };
 const SIDE = { theo: 'R', brute: 'L' };                         // both punch with the arm on the +Z side (the near side of the wide)
 const POST = { bloom: [0.4, 0.6, 0.9], vig: 0.3, sat: 1.12, contrast: 1.07, tint: [1.03, 1.0, 0.96], shadowTint: [0.02, 0.0, 0.045], dofK: 1.2 };
+// Miko's muted daylight: less colour, flatter, cool shadows
+const POST_DAY = { bloom: [0.4, 0.55, 1.1], vig: 0.3, sat: 0.9, contrast: 1.0, tint: [0.99, 0.99, 1.02], shadowTint: [0.0, 0.008, 0.028] };
 // the wind-up: drawn back a second before the clash, held, thrown in the last tenth
 const cockAt = dt => (dt < -0.12 ? smooth(clamp((dt + 1.0) / 0.35)) : 1 - ease.in(clamp((dt + 0.12) / 0.1)));
 
@@ -48,17 +52,21 @@ function flyPose(a, cock, { strain = 0, t = 0 } = {}) {
 export async function build(S, timing, q) {
   const TL = new Timeline(timing, { lead: 0 }), cues = [], K = makeKit(S, TL, cues, q), dev = q.get('dev');
   drawnOn(true);
-  let sky = null; const loc0 = K.loc; K.loc = n => (n === 'sky' ? sky || (sky = makeSky()) : loc0(n));
+  let sky = null; const loc0 = K.loc, day = q.get('look') !== 'sunset'; if (day) { dayLook(); Object.assign(POST, POST_DAY); }
+  K.loc = n => (n === 'sky' ? sky || (sky = makeSky()) : loc0(n));
   K.addCast('brute', () => [makeBrute(), BRUTE, 4.1]);
+  if (q.get('body') !== '1') THEO_BODY.v = 2;      // the Miko-like body
   // ---- once: the drawn look, auras, trails, the explosion, speed streaks, the two clouds they burst through ----
   let FX = null;
   const setup = () => {
     if (FX) return FX;
     const th = K.theo, br = K.brute, sc = sky.scene;
+    if (day) softLook();
     decorate(th.raw, { seed: 8 }); decorate(br.raw, { seed: 3, folds: 4 });
+    if (day) { thinInk(th.fig.root); thinInk(br.fig.root); }
     const auraT = makeAura(th.fig.root, { color: '#4FD2FF', core: '#DDF8FF', w: 13 }), auraB = makeAura(br.fig.root, { color: '#FF6A1E', core: '#FFE0A8', w: 16 });
     const trailT = new Trail('#4FCFFF', { core: '#F2FDFF' }), trailB = new Trail('#FF6A1E', { core: '#FFF0C8' }); sc.add(trailT.mesh, trailB.mesh);
-    const boom = new Boom(sc), streaks = new Streaks(170, 9); sc.add(streaks.mesh);
+    const boom = new Blast(sc), streaks = new Streaks(170, 9); sc.add(streaks.mesh);
     const cm = cloudMat(), puffT = new THREE.Mesh(cloudGeo(77, { n: 14 }), cm), puffB = new THREE.Mesh(cloudGeo(78, { n: 14 }), cm);
     puffT.position.copy(fistT(Dof(-0.1))).add(V(0, -2, 1)); puffT.scale.setScalar(15); puffB.position.copy(fistB(Dof(1.3))).add(V(0, 1, -2)); puffB.scale.setScalar(13); sc.add(puffT, puffB);
     // where each fist sits from the hip when the arm is out (figure frame), so that the fists meet at C
@@ -206,14 +214,14 @@ export async function build(S, timing, q) {
   const boomWide = c => {
     sk(c); const bt = c.t - 6.53, f = fight(c, TI + bt, { boomT: bt, aura: 0, trail: 0 });
     K.cam(c, [-120, 108, 600], [0, 150, 0], 44, { to: [[-104, 113, 535], [0, 152, 0]], shake: 8, decay: 2.2, hand: 0.5 }); sky.aim(C, 4);
-    return out(c, { blur: 0, near: 10, bloom: [0.35, 0.6, 0.95] }, g => bars(g), { set: { boom: FX.boom.update(bt, K.camera), clear: [K.pos.clone(), C], clearT: [[V(-120, 108, 600), C], [V(-104, 113, 535), C]] } });
+    return out(c, { blur: 0, near: 10, bloom: [0.35, 0.6, day ? 1.08 : 0.95] }, g => bars(g), { set: { boom: FX.boom.update(bt, K.camera), clear: [K.pos.clone(), C], clearT: [[V(-120, 108, 600), C], [V(-104, 113, 535), C]] } });
   };
   // ---- 13. the shock comes over the rooftops at us ----------------------------------------------------------------------------------
   const shockPass = c => {
     const CAM = V(-400, 40, 430), D = CAM.distanceTo(C);
     sk(c); const bt = c.t - 6.53, f = fight(c, TI + bt, { boomT: bt, aura: 0, trail: 0 }), hit = Math.exp(-Math.abs(BOOM.shock(bt) - D) / 8);
     K.cam(c, CAM.toArray(), [0, 165, 0], 50, { drift: [0, 4, 0], shake: 0.8 + 5 * hit, hand: 0.6 }); sky.aim(C, 4); const b = FX.boom.update(bt, K.camera);
-    return out(c, { blur: 0, near: 5, exposure: 1 + 0.25 * hit, bloom: [0.35, 0.6, 0.95] }, g => { if (hit > 0.05) HUD.flash(g, hit * 0.35, '#FFF4E0'); bars(g); }, { set: { boom: { ...b, flash: b.flash + hit * 0.15 } } });
+    return out(c, { blur: 0, near: 5, exposure: 1 + 0.25 * hit, bloom: [0.35, 0.6, day ? 1.08 : 0.95] }, g => { if (hit > 0.05) HUD.flash(g, hit * 0.35, '#FFF4E0'); bars(g); }, { set: { boom: { ...b, flash: b.flash + hit * 0.15 } } });
   };
   // ---- 14. the smoke clears: the two still locked, fist to fist --------------------------------------------------------------------
   const locked = c => {
@@ -225,21 +233,30 @@ export async function build(S, timing, q) {
     K.cam(c, pos.toArray(), [piv.x + 0.1 * (1 - e), piv.y + 0.12 * (1 - e), piv.z], lerp(34, 30, e), { hand: 0.4, shake: 0.03, decay: 1 }); sky.aim(C, 3);
     FX.boom.light.intensity = 1.0 + 1.4 * Math.exp(-c.lt * 2); FX.boom.light.position.copy(piv).add(V(0.6, -0.5, 1.4));
     const b = FX.boom.update(bt, K.camera);
-    return out(c, { focus: K.pos.distanceTo(piv), blur: 5, range: 1.2 }, g => { bars(g); }, { set: { boom: b } });
+    return out(c, { focus: K.pos.distanceTo(piv), blur: +(q.get('lblur') ?? 3), range: 1.2 }, g => { bars(g); }, { set: { boom: b } });
   };
 
   const devBoom = c => {
-    sk(c); const bt = [0.25, 0.6, 1.0, 1.6, 2.4, 3.2][Math.min(5, Math.floor(c.t / (10 / 6)))]; fight(c, TI + bt, { boomT: bt, aura: 0, trail: 0 });
-    K.cam(c, [-60, 150, 300], [0, 140, 0], 40, { hand: 0 }); sky.aim(C, 4);
-    return out(c, { blur: 0, bloom: [0.35, 0.6, 0.95] }, null, { set: { boom: FX.boom.update(bt, K.camera), clear: [K.pos.clone(), C] } });
+    sk(c); const bt = c.t, cd = +(q.get('camd') || 600); fight(c, TI + bt, { boomT: bt, aura: 0, trail: 0 });   // stills at t = seconds after the blast
+    K.cam(c, C.clone().add(V(-120, -32, 600).normalize().multiplyScalar(cd)).toArray(), [0, 152, 0], 44, { hand: 0 }); sky.aim(C, 4);
+    return out(c, { blur: 0, near: 10, bloom: [0.35, 0.6, day ? 1.08 : 0.95] }, null, { set: { boom: FX.boom.update(bt, K.camera), clear: [K.pos.clone(), C], clearT: [[K.pos.clone(), C]] } });
+  };
+  const devTheo = c => {      // Theo standing: turns every 2.5 s, full figure then the upper body
+    sk(c); setup(); const k = Math.min(3, Math.floor(c.t / 2.5)), close = (c.t % 2.5) > 1.25, th = K.theo.at(0, 0, 0, C.y + 90).face('resolve');
+    K.brute.fig.root.position.set(0, -500, 0); K.brute.fig.root.updateMatrixWorld(true);
+    th.fig.root.position.set(0, C.y + 90, 0); th.pose({ ...P_STAND(th.d) }); th.fig.root.rotation.set(0, [0, 35, 90, 160][k] * DEG, 0); th.fig.root.updateMatrixWorld(true);
+    FX.auraT.set(0); FX.auraB.set(0); FX.trailT.mesh.visible = FX.trailB.mesh.visible = false; FX.boom.update(-1, K.camera);
+    const ce = V(0, C.y + 90 + (close ? 1.3 : 0.86), 0); K.cam(c, [0.15, ce.y + 0.05, close ? 1.45 : 3.6], ce.toArray(), 30, { hand: 0 });
+    sky.aim(ce, 3); th.raw._drawn.hands(true); return out(c, { blur: 0 });
   };
   if (dev === 'brute') TL.line('c1', devBrute);
+  else if (dev === 'theo') TL.line('c1', devTheo);
   else if (dev === 'boom') TL.line('c1', devBoom);
   else TL.line('c1', burst, { at: 0.8 }, track, { at: 1.45 }, reveal, { at: 2.2 }, bruteClose, { at: 2.85 }, eyes('theo', 'resolve', 15), { at: 3.4 }, eyes('brute', 'grit', 15), { at: 3.95 },
     converge, { at: 4.8 }, otsTheo, { at: 5.35 }, otsBrute, { at: 5.85 }, clashSlow, { at: 6.33 }, impact, { at: 6.53 }, boomWide, { at: 7.85 }, shockPass, { at: 8.6 }, locked);
   TL.finish();
   // ---- probe: how deep limbs go into heads, bodies and each other in the current frame (run through --eval, see README) -------------
-  const SZ = { theo: { head: 0.175, ua: 0.052, fa: 0.042, fist: 0.055, body: 0.13, leg: 0.06 }, brute: { head: 0.17, ua: 0.12, fa: 0.095, fist: 0.09, body: 0.27, leg: 0.12 } };
+  const SZ = { theo: { head: 0.175, ua: 0.055, fa: 0.036, fist: 0.048, body: 0.13, leg: 0.066 }, brute: { head: 0.17, ua: 0.12, fa: 0.095, fist: 0.09, body: 0.27, leg: 0.12 } };
   const segD = (p, a, b) => { const ab = b.clone().sub(a), u = clamp(p.clone().sub(a).dot(ab) / ab.lengthSq()); return p.distanceTo(a.clone().addScaledVector(ab, u)); };
   const segSeg = (a, b, c2, d) => { let m = 1e9; for (let i = 0; i <= 12; i++) { const p = a.clone().lerp(b, i / 12); m = Math.min(m, segD(p, c2, d)); } return m; };
   globalThis.PROBE = () => {

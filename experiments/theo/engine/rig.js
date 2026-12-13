@@ -4,7 +4,7 @@
 // moves the limbs along sensible arcs.
 import * as THREE from 'three';
 import { part, toonMat } from './toon.js';
-import { limb, rbox, tube } from './geo.js';
+import { limb, limbP, rbox, tube, ellipsoid } from './geo.js';
 import { clamp, lerp, DEG, catmull } from './util.js';
 
 const Y = new THREE.Vector3(0, 1, 0);
@@ -32,25 +32,28 @@ function basis(q, fingers, palm) {
 
 // ---- hand: palm, four fingers with three phalanges, thumb. Right hand: fingers +Y, palm +Z, thumb +X -----------------
 export class Hand {
-  constructor({ scale = 1, color = '#E2A985', chunky = 1, outline = { w: 0.006, min: 1.2, max: 4 }, left = false } = {}) {
+  // soft: a rounder palm with a thumb pad, fingers flatter and narrower between the knuckles, tips rounded off
+  constructor({ scale = 1, color = '#E2A985', chunky = 1, outline = { w: 0.006, min: 1.2, max: 4 }, left = false, soft = false } = {}) {
     this.group = new THREE.Group();
     const inner = new THREE.Group(); inner.scale.set(left ? -scale : scale, scale, scale); this.group.add(inner);
     const mat = toonMat({ color, rim: 0.12 }); this.mat = mat; this.inner = inner; this.dims = []; this.chunky = chunky;
     const P = (g, parent, p) => { const m = part(g, mat, { outline }); if (p) m.position.set(...p); parent.add(m); return m; };
-    P(rbox(0.084, 0.098, 0.034 * chunky, 0.016), inner, [0, 0.05, 0]);
+    if (soft) { P(rbox(0.082, 0.095, 0.036 * chunky, 0.019), inner, [0, 0.05, 0]); P(ellipsoid(0.022, 0.032, 0.016 * chunky), inner, [0.022, 0.03, 0.009 * chunky]); }
+    else P(rbox(0.084, 0.098, 0.034 * chunky, 0.016), inner, [0, 0.05, 0]);
+    const seg = (l, ra, rb) => (soft ? limbP(l, u => lerp(ra, rb, u) * (1.04 - 0.08 * Math.sin(Math.PI * u)), { seg: 10, sx: 1.08, sz: 0.9, n: 5 }) : limb(l, ra, rb, { seg: 9, n: 3 }));
     this.fingers = [];
     const fx = [0.031, 0.0105, -0.0105, -0.031], fy = [0.094, 0.099, 0.095, 0.086], fl = [0.072, 0.081, 0.075, 0.058], fr = [0.0108, 0.0112, 0.0108, 0.0098];
     for (let k = 0; k < 4; k++) {
       const j0 = new THREE.Group(); j0.position.set(fx[k], fy[k], 0); inner.add(j0);
       const L = fl[k], r = fr[k] * chunky, l0 = L * 0.44, l1 = L * 0.31, l2 = L * 0.27;
-      P(limb(l0, r, r * 0.96, { seg: 9, n: 3 }), j0);
-      const j1 = new THREE.Group(); j1.position.y = l0; j0.add(j1); P(limb(l1, r * 0.96, r * 0.9, { seg: 9, n: 3 }), j1);
-      const j2 = new THREE.Group(); j2.position.y = l1; j1.add(j2); P(limb(l2, r * 0.9, r * 0.82, { seg: 9, n: 3 }), j2);
+      P(seg(l0, r, r * 0.96), j0);
+      const j1 = new THREE.Group(); j1.position.y = l0; j0.add(j1); P(seg(l1, r * 0.96, r * 0.9), j1);
+      const j2 = new THREE.Group(); j2.position.y = l1; j1.add(j2); P(seg(l2, r * 0.9, r * (soft ? 0.78 : 0.82)), j2);
       this.fingers.push([j0, j1, j2]); this.dims.push({ l: [l0, l1, l2], r: [r, r * 0.96, r * 0.9, r * 0.82], x: fx[k], y: fy[k] });
     }
     const t0 = new THREE.Group(); t0.position.set(0.036, 0.026, 0.008); inner.add(t0);
-    P(limb(0.044, 0.0135 * chunky, 0.0125 * chunky, { seg: 9, n: 3 }), t0);
-    const t1 = new THREE.Group(); t1.position.y = 0.044; t0.add(t1); P(limb(0.034, 0.0125 * chunky, 0.0105 * chunky, { seg: 9, n: 3 }), t1);
+    P(seg(0.044, 0.0135 * chunky, 0.0125 * chunky), t0);
+    const t1 = new THREE.Group(); t1.position.y = 0.044; t0.add(t1); P(seg(0.034, 0.0125 * chunky, 0.0105 * chunky), t1);
     this.thumb = [t0, t1]; this.thumbDims = { l: [0.044, 0.034], r: [0.0135 * chunky, 0.0125 * chunky, 0.0105 * chunky] };
     this.curl([0.25, 0.3, 0.3, 0.35, 0.4]);
   }
