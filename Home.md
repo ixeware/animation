@@ -5,6 +5,8 @@
 
 ## Главное
 
+- [Тео · стиль кадра, свет, 2,5D, монтаж и объяснения](experiments/theo/style/README.md) · [Код примера](experiments/theo/episodes/plate45/stage.js)
+
 - [Входящие](Inbox.md) — новые пожелания и заметки для Claude.
 - [STYLE_BIBLE](STYLE_BIBLE.md) — правила стиля 1–55 (раздел 6) и эффекты ходов (§8).
 - [Эталон: Rausis v2](reference/rausis_v2.md) — раскадровка лучшего ролика: хук, переходы, камера (правило 45).
