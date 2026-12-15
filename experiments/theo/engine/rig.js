@@ -101,7 +101,8 @@ export class Figure {
       const n = s > 0 ? 'L' : 'R';
       // arm
       const sh = P['shrug' + n] || 0; this['shrug' + n] = sh;
-      const S = v('sh' + n, s * d.shoulder[0], d.shoulder[1] + sh, d.shoulder[2]).applyQuaternion(qC).add(cp);
+      const so = P['shoulder' + n] || [0, 0, 0];      // this side's joint moved: [outwards, up, forwards] (a shoulder thrown forward, an arm's root tucked behind the trunk)
+      const S = v('sh' + n, s * (d.shoulder[0] + so[0]), d.shoulder[1] + sh + so[1], d.shoulder[2] + so[2]).applyQuaternion(qC).add(cp);
       const T = _c.set(...P['hand' + n]).clone();
       const pole = new THREE.Vector3(...(P['elbow' + n] || [s * 0.35, -0.45, -1]));
       const E = v('el' + n, 0, 0, 0), Wr = v('wr' + n, 0, 0, 0);

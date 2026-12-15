@@ -46,14 +46,16 @@ export function softLook() { LOOK.figure[0] = [0, 0.2, 0, 0.1]; LOOK.head[0] = [
 
 // ---- ink lines on a surface ---------------------------------------------------------------------------------------------
 const lineCache = new Map();
-export function inkLineMat({ w = 0.002, min = 1, max = 3.2, color = INK, lift = 0.0012, dash = [0, 1] } = {}) {
-  const key = [w, min, max, color, lift, dash].join('|');
+// mul: the line multiplies what is under it (a soft pencil stroke on a fill: its colour is then a tint, '#A29BB5' on light skin)
+// pull: the line drawn this much nearer than its surface (m), with a part that is pulled (engine/cel.js)
+export function inkLineMat({ w = 0.002, min = 1, max = 3.2, color = INK, lift = 0.0012, dash = [0, 1], mul = false, pull = 0 } = {}) {
+  const key = [w, min, max, color, lift, dash, mul, pull].join('|');
   if (lineCache.has(key)) return lineCache.get(key);
   const m = new THREE.ShaderMaterial({
-    uniforms: { uW: { value: new THREE.Vector3(w, min, max) }, uRes: U.uRes, uColor: { value: new THREE.Color(color) }, uInkFog: U.uInkFog, uLift: { value: lift }, uDash: { value: new THREE.Vector2(...dash) } },
+    uniforms: { uW: { value: new THREE.Vector3(w, min, max) }, uRes: U.uRes, uColor: { value: new THREE.Color(color) }, uInkFog: U.uInkFog, uLift: { value: lift }, uDash: { value: new THREE.Vector2(...dash) }, uPull: { value: pull } },
     vertexShader: /* glsl */`
       attribute vec3 aPrev; attribute vec3 aNext; attribute vec3 aN; attribute float aSide; attribute float aTaper; attribute float aDist;
-      uniform vec3 uW; uniform vec2 uRes; uniform float uLift;
+      uniform vec3 uW; uniform vec2 uRes; uniform float uLift; uniform float uPull;
       varying float vDepth; varying float vDist;
       void main() {
         vec4 mv = modelViewMatrix * vec4( position, 1.0 );
@@ -67,6 +69,7 @@ export function inkLineMat({ w = 0.002, min = 1, max = 3.2, color = INK, lift = 
         float pxPerUnit = projectionMatrix[1][1] * uRes.y * 0.5 / max( c.w, 1e-4 );
         float px = clamp( uW.x * pxPerUnit, uW.y, uW.z ) * aTaper * smoothstep( 0.04, 0.32, face );
         c.xy += vec2( - t.y, t.x ) * aSide * px / uRes * c.w;
+        if ( uPull != 0.0 ) { vec4 c2 = projectionMatrix * ( mv + vec4( 0.0, 0.0, uPull, 0.0 ) ); c.z = c2.z / c2.w * c.w; }
         gl_Position = c; vDepth = - mv.z; vDist = aDist;
       }`,
     fragmentShader: /* glsl */`
@@ -78,6 +81,7 @@ export function inkLineMat({ w = 0.002, min = 1, max = 3.2, color = INK, lift = 
         gl_FragColor = vec4( mix( uColor, uInkFog.rgb, clamp( f * 1.15, 0.0, 1.0 ) ), 1.0 );
       }`,
     side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    ...(mul ? { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor } : {}),
   });
   lineCache.set(key, m);
   return m;

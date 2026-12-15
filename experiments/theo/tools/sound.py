@@ -365,6 +365,11 @@ def chime(**_):                                                            # rig
     for i, n in enumerate([84, 91]):
         b = bellnote(n, 1.1); j = ns(i * 0.11); out[j:j + len(b)] += b * (0.8 + 0.2 * i)
     return reverb(norm(out), 0.9, 0.2)
+def skid(dur=1.2, seed=227, **_):                                           # shoes and a bumper ploughing asphalt: grit over a low grind, dying as it slows
+    u = np.linspace(0, 1, ns(dur)); env = np.minimum(u / 0.03, 1) * (1 - u) ** 1.3
+    grit = bp(noise(dur, seed), 700, 4200) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * T(dur)) ** 2)
+    grind = lp(noise(dur, seed + 1), 260) * 2.2 + 0.5 * saw(glide(95, 48, dur))
+    return (grit * 0.7 + lp(grind, 500) * 0.9) * env
 def scribble(dur=0.8, **_):                                                # a pencil in a hurry
     t = T(dur); x = bp(noise(dur, 71), 1800, 6500) * (0.2 + 0.8 * np.abs(np.sin(2 * np.pi * 7.5 * t + 1.3 * np.sin(2 * np.pi * 1.7 * t)))) ** 2
     return fade(x, 0.01, 0.05)
@@ -373,7 +378,7 @@ SFX = dict(rain=rain, heart=heart, van=van, horn=horn, splash=splash, paper=pape
            snore=snore, whistle=whistle, pad=pad, tick=tick, night=night, chip=chip, ding=ding, drumhum=drumhum, blip=blip, creak=creak, steam=steam, key=key, pluck=pluck2, switch=switch,
            dark=dark, step=step, hum7=hum7, murmur=murmur, cheer=cheer, laughs=laughs, birds=birds, air=air, bell=bell, save=save, load=load, bonk=bonk, slap=slap,
            gasp=gasp, squeak=squeak, swish=swish, clatter=clatter, shing=shing, zap=zap,
-           win8=win8, die8=die8, levelup=levelup, buzz=buzz, chime=chime, scribble=scribble, ref=ref)
+           win8=win8, die8=die8, levelup=levelup, buzz=buzz, chime=chime, scribble=scribble, ref=ref, skid=skid)
 # How loud each effect plays before the master gain: peak in dBFS for short sounds, RMS for beds.
 # The yardstick is the voice: about -23.5 dBFS RMS while speaking, peaks (99.9 %) near -9.5. Anything that sounds under a
 # line stays under those peaks; the balance was set against the first two minutes of two Miko videos (see README).
@@ -382,7 +387,7 @@ G = dict(rain=('rms', -40), room=('rms', -40), night=('rms', -46), neon=('rms', 
          impact=-10, freeze=-15, rewind=-18, tap=-21, thunder=-18, fwump=-18, pat=-22, lint=-23, snore=-19, whistle=-24, tick=-30, ding=-13, blip=-23, creak=-23, steam=-25, key=-24,
          pluck=-17, switch=-12, step=-19, hum7=-15,
          murmur=('rms', -36), cheer=('rms', -31), laughs=('rms', -31), birds=('rms', -40), air=('rms', -48), bell=-17, save=-13, load=-12, bonk=-13, slap=-13, gasp=-19, squeak=-24, swish=-18, clatter=-18, shing=-19, zap=-22,
-         win8=-22, die8=-24, levelup=-13, buzz=-21, chime=-15, scribble=-27, ref=-22)
+         win8=-22, die8=-24, levelup=-13, buzz=-21, chime=-15, scribble=-27, ref=-22, skid=-15)
 BEDS = {'rain', 'room', 'night', 'neon', 'pad', 'drumhum', 'chip', 'dark', 'murmur', 'cheer', 'laughs', 'birds', 'air'}
 
 

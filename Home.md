@@ -7,6 +7,7 @@
 
 - [Тео · стиль кадра, свет, 2,5D, монтаж и объяснения](experiments/theo/style/README.md) · [Код примера](experiments/theo/episodes/plate45/stage.js)
 - [Тео · Violet](experiments/theo/style/VIOLET.md) — пятисекундный тест с фиолетовой сферой, семью планами и звуком.
+- [Тео · Halt](experiments/theo/README.md#тео-в-25d-и-сцена-halt-halt) — Тео в 2,5D останавливает фургон ладонью: пять секунд, восемь планов, звук.
 
 - [Входящие](Inbox.md) — новые пожелания и заметки для Claude.
 - [STYLE_BIBLE](STYLE_BIBLE.md) — правила стиля 1–55 (раздел 6) и эффекты ходов (§8).

@@ -21,18 +21,25 @@ globalThis.__INK = INK;
 export function inkRoot(root, { shadows = true } = {}) {
   const parts = [];
   root.traverse(o => {
-    if (!o.isMesh || o.userData.outline || o.userData.aura || o.userData.inkLine || !o.visible) return;
-    const toon = [].concat(o.material).some(m => m && m.userData && m.userData.u && m.userData.u.uToon); if (!toon) return;
+    if (!o.isMesh || o.userData.outline || o.userData.aura || o.userData.inkLine || o.userData.inkSkip || !o.visible) return;
+    const toon = [].concat(o.material).some(m => m && m.userData && (m.userData.cel || (m.userData.u && m.userData.u.uToon))); if (!toon) return;      // toon or painted cel (engine/cel.js)
     parts.push(o);
   });
-  for (const o of parts) o.userData.inkId = ++INK.n;
-  for (const o of parts) if (o.userData.inkWith && o.userData.inkWith.userData.inkId) o.userData.inkId = o.userData.inkWith.userData.inkId;
+  // ids are resolved at render time, so a part can join or leave another's shape between shots (userData.inkWith, up to 4 links)
+  const idOf = o => { let w = o, n = 0; while (w.userData.inkWith && w.userData.inkWith.userData.inkOwn && n++ < 4) w = w.userData.inkWith; return w.userData.inkOwn; };
+  for (const o of parts) o.userData.inkOwn = ++INK.n;
+  for (const o of parts) o.userData.inkId = idOf(o);
   for (const o of parts) {
-    const j = o.userData.inkJoin, jp = j && j.to && j.to.userData.inkId ? j.to.userData.inkId : 0, jr = jp ? j.r : 0;
     for (const c of o.children) if (c.userData.outline) c.visible = false;
     o.layers.enable(INK_LAYER); if (!shadows && !o.userData.inkShadow) o.receiveShadow = false;      // inkShadow: still takes cast shadows (a neck under the head)
-    const ed = o.userData.inkEdge ? 1 : 0;
-    o.onBeforeRender = (r, s, c, g, m) => { if (m.userData.isInk) { m.uniforms.uId.value = o.userData.inkId; m.uniforms.uJoin.value.set(jp, jr, ed); m.uniformsNeedUpdate = true; } };
+    o.onBeforeRender = (r, s, c, g, m) => {
+      if (!m.userData.isInk) {      // a cel material shared by several parts: each is drawn at its own layer depth (engine/cel.js uPull)
+        if (m.userData.cel) { const pl = o.userData.inkPull || 0; if (m.uniforms.uPull.value !== pl) { m.uniforms.uPull.value = pl; m.uniformsNeedUpdate = true; } }
+        return;
+      }
+      const j = o.userData.inkJoin, jp = j && j.to && j.to.userData.inkOwn ? idOf(j.to) : 0;
+      m.uniforms.uId.value = idOf(o); m.uniforms.uJoin.value.set(jp, jp ? j.r : 0, o.userData.inkEdge ? 1 : 0); m.uniforms.uPull.value = o.userData.inkPull || 0; m.uniformsNeedUpdate = true;
+    };
   }
   INK.roots.add(root);
   return parts.length;
@@ -78,15 +85,16 @@ export function celLook(root, { at = 0.08, soft = 0.035, rim = 0.12, reflex = 0,
 // the depth of the inked parts: R = view depth (m), G = the part's id, B = 1
 // B = the part it melts into here (inkJoin, 0 = none), A = 1, or 2 for a part whose edge is always drawn (inkEdge)
 export const inkDepthMat = new THREE.ShaderMaterial({
-  uniforms: { uId: { value: 1 }, uJoin: { value: new THREE.Vector3(0, 0, 0) } },
+  uniforms: { uId: { value: 1 }, uJoin: { value: new THREE.Vector3(0, 0, 0) }, uPull: { value: 0 } },      // uPull: the part drawn this much nearer (m), see engine/cel.js
   vertexShader: /* glsl */`
-    varying float vZ; varying float vD;
+    uniform float uPull; varying float vZ; varying float vD;
     void main() {
       vec4 p = vec4( position, 1.0 ); vD = length( position );
       #ifdef USE_INSTANCING
         p = instanceMatrix * p;
       #endif
-      vec4 mv = modelViewMatrix * p; vZ = -mv.z; gl_Position = projectionMatrix * mv;
+      vec4 mv = modelViewMatrix * p; vZ = -mv.z - uPull; gl_Position = projectionMatrix * mv;
+      if ( uPull != 0.0 ) { vec4 c2 = projectionMatrix * ( mv + vec4( 0.0, 0.0, uPull, 0.0 ) ); gl_Position.z = c2.z / c2.w * gl_Position.w; }
     }`,
   fragmentShader: /* glsl */`uniform float uId; uniform vec3 uJoin; varying float vZ; varying float vD; void main() { gl_FragColor = vec4( vZ, uId, vD < uJoin.y ? uJoin.x : 0.0, 1.0 + uJoin.z ); }`,
 });

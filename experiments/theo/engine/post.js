@@ -165,7 +165,8 @@ export class Post {
       uniforms: { tColor: { value: null }, tDepth: { value: null }, uNF: { value: new THREE.Vector2(0.1, 100) }, uDof: { value: new THREE.Vector4(5, 12, 0.05, 0) },
         tShaft: { value: this.shaftRT.texture }, uShaftOn: { value: 0 },
         tInkV: { value: this.inkVRT.texture }, uInk: { value: new THREE.Vector4(0, 0.035, 0.04, 0) }, uInkCol: { value: new THREE.Color('#1C1820') }, uInkFog: { value: new THREE.Vector4(0, 0, 0, 0) }, uPx: { value: new THREE.Vector2(1 / w, 1 / h) },
-        tVis: { value: this.visRT.texture }, uRimI: { value: new THREE.Vector4(0, 8, 0.85, 0) }, uRimCol: { value: new THREE.Color('#EBA868') }, uRimDir: { value: new THREE.Vector2(-0.7, 0.7) } },
+        tVis: { value: this.visRT.texture }, uRimI: { value: new THREE.Vector4(0, 8, 0.85, 0) }, uRimCol: { value: new THREE.Color('#EBA868') }, uRimDir: { value: new THREE.Vector2(-0.7, 0.7) },
+        uRimO: { value: new THREE.Vector2(0, 0) }, uInkSm: { value: 0 } },
       vertexShader: VS,
       fragmentShader: /* glsl */`
         #include <packing>
@@ -173,12 +174,20 @@ export class Post {
         uniform sampler2D tShaft; uniform float uShaftOn;
         uniform sampler2D tInkV; uniform vec4 uInk; uniform vec3 uInkCol; uniform vec4 uInkFog; uniform vec2 uPx;   // uInk.x on
         uniform sampler2D tVis; uniform vec4 uRimI; uniform vec3 uRimCol; uniform vec2 uRimDir;   // rim: px at 1 m, max px, strength, on; towards the light on screen
+        uniform vec2 uRimO; uniform float uInkSm;      // uRimO: the rim is the light's own colour (1) or it lights the surface's (0); the share of its width that fades. uInkSm: the line's edges smoothed
         varying vec2 vUv;
+        float inkAt( vec2 uv ) { return clamp( 0.5 - texture2D( tInkV, uv ).r, 0.0, 1.0 ); }
         void main() {
           float z = - perspectiveDepthToViewZ( texture2D( tDepth, vUv ).x, uNF.x, uNF.y );
           float ink = 0.0;
           if ( uInk.x > 0.5 ) {
             vec4 iv = texture2D( tInkV, vUv ); ink = clamp( 0.5 - iv.r, 0.0, 1.0 );
+            if ( uInkSm > 0.0 ) {      // a pen's soft edge: the mask through a small tent (the line's inner edge is the part's pixels, stepped)
+              vec2 e = uPx;
+              float sm = ( ink * 4.0 + 2.0 * ( inkAt( vUv + vec2( e.x, 0.0 ) ) + inkAt( vUv - vec2( e.x, 0.0 ) ) + inkAt( vUv + vec2( 0.0, e.y ) ) + inkAt( vUv - vec2( 0.0, e.y ) ) )
+                + inkAt( vUv + e ) + inkAt( vUv - e ) + inkAt( vUv + vec2( e.x, - e.y ) ) + inkAt( vUv + vec2( - e.x, e.y ) ) ) / 16.0;
+              ink = mix( ink, sm, uInkSm );
+            }
             if ( ink > 0.5 ) z = iv.g;      // the line is as sharp as the figure it outlines
           }
           float s = 1.0 - uDof.x / max( z, 1e-3 );                     // -inf .. 1
@@ -193,10 +202,10 @@ export class Post {
               float zr = abs( pv.r ), w = clamp( uRimI.x / max( zr, 1e-3 ), 1.0, uRimI.y ), rim = 0.0;
               for ( int i = 1; i <= 14; i ++ ) {
                 float d = float( i ); if ( d > w + 1.0 ) break;
-                if ( texture2D( tVis, vUv + uRimDir * uPx * d ).g < 0.5 ) { rim = clamp( w - d + 1.0, 0.0, 1.0 ); break; }
+                if ( texture2D( tVis, vUv + uRimDir * uPx * d ).g < 0.5 ) { rim = clamp( ( w - d + 1.0 ) / max( 1.0, w * uRimO.y ), 0.0, 1.0 ); break; }
               }
               float f = 1.0 - exp( - uInkFog.a * uInkFog.a * zr * zr );
-              vec3 lit = min( col * uRimCol * 2.2, vec3( 0.92 ) );      // (kept under the bloom threshold: a glowing rim washes the line out)      // the light's colour on this surface's own colour: orange on skin, a dull glow on a dark jacket
+              vec3 lit = mix( min( col * uRimCol * 2.2, vec3( 0.92 ) ), uRimCol, uRimO.x );      // (kept under the bloom threshold: a glowing rim washes the line out)      // the light's colour on this surface's own colour: orange on skin, a dull glow on a dark jacket
               col = mix( col, mix( lit, uInkFog.rgb, clamp( f * 1.15, 0.0, 1.0 ) ), rim * uRimI.z );
             }
           }
@@ -315,11 +324,11 @@ export class Post {
         if (src) u.tH.value = src.texture;
         this.quad.material = mat; r.setRenderTarget(dst); this.quad.render(r);
       }
-      cu0.uInk.value.set(1, 0, 0, 0); cu0.uInkCol.value.set(ink.color || '#1C1820'); cu0.uInkFog.value.copy(ink.fog || new THREE.Vector4(0, 0, 0, 0));
+      cu0.uInk.value.set(1, 0, 0, 0); cu0.uInkSm.value = ink.smooth ?? 0; cu0.uInkCol.value.set(ink.color || '#1C1820'); cu0.uInkFog.value.copy(ink.fog || new THREE.Vector4(0, 0, 0, 0));
       // rim: ink.rim = { color, K: px at 1 m, max px, a: strength, dir: [x, y] on screen towards the light (default: the key) }
       const rm = ink.rim;
       if (rm) {
-        cu0.uRimI.value.set(rm.K ?? 12, Math.min(rm.max ?? 8, 14), rm.a ?? 0.85, 1); cu0.uRimCol.value.set(rm.color || '#EBA868');
+        cu0.uRimI.value.set(rm.K ?? 12, Math.min(rm.max ?? 8, 14), rm.a ?? 0.85, 1); cu0.uRimCol.value.set(rm.color || '#EBA868'); cu0.uRimO.value.set(rm.flat ? 1 : 0, rm.soft ?? 0);
         if (rm.dir) cu0.uRimDir.value.set(...rm.dir).normalize();
         else { const kd = U.keyDir.clone().transformDirection(camera.matrixWorldInverse); cu0.uRimDir.value.set(kd.x, kd.y); if (cu0.uRimDir.value.lengthSq() < 1e-6) cu0.uRimDir.value.set(0, 1); cu0.uRimDir.value.normalize(); }
       } else cu0.uRimI.value.w = 0;
