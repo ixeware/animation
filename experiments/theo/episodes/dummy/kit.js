@@ -100,6 +100,8 @@ export function makeKit(S, TL, cues, q) {
   // Theo's stance with his hands in his pockets; o: { lean, sway, head, open }
   K.pocket = (o = {}) => pocketPose(K.theo.d, o);
   K.hands = on => { K.theo.raw.pockets(!on); return K; };      // on: his hands are out of the pockets and drawn
+  // Theo's fist on one hand, called after his pose: the fingers rolled up, the thumb across them, the gaps drawn; K.in undoes it
+  K.fist = (n = 'R', k = 1) => { const h = K.theo.raw.arms[n].hand; h.fist(k); h.drawFist(); return K; };
 
   // ---- a shot ---------------------------------------------------------------------------------------------------------------------
   K.in = (c, name, o = {}) => {
@@ -127,7 +129,10 @@ export function makeKit(S, TL, cues, q) {
       K.post0 = { blur: 0, range: 0.3, nearGain: 0, bloom: [0.5, 0.5, 1.0], exposure: 1.0, contrast: 1.0, sat: 1.0, vig: 0.16, tint: [1, 1, 1.01] };
       K.pal = ROOM; K.castPal = CAST_ROOM;
     }
-    if (cast.theo) cast.theo.raw.pockets(true);
+    if (cast.theo) {
+      cast.theo.raw.pockets(true);
+      for (const n of ['L', 'R']) { const h = cast.theo.raw.arms[n].hand, t1 = h.thumb[1].rotation; h.drawFist(false); h.thumb[0].scale.setScalar(1); t1.set(t1.x, 0, 0); }      // undo K.fist
+    }
     return set;
   };
   // what the thousand do in this shot: fn(p, t, o, seat). Without it they sit in their seats.

@@ -236,7 +236,7 @@ export function add(K) {
   // wiped by morning: the line comes down on him, as it came down on Hollis
   const wipedT = c => {
     room(c); K.theo.at(0, 0, 0).tilt(0, 0).face('deadpan').pose(K.pocket({ lean: -1 }));
-    K.cam(c, [0.06, 1.25, 4.2], [0.0, 1.0, 0.0], 34);      // a still camera: with a push the floor shadow broke into blocks on single frames
+    K.cam(c, [0.06, 1.25, 4.2], [0.0, 1.0, 0.0], 34);      // a still camera (the floor shadow once broke into blocks here under a push: the Room's shadow plane, fixed in room.js)
     const k = ease.inOut(clamp((c.lt - 0.1) / (c.dur - 0.2)));
     return K.out(c, {}, g => { wipeLine(g, k); HUD.label(g, 'RECALIBRATING ' + Math.round(k * 100) + '%', W / 2, H * 0.12, 70, { color: '#2E6E9A', ink: '#FFFFFF', pop: clamp(c.lt / 0.15) }); card(g, c, 'THEO', 'THE TARGET'); }, { set: { door: 0, dim: 1, noDoor: true }, key: KEY, shadowBox: 4.5 });
   };

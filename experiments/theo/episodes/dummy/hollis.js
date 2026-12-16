@@ -50,7 +50,8 @@ export function hollisKit(K) {
   // a point in an actor's own frame (x to its left, z ahead, y up from the floor) in the world
   const toW = (a, x, y, z) => { const r = a.fig.root.position, cs = Math.cos(a.rot), sn = Math.sin(a.rot); return V(r.x + x * cs + z * sn, r.y + y, r.z - x * sn + z * cs); };
   // Hollis with the mop. o: { amp (the sweep, 0 = still), lean (0 mopping .. 1 both hands on top of the upright mop), h (heading),
-  // toss (0..1 the right hand flicks over the shoulder), fist (0..1 the right hand comes off the mop and closes at his side), face,
+  // toss (0..1 the right hand flicks over the shoulder), fist (0..1 the right hand comes off the mop and closes at his side), pocket
+  // (0..1 with fist: that hand goes down into his trouser pocket), face,
   // curl, palm (of that hand while fist > 0), look (head turned, degrees), ph (the stroke's clock), at (where he stands, default HO),
   // bucket (false: no bucket) }
   const hollis = (t, o = {}) => {
@@ -59,7 +60,7 @@ export function hollisKit(K) {
     const P0 = V(lerp(mx, -0.2, ln), 0.02, mz), Q = V(lerp(0.08, -0.17, ln), lerp(sh.shY - 0.32, 1.5, ln), lerp(0.12, 0.33, ln)), u = Q.clone().sub(P0).normalize();
     const up = P0.clone().addScaledVector(u, lerp(1.08, 1.17, ln)), lo = P0.clone().addScaledVector(u, lerp(0.8, 1.09, ln));
     const tk = clamp(o.toss ?? 0), flick = Math.sin(tk * Math.PI), over = [-sh.sx - 0.04, sh.shY + 0.2, -0.14];
-    const fk = ease.inOut(clamp(o.fist ?? 0)), fistP = [-sh.sx - 0.05, sh.shY - 0.46, 0.16];
+    const fk = ease.inOut(clamp(o.fist ?? 0)), pk = clamp(o.pocket ?? 0), fistP = [lerp(-sh.sx - 0.05, -sh.sx + 0.05, pk), lerp(sh.shY - 0.46, d.hipH - 0.04, pk), lerp(0.16, 0.07, pk)];
     const hr = [lerp(lerp(lo.x, over[0], flick), fistP[0], fk), lerp(lerp(lo.y, over[1], flick), fistP[1], fk), lerp(lerp(lo.z, over[2], flick), fistP[2], fk)];
     hl.at(at.x, at.z, o.h ?? HOH).face(o.face || 'kind').pose({ ...standPose(d, { lean: lerp(14, 6, ln) }), hip: [mx * 0.12, d.hipH - 0.03, 0],
       handL: [up.x + (ln ? 0.02 : 0), up.y, up.z], handR: hr, elbowL: [1, -0.4, -0.2], elbowR: [-1, lerp(lerp(-0.6, 0.2, flick), -0.7, fk), 0], curlL: 0.85,

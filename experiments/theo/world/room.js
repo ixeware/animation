@@ -24,7 +24,9 @@ export function makeRoom() {
     for (let i = 0; i < 5; i++) { const p = Math.round(i * w / 5), lw = i === 0 ? 7 : 3.4; g.fillStyle = i === 0 ? '#B9BDD6' : '#D3D6E6'; g.fillRect(p - lw / 2, 0, lw, h); g.fillRect(0, p - lw / 2, w, lw); if (i === 0) { g.fillRect(w - lw / 2, 0, lw, h); g.fillRect(0, h - lw / 2, w, lw); } }
   }, { repeat: [80, 80], aniso: 16 });
   const floorM = new THREE.MeshBasicMaterial({ map: gridT, color: new THREE.Color(RM.white), fog: true }), floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), floorM); floor.rotation.x = -Math.PI / 2; scene.add(floor);
-  const shadowM = new THREE.ShadowMaterial({ color: '#5E5A8E', opacity: 0.2, fog: true }), sh = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), shadowM); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.003; sh.receiveShadow = true; sh.renderOrder = 1; scene.add(sh);
+  // the shadow catcher lies 3 mm over the floor; without the offset the two fought in the depth buffer and the shadow broke into blocks
+  // on some frames of a moving camera
+  const shadowM = new THREE.ShadowMaterial({ color: '#5E5A8E', opacity: 0.2, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), sh = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), shadowM); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.003; sh.receiveShadow = true; sh.renderOrder = 1; scene.add(sh);
 
   // ---- the door: a steel frame, a leaf that opens away from the Room, the schedule taped to it --------------------------------
   const OL = { w: 0.012, min: 1.2, max: 4 }, B = [-0.5, 0.1, 0.85], door = new THREE.Group(); door.position.set(...RM.door); scene.add(door);
