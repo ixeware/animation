@@ -212,7 +212,7 @@ export function add(K) {
     K.theo.at(0, 0, 180).tilt(-10 * hit, 3 * hit).face(hit > 0.4 ? 'scream' : 'deadpan').pose(K.pocket({ lean: -1 }));
     K.cam(c, [2.5, 1.35, -0.5], [0, 1.15, -0.5], 36);
     const hours = Math.min(700, Math.round(700 * ease.in(clamp(c.lt / (c.dur - 0.15)))) || 1);
-    return K.out(c, {}, g => { HUD.label(g, `HOUR ${hours}`, W * 0.2, H * 0.2, 110, { color: '#FFFFFF' }); HUD.label(g, '× 1,000', W * 0.8, H * 0.82, 120, { color: GOLD, pop: ease.out(clamp((c.lt - 0.5) / 0.2)) }); }, { key: KEY });
+    return K.out(c, {}, g => { HUD.label(g, `HOUR ${hours}`, W * 0.2, H * 0.86, 110, { color: '#FFFFFF' }); HUD.label(g, '× 1,000', W * 0.8, H * 0.82, 120, { color: GOLD, pop: ease.out(clamp((c.lt - 0.5) / 0.2)) }); }, { key: KEY });
   };
   // the photo again, the boy ringed in red: what they were trained to stop
   const toStop = c => photoShot(K, c, BOY.clone().setY(0.9), 3.4, g => { const [x, y] = K.px(BOY.clone().setY(0.9)); markerRing(g, x, y, 190, clamp((c.lt - 0.55) / 0.35)); }, { focus: [BOY.x, BOY.z], shadowBox: 20 });
@@ -221,7 +221,7 @@ export function add(K) {
   // ---- 126  He lifts the microphone. 127  "All of you. Now." ---------------------------------------------------------------------------
   const micPose = (d, k) => {
     const s = A.dimsOf(d), hy = A.dimsOf(d).headY, P0 = { ...standPose(d, {}), handR: [-0.2, d.hipH + 0.02, 0.12], elbowR: [-1, -0.5, 0], fingersR: [0.9, 0.15, 0.3], palmR: [0.2, 0, -1], curlR: [0, 0.46, 0.5, 0.47, 0.39] };
-    const P1 = { ...P0, handR: [-0.05, hy - 0.215, 0.15], elbowR: [-1, -0.7, 0.1], head: [-5, 0, 0], chest: [-5, 0, 0] };
+    const P1 = { ...P0, handR: [-0.09, hy - 0.3, 0.19], elbowR: [-1, -0.7, 0.1], head: [-5, 0, 0], chest: [-5, 0, 0] };      // the mic under his chin: higher, it masks his mouth
     return mixPose(P0, P1, k);
   };
   const liftsMic = c => {

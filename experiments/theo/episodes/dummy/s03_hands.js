@@ -131,7 +131,7 @@ function honorRoll(g, k) {
   });
 }
 // Mia's page, drawn stroke by stroke: her, the arm out, the path of the blow in red, her notes
-function sketchPage(g, x, y, k, prog) {
+export function sketchPage(g, x, y, k, prog) {
   if (k <= 0) return;
   g.save(); g.translate(x, y + 40 * (1 - ease.out(clamp(k)))); g.rotate(0.04); g.globalAlpha = clamp(k * 3);
   g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(-296, -206, 600, 420); g.fillStyle = '#FBF8EE'; g.fillRect(-300, -210, 600, 420);
@@ -163,7 +163,7 @@ function cctv(g, t) {
   g.restore();
 }
 // warm air over Dev's hands: an orange glow and a few rising curls of steam (normal blend: the Room is white)
-function warmth(g, x, y, k, t) {
+export function warmth(g, x, y, k, t) {
   if (k <= 0) return;
   g.save(); const gr = g.createRadialGradient(x, y, 0, x, y, 190); gr.addColorStop(0, `rgba(255,150,60,${0.5 * k})`); gr.addColorStop(0.5, `rgba(255,160,70,${0.22 * k})`); gr.addColorStop(1, 'rgba(255,160,70,0)'); g.fillStyle = gr; g.fillRect(x - 190, y - 190, 380, 380);
   g.strokeStyle = `rgba(255,255,255,${0.75 * k})`; g.lineWidth = 7; g.lineCap = 'round';

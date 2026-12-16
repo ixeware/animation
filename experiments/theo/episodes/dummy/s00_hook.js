@@ -44,6 +44,7 @@ export function add(K) {
   };
   // everything the three blows left behind; returns the stadium's options
   const after = (st, t, o = {}) => { st.crater.group.visible = true; st.crater.group.position.copy(CRATER); wreck(st); smoke(st, t, o); return { glass: 1, heat: o.heat ?? 0.08, cut: 1, cutGlow: 0 }; };
+  K.afterHook = after;      // the field as the hook leaves it (chapter X goes on from here)
   // the spot still burning after the fire, thick enough at the ground to hide a man
   const burning = (st, c, k = 1) => {
     FX.column(st.cloud, c.t + 9, V(0.5, 0.2, 0), { rate: 8, rise: 4, spread: 1.3, size: 1.8 * k, life: 4.5, seed: 7, tone: FX.TONES.dark, tone2: FX.TONES.soot });

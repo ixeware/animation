@@ -3,7 +3,8 @@
 // takes it, and usePhoto(K) has every page render it once, before its first frame, into K.photo (a canvas: the 3:2 middle of the
 // frame) for the print in a hand. The full-screen photo shots film the same staging through the same lens, and so will the last
 // shot of chapter XII ("It is the photograph, to the inch"): what chapter XI breaks goes into aftermath() and so into all of them.
-import { V, THREE, FX, POSES, SPOT, SD, W, H, DEG, TAU, clamp, lerp, srand, rr } from './kit.js';
+import { V, THREE, FX, POSES, SPOT, SD, W, H, DEG, TAU, clamp, lerp, srand, rr, ease } from './kit.js';
+import { studentSeats } from '../../world/stadium.js';
 import { WRECK, CRATER } from './s00_hook.js';
 
 export const PHOTO = { pos: V(40, 66, 80), tgt: V(-3, 0, -3), fov: 38, aspect: 1.5, time: 1200, near: 6 };
@@ -24,14 +25,96 @@ export const LAY = (() => {
   const gauss = () => (r() + r() + r() - 1.5) * 1.15;
   for (let tries = 0; out.length < N && tries < 60000; tries++) {
     const kind = out.length < 430 ? 0 : out.length < 640 ? 1 : 2; let x, z, rot;
-    if (kind === 0) { const a = along(r() * L), off = (r() < 0.5 ? -1 : 1) * (0.7 + Math.abs(gauss()) * 1.6); x = a.x + Math.cos(a.h) * off; z = a.z - Math.sin(a.h) * off; rot = Math.atan2(a.x - x, a.z - z) + (r() - 0.5) * 0.9; }
+    let sl = 0;
+    if (kind === 0) { sl = r() * L; const a = along(sl), off = (r() < 0.5 ? -1 : 1) * (0.7 + Math.abs(gauss()) * 1.6); x = a.x + Math.cos(a.h) * off; z = a.z - Math.sin(a.h) * off; rot = Math.atan2(a.x - x, a.z - z) + (r() - 0.5) * 0.9; }
     else if (kind === 1) { const ang = r() * TAU, rad = 2.6 + 11 * Math.sqrt(r()); x = SPOT.x + Math.cos(ang) * rad; z = SPOT.z + Math.sin(ang) * rad; rot = Math.atan2(-Math.cos(ang), -Math.sin(ang)) + (r() - 0.5) * 0.7; }
     else { x = rr(r, -49, 49); z = rr(r, -22, 22); rot = r() * TAU; }
     if (!free(x, z)) continue;
-    out.push({ x, z, rot, dir: r() < (kind < 2 ? 0.8 : 0.6) ? 1 : -1 });
+    out.push({ x, z, rot, dir: r() < (kind < 2 ? 0.8 : 0.6) ? 1 : -1, kind, s: sl });
   }
   return out;
 })();
+
+// ---- how they got there (chapter X) -------------------------------------------------------------------------------------------------
+// Story time tau, in seconds. The leap of the hook's last shot (s00 `round`) starts at LEAP0 + ph + 0.02 row and lasts LEAP_T; they land
+// at 0.45 x, 0.3 z of their seats. He starts walking at 0 from the spot of the step and is at BOY at WALK_T. Each one jogs from where
+// he landed to a place D m short of where he will lie, waits there facing him, dashes in and goes down as he passes; the ones lying
+// anywhere else on the grass stand where they will lie, throw what they have at him and are hit by the power of others.
+// SEATED: the three who never left their seats (Dev, Mia, Brick: drawn as themselves in chapter X).
+export const LEAP0 = -12.7, LEAP_T = 4.2, WALK_T = 58, SEATED = [789, 793, 797];
+const smooth01 = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+export const lerpAngle = (a, b, k) => a + ((((b - a + Math.PI) % TAU) + TAU) % TAU - Math.PI) * k;
+const hash = (i, k = 1) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const TRAIL_L = TRAIL.slice(1).reduce((L, [x, z], i) => L + Math.hypot(x - TRAIL[i][0], z - TRAIL[i][1]), 0);
+const WALK = [[SPOT.x, SPOT.step], ...TRAIL.slice(1)];
+const WSEG = (() => { const out = []; let L = 0; for (let i = 1; i < WALK.length; i++) { const [ax, az] = WALK[i - 1], [bx, bz] = WALK[i], d = Math.hypot(bx - ax, bz - az); out.push({ ax, az, bx, bz, s0: L, d }); L += d; } out.L = L; return out; })();
+export const WALK_L = WSEG.L;
+const wpt = s => { s = clamp(s, 0, WALK_L); const q = WSEG.find(g => s <= g.s0 + g.d) || WSEG[WSEG.length - 1], u = (s - q.s0) / q.d; return { x: lerp(q.ax, q.bx, u), z: lerp(q.az, q.bz, u) }; };
+// how far along his way he is at tau: a steady walk, a second to get going and a second to stop; and when he is at s
+const V0 = WALK_L / (WALK_T - 1);
+export const walkS = tau => tau <= 0 ? 0 : tau >= WALK_T ? WALK_L : tau < 1 ? V0 * tau * tau / 2 : tau > WALK_T - 1 ? WALK_L - V0 * (WALK_T - tau) ** 2 / 2 : V0 * (tau - 0.5);
+const walkTau = s => s < V0 / 2 ? Math.sqrt(2 * Math.max(0, s) / V0) : s > WALK_L - V0 / 2 ? WALK_T - Math.sqrt(2 * Math.max(0, WALK_L - s) / V0) : s / V0 + 0.5;
+// where he is at tau and which way he faces (radians, 0 = +Z): on the spot facing east until he turns to go; at the end, facing Crane
+export const CRANE_AT = V(13, 0, 1.5);
+export function theoAt(tau) {
+  const s = walkS(tau), p = wpt(s), a = wpt(s - 1.2), b = wpt(s + 1.2);
+  let h = Math.atan2(b.x - a.x, b.z - a.z);
+  if (tau < 0.4) h = lerpAngle(Math.PI / 2, Math.atan2(WALK[1][0] - WALK[0][0], WALK[1][1] - WALK[0][1]), smooth01((tau + 0.9) / 1.3));
+  if (tau > WALK_T - 0.6) h = lerpAngle(h, Math.atan2(CRANE_AT.x - BOY.x, CRANE_AT.z - BOY.z), smooth01((tau - WALK_T + 0.6) / 1.4));
+  return { x: p.x, z: p.z, h, s, moving: tau > 0 && tau < WALK_T };
+}
+const TL_LAND = LEAP0 + 1.18 + LEAP_T;      // the last one down
+// PLAN[i] for student i: L where he lands, W where he waits, F (a LAY entry) where he lies, D the length of his dash, tf when he falls
+export const PLAN = (() => {
+  const seats = studentSeats(), land = seats.map(se => ({ x: se.x * 0.45, z: se.z * 0.3 }));
+  const jobs = LAY.map((l, j) => {
+    let tf;
+    if (l.kind === 0) tf = walkTau(l.s / TRAIL_L * WALK_L) + (hash(j) - 0.5) * 0.5;
+    else if (l.kind === 1) tf = -5 + 6.5 * (Math.hypot(l.x - SPOT.x, l.z - SPOT.z) - 2.6) / 11 + (hash(j) - 0.5) * 1.2;
+    else tf = -3 + (WALK_T - 2) * hash(j, 2);
+    return { j, tf };
+  }).sort((a, b) => a.tf - b.tf);
+  const free = new Set(seats.map((_, i) => i).filter(i => !SEATED.includes(i))), out = new Array(seats.length).fill(null);
+  for (const { j, tf } of jobs) {
+    const l = LAY[j]; let best = -1, bd = 1e9;
+    for (const i of free) { const d = Math.hypot(land[i].x - l.x, land[i].z - l.z); if (d < bd) { bd = d; best = i; } }
+    free.delete(best);
+    const D = l.kind === 2 ? 0 : 3 + 3 * hash(j, 3), W = { x: clamp(l.x - Math.sin(l.rot) * D, -52, 52), z: clamp(l.z - Math.cos(l.rot) * D, -25, 25) };
+    const tmin = TL_LAND + 0.5 + Math.hypot(W.x - land[best].x, W.z - land[best].z) / 9 + D / 7;      // never faster than a sprint
+    out[best] = { i: best, j, L: land[best], W, F: l, D, tf: Math.max(tf, tmin), kind: l.kind, cast: hash(j, 4) };
+  }
+  return out;
+})();
+// the crowd's pose for student p at story time tau (o: his pose record, already on his seat), th = theoAt(tau)
+export function thousand(p, t, o, se, tau, th) {
+  const P = PLAN[p.i];
+  if (!P) { o.on = false; return; }
+  const t0 = LEAP0 + p.ph + 0.02 * se.row, uL = (tau - t0) / LEAP_T;
+  if (uL <= 0) return POSES.rise(p, t, o, 1, 1);
+  if (uL < 1) { const e = ease.inOut(uL); o.x = lerp(se.x, P.L.x, e); o.z = lerp(se.z, P.L.z, e); o.y = lerp(se.y, 0, e) + 7.5 * Math.sin(uL * Math.PI); return POSES.leap(p, t, o, uL); }
+  o.y = 0;
+  const tl = t0 + LEAP_T, tj = tl + 0.35, vj = 3.6, dJ = Math.hypot(P.W.x - P.L.x, P.W.z - P.L.z), ta = tj + dJ / vj, td = Math.max(tl, P.tf - P.D / 7);
+  const jogAt = tt => { const k = dJ < 1e-3 ? 1 : clamp((tt - tj) / (ta - tj)); return { x: lerp(P.L.x, P.W.x, k), z: lerp(P.L.z, P.W.z, k) }; };
+  if (tau >= P.tf) { o.x = P.F.x; o.z = P.F.z; o.rot = P.F.rot; return POSES.fall(p, t, o, (tau - P.tf) / 0.7, P.F.dir); }
+  if (tau >= td && P.D > 0) {      // the dash in
+    const a = jogAt(Math.min(td, ta)), u = clamp((tau - td) / (P.tf - td)); o.x = lerp(a.x, P.F.x, u); o.z = lerp(a.z, P.F.z, u);
+    o.rot = lerpAngle(Math.atan2(P.F.x - a.x, P.F.z - a.z), P.F.rot, smooth01((u - 0.7) / 0.3));
+    return POSES.run(p, t, o, 7, P.cast > 0.5 ? 1 : 0);
+  }
+  const face = (x, z) => Math.atan2(th.x - x, th.z - z);
+  if (tau < tj) { o.x = P.L.x; o.z = P.L.z; o.rot = face(o.x, o.z); POSES.stand(p, t, o); o.hip = lerp(0.5, 0.8, smooth01((tau - tl) / 0.35)); o.lean = 0.3; return; }
+  if (tau < ta) { const a = jogAt(tau); o.x = a.x; o.z = a.z; o.rot = Math.atan2(P.W.x - P.L.x, P.W.z - P.L.z); return POSES.run(p, t, o, vj, 0); }
+  o.x = P.W.x; o.z = P.W.z; o.rot = face(o.x, o.z); POSES.rise(p, t, o, 1, P.kind === 2 ? 1 : P.cast);      // waiting for him, power lit
+}
+// where student i stands at tau once he has landed (for the drawn layer: tags, bolts)
+export function standAt(i, tau) {
+  const P = PLAN[i]; if (!P) return null;
+  if (tau >= P.tf) return { x: P.F.x, z: P.F.z, down: clamp((tau - P.tf) / 0.7) };
+  const tj = LEAP0 + 0.5 + LEAP_T + 0.35, dJ = Math.hypot(P.W.x - P.L.x, P.W.z - P.L.z), ta = tj + dJ / 3.6, td = P.tf - P.D / 7;
+  const jog = tt => { const k = dJ < 1e-3 ? 1 : clamp((tt - tj) / (ta - tj)); return { x: lerp(P.L.x, P.W.x, k), z: lerp(P.L.z, P.W.z, k) }; };
+  if (tau >= td && P.D > 0) { const a = jog(Math.min(td, ta)), u = clamp((tau - td) / (P.tf - td)); return { x: lerp(a.x, P.F.x, u), z: lerp(a.z, P.F.z, u), down: 0 }; }
+  return { ...jog(tau), down: 0 };
+}
 
 // ---- the field after the last blow --------------------------------------------------------------------------------------------------
 const wreck = st => { const b = st.bus.root; b.visible = true; b.scale.set(1, 1, 0.78); b.rotation.set(0, -1.25, Math.PI / 2 - 0.08, 'YXZ'); b.position.copy(WRECK); };
@@ -39,7 +122,7 @@ const wreck = st => { const b = st.bus.root; b.visible = true; b.scale.set(1, 1,
 export function aftermath(K, c, o = {}) {
   const st = K.in(c, 'stadium', { near: o.near ?? PHOTO.near }), T = PHOTO.time;
   st.crater.group.visible = true; st.crater.group.position.copy(CRATER); wreck(st);
-  K.crowd((p, t, q) => { const l = LAY[p.i]; if (!l) return POSES.sit(p, T, q); q.x = l.x; q.y = 0; q.z = l.z; q.rot = l.rot; POSES.fall(p, T, q, 1, l.dir); });
+  K.crowd((p, t, q) => { const l = PLAN[p.i]; if (!l) return POSES.sit(p, T, q); q.x = l.F.x; q.y = 0; q.z = l.F.z; q.rot = l.F.rot; POSES.fall(p, T, q, 1, l.F.dir); });
   K.theo.at(BOY.x, BOY.z, BOYH).tilt(0, 0).face('deadpan', { blink: 0 }).pose({ ...K.pocket({ lean: -1 }), head: [-30, 0, 0] });
   // what is still smoking, thin now: the wreck, the spot, the stump of the scoreboard
   FX.column(st.cloud, T, V(WRECK.x, 1.6, WRECK.z), { rate: 4, rise: 3.6, spread: 1.6, size: 1.6, life: 6, seed: 23, lean: [0.14, 0.04], tone: FX.TONES.dark, tone2: FX.TONES.soot });
