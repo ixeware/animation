@@ -56,6 +56,7 @@ export function makeKit(S, TL, cues, q) {
       st.bus = FX.makeTeamBus(); st.scene.add(st.bus.root); st.bus.root.visible = false; st.crater = FX.makeCrater(1.05); st.scene.add(st.crater.group);
       st.turf = new FX.Chunks(st.scene, 90, { colors: ['#4E8A3A', '#6B4A2A', '#5E4630', '#3F7A30'], size: [0.08, 0.34], seed: 4 });
       st.shards = new FX.Chunks(st.scene, 70, { colors: ['#2A2F45', '#3A4060', '#C9CCD8', '#F2B92E'], size: [0.2, 0.8], seed: 9, flatK: 0.4 });
+      st.clods = new FX.Chunks(st.scene, 70, { colors: ['#4E8A3A', '#6B4A2A', '#5E4630', '#3F7A30'], size: [0.04, 0.15], seed: 6 });      // a man-sized hole: small clods
       return st;
     },
     laundromat: () => { const lm = makeLaundromat(); lm.setLights('dim'); return lm; },
@@ -122,7 +123,8 @@ export function makeKit(S, TL, cues, q) {
       K.post0 = { blur: 0, range: 0.3, nearGain: 0, bloom: [0.45, 0.55, 1.05], exposure: 1.0, contrast: 1.02, sat: 1.04, vig: 0.26, tint: [1, 1, 1] };
       K.pal = DAY; K.castPal = CAST_DAY; K.set0 = { empty: true };      // the old sphere-headed walkers stay hidden: the drawn students fill the hall
     } else if (name === 'stadium') {
-      set.bus.root.visible = false; set.crater.group.visible = false; set.turf.mesh.visible = false; set.shards.mesh.visible = false; set.hc.group.visible = true;
+      set.bus.root.visible = false; set.crater.group.visible = false; set.crater.group.scale.setScalar(1); set.turf.mesh.visible = false; set.shards.mesh.visible = false; set.clods.mesh.visible = false; set.hc.group.visible = true;
+      if (K.boardKey) { set.board.draw(); K.boardKey = null; } for (const p of set.posts) p.rotation.z = 0;      // the scoreboard back to its own words, the goalposts still
       K.post0 = { blur: 0, range: 0.3, nearGain: 0, bloom: [0.4, 0.55, 1.1], exposure: 1.0, contrast: 1.02, sat: 1.04, vig: 0.3, tint: [0.99, 0.99, 1.02] };
       K.pal = DAY; K.castPal = CAST_DAY;
     } else {
@@ -137,6 +139,8 @@ export function makeKit(S, TL, cues, q) {
   };
   // what the thousand do in this shot: fn(p, t, o, seat). Without it they sit in their seats.
   K.crowd = fn => { K.crowdFn = fn; return K; };
+  // the scoreboard's words in this shot (world/stadium.js scoreboard draw options); drawn again only when they change
+  K.board = o => { const k = JSON.stringify(o); if (K.boardKey !== k) { K.set.board.draw(o); K.boardKey = k; } return K; };
   // pos, tgt: [x, y, z]. o.to: [[pos], [tgt]] to travel to; push: part of the way to the target; orbit: degrees round the target;
   // drift: [x, y, z] sideways travel; shake: metres (decay: per second, from: seconds into the shot); hand: breath of a hand-held camera
   K.cam = (c, pos, tgt, fov = 30, o = {}) => {
