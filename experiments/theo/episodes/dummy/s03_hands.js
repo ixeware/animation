@@ -26,7 +26,7 @@ function fileCard(g, k, typed) {
   g.restore();
   g.fillStyle = '#2A2C3A'; g.font = '52px Elite'; g.textAlign = 'left';
   g.fillText('ROOM 0  ·  TARGET FILE', -560, -258);
-  const L = ['NAME:    R. HOLLIS', 'YEAR:    1986', 'LASTED:  365 DAYS', 'STATUS:  RETIRED'];
+  const L = ['NAME:    E. HOLLIS', 'YEAR:    1986', 'LASTED:  365 DAYS', 'STATUS:  RETIRED'];
   g.font = '50px Elite'; L.forEach((ln, i) => { const n = Math.floor(ln.length * clamp(typed - i)); if (n > 0) g.fillText(ln.slice(0, n), -70, -110 + i * 104); });
   g.restore();
 }
@@ -320,7 +320,7 @@ export function add(K) {
   // ---- 047  Recalibrated means wiped. Everything the Room ever put in you, gone. ----------------------------------------------------
   // a bright line comes down the Room and leaves nothing above it
   const wiped = c => {
-    roomIn(c); K.hollis.at(30, 30, 0); theoIn(tArr + 1, 'blank' in K.theo.faces ? 'blank' : 'deadpan');
+    roomIn(c); theoIn(tArr + 1, 'deadpan');
     K.cam(c, [0.0, 1.25, TS.z + 4.2], [0.0, 1.0, TS.z], 34, { push: 0.04 });
     const k = ease.inOut(clamp((c.lt - 0.25) / (c.dur - 0.35)));
     return K.out(c, {}, g => {
@@ -332,7 +332,7 @@ export function add(K) {
     }, { set: { door: 0, dim: 1, noDoor: true }, key: KEY });
   };
   const gone = c => {
-    roomIn(c); K.hollis.at(30, 30, 0); K.theo.at(30, 30, 0);
+    roomIn(c);      // nobody: the white Room and the number
     K.cam(c, [0, 4.2, 6.5], [0, 0.2, -1], 44, { push: 0.04 });
     const k = ease.inOut(clamp((c.lt - 0.2) / (c.word('gone') - 0.1)));
     return K.out(c, {}, g => rolldown(g, Math.round(41000 * (1 - k) / 7) * 7 * (k < 1 ? 1 : 0), clamp(c.lt / 0.2), W / 2, H * 0.55), { set: { dim: 1, noDoor: true }, key: KEY });
