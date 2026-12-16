@@ -52,7 +52,7 @@ export function makeKit(S, TL, cues, q) {
       st.shards = new FX.Chunks(st.scene, 70, { colors: ['#2A2F45', '#3A4060', '#C9CCD8', '#F2B92E'], size: [0.2, 0.8], seed: 9, flatK: 0.4 });
       return st;
     },
-    room: () => { const rm = makeRoom(); rm.cloud = new FX.Cloud(rm.scene, 500); rm.beam = FX.makeBeam(); rm.scene.add(rm.beam.group); return rm; },
+    room: () => { const rm = makeRoom(); rm.cloud = new FX.Cloud(rm.scene, 500); rm.beam = FX.makeBeam({ core: [1.3, 0.82, 0.22], sheath: [0.95, 0.4, 0.08], blend: 'normal' }); rm.scene.add(rm.beam.group); return rm; },      // light on white reads only in colour
   };
   K.loc = name => sets[name] || (sets[name] = MAKE[name]());
 
@@ -76,7 +76,7 @@ export function makeKit(S, TL, cues, q) {
   }
   const comic = (make, faces, seed) => () => [make(), faces, 'comic', seed];
   const MAKERS = {
-    theo: () => { const t = makeTarget(); inkRoot(t.fig.root, { shadows: false }); return [t, TF, 'cel', 3.1]; },
+    theo: () => { const t = makeTarget(); inkRoot(t.fig.root, { shadows: false }); t.pockets(true); return [t, TF, 'cel', 3.1]; },      // hands in the pockets unless a shot takes them out
     crane: comic(() => HR.makeCrane(), HR.CRANE, 5.2), paragon: comic(() => HR.makeCrane({ hero: true }), HR.CRANE, 5.2), cade: comic(() => HR.makeCade(), HR.CADE, 9.4), hog: comic(() => HR.makeHog(), HR.HOG, 13.7),
     tally: comic(() => HR.makeTally(), HR.TALLY, 17.9), sloane: comic(() => HR.makeSloane(), HR.SLOANE, 21.3), hollis: comic(() => HR.makeHollis(), HR.HOLLIS, 27.7),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(v => ['s' + v, comic(() => HR.makeStudent(v), HR.STUDENT, 31.1 + v * 4.3)])),

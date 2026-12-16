@@ -101,8 +101,8 @@ export function makeHeroCrowd(n, { seed = 1, outline = { w: 0.01, min: 1.3, max:
   // person space: facing +Z; the torso's origin is the hip, the head's its centre, an arm and a leg hang down from their origins
   const torsoG = new THREE.LatheGeometry([[0.001, 0], [0.14, 0], [0.16, 0.1], [0.15, 0.3], [0.172, 0.43], [0.135, 0.52], [0.06, 0.56], [0.001, 0.56]].map(([x, y]) => new THREE.Vector2(x, y)), 12); torsoG.scale(1, 1, 0.72);
   const headG = new THREE.SphereGeometry(0.132, 16, 12);
-  const hairG = new THREE.SphereGeometry(0.142, 14, 6, 0, TAU, 0, Math.PI * 0.5); hairG.rotateX(-0.42);
-  const longG = merged([hairG, placed(new THREE.CylinderGeometry(0.13, 0.11, 0.2, 10, 1, true, Math.PI * 0.5, Math.PI), { p: [0, -0.1, -0.02] })]);      // hair to the shoulders: the cap and a curtain behind
+  const hairG = new THREE.SphereGeometry(0.142, 14, 7, 0, TAU, 0, Math.PI * 0.6); hairG.rotateX(-0.42);
+  const longG = merged([hairG, placed(new THREE.CylinderGeometry(0.136, 0.116, 0.22, 12, 1, false), { p: [0, -0.1, -0.07], s: [1, 1, 0.55] })]);      // a closed slab: an open tube showed a ring from above      // hair to the shoulders: the cap and a curtain behind
   const armG = merged([placed(new THREE.CylinderGeometry(0.046, 0.038, 0.46, 7), { p: [0, -0.23, 0] })]);
   const handG = new THREE.SphereGeometry(0.05, 8, 6); handG.translate(0, -0.5, 0);
   const legG = merged([placed(new THREE.CylinderGeometry(0.062, 0.05, 0.74, 7), { p: [0, -0.37, 0] }), placed(new THREE.BoxGeometry(0.1, 0.07, 0.2), { p: [0, -0.765, 0.04] })]);

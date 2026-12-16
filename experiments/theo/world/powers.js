@@ -62,7 +62,7 @@ const PUFF_FS = /* glsl */`
 
 export class Cloud {
   constructor(scene, max = 900) {
-    this.max = max; this.list = [];
+    this.max = max; this.list = []; this.holes = [];
     const geo = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(2, 2)), attr = () => new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(THREE.DynamicDrawUsage);
     this.aP = attr(); this.aT = attr(); this.aL = attr(); this.aS = attr();
     geo.setAttribute('aP', this.aP); geo.setAttribute('aT', this.aT); geo.setAttribute('aL', this.aL); geo.setAttribute('aS', this.aS); geo.instanceCount = 0;
@@ -70,10 +70,13 @@ export class Cloud {
     this.mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: this.U, vertexShader: PUFF_VS, fragmentShader: PUFF_FS, transparent: true, depthWrite: false }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; scene.add(this.mesh); this.scene = scene;
   }
-  begin() { this.list.length = 0; return this; }
+  begin() { this.list.length = 0; this.holes.length = 0; return this; }
+  // keep puffs out of a tube of radius r round the segment a-b (a beam that has burnt its way through the smoke); call before adding
+  hole(a, b, r = 1) { this.holes.push([a.x, a.y, a.z, b.x - a.x, b.y - a.y, b.z - a.z, r]); return this; }
   // a puff at (x, y, z), half-size s (m). heat > 0: fire (about 1.2: white-hot core, 0.3: dull red); tone: [lit, shade]; ink 0..1
   add(x, y, z, s, { seed = 0.5, heat = 0, alpha = 1, rot = 0, tone = TONES.smoke, ink = 1, cold = 0 } = {}) {
     if (s <= 0.001 || alpha <= 0.01 || this.list.length >= this.max) return;
+    for (const [ax, ay, az, bx, by, bz, r] of this.holes) { const u = clamp(((x - ax) * bx + (y - ay) * by + (z - az) * bz) / (bx * bx + by * by + bz * bz)), dx = ax + bx * u - x, dy = ay + by * u - y, dz = az + bz * u - z; if (dx * dx + dy * dy + dz * dz < (r + s * 0.7) ** 2) return; }
     this.list.push([x, y, z, s, seed, heat, alpha, rot, tone[0][0], tone[0][1], tone[0][2], ink, tone[1][0], tone[1][1], tone[1][2], cold, 0]);
   }
   // upload, far puffs first. keyDir: the sun (world), for the side the shadow crescent sits on
@@ -143,9 +146,9 @@ export function wisp(cl, t, at, o = {}) {
 }
 
 // ---- a beam of light from a to b: white core, gold sheath, rings that run along it; flare(k) sizes the glow at its start ------------------
-export function makeBeam({ core = [1.9, 1.8, 1.45], sheath = [1.5, 1.05, 0.25], r = 0.35 } = {}) {
+export function makeBeam({ core = [1.9, 1.8, 1.45], sheath = [1.5, 1.05, 0.25], r = 0.35, blend = 'add' } = {}) {
   const g = new THREE.Group(), cm = new THREE.MeshBasicMaterial({ color: new THREE.Color(...core), fog: false, toneMapped: false }),
-    sm = new THREE.MeshBasicMaterial({ color: new THREE.Color(...sheath), fog: false, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    sm = new THREE.MeshBasicMaterial({ color: new THREE.Color(...sheath), fog: false, transparent: true, opacity: 0.55, blending: blend === 'add' ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, toneMapped: false });
   const coreM = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 20, 1, true), cm), sheathM = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true), sm);
   const ringG = new THREE.TorusGeometry(1, 0.09, 8, 28), rings = [...Array(7)].map(() => { const m = new THREE.Mesh(ringG, sm); g.add(m); return m; });
   const flare = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), cm), halo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), sm), hit = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), cm);
@@ -153,15 +156,15 @@ export function makeBeam({ core = [1.9, 1.8, 1.45], sheath = [1.5, 1.05, 0.25], 
   const Y = V(0, 1, 0), d = V(0, 0, 0), q = new THREE.Quaternion();
   return { group: g,
     // k: 0 off .. 1 full width; t: time (the flicker and the rings); charge: the glow at a before it fires (0..1); hitK: the glow at b;
-    // r: the beam's radius in this shot (thin near the lens, thick in a wide view)
-    set(a, b, { k = 1, t = 0, charge = 0, hitK = 1, r: r0 = r } = {}) {
+    // r: the beam's radius in this shot (thin near the lens, thick in a wide view); glow: the size of the flare at a
+    set(a, b, { k = 1, t = 0, charge = 0, hitK = 1, r: r0 = r, glow = 1 } = {}) {
       g.visible = k > 0.001 || charge > 0.001; if (!g.visible) return;
       d.subVectors(b, a); const L = d.length(); d.normalize(); q.setFromUnitVectors(Y, d);
       const r = r0, fl = 1 + 0.12 * Math.sin(t * 70) + 0.08 * Math.sin(t * 113 + 1), w = r * k * fl;
       for (const m of [coreM, sheathM]) { m.position.copy(a).addScaledVector(d, L / 2); m.quaternion.copy(q); m.visible = k > 0.001; }
       coreM.scale.set(w * 0.55, L, w * 0.55); sheathM.scale.set(w * 1.25, L, w * 1.25);
       rings.forEach((m, i) => { const u = ((t * 2.6 + i / rings.length) % 1); m.visible = k > 0.3; m.position.copy(a).addScaledVector(d, u * Math.min(L, 60)); m.quaternion.copy(q); m.rotateX(Math.PI / 2); m.scale.setScalar(w * (1.6 + 1.4 * u)); });
-      const c = Math.max(charge, k); flare.position.copy(a); flare.scale.setScalar(r * (0.5 + 0.9 * c) * fl); halo.position.copy(a); halo.scale.setScalar(r * (1.1 + 2.2 * c) * fl);
+      const c = Math.max(charge, k); flare.position.copy(a); flare.scale.setScalar(r * (0.5 + 0.9 * c) * fl * glow); halo.position.copy(a); halo.scale.setScalar(r * (1.1 + 2.2 * c) * fl * glow);
       hit.visible = k > 0.001 && hitK > 0.01; hit.position.copy(b); hit.scale.setScalar(w * 2.6 * hitK * (1 + 0.2 * Math.sin(t * 90)));
     } };
 }
@@ -219,7 +222,13 @@ export function makeTeamBus() {
   });
   const back = canvasTex(512, 600, (c, w, h) => { c.fillStyle = NAVY; c.fillRect(0, 0, w, h); c.fillStyle = CREAM; c.fillRect(0, 0, w, h * 0.08); c.fillStyle = '#14203F'; c.beginPath(); c.roundRect(w * 0.1, h * 0.16, w * 0.8, h * 0.26, 14); c.fill(); c.fillStyle = GOLD; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '88px Graduate'; c.fillText('HHA', w / 2, h * 0.58); for (const x of [0.12, 0.88]) { c.fillStyle = '#E5342B'; c.beginPath(); c.roundRect(w * x - 26, h * 0.7, 52, 70, 8); c.fill(); } c.fillStyle = '#3A3F52'; c.fillRect(0, h * 0.9, w, h * 0.1); });
   const tm = t => toonMat({ map: t, bands: B }), navy = toonMat({ color: NAVY, bands: B }), cream = toonMat({ color: CREAM, bands: B }), dark = toonMat({ color: '#1B1C26', bands: B });
-  const hh = BUS.H - BUS.clear, shell = part(box(BUS.W, hh, BUS.L), [tm(side), tm(side), cream, dark, tm(front), tm(back)], { outline: OL }); shell.position.y = BUS.clear + hh / 2; body.add(shell);
+  const under = toonMat({ color: '#353A4E', bands: B }), steel = toonMat({ color: '#6A7088', bands: B });
+  const hh = BUS.H - BUS.clear, shell = part(box(BUS.W, hh, BUS.L), [tm(side), tm(side), cream, under, tm(front), tm(back)], { outline: OL }); shell.position.y = BUS.clear + hh / 2; body.add(shell);
+  // the underside, seen when it is thrown: two rails, the axles and their housings, a tank, the exhaust
+  for (const s of [-1, 1]) { const rail = part(box(0.16, 0.24, BUS.L * 0.86), dark, { outline: OL }); rail.position.set(s * 0.62, BUS.clear - 0.06, 0); body.add(rail); }
+  for (const z of [BUS.L * 0.33, -BUS.L * 0.3]) { const ax = part(cyl(0.09, 0.09, BUS.W - 0.5, 10), steel, { outline: OL }); ax.rotation.z = Math.PI / 2; ax.position.set(0, 0.52, z); body.add(ax); const hub = part(rbox(0.56, 0.4, 0.56, 0.08), dark, { outline: OL }); hub.position.set(0, 0.52, z); body.add(hub); }
+  const tank = part(rbox(0.8, 0.38, 1.4, 0.1), steel, { outline: OL }); tank.position.set(-0.55, BUS.clear - 0.1, 0.4); body.add(tank);
+  const pipe = part(cyl(0.065, 0.065, BUS.L * 0.55, 8), steel, { outline: OL }); pipe.rotation.x = Math.PI / 2; pipe.position.set(0.45, BUS.clear - 0.13, -BUS.L * 0.18); body.add(pipe);
   const ac = part(rbox(1.5, 0.28, 2.6, 0.08), cream, { outline: OL }); ac.position.set(0, BUS.H + 0.12, -1.2); body.add(ac);
   for (const s of [-1, 1]) { const mir = part(rbox(0.12, 0.42, 0.26, 0.03), dark, { outline: OL }); mir.position.set(s * (BUS.W / 2 + 0.22), 2.25, BUS.L / 2 - 0.35); body.add(mir); const arm = part(box(0.24, 0.05, 0.05), dark, { outline: false }); arm.position.set(s * (BUS.W / 2 + 0.1), 2.35, BUS.L / 2 - 0.35); body.add(arm); }
   const wheels = []; const hub = toonMat({ color: '#B9BCCB', bands: B });
