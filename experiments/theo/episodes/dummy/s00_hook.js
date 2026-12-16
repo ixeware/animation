@@ -70,7 +70,7 @@ export function add(K) {
     K.in(c, 'stadium', { near: 0.5 });      // the nearest students are within 2.5 m of the lens
     K.theo.at(SPOT.x, SPOT.z, SPOT.rot).pose(K.pocket()).face('deadpan');
     K.crowd(risen);
-    K.cam(c, [9, 9.4, 46.5], [-1.5, 0.4, -4], 37, { push: 0.06, ease: ease.out });
+    K.cam(c, [8.4, 9.0, 44.0], [-1.5, 0.4, -4], 37, { drift: [-1.2, 0, 0], lin: true });      // behind the students' last row, sliding along it: a push would go into their heads
     return K.out(c, { bloom: [0.5, 0.5, 1.15] }, null, { set: { cheer: 0 }, focus: [0, 0], shadowBox: 16 });
   };
   const order = c => {
@@ -296,7 +296,7 @@ export function add(K) {
   // from the pockets up to his face
   const pockets = c => {
     const st = K.in(c, 'stadium');
-    const sp = after(st, c.t);
+    const sp = after(st, c.t, { spot: 0 });      // no crater column near the lens: it fills a close shot
     const th = theoAt('deadpan'), hd = th.w('headC'), hp = th.w('wrR');
     sleeveSmoke(st, c.t, 1);
     K.crowd(risen);
@@ -390,7 +390,7 @@ export function add(K) {
     CH.write(g, 'A FEW THOUSAND ROUNDS', W * 0.62, H * 0.86, { size: 84, prog: clamp((c.lt - 2.0) / 0.5) });
   });
   const wall = c => K.flat(c, BOARD, g => {
-    const k = ease.in(clamp(c.lt / 1.7)), rows = 13, cols = 22, total = Math.floor(k * rows * cols), s = lerp(1.3, 0.85, ease.out(clamp(c.lt / 2.2)));
+    const k = 0.05 + 0.95 * Math.pow(clamp(c.lt / 1.7), 1.6), rows = 13, cols = 22, total = Math.floor(k * rows * cols), s = lerp(1.3, 0.85, ease.out(clamp(c.lt / 2.2)));
     g.save(); g.translate(W / 2, H / 2); g.scale(s, s); g.translate(-W / 2, -H / 2);
     for (let i = 0; i < total; i++) tally5(g, 40 + (i % cols) * 86, 34 + Math.floor(i / cols) * 80, 54, 5, i * 5, 5);
     g.restore();
@@ -418,7 +418,7 @@ export function add(K) {
   };
   const taught = c => {
     const st = K.in(c, 'stadium', { near: 0.2 });
-    const sp = after(st, c.t);
+    const sp = after(st, c.t, { spot: 0 });      // no crater column near the lens: it fills a close shot
     const hd = theoAt('deadpan').w('headC');
     K.crowd(risen);
     K.cam(c, [hd.x + 0.72, hd.y + 0.02, hd.z + 0.1], [hd.x, hd.y + 0.01, hd.z], 22, { push: 0.15, lin: true });
@@ -429,7 +429,7 @@ export function add(K) {
   // ---- 012  You take your hands out of your pockets. -----------------------------------------------------------------------------------
   const handsOut = c => {
     const st = K.in(c, 'stadium', { near: 0.2 });
-    const sp = after(st, c.t);
+    const sp = after(st, c.t, { spot: 0 });      // no crater column near the lens: it fills a close shot
     const th = K.theo.at(SPOT.x, SPOT.step, SPOT.rot).face('deadpan'), d = th.d, k = ease.inOut(clamp((c.lt - 0.35) / 0.9));
     th.pose(mixPose(K.pocket(), { ...standPose(d, { lean: -2 }), curlL: 0.85, curlR: 0.85 }, k)); th.raw.pockets(k < 0.12);
     sleeveSmoke(st, c.t, 0.8);

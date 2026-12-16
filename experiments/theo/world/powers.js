@@ -28,6 +28,20 @@ const PUFF_VS = /* glsl */`
     vec4 mv = viewMatrix * vec4( aP.xyz + ( R * q.x + Up * q.y ) * aP.w, 1.0 ); vFogZ = -mv.z;
     gl_Position = projectionMatrix * mv;
   }`;
+// the solid body of every puff, depth only: the ink pass (engine/post.js) takes the scene's depth, so a figure's outline stops at
+// the smoke in front of it instead of being drawn over the puff. Fading puffs (alpha < 0.6) and the soft rim stay see-through
+const PUFF_OCC_FS = /* glsl */`
+  varying vec2 vUv; varying vec4 vT;
+  float blob( vec2 p, float seed ) {
+    float d = length( p ) - 0.6;
+    for ( int i = 0; i < 6; i ++ ) {
+      float fi = float( i ), a = seed * 17.0 + fi * 1.0472 + sin( seed * 31.0 + fi * 2.1 ) * 0.42;
+      float r = 0.24 + 0.13 * fract( sin( seed * 91.7 + fi * 12.9898 ) * 43758.5453 );
+      d = min( d, length( p - vec2( cos( a ), sin( a ) ) * 0.56 ) - r );
+    }
+    return d;
+  }
+  void main() { if ( vT.z < 0.6 || blob( vUv, vT.x ) > -0.015 ) discard; gl_FragColor = vec4( 0.0 ); }`;
 const PUFF_FS = /* glsl */`
   uniform vec2 uLight; uniform vec3 uInk; uniform vec4 uFog; uniform float uLine;
   varying vec2 vUv; varying vec4 vT; varying vec4 vL; varying vec4 vS; varying float vFogZ;
@@ -69,6 +83,8 @@ export class Cloud {
     this.U = { uLight: { value: new THREE.Vector2(-0.5, 0.8) }, uInk: { value: new THREE.Color('#15121C') }, uFog: { value: new THREE.Vector4(1, 1, 1, 0) }, uLine: { value: 2.6 } };
     this.mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: this.U, vertexShader: PUFF_VS, fragmentShader: PUFF_FS, transparent: true, depthWrite: false }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; scene.add(this.mesh); this.scene = scene;
+    this.occ = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: this.U, vertexShader: PUFF_VS, fragmentShader: PUFF_OCC_FS, colorWrite: false }));
+    this.occ.frustumCulled = false; this.occ.renderOrder = 8; scene.add(this.occ);
   }
   begin() { this.list.length = 0; this.holes.length = 0; return this; }
   // keep puffs out of a tube of radius r round the segment a-b (a beam that has burnt its way through the smoke); call before adding
