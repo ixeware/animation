@@ -243,7 +243,8 @@ export function makeLaundromat() {
     dryers.push({ g, door, glass, glassM, inner, innerM, lampM, drawer, ring, handle, x: LM.dryerX(i) });
   }
   // the note on No. 7
-  const note = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.33), toonMat({ map: noteTex(), transparent: true, alphaTest: 0.4, bands: FLAT, side: THREE.DoubleSide })); note.position.set(LM.doorR + 0.055, 0.03, 0.048); note.rotation.set(-0.03, 0, -0.05); note.renderOrder = 3; dryers[6].door.add(note);
+  const note = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.33), toonMat({ map: noteTex(), transparent: true, alphaTest: 0.4, bands: FLAT })); note.position.set(LM.doorR + 0.055, 0.03, 0.048); note.rotation.set(-0.03, 0, -0.05); note.renderOrder = 3; dryers[6].door.add(note);
+  const noteBack = new THREE.Mesh(new THREE.PlaneGeometry(0.385, 0.27), toonMat({ color: '#D2C08E', bands: FLAT })); noteBack.rotation.y = Math.PI; noteBack.position.z = -0.001; note.add(noteBack);      // the open door shows the back of the paper, not mirrored words
   // exhaust duct
   const duct = part(merged([placed(cyl(0.15, 0.15, 7.3, 16), { r: [0, 0, Math.PI / 2], p: [-0.32, 2.78, -LM.Z + 0.3] }), ...[1, 8].map(i => placed(cyl(0.1, 0.1, 1.5, 12), { p: [LM.dryerX(i), 1.93, -LM.Z + 0.3] })), ...[-3, -1.2, 0.6, 2.4].map(x => placed(cyl(0.158, 0.158, 0.05, 16), { r: [0, 0, Math.PI / 2], p: [x, 2.78, -LM.Z + 0.3] }))]), chrome, { outline: OL }); scene.add(duct);
   // wall things
