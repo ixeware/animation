@@ -150,7 +150,7 @@ function makePerson(o) {
     f['ua' + n].add(part(o.arms.upperGeo ? o.arms.upperGeo(d.upperArm) : limb(d.upperArm, ar[0], ar[1], { seg: 16, bulge: 0.006 }), up, { outline: OL }));
     f['fa' + n].add(part(o.arms.foreGeo ? o.arms.foreGeo(d.foreArm) : limb(d.foreArm, ar[1] * 1.05, ar[2], { seg: 16, bulge: 0.005 }), fo, { outline: OL }));
     if (o.arms.cuff) { const cuff = part(cyl(ar[2] * 1.05, ar[2] * 1.1, 0.05, 16), toonMat({ color: o.arms.cuff }), { outline: OL }); cuff.position.y = d.foreArm - 0.03; f['fa' + n].add(cuff); }
-    const hm = new Hand({ scale: o.hand ?? 1, color: o.skin, chunky: o.handChunky ?? 1.08, left: n === 'L', outline: OLT }); f['hand' + n].add(hm.group); f['hand' + n + 'Model'] = hm;
+    const hm = new Hand({ scale: o.hand ?? 1, color: o.handColor || o.skin, chunky: o.handChunky ?? 1.08, left: n === 'L', outline: OLT }); f['hand' + n].add(hm.group); f['hand' + n + 'Model'] = hm;
   }
   // head
   const HS = o.HS, skull = new THREE.Group(); skull.scale.setScalar(HS); skull.position.y = d.headUp; f.head.add(skull);
