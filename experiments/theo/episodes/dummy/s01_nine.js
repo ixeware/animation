@@ -156,7 +156,7 @@ export function add(K) {
     const fx = lerp(2.3, 1.0, c.u), fz = 4.85, fire = K.s0.at(fx, fz, -90, ST.CURB).face('grin');
     fire.pose({ ...walkPose(fire.d, c.lt * 1.4, {}), handR: [-0.16, sh.shY - 0.12, 0.32], elbowR: [-1, -0.6, 0], palmR: [0, 1, 0], fingersR: [0, 0.3, 1], curlR: 0.15, spreadR: 0.9 });
     const palm = fire.w('wrR');
-    FX.column(sr.cloud, t, V(palm.x - 0.02, palm.y + 0.08, palm.z), { rate: 26, rise: 1.3, spread: 0.035, size: 0.07, life: 0.45, heat: 1.25, cool: 0.9, tone: FX.TONES.soot, ink: 0, grow: 1.2, lean: [0.2, 0] });
+    FX.column(sr.cloud, t, V(palm.x - 0.02, palm.y + 0.08, palm.z), { rate: 44, rise: 1.15, spread: 0.055, size: 0.12, life: 0.55, heat: 1.4, cool: 0.9, tone: FX.TONES.soot, ink: 0, grow: 1.3, lean: [0.2, 0] });
     // flight: a girl crosses the sky above the street
     const fl = K.s2.at(lerp(8, -5, clamp((c.lt - 0.5) / (c.dur - 0.3))), 3.4, -90, 2.3 + 0.08 * Math.sin(c.lt * 5)).tilt(78, 0).face('grin'), fd = fl.d, fsh = A.dimsOf(fd);
     fl.pose({ ...standPose(fd, {}), handL: [0.1, fsh.shY + 0.55, 0.06], handR: [-0.1, fsh.shY + 0.55, 0.06], elbowL: [0.3, 1, 0], elbowR: [-0.3, 1, 0], curlL: 0.8, curlR: 0.8, footL: [fd.hipW * 0.5, fd.ankleH, -0.05], footR: [-fd.hipW * 0.5, fd.ankleH + 0.06, -0.12] });
@@ -297,7 +297,7 @@ export function add(K) {
     roomIn(c);
     const th = K.theo.face('deadpan'), d = th.d, UP = 0.95, k = ease.inOut(clamp((c.lt - UP) / 0.4));
     th.at(0, 0, 180, lerp(0.16, 0, k)).tilt(lerp(-88, 0, k), 0).pose(k < 1 ? { ...flungPose(d), head: [lerp(25, 0, k), 0, 0] } : { ...standPose(d, { lean: -2 }), curlL: 0.35, curlR: 0.35 });
-    K.cam(c, [3.4, 0.85, 0.5], [0, lerp(0.35, 1.0, k), lerp(0.85, 0, k)], 34, { push: 0.05 });
+    K.cam(c, [2.5, 1.75, 1.7], [0, lerp(0.25, 0.95, k), lerp(0.7, 0, k)], 36, { push: 0.05 });      // high at his head's side: lying on his back, the face reads from above
     return K.out(c, {}, g => {
       // the suit's light runs up him from his boots to his head, then he is pulled upright
       const s = clamp((c.lt - 0.3) / 0.6); if (s <= 0 || s >= 1 && k >= 1) return;
@@ -380,4 +380,50 @@ export function add(K) {
     HUD.label(g, 'NONE FINISHED A SEMESTER', W * 0.5, H * 0.51, 84, { pop: clamp((c.lt - c.word('semester') + 0.15) / 0.2), color: '#FF6B5B' });
   });
   TL.line('l027', eleven);
+
+  // ---- sound: effects on the shots' own moments; music in three moods (laundromat lo-fi, the ink, the chalk arithmetic) ------------------
+  const shot = name => { const s = TL.shots.find(x => x.name === name && x.id >= 'l014' && x.id <= 'l027'); if (!s) throw new Error('sound: no shot ' + name); return s; };
+  const at = (name, dt = 0) => shot(name).t0 + dt, len = name => shot(name).t1 - shot(name).t0, wd = (id, w) => TL.wordTime(id, w);
+  const fx = (t, sfx, o = {}) => K.cues.push({ t: +Math.max(0, t).toFixed(3), sfx, ...o });
+  const END = TL.byId.get('l027').cutOut;
+  // 014 four years earlier: the tape runs back, round one, 0.4 seconds
+  fx(at('early', -0.05), 'rewind', { dur: 0.7, gain: 0.7 }); fx(at('early', 0.2), 'ring'); fx(at('early'), 'air', { to: at('fly', 1.6) });
+  for (const dt of [0.12, 0.45, 0.78]) fx(at('early', dt), 'step', { gain: 0.6, seed: 107 + Math.round(dt * 10) });
+  fx(at('fly', 0.2), 'impact'); fx(at('fly', 0.2), 'slap', { gain: 0.8 }); fx(at('fly', 0.22), 'whoosh', { dur: 0.6, f0: 200, f1: 1400, seed: 25 });
+  fx(at('fly', 0.92), 'thud'); fx(at('fly', 0.95), 'skid', { dur: 0.55, gain: 0.45 }); fx(wd('l014', 'tenths'), 'thud', { gain: 0.6, seed: 2 });
+  // 015 Harbor Hill: a street where everybody has a power
+  fx(at('idTheo'), 'birds', { to: at('rent'), gain: 0.8 }); fx(at('idTheo', 0.4), 'van', { dur: 2.2, gain: 0.35 });
+  fx(at('town', 0.1), 'zap', { dur: 1.6, gain: 0.45 }); fx(at('town', 0.3), 'fwump', { gain: 0.6 }); fx(at('town', 0.32), 'flame', { dur: 1.6, gain: 0.35, seed: 232 });
+  fx(at('town', 1.35), 'whoosh', { dur: 0.7, f0: 300, f1: 2400, seed: 26 }); fx(wd('l015', 'except'), 'buzz', { gain: 0.7 });
+  // 016 rent: three bills, three stamps
+  const T1 = wd('l016', 'three') - 0.25;
+  for (const [i, dt] of [[0, 0.05], [1, 0.35], [2, 0.65]]) { fx(at('rent', dt), 'paper', { seed: 13 + i }); fx(T1 + 0.3 * i + 0.1, 'thud', { gain: 0.75, seed: 3 + i }); }
+  // 017-019 the laundromat at night: the drums turning, dryer 7's bell, the ticket
+  fx(at('dryer7'), 'drumhum', { to: at('ink'), gain: 0.8 }); fx(wd('l017', 'twenty'), 'scribble', { dur: 0.5 });
+  fx(at('ticket3d', 0.18), 'ding'); fx(at('ticket3d', 0.42), 'odometer', { gain: 0.5 }); fx(at('ticket3d', 0.45), 'paper', { seed: 17, gain: 0.8 });
+  fx(at('reads', 0.1), 'paper', { seed: 18, gain: 0.7 });
+  for (const w of ['harbor', 'nine', 'no']) for (let i = 0; i < 5; i++) fx(wd('l018', w) - 0.05 + i * 0.085, 'key', { v: i % 3 });
+  fx(wd('l019', 'you') - 0.05, 'scribble', { dur: 0.9, gain: 0.55 }); fx(wd('l019', 'you#2') - 0.05, 'scribble', { dur: 0.95, gain: 0.55 });
+  // 020-025 the Room: its air, the door, the clock, a thousand feet
+  fx(at('white'), 'air', { to: at('still', len('still')), seed: 195 });
+  fx(at('nine'), 'creak', { seed: 103 }); fx(at('nine', 0.12), 'bell', { dur: 1.2, gain: 0.45 }); fx(at('nine', 0.15), 'tick');
+  for (let i = 0; i < 9; i++) fx(at('nine', 0.35 + i * 0.22), 'step', { gain: 0.35, seed: 120 + i });
+  fx(at('private_', 0.1), 'scribble', { dur: 0.7 }); fx(at('private_', 0.9), 'scribble', { dur: 1.4 }); fx(at('private_', 2.3), 'scribble', { dur: 0.4 });
+  fx(at('stack', 0.1), 'scribble', { dur: 1.0 }); fx(wd('l022', 'you') - 0.1, 'scribble', { dur: 1.6 }); fx(wd('l022', 'another') - 0.2, 'scribble', { dur: 0.5 });
+  fx(at('reset', 0.3), 'riser', { dur: 0.65, gain: 0.6 }); fx(at('reset', 0.3), 'zap', { dur: 0.65, gain: 0.4 }); fx(at('reset', 0.95), 'whoosh', { dur: 0.4, seed: 27, gain: 0.6 }); fx(at('reset', 1.28), 'shing', { f: 2000 });
+  for (const [w, sd] of [['bruise', 5], ['hunger', 6], ['sleep', 7]]) fx(wd('l023', w) + 0.03, 'thud', { gain: 0.7, seed: sd });
+  fx(at('days', 0.05), 'scribble', { dur: 0.9 }); fx(wd('l024', 'forty') - 0.05, 'scribble', { dur: 0.5 }); fx(wd('l024', 'forty') + 0.4, 'scribble', { dur: 1.3, seed: 2 });
+  fx(at('ten', 0.05), 'bell', { dur: 1.2, gain: 0.45 }); fx(at('ten', 0.1), 'tick');
+  for (let i = 0; i < 5; i++) fx(at('ten', 0.3 + i * 0.22), 'step', { gain: 0.35, seed: 130 + i });
+  for (let i = 0; i < 6; i++) fx(at('still', 0.1 + i * 0.3), 'step', { gain: 0.45, seed: 140 + i });
+  fx(wd('l025', 'still') - 0.1, 'tick'); fx(wd('l025', 'still') - 0.05, 'freeze', { gain: 0.5 });
+  // 026-027 twenty years, eighty-two; eleven Targets before him
+  fx(at('years', 0.05), 'scribble', { dur: 0.6 }); fx(wd('l026', 'twenty') - 0.05, 'scribble', { dur: 0.5 }); fx(wd('l026', 'high') - 0.1, 'scribble', { dur: 0.7 });
+  fx(wd('l026', 'eighty') - 0.05, 'boom', { gain: 0.5 }); fx(wd('l026', 'eighty') + 0.3, 'scribble', { dur: 0.5, seed: 3 });
+  for (let i = 0; i < 11; i++) fx(at('eleven', 0.05 + i * 0.07), 'pat', { gain: 0.5, seed: 71 + i });
+  fx(wd('l027', 'none') - 0.05, 'scribble', { dur: 0.9 }); fx(wd('l027', 'none') - 0.1, 'dark', { to: END, gain: 0.5 }); fx(wd('l027', 'you') - 0.05, 'pat', { seed: 90 });
+  fx(wd('l027', 'semester') - 0.15, 'heart', { gain: 0.7 });
+  fx(at('idTheo'), 'music', { id: 'lofi', to: at('ink') });
+  fx(at('ink'), 'music', { id: 'mystery', to: at('nine', 0.4) });
+  fx(at('nine'), 'music', { id: 'pizz', to: wd('l027', 'none') + 0.4 });
 }
