@@ -154,6 +154,7 @@ function makePerson(o) {
   }
   // head
   const HS = o.HS, skull = new THREE.Group(); skull.scale.setScalar(HS); skull.position.y = d.headUp; f.head.add(skull);
+  if (o.bare) return { fig: f, skull, HS, OL, OLT, RIM, skin, torso, neck };      // the body only: world/comic.js draws the head
   const shape = headShape(o.jaw ?? 0), headGeo = sculpt(shape, 72, 56);
   const tex = headTex(o.skin, o.hair, o.hairline, { extra: o.stubble ? (g, w, h, X, Yl) => {
     g.strokeStyle = 'rgba(60,40,20,0.5)'; g.lineWidth = 2;

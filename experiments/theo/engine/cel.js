@@ -32,12 +32,12 @@ export function celRig() {
     warm2({ color = '#B6ACA4', k = 0, dir = null, ramp = null } = {}) { for (const m of mats) tone(m, { warm2: color, warm2K: k, warm2Dir: dir, warm2Ramp: ramp }); return this; },
     // the head's drop shadow for this frame: the ball (centre c in the world, radius r) as the camera sees it, moved by off (radii:
     // x right, y up) on screen; it falls on what lies behind the head's front. off null: none
-    headDrop(camera, c, r, off = [0, -0.12], soft = 0.008) {
+    headDrop(camera, c, r, off = [0, -0.12], soft = 0.008, front = 0.6) {      // front: what lies nearer than the head's centre by more than front radii takes no shadow
       if (!off) { U.uHeadO.value.w = 0; return this; }
       const v = _v.copy(c).applyMatrix4(camera.matrixWorldInverse), z = -v.z, pe = camera.projectionMatrix.elements;
       if (z < 1e-3) { U.uHeadO.value.w = 0; return this; }
       const d = v.length(), rr = r / Math.sqrt(Math.max(1e-6, 1 - (r / d) * (r / d)));      // the silhouette of a ball is a little wider than its radius
-      U.uHeadS.value.set(v.x * pe[0] / z, v.y * pe[5] / z, rr * pe[5] / z, pe[5] / pe[0]); U.uHeadO.value.set(off[0], off[1], soft, z - r * 0.6);
+      U.uHeadS.value.set(v.x * pe[0] / z, v.y * pe[5] / z, rr * pe[5] / z, pe[5] / pe[0]); U.uHeadO.value.set(off[0], off[1], soft, z - r * front);
       return this;
     },
     mul(r = 1, g = r, b = r) { U.uMul.value.set(r, g, b); return this; },

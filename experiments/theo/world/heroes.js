@@ -1,14 +1,14 @@
 // The people of Harbor Hill Academy (episode "dummy"): Principal Crane, who was the hero Paragon; the Honor Roll (Cade, Hog,
 // Tally, Sloane); Mr. Hollis, the janitor of the Room; students in the Academy's blazer for the close shots; and what they
-// hold (a microphone, speech cards, a mop and its bucket, a dryer token). All are built by makePerson (world/people.js), so they
-// pose, talk and take the ink + cel look like the rest of the cast:
-//   const c = makeCrane(); inkJoints(c.fig); inkRoot(c.fig.root, { shadows: false }); celLook(c.fig.root, CEL);
-//   c.setFace(CRANE.order); c.fig.pose(standPose(c.fig.dim)); c.update(t, {});
+// hold (a microphone, speech cards, a mop and its bucket, a dryer token). The people are drawn figures (world/comic.js): bodies by
+// makePerson painted from a palette like Theo, heads in the reference style. They come inked and in the daylight palette:
+//   const c = makeCrane(); scene.add(c.fig.root); c.palette(CAST_DAY);
+//   per frame: c.setFace(CRANE.order); c.fig.pose(standPose(c.fig.dim)); c.update(t, {}); c.light(camera, [-0.7, 0.45, 0.55]); c.shade(camera);
 import * as THREE from 'three';
 import { toonMat, part } from '../engine/toon.js';
-import { canvasTex, lerp, clamp, TAU, srand, rr } from '../engine/util.js';
+import { canvasTex, lerp, clamp, smooth, TAU, srand, rr } from '../engine/util.js';
 import { box, rbox, cyl, ellipsoid, tube, bez, lathe, merged, placed } from '../engine/geo.js';
-import { makePerson } from './people.js';
+import { comicPerson, CAST_DAY } from './comic.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const AC = { navy: '#22386E', navyD: '#16244A', gold: '#F2B92E', cream: '#F6F3EA', black: '#22222E', teal: '#17B3A6', coverall: '#8D94A6', red: '#D9362F' };
@@ -101,17 +101,23 @@ const star = (g, x, y, R, fill, line = null) => { g.save(); g.translate(x, y); g
 
 // hairlines: the latitude (deg) above which hair grows, by azimuth (deg, 0 = the front)
 const tooth = (x, period) => Math.abs((((x / period) % 1) + 1) % 1 - 0.5) * 2;
+// an edge cut into locks: between two notches (deg) it dips by `drop` degrees to a point; strands are drawn up from the notches
+const chunk = (th, N, drop, skew = 0.5) => { for (let i = 0; i < N.length - 1; i++) if (th >= N[i] && th <= N[i + 1]) { const x = (th - N[i]) / (N[i + 1] - N[i]); return -drop * (x < skew ? x / skew : (1 - x) / (1 - skew)); } return 0; };
+const BOB_F = [-52, -31, -9, 14, 35, 52], BOB_H = [62, 82, 106, 131, 156, 180];      // the notches of a bob: its fringe, its hem (one side)
+// strands: [azimuth, from, to (0 = the crown, 1 = the edge), width, bend]
+const BOB_STRANDS = [[14, 0.06, 1, 1.0, -5], [-31, 0.62, 1, 0.9, 3], [-9, 0.7, 1, 0.9, 0], [35, 0.66, 1, 0.9, -3], ...[1, -1].flatMap(s => [[s * 82, 0.42, 1, 1, 0], [s * 106, 0.55, 1, 1, 0], [s * 131, 0.5, 1, 1, 0], [s * 156, 0.6, 1, 1, 0]]), [180, 0.5, 1, 1, 0]];
+const TAIL_STRANDS = [[-37, 0.66, 1, 0.9, 5], [-14, 0.52, 1, 0.9, 3], [9, 0.6, 1, 0.9, -2], [31, 0.5, 1, 0.9, -5], [-66, 0.7, 1, 0.8, 8], [62, 0.68, 1, 0.8, -8], [-100, 0.6, 1, 0.8, 10], [100, 0.6, 1, 0.8, -10]];
 const HAIRS = {
-  // short, brushed back: a high forehead, short at the temples
-  back: th => { const a = Math.abs(th); return a < 40 ? lerp(41, 37, a / 40) : a < 70 ? lerp(37, 16, (a - 40) / 30) : a < 100 ? lerp(16, 2, (a - 70) / 30) : lerp(2, -26, (a - 100) / 80); },
+  // short, brushed back: a high forehead with a point in the middle, short at the temples
+  back: th => { const a = Math.abs(th); return (a < 40 ? lerp(41, 37, a / 40) : a < 70 ? lerp(37, 16, (a - 40) / 30) : a < 100 ? lerp(16, 2, (a - 70) / 30) : lerp(2, -26, (a - 100) / 80)) - 7 * Math.exp(-((th / 11) ** 2)); },
   // a neat side parting with a full fringe
   part: th => { const a = Math.abs(th); return (a < 46 ? lerp(th > 0 ? 30 : 38, 30, a / 46) : a < 76 ? lerp(30, 6, (a - 46) / 30) : a < 104 ? lerp(6, -4, (a - 76) / 28) : lerp(-4, -28, (a - 104) / 76)) + 2.2 * tooth(th, 14); },
-  // a bob: a straight fringe, the sides and the back down to the jaw
-  bob: th => { const a = Math.abs(th); return a < 44 ? 27 : a < 58 ? lerp(27, -44, (a - 44) / 14) : -46; },
+  // a bob: a heavy straight fringe down to the brows, the sides and the back cut at the jaw
+  bob: th => { const a = Math.abs(th); return a < 52 ? 21 + chunk(th, BOB_F, 8, 0.62) : a < 62 ? lerp(21, -29, (a - 52) / 10) : -29 + chunk(a, BOB_H, 9, 0.45); },
   // long hair pulled back into a tail
   tail: th => { const a = Math.abs(th); return a < 44 ? lerp(40, 34, a / 44) : a < 72 ? lerp(34, 8, (a - 44) / 28) : a < 100 ? lerp(8, -8, (a - 72) / 28) : lerp(-8, -30, (a - 100) / 80); },
   // a crop with a jagged fringe
-  crop: th => { const a = Math.abs(th); return (a < 50 ? lerp(33, 30, a / 50) : a < 78 ? lerp(30, 4, (a - 50) / 28) : a < 104 ? lerp(4, -6, (a - 78) / 26) : lerp(-6, -28, (a - 104) / 76)) + 5 * tooth(th + 7, 17) * (a < 60 ? 1 : 0.3); },
+  crop: th => { const a = Math.abs(th); return (a < 50 ? lerp(33, 30, a / 50) : a < 78 ? lerp(30, 4, (a - 50) / 28) : a < 104 ? lerp(4, -6, (a - 78) / 26) : lerp(-6, -28, (a - 104) / 76)) + 6 * tooth(th + 7, 17) * (a < 60 ? 1 : 0.3); },
   // curls: a tall, round mass
   curls: th => { const a = Math.abs(th); return (a < 56 ? 30 : a < 84 ? lerp(30, -4, (a - 56) / 28) : lerp(-4, -30, (a - 84) / 96)) + 3.5 * tooth(th, 11); },
   // shaved: a shadow of stubble with a hard edge
@@ -120,13 +126,14 @@ const HAIRS = {
   ring: th => { const a = Math.abs(th); return a < 48 ? lerp(84, 80, a / 48) : a < 92 ? lerp(80, 20, (a - 48) / 44) : lerp(20, -20, (a - 92) / 88); },
 };
 const HOL = { w: 0.0105, min: 1.6, max: 6 };
-const hairMat = (color, rim = '#8A84A8') => toonMat({ color, rim: 0.3, rimColor: rim });
-// a lock of hair on the skull (skull units): a tapering tube through points
-const lock = (p, mat, pts, r0, { seg = 10 } = {}) => { const m = part(tube(pts.map(q => V(...q)), u => r0 * Math.pow(1 - u, 0.7) + 0.02, { seg, cap: [true, true], capSteps: 3 }), mat, { outline: HOL }); if (p.hair) m.userData.inkWith = p.hair; p.skull.add(m); return m; };
+// the hair of a bob hangs straight from the widest part of the head instead of following the jaw in
+const bobThick = (k = 1.13) => lat => k + 0.24 * smooth(clamp((6 - lat) / 40));
+// when a figure is complete: what was built with toon materials is painted from the palette, the parts are inked
+const finish = (p, name, faces) => { p.celify(); p.ink(); p.palette(CAST_DAY); p.name = name; p.faces = faces; return p; };
 
 // ---- Principal Crane: grey, broad, a navy suit with a gold star in the lapel. hero: true is Paragon, the white suit under it ------------
 export function makeCrane({ hero = false } = {}) {
-  const d = dims(1.93, { sh: 0.235, hipW: 0.108 });
+  const d = dims(1.93, { sh: 0.235, hipW: 0.108, head: 0.19 });
   const tex = hero
     ? suitTex({ base: '#F4F2EC', closed: true, pockets: false, line: 'rgba(60,60,90,0.5)', hem: AC.gold }, (g, w, h) => {
       for (const x of [0, w]) star(g, x, h * 0.34, 150, AC.gold, '#B9861C');                                                  // the star on his chest
@@ -134,35 +141,38 @@ export function makeCrane({ hero = false } = {}) {
       g.strokeStyle = 'rgba(70,70,110,0.4)'; g.lineWidth = 8; for (const s of [1, -1]) { const X = x => (s > 0 ? x : w - x); g.beginPath(); g.moveTo(X(w * 0.1), h * 0.5); g.quadraticCurveTo(X(w * 0.06), h * 0.56, X(w * 0.02), h * 0.57); g.stroke(); g.beginPath(); g.moveTo(X(w * 0.13), h * 0.62); g.quadraticCurveTo(X(w * 0.08), h * 0.68, X(w * 0.03), h * 0.68); g.stroke(); }
     })
     : suitTex({ base: '#1E2E5C', lapel: '#182650', shirt: '#F6F4EE', tie: '#8E1F2B', buttons: '#141C3A', vee: 0.56, vw: 0.07, line: 'rgba(8,10,28,0.7)' }, (g, w, h) => { star(g, w * 0.075, h * 0.2, 30, AC.gold, '#B9861C'); g.fillStyle = '#F6F4EE'; g.fillRect(w * 0.07, h * 0.31, w * 0.05, h * 0.014); });
-  const p = makePerson({
-    dims: d, HS: 0.154, skin: '#E2B28E', hair: '#C9CBD6', hairline: HAIRS.back, hairThick: 1.1, hairRim: '#FFFFFF', jaw: 0.16, look: { iris: '#5E7FA8', irisRim: '#26384E', brow: '#9A9CAA', browW: 1.0 }, face: CRANE.stern, noseK: 1.1,
+  const p = comicPerson({
+    dims: d, HS: 0.134, skin: '#E2B28E', hair: '#C9CBD6', face: CRANE.stern,
+    comic: { shape: { jaw: 0.08, chin: 0.22, chinOut: 0.5, brow: 1, cheek: 0.02 }, nose: { len: 1.05, w: 1.05, out: 1.1, hook: 0.6 }, ears: { k: 1.05 },
+      look: { iris: '#5E7FA8', irisRim: '#26384E', brow: '#7E8090', browW: 1.25, browY: -0.015, age: 0.8, cheek: true, cleft: true } },
     torso: { profile: trunk(d, { hem: 0.2, waist: hero ? 0.19 : 0.215, sh: 0.238 }), sz: 0.78, tex },
-    arms: { r: [0.084, 0.07, 0.058], color: hero ? '#F4F2EC' : '#1E2E5C', cuff: hero ? AC.gold : '#F6F4EE' }, neckR: 0.066, pants: hero ? '#F4F2EC' : '#1A2850', legR: [0.104, 0.078, 0.06],
-    shoes: hero ? { upper: AC.gold, sole: '#B9861C', accent: AC.gold, s: 1.2, high: true } : { upper: '#2A2420', sole: '#14100E', accent: '#2A2420', s: 1.2 }, hand: 1.1, rimColor: '#FFF0D8',
+    arms: { r: [0.084, 0.07, 0.058], color: hero ? '#F4F2EC' : '#1E2E5C', cuff: hero ? AC.gold : '#F6F4EE' }, neckR: 0.064, neckH: 0.15, pants: hero ? '#F4F2EC' : '#1A2850', legR: [0.104, 0.078, 0.06],
+    shoes: hero ? { upper: AC.gold, sole: '#B9861C', accent: AC.gold, s: 1.2, high: true } : { upper: '#2A2420', sole: '#14100E', accent: '#2A2420', s: 1.2 }, hand: 1.1,
   });
-  // the hair swept back in three heavy locks
-  const hm = hairMat('#C9CBD6', '#FFFFFF');
-  for (const [x, k] of [[0, 1], [0.34, 0.9], [-0.34, 0.9]]) lock(p, hm, [[x, 0.62, 0.62], [x * 1.1, 0.95, 0.25], [x * 1.05, 0.96, -0.25], [x * 0.9, 0.7, -0.62]], 0.2 * k);
-  p.name = hero ? 'paragon' : 'crane'; p.faces = CRANE; return p;
+  // grey hair brushed back from a point on the forehead: a cap, heavier on top, and three ridges over the crown
+  p.cap(HAIRS.back, lat => 1.06 + 0.06 * smooth(clamp((lat - 25) / 40)));
+  for (const [x, k] of [[0, 1], [0.33, 0.9], [-0.33, 0.9]]) p.lock([[x, 0.66, 0.6], [x * 1.08, 0.99, 0.28], [x * 1.05, 1.02, -0.22], [x * 0.9, 0.78, -0.62]], 0.19 * k);
+  return finish(p, hero ? 'paragon' : 'crane', CRANE);
 }
 
 // ---- Cade: the golden boy. A white blazer with gold lapels, fair hair with a wave at the front -----------------------------------------
 export function makeCade() {
-  const d = dims(1.8, { sh: 0.196, hipW: 0.098 });
-  const p = makePerson({
-    dims: d, HS: 0.15, skin: '#F3CDA9', hair: '#EDBE4C', hairline: HAIRS.part, hairThick: 1.12, hairRim: '#FFF3C4', jaw: 0.02, look: { iris: '#3F8FD0', irisRim: '#1E4A78', brow: '#B98A2E', browW: 0.75 }, face: CADE.smug, noseK: 0.9,
+  const d = dims(1.8, { sh: 0.196, hipW: 0.098, head: 0.185 });
+  const p = comicPerson({
+    dims: d, HS: 0.128, skin: '#F3CDA9', hair: '#EDBE4C', face: CADE.smug,
+    comic: { shape: { jaw: 0.03, chin: 0.05 }, nose: { len: 0.96, w: 0.86, out: 0.98, tip: -0.4 }, look: { iris: '#3F8FD0', irisRim: '#1E4A78', brow: '#9A6E22', browW: 0.85, browY: 0.01 } },
     torso: { profile: trunk(d, { hem: 0.178, waist: 0.17, sh: 0.2 }), sz: 0.74, tex: suitTex({ base: AC.cream, lapel: AC.gold, shirt: '#2B3F7A', tie: AC.gold, piping: AC.gold, buttons: AC.gold, hem: AC.gold, crest, line: 'rgba(120,90,30,0.7)' }) },
-    arms: { r: [0.064, 0.055, 0.046], color: AC.cream, cuff: AC.gold }, neckR: 0.05, pants: '#EDE9DE', legR: [0.084, 0.062, 0.05], shoes: { upper: '#FFFFFF', sole: AC.gold, accent: AC.gold, s: 1.05 }, hand: 0.98, rimColor: '#FFF3C4',
+    arms: { r: [0.064, 0.055, 0.046], color: AC.cream, cuff: AC.gold }, neckR: 0.048, neckH: 0.15, pants: '#EDE9DE', legR: [0.084, 0.062, 0.05], shoes: { upper: '#FFFFFF', sole: AC.gold, accent: AC.gold, s: 1.05 }, hand: 0.98,
   });
-  const hm = hairMat('#EDBE4C', '#FFF3C4');
-  lock(p, hm, [[-0.3, 0.6, 0.72], [0.0, 1.0, 0.62], [0.42, 0.98, 0.3], [0.62, 0.7, 0.05]], 0.27);      // the wave over his forehead
-  lock(p, hm, [[-0.42, 0.66, 0.5], [-0.3, 1.0, 0.1], [0.1, 1.0, -0.3], [0.3, 0.74, -0.6]], 0.26);
-  p.name = 'cade'; p.faces = CADE; return p;
+  p.cap(HAIRS.part, lat => 1.09 + 0.05 * smooth(clamp((lat - 25) / 40)));
+  p.lock([[-0.32, 0.62, 0.66], [0.0, 1.04, 0.6], [0.42, 1.0, 0.3], [0.62, 0.72, 0.05]], 0.26);      // the wave over his forehead
+  p.lock([[-0.44, 0.68, 0.46], [-0.3, 1.03, 0.1], [0.1, 1.03, -0.3], [0.3, 0.76, -0.6]], 0.25);
+  return finish(p, 'cade', CADE);
 }
 
 // ---- Hog: two metres, a shaved head, the team's jacket with its sleeves torn off, red wraps on his fists -------------------------------------
 export function makeHog() {
-  const d = dims(2.04, { sh: 0.275, hipW: 0.115, head: 0.15 });
+  const d = dims(2.04, { sh: 0.275, hipW: 0.115, head: 0.188 });
   const tex = canvasTex(2048, 1024, (g, w, h) => {
     g.fillStyle = AC.navy; g.fillRect(0, 0, w, h);
     const rib = (y0, y1) => { g.fillStyle = AC.gold; g.fillRect(0, y0, w, y1 - y0); g.fillStyle = AC.navy; const hh = y1 - y0; g.fillRect(0, y0 + hh * 0.28, w, hh * 0.14); g.fillRect(0, y0 + hh * 0.6, w, hh * 0.14); };
@@ -173,10 +183,12 @@ export function makeHog() {
     g.fillStyle = AC.cream; g.font = '140px Graduate'; g.fillText('HONOR', w * 0.5, h * 0.25); g.font = '340px Graduate'; g.lineWidth = 22; g.strokeStyle = AC.gold; g.strokeText('01', w * 0.5, h * 0.56); g.fillText('01', w * 0.5, h * 0.56);
   }, { aniso: 8 });
   const skinC = '#D9A27A';
-  const p = makePerson({
-    dims: d, HS: 0.15, skin: skinC, hair: '#B4835F', hairline: HAIRS.buzz, stubble: true, jaw: 0.24, look: { iris: '#7A5A3A', irisRim: '#3A2A18', brow: '#4A3218', browW: 1.1, scar: true }, face: HOG.grin, noseK: 1.2, earK: 0.9,
+  const p = comicPerson({
+    dims: d, HS: 0.14, skin: skinC, hair: '#B4835F', face: HOG.grin,
+    comic: { shape: { jaw: 0.16, chin: 0.4, chinOut: 0.6, brow: 1.6, wide: 1.04 }, nose: { len: 0.9, w: 1.4, out: 0.85, hook: 0.8 }, ears: { k: 0.85, out: 0.8 }, map: { line: HAIRS.buzz, color: '#B98A66', jaw: '#C9946E' },
+      look: { iris: '#7A5A3A', irisRim: '#3A2A18', brow: '#3A2616', browW: 1.35, browY: -0.02, scar: true, eyeS: 0.9, age: 0.3, noseW: 1.3 } },
     torso: { profile: trunk(d, { hem: 0.215, waist: 0.225, sh: 0.262, flare: 1.0 }), sz: 0.76, tex },
-    arms: { r: [0.112, 0.094, 0.078], color: skinC }, neckR: 0.09, pants: '#2D3142', legR: [0.122, 0.092, 0.07], shoes: { upper: '#2A2C3A', sole: '#E9E4DA', accent: AC.red, s: 1.4, high: true }, hand: 1.34, handChunky: 1.16, handColor: AC.red, rimColor: '#FFDDB0',
+    arms: { r: [0.112, 0.094, 0.078], color: skinC }, neckR: 0.088, neckH: 0.15, pants: '#2D3142', legR: [0.122, 0.092, 0.07], shoes: { upper: '#2A2C3A', sole: '#E9E4DA', accent: AC.red, s: 1.4, high: true }, hand: 1.34, handChunky: 1.16, handColor: AC.red,
   });
   const f = p.fig, jm = toonMat({ color: AC.navy, rim: 0.2 }), wrap = toonMat({ color: AC.red, rim: 0.2 });
   for (const n of ['L', 'R']) {
@@ -187,14 +199,14 @@ export function makeHog() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     const torn = part(g, jm, { outline: false }); f['ua' + n].add(torn);
     // wraps: the wrist and half the forearm, and the fist itself
-    const wr = part(tube([V(0, d.foreArm * 0.52, 0), V(0, d.foreArm * 0.75, 0), V(0, d.foreArm * 1.0, 0)], [0.089, 0.085, 0.081], { seg: 16 }), wrap, { outline: p.OL }); f['fa' + n].add(wr);
+    const wr = part(tube([V(0, d.foreArm * 0.52, 0), V(0, d.foreArm * 0.75, 0), V(0, d.foreArm * 1.0, 0)], [0.089, 0.085, 0.081], { seg: 16 }), wrap, { outline: false }); f['fa' + n].add(wr);
   }
-  p.name = 'hog'; p.faces = HOG; return p;
+  return finish(p, 'hog', HOG);
 }
 
 // ---- Tally: thin, a teal running suit, a long tail of hair, her phone strapped to her wrist ------------------------------------------------
 export function makeTally() {
-  const d = dims(1.68, { sh: 0.158, hipW: 0.09, leg: 1.05 });
+  const d = dims(1.68, { sh: 0.158, hipW: 0.09, leg: 1.05, head: 0.178 });
   const tex = canvasTex(2048, 1024, (g, w, h) => {
     g.fillStyle = AC.teal; g.fillRect(0, 0, w, h);
     g.fillStyle = '#0E8F86'; g.fillRect(0, 0, w, h * 0.07); g.fillRect(0, h * 0.93, w, h * 0.07);
@@ -202,39 +214,46 @@ export function makeTally() {
     g.strokeStyle = '#0B6F68'; g.lineWidth = 9; for (const x of [2, w - 2]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }                              // the zip
     g.fillStyle = '#F4FBFA'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '120px Anton'; g.fillText('HHA', w * 0.09, h * 0.3); g.font = '260px Anton'; g.fillText('04', w * 0.5, h * 0.45);
   }, { aniso: 8 });
-  const p = makePerson({
-    dims: d, HS: 0.148, skin: '#C98E62', hair: '#2A2440', hairline: HAIRS.tail, hairThick: 1.09, hairRim: '#7A74B0', jaw: -0.08, look: { iris: '#D08A2E', irisRim: '#6A3E12', brow: '#2A2440', browW: 0.55, lash: true }, face: TALLY.smirk, noseK: 0.72, earK: 0.82,
+  const p = comicPerson({
+    dims: d, HS: 0.121, skin: '#C98E62', hair: '#2A2440', face: TALLY.smirk,
+    comic: { shape: { jaw: -0.1, chin: -0.25, round: 0.5, sock: 0.6 }, nose: { len: 0.86, w: 0.72, out: 0.78, tip: -0.6 }, ears: { k: 0.85 },
+      look: { iris: '#D08A2E', irisRim: '#6A3E12', brow: '#2A2440', browW: 0.55, browY: 0.02, lash: true, lips: '#A8584E', eyeS: 1.12, noseW: 0.8 } },
     torso: { profile: trunk(d, { hem: 0.142, waist: 0.128, sh: 0.158 }), sz: 0.72, tex },
-    arms: { r: [0.05, 0.044, 0.038], color: AC.teal, cuff: '#0E8F86' }, neckR: 0.042, pants: '#0F8F87', legR: [0.07, 0.053, 0.043], shoes: { upper: '#F4FBFA', sole: '#FF7A3A', accent: '#FF7A3A', s: 0.98 }, hand: 0.84, rimColor: '#D8FFF8',
+    arms: { r: [0.05, 0.044, 0.038], color: AC.teal, cuff: '#0E8F86' }, neckR: 0.04, neckH: 0.15, pants: '#0F8F87', legR: [0.07, 0.053, 0.043], shoes: { upper: '#F4FBFA', sole: '#FF7A3A', accent: '#FF7A3A', s: 0.98 }, hand: 0.84,
   });
-  const f = p.fig, hm = hairMat('#2A2440', '#7A74B0');
+  const f = p.fig;
+  p.cap(HAIRS.tail, 1.07, { strands: TAIL_STRANDS });
   // the tail: a band at the crown, then a long lock that the film swings (p.tail.rotation)
-  const tail = new THREE.Group(); tail.position.set(0, 0.5, -0.78); p.skull.add(tail);
-  const band = part(cyl(0.16, 0.16, 0.12, 12), toonMat({ color: '#FF7A3A' }), { outline: HOL }); band.rotation.x = Math.PI / 2 - 0.5; tail.add(band);
-  const tm = part(tube(bez(V(0, 0, 0), V(0, 0.1, -0.7), V(0, -1.25, -0.95), 12), u => 0.19 * (1 - u * 0.75) * (0.6 + 1.2 * Math.sin(Math.min(1, u * 3) * Math.PI / 2) * 0.5) + 0.02, { seg: 12, capSteps: 3 }), hm, { outline: HOL }); tail.add(tm);
+  const tail = new THREE.Group(); tail.position.set(0, 0.8, -0.5); p.skull.add(tail);
+  const band = part(cyl(0.16, 0.16, 0.12, 12), toonMat({ color: '#FF7A3A' }), { outline: false }); band.rotation.x = Math.PI / 2 - 1.0; tail.add(band);
+  const tm = part(tube(bez(V(0, 0, 0), V(0, 0.95, -0.5), V(0, -1.2, -1.0), 14), u => 0.19 * (1 - u * 0.75) * (0.6 + 1.2 * Math.sin(Math.min(1, u * 3) * Math.PI / 2) * 0.5) + 0.02, { seg: 12, capSteps: 3 }), p.M.hair, { outline: false }); tm.userData.inkWith = p.hairCap; tail.add(tm);
   p.tail = tail;
   // the phone on her left forearm, its screen lit
   const ph = new THREE.Group(); ph.position.set(0.012, d.foreArm * 0.66, 0.036); ph.rotation.x = 0.0; f.faL.add(ph);
-  ph.add(part(rbox(0.058, 0.108, 0.012, 0.006), toonMat({ color: '#1B1C26' }), { outline: p.OLT }));
+  ph.add(part(rbox(0.058, 0.108, 0.012, 0.006), toonMat({ color: '#1B1C26' }), { outline: false }));
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.048, 0.094), new THREE.MeshBasicMaterial({ map: canvasTex(128, 256, (g, w, h) => { g.fillStyle = '#EAF6FF'; g.fillRect(0, 0, w, h); g.fillStyle = '#E5342B'; g.beginPath(); g.roundRect(8, 10, 62, 30, 6); g.fill(); g.fillStyle = '#fff'; g.font = '24px Anton'; g.fillText('LIVE', 16, 34); g.fillStyle = '#17B3A6'; g.fillRect(0, h - 44, w, 44); }) })); scr.position.z = 0.0065; ph.add(scr);
   const strap = part(tube([V(0, d.foreArm * 0.66, 0), V(0, d.foreArm * 0.69, 0)], [0.0445, 0.0445], { seg: 14, cap: [false, false] }), toonMat({ color: '#1B1C26' }), { outline: false }); f.faL.add(strap);
-  p.phone = ph; p.name = 'tally'; p.faces = TALLY; return p;
+  p.phone = ph;
+  return finish(p, 'tally', TALLY);
 }
 
 // ---- Sloane: tall, a white bob, the Academy's black blazer ------------------------------------------------------------------------------
 export function makeSloane() {
-  const d = dims(1.84, { sh: 0.168, hipW: 0.094, leg: 1.04 });
-  const p = makePerson({
-    dims: d, HS: 0.148, skin: '#F1D9C8', hair: '#F1F0F6', hairline: HAIRS.bob, hairThick: 1.17, hairRim: '#FFFFFF', jaw: -0.1, look: { iris: '#7FD8A8', irisRim: '#2E7A56', brow: '#B9B7C6', browW: 0.5, lash: true }, face: SLOANE.cold, noseK: 0.7, earK: 0.7,
+  const d = dims(1.84, { sh: 0.168, hipW: 0.094, leg: 1.04, head: 0.185 });
+  const p = comicPerson({
+    dims: d, HS: 0.124, skin: '#F1D9C8', hair: '#F1F0F6', face: SLOANE.cold,
+    comic: { shape: { jaw: -0.12, chin: -0.3, round: 0.35, sock: 0.7, cheek: 0.03 }, nose: { len: 0.92, w: 0.7, out: 0.85 }, ears: { hide: true },
+      look: { iris: '#7FD8A8', irisRim: '#2E7A56', brow: '#8A88A0', browW: 0.55, browY: 0.02, lash: true, lips: '#B77C86', eyeS: 1.08, noseW: 0.78 } },
     torso: { profile: trunk(d, { hem: 0.165, waist: 0.138, sh: 0.17, flare: 1.06 }), sz: 0.72, tex: suitTex({ base: AC.black, lapel: '#191922', shirt: '#F6F4EE', tie: '#7FD8A8', piping: '#7FD8A8', buttons: AC.gold, crest, vee: 0.48, line: 'rgba(120,220,170,0.5)' }) },
-    arms: { r: [0.052, 0.046, 0.039], color: AC.black, cuff: '#7FD8A8' }, neckR: 0.042, neckH: 0.15, pants: '#1D1D28', legR: [0.074, 0.054, 0.043], shoes: { upper: '#1B1B24', sole: '#0E0E14', accent: '#7FD8A8', s: 0.98 }, hand: 0.86, rimColor: '#E8FFF2',
+    arms: { r: [0.052, 0.046, 0.039], color: AC.black, cuff: '#7FD8A8' }, neckR: 0.04, neckH: 0.16, pants: '#1D1D28', legR: [0.074, 0.054, 0.043], shoes: { upper: '#1B1B24', sole: '#0E0E14', accent: '#7FD8A8', s: 0.98 }, hand: 0.86,
   });
-  p.name = 'sloane'; p.faces = SLOANE; return p;
+  p.cap(HAIRS.bob, bobThick(1.13), { strands: BOB_STRANDS });
+  return finish(p, 'sloane', SLOANE);
 }
 
 // ---- Mr. Hollis: about seventy, small and stooped, a grey coverall, a cap, a white moustache -----------------------------------------------
 export function makeHollis() {
-  const d = dims(1.6, { sh: 0.172, hipW: 0.098, leg: 0.96 });
+  const d = dims(1.6, { sh: 0.172, hipW: 0.098, leg: 0.96, head: 0.176 });
   const tex = canvasTex(2048, 1024, (g, w, h) => {
     g.fillStyle = AC.coverall; g.fillRect(0, 0, w, h);
     for (const s of [1, -1]) {
@@ -247,20 +266,24 @@ export function makeHollis() {
     g.fillStyle = '#F4F1E6'; g.fillRect(w * 0.055, h * 0.215, w * 0.066, h * 0.06); g.fillStyle = '#B03A30'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 54px Caveat'; g.fillText('Hollis', w * 0.088, h * 0.247);
     g.fillStyle = '#6B7286'; g.fillRect(0, h * 0.74, w, h * 0.05);                                                                                                               // the belt
   }, { aniso: 8 });
-  const p = makePerson({
-    dims: d, HS: 0.152, skin: '#E6BC9A', hair: '#F2F1EE', hairline: HAIRS.ring, hairThick: 1.06, hairRim: '#FFFFFF', jaw: 0.05, look: { iris: '#6A8AA8', irisRim: '#2E4258', brow: '#E4E2DC', browW: 1.2 }, face: HOLLIS.kind, noseK: 1.25, earK: 1.2,
+  const p = comicPerson({
+    dims: d, HS: 0.126, skin: '#E6BC9A', hair: '#F2F1EE', face: HOLLIS.kind,
+    comic: { shape: { jaw: 0.0, chin: 0.1, cheek: -0.02, round: 0.3 }, nose: { len: 1.12, w: 1.3, out: 1.2, tip: 0.6, hook: 0.3 }, ears: { k: 1.25, out: 1.1 },
+      look: { iris: '#6A8AA8', irisRim: '#2E4258', brow: '#D9D7D0', browW: 1.3, browY: 0.01, age: 1, noseW: 1.25, noseY: -0.34 } },
     torso: { profile: trunk(d, { hem: 0.2, waist: 0.2, sh: 0.176, flare: 1.0 }), sz: 0.82, tex },
-    arms: { r: [0.062, 0.054, 0.046], color: AC.coverall, cuff: '#7A8194' }, neckR: 0.046, pants: AC.coverall, legR: [0.088, 0.068, 0.054], shoes: { upper: '#4A3A30', sole: '#2A201A', accent: '#4A3A30', s: 1.05 }, hand: 0.98, rimColor: '#FFF0D8',
+    arms: { r: [0.062, 0.054, 0.046], color: AC.coverall, cuff: '#7A8194' }, neckR: 0.044, neckH: 0.14, pants: AC.coverall, legR: [0.088, 0.068, 0.054], shoes: { upper: '#4A3A30', sole: '#2A201A', accent: '#4A3A30', s: 1.05 }, hand: 0.98,
   });
-  // the moustache: two white wings under the nose
-  const wh = toonMat({ color: '#F6F5F0', rim: 0.2 });
-  for (const s of [-1, 1]) { const m = part(ellipsoid(0.19, 0.075, 0.07), wh, { outline: { w: 0.008, min: 1.2, max: 4 } }); m.position.set(s * 0.15, -0.4, 0.95); m.rotation.set(0, s * 0.3, -s * 0.28); p.skull.add(m); }
-  // the cap: a crown and a peak
-  const cm = toonMat({ color: '#56607A', rim: 0.2 }), cap = new THREE.Group(); p.skull.add(cap);
-  const crown = part(new THREE.SphereGeometry(1.0, 32, 12, 0, TAU, 0, Math.PI * 0.42), cm, { outline: HOL }); crown.scale.set(0.99, 1.0, 1.02); crown.position.y = 0.06; cap.add(crown);
-  const peak = part(placed(cyl(0.62, 0.62, 0.05, 28), { s: [1, 1, 0.8] }), cm, { outline: HOL }); peak.position.set(0, 0.69, 0.74); peak.rotation.x = 0.16; cap.add(peak);
-  const badge = part(cyl(0.13, 0.13, 0.03, 16), toonMat({ color: AC.gold }), { outline: false }); badge.rotation.x = Math.PI / 2 - 0.45; badge.position.set(0, 0.86, 0.6); cap.add(badge);
-  p.cap = cap; p.name = 'hollis'; p.faces = HOLLIS; return p;
+  p.cap(HAIRS.ring, 1.06);
+  // the moustache: two white wings under the nose, over the mouth's corners
+  for (const s of [-1, 1]) { const m = p.piece(ellipsoid(0.2, 0.078, 0.075), 'hair', p.M.hair); m.position.copy(p.S.on(s * 0.14, -0.475, 0.035)); m.rotation.set(0, s * 0.42, -s * 0.3); m.userData.inkEdge = true; }
+  // the cap: a low crown, a band and a peak that comes down over the forehead
+  const cm = toonMat({ color: '#56607A', rim: 0.2 }), cap = new THREE.Group(); cap.position.set(0, 0.46, -0.02); cap.rotation.x = -0.06; p.skull.add(cap);
+  const crown = part(new THREE.SphereGeometry(1.0, 32, 12, 0, TAU, 0, Math.PI * 0.5), cm, { outline: false }); crown.scale.set(0.83, 0.56, 0.98); cap.add(crown);
+  const band = part(placed(cyl(0.8, 0.8, 0.16, 32), { s: [1.02, 1, 1.2] }), toonMat({ color: '#454E66', rim: 0.2 }), { outline: false }); band.position.y = 0.03; band.userData.inkWith = crown; cap.add(band);
+  const peak = part(placed(cyl(0.56, 0.56, 0.045, 28), { s: [1.25, 1, 1.0] }), cm, { outline: false }); peak.position.set(0, -0.06, 0.78); peak.rotation.x = 0.34; cap.add(peak);
+  const badge = part(cyl(0.12, 0.12, 0.03, 16), toonMat({ color: AC.gold }), { outline: false }); badge.rotation.x = Math.PI / 2 - 0.25; badge.position.set(0, 0.2, 0.93); cap.add(badge);
+  p.hat = cap;
+  return finish(p, 'hollis', HOLLIS);
 }
 
 // ---- a student in the Academy's blazer, for the close shots. v picks one of the looks; o overrides it --------------------------------------
@@ -272,15 +295,27 @@ export const LOOKS = [
   { H: 1.66, sh: 0.16, skin: '#BE855C', hair: '#3A2A1E', style: 'curls', iris: '#4A3218', power: 'wind', girl: true },
   { H: 1.82, sh: 0.19, skin: '#F8DEC8', hair: '#6B4A2A', style: 'back', iris: '#6A8AA8', power: 'void' },
 ];
+const mulC = (hex, k) => '#' + [1, 3, 5].map((i, j) => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * k[j])).toString(16).padStart(2, '0')).join('');
 export function makeStudent(v = 0, o = {}) {
-  const L = { ...LOOKS[v % LOOKS.length], ...o }, d = dims(L.H, { sh: L.sh, hipW: L.girl ? 0.09 : 0.1 }), hv = L.heavy || 1, thin = L.girl ? 0.88 : 1;
-  const p = makePerson({
-    dims: d, HS: 0.15, skin: L.skin, hair: L.hair, hairline: HAIRS[L.style], hairThick: L.style === 'buzz' ? 0 : L.style === 'curls' ? 1.2 : L.style === 'bob' ? 1.15 : 1.1, stubble: L.style === 'buzz', hairRim: '#A8A4C8', jaw: L.girl ? -0.08 : 0.02 * hv,
-    look: { iris: L.iris, irisRim: '#22222E', brow: L.style === 'buzz' ? '#2A2018' : L.hair, browW: L.girl ? 0.55 : 0.8, lash: !!L.girl }, face: STUDENT.idle, noseK: L.girl ? 0.72 : 0.95, earK: L.girl ? 0.8 : 1,
+  const L = { ...LOOKS[v % LOOKS.length], ...o }, d = dims(L.H, { sh: L.sh, hipW: L.girl ? 0.09 : 0.1, head: L.girl ? 0.176 : 0.183 }), hv = L.heavy || 1, thin = L.girl ? 0.88 : 1, big = hv > 1.05;
+  const p = comicPerson({
+    dims: d, HS: L.girl ? 0.121 : big ? 0.132 : 0.127, skin: L.skin, hair: L.hair, face: STUDENT.idle,
+    comic: {
+      shape: L.girl ? { jaw: -0.1, chin: -0.22, round: 0.5, sock: 0.6 } : big ? { jaw: 0.18, chin: 0.3, chinOut: 0.3, brow: 1 } : { jaw: 0.02, chin: 0.02, round: 0.15 },
+      nose: L.girl ? { len: 0.88, w: 0.75, out: 0.8, tip: -0.4 } : big ? { len: 0.95, w: 1.3, out: 0.95 } : { len: 0.98, w: 0.94, out: 1.0 }, ears: { k: L.girl ? 0.85 : 1, hide: L.style === 'bob' },
+      map: L.style === 'buzz' ? { line: HAIRS.buzz, color: mulC(L.skin, [0.62, 0.6, 0.66]) } : null, faceSize: 1024,
+      look: { iris: L.iris, irisRim: '#22222E', brow: L.style === 'buzz' ? '#2A2018' : mulC(L.hair, [0.7, 0.64, 0.6]), browW: L.girl ? 0.55 : big ? 1.2 : 0.9, browY: L.girl ? 0.02 : 0, lash: !!L.girl, lips: L.girl ? mulC(L.skin, [0.84, 0.62, 0.62]) : null, eyeS: L.girl ? 1.12 : 1, noseW: L.girl ? 0.82 : big ? 1.25 : 1 },
+    },
     torso: { profile: trunk(d, { hem: 0.178 * hv * thin, waist: 0.168 * hv * thin, sh: L.sh * 1.02 }), sz: 0.74, tex: suitTex({ base: AC.navy, lapel: AC.navyD, shirt: '#F6F4EE', tie: AC.gold, piping: AC.gold, buttons: AC.gold, hem: AC.gold, crest }) },
-    arms: { r: [0.064 * hv * thin, 0.055 * hv * thin, 0.046 * hv * thin], color: AC.navy, cuff: AC.gold }, neckR: 0.05 * hv * thin, pants: '#4A4F66', legR: [0.084 * hv * thin, 0.062 * hv * thin, 0.05 * hv], shoes: { upper: '#2A2C3A', sole: '#E9E4DA', accent: AC.gold, s: 1.05 * hv }, hand: (L.girl ? 0.86 : 0.98) * hv,
+    arms: { r: [0.064 * hv * thin, 0.055 * hv * thin, 0.046 * hv * thin], color: AC.navy, cuff: AC.gold }, neckR: 0.047 * hv * thin, neckH: 0.15, pants: '#4A4F66', legR: [0.084 * hv * thin, 0.062 * hv * thin, 0.05 * hv], shoes: { upper: '#2A2C3A', sole: '#E9E4DA', accent: AC.gold, s: 1.05 * hv }, hand: (L.girl ? 0.86 : 0.98) * hv,
   });
-  p.name = 'student' + v; p.look = L; p.faces = STUDENT; return p;
+  if (L.style === 'bob') p.cap(HAIRS.bob, bobThick(1.13), { strands: BOB_STRANDS });
+  else if (L.style === 'curls') { p.cap(HAIRS.curls, (lat, az) => 1.2 + 0.05 * Math.sin(lat * 0.31) * Math.sin(az * 0.23)); for (const [x, y, z, r] of [[0.5, 0.75, 0.3, 0.3], [-0.52, 0.72, 0.25, 0.3], [0.0, 0.98, 0.1, 0.34], [0.55, 0.55, -0.4, 0.32], [-0.55, 0.55, -0.42, 0.32], [0, 0.7, -0.75, 0.34], [0.3, 0.9, 0.55, 0.26], [-0.28, 0.92, 0.52, 0.27]]) { const b = p.piece(ellipsoid(r, r * 0.92, r), 'hair', p.M.hair); b.position.set(x, y, z); b.userData.inkWith = p.hairCap; } }
+  else if (L.style === 'crop') { p.cap(HAIRS.crop, lat => 1.09 + 0.05 * smooth(clamp((lat - 25) / 40))); for (const [x, k] of [[-0.3, 1], [0.05, 1.15], [0.36, 0.95]]) p.lock([[x, 0.72, 0.56], [x * 1.1, 1.0, 0.5], [x * 1.3 + 0.08, 1.16, 0.62]], 0.2 * k, { taper: 0.9 }); }
+  else if (L.style === 'part') { p.cap(HAIRS.part, lat => 1.09 + 0.04 * smooth(clamp((lat - 25) / 40))); p.lock([[-0.36, 0.62, 0.62], [0.0, 1.0, 0.58], [0.44, 0.94, 0.34], [0.64, 0.66, 0.1]], 0.23); }
+  else if (L.style === 'back') { p.cap(HAIRS.back, lat => 1.07 + 0.05 * smooth(clamp((lat - 25) / 40))); for (const x of [0.18, -0.2]) p.lock([[x, 0.66, 0.6], [x * 1.1, 1.0, 0.25], [x, 0.98, -0.3]], 0.2); }
+  p.who = L;
+  return finish(p, 'student' + v, STUDENT);
 }
 
 // ---- what they hold ------------------------------------------------------------------------------------------------------------------
