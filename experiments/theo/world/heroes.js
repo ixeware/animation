@@ -60,6 +60,9 @@ export const STUDENT = {
   fierce: { ...F0, browIn: 0.16, browOut: 0.42, eyeH: 0.08, lidDrop: 0.15, mw: 0.27, my: -0.58, smile: -0.01, open: 0.16, teeth: 1, crease: 0.5 },
   strain: { ...F0, browIn: 0.14, browOut: 0.4, eyeH: 0.055, lidDrop: 0.4, mw: 0.3, my: -0.585, smile: 0.01, open: 0.13, teeth: 1, crease: 1, sweat: 0.7 },
   shock: { ...F0, browIn: 0.52, browOut: 0.46, eyeH: 0.165, iris: 0.052, pupil: 0.02, lidDrop: 0, mw: 0.12, my: -0.6, smile: -0.05, open: 0.1, crease: 0 },
+  worry: { ...F0, browIn: 0.52, browOut: 0.37, eyeH: 0.105, lidDrop: 0.08, mw: 0.13, my: -0.6, smile: -0.06, open: 0.035, crease: 0.4 },      // the inner brows up
+  warm: { ...F0, browIn: 0.4, browOut: 0.42, eyeH: 0.06, lidDrop: 0.32, mw: 0.24, my: -0.59, smile: 0.12, open: 0.05, teeth: 1, crease: 0.4 },
+  focus: { ...F0, browIn: 0.3, browOut: 0.41, eyeH: 0.07, lidDrop: 0.3, lookY: -0.35, mw: 0.11, my: -0.6, smile: 0.01, crease: 0.3 },      // eyes down on her page
 };
 
 // ---- bodies -------------------------------------------------------------------------------------------------------------------------
@@ -301,10 +304,10 @@ export function makeStudent(v = 0, o = {}) {
   const p = comicPerson({
     dims: d, HS: L.girl ? 0.121 : big ? 0.132 : 0.127, skin: L.skin, hair: L.hair, face: STUDENT.idle,
     comic: {
-      shape: L.girl ? { jaw: -0.1, chin: -0.22, round: 0.5, sock: 0.6 } : big ? { jaw: 0.18, chin: 0.3, chinOut: 0.3, brow: 1 } : { jaw: 0.02, chin: 0.02, round: 0.15 },
+      shape: { ...(L.girl ? { jaw: -0.1, chin: -0.22, round: 0.5, sock: 0.6 } : big ? { jaw: 0.18, chin: 0.3, chinOut: 0.3, brow: 1 } : { jaw: 0.02, chin: 0.02, round: 0.15 }), ...(L.shape || {}) },
       nose: L.girl ? { len: 0.88, w: 0.75, out: 0.8, tip: -0.4 } : big ? { len: 0.95, w: 1.3, out: 0.95 } : { len: 0.98, w: 0.94, out: 1.0 }, ears: { k: L.girl ? 0.85 : 1, hide: L.style === 'bob' },
-      map: L.style === 'buzz' ? { line: HAIRS.buzz, color: mulC(L.skin, [0.62, 0.6, 0.66]) } : null, faceSize: 1024,
-      look: { iris: L.iris, irisRim: '#22222E', brow: L.style === 'buzz' ? '#2A2018' : mulC(L.hair, [0.7, 0.64, 0.6]), browW: L.girl ? 0.55 : big ? 1.2 : 0.9, browY: L.girl ? 0.02 : 0, lash: !!L.girl, lips: L.girl ? mulC(L.skin, [0.84, 0.62, 0.62]) : null, eyeS: L.girl ? 1.12 : 1, noseW: L.girl ? 0.82 : big ? 1.25 : 1 },
+      map: L.style === 'buzz' ? { line: HAIRS.buzz, color: mulC(L.skin, [0.62, 0.6, 0.66]), ...(L.stubble ? { jaw: mulC(L.skin, [0.84, 0.8, 0.86]) } : {}) } : null, faceSize: 1024,
+      look: { iris: L.iris, irisRim: '#22222E', brow: L.style === 'buzz' ? '#2A2018' : mulC(L.hair, [0.7, 0.64, 0.6]), browW: L.girl ? 0.55 : big ? 1.2 : 0.9, browY: L.girl ? 0.02 : 0, lash: !!L.girl, lips: L.girl ? mulC(L.skin, [0.84, 0.62, 0.62]) : null, eyeS: L.girl ? 1.12 : 1, noseW: L.girl ? 0.82 : big ? 1.25 : 1, ...(L.look || {}) },
     },
     torso: { profile: trunk(d, { hem: 0.178 * hv * thin, waist: 0.168 * hv * thin, sh: L.sh * 1.02 }), sz: 0.74, tex: suitTex({ base: AC.navy, lapel: AC.navyD, shirt: '#F6F4EE', tie: AC.gold, piping: AC.gold, buttons: AC.gold, hem: AC.gold, crest }) },
     arms: { r: [0.064 * hv * thin, 0.055 * hv * thin, 0.046 * hv * thin], color: AC.navy, cuff: AC.gold }, neckR: 0.047 * hv * thin, neckH: 0.15, pants: '#4A4F66', legR: [0.084 * hv * thin, 0.062 * hv * thin, 0.05 * hv], shoes: { upper: '#2A2C3A', sole: '#E9E4DA', accent: AC.gold, s: 1.05 * hv }, hand: (L.girl ? 0.86 : 0.98) * hv,
@@ -314,8 +317,52 @@ export function makeStudent(v = 0, o = {}) {
   else if (L.style === 'crop') { p.cap(HAIRS.crop, lat => 1.09 + 0.05 * smooth(clamp((lat - 25) / 40))); for (const [x, k] of [[-0.3, 1], [0.05, 1.15], [0.36, 0.95]]) p.lock([[x, 0.72, 0.56], [x * 1.1, 1.0, 0.5], [x * 1.3 + 0.08, 1.16, 0.62]], 0.2 * k, { taper: 0.9 }); }
   else if (L.style === 'part') { p.cap(HAIRS.part, lat => 1.09 + 0.04 * smooth(clamp((lat - 25) / 40))); p.lock([[-0.36, 0.62, 0.62], [0.0, 1.0, 0.58], [0.44, 0.94, 0.34], [0.64, 0.66, 0.1]], 0.23); }
   else if (L.style === 'back') { p.cap(HAIRS.back, lat => 1.07 + 0.05 * smooth(clamp((lat - 25) / 40))); for (const x of [0.18, -0.2]) p.lock([[x, 0.66, 0.6], [x * 1.1, 1.0, 0.25], [x, 0.98, -0.3]], 0.2); }
+  if (L.extra) L.extra(p, d);
   p.who = L;
-  return finish(p, 'student' + v, STUDENT);
+  return finish(p, L.name || 'student' + v, STUDENT);
+}
+
+// ---- Theo's three from the first episode, now in the Academy's blazer: Dev (stocky, always food, warm hands), Mia (a bob,
+// headphones round her neck, a notebook), Brick (a head taller than anyone, buzz cut, stubble, the scar through his brow) -------------
+export const FRIENDS = {
+  dev: { name: 'dev', H: 1.74, sh: 0.195, skin: '#C68E63', hair: '#1E1A22', style: 'part', iris: '#5A3A22', heavy: 1.12, shape: { round: 0.35, jaw: 0.06 } },
+  mia: { name: 'mia', H: 1.63, sh: 0.158, skin: '#F0C9A8', hair: '#4A2E2A', style: 'bob', iris: '#4E7A5A', girl: true,
+    extra: (p, d) => {      // headphones round her neck: a dark band and two red cups on her collarbones
+      const dy = d.neck[1] - 0.2, dark = toonMat({ color: '#2B2E38', rim: 0.3 }), red = toonMat({ color: '#E8533A' }), OL = { w: 0.005, min: 1, max: 2.8 };
+      const band = part(new THREE.TorusGeometry(0.072, 0.012, 8, 24, Math.PI * 1.25), dark, { outline: OL }); band.rotation.set(Math.PI / 2 - 0.25, 0, Math.PI * 0.875 - Math.PI); band.position.set(0, 0.228 + dy, -0.01); p.fig.chest.add(band);
+      for (const s of [1, -1]) { const cup = part(cyl(0.04, 0.04, 0.035, 16), red, { outline: OL }); cup.rotation.z = Math.PI / 2; cup.rotation.y = s * 0.5; cup.position.set(s * 0.074, 0.212 + dy, 0.05); p.fig.chest.add(cup); }
+    } },
+  brick: { name: 'brick', H: 2.0, sh: 0.24, skin: '#E0A681', hair: '#7A5A34', style: 'buzz', iris: '#6F8CA8', heavy: 1.32, stubble: true, look: { scar: true } },
+};
+export const makeFriend = who => makeStudent(0, FRIENDS[who]);
+// Mia's notebook, open: two pages, the right one with her drawing of a punch (arrows, a fist, numbers). Its spine along y, pages face +z
+export function makeNotebook() {
+  const g = new THREE.Group(), cover = toonMat({ color: '#3B4F8A' });
+  const spread = (c, w, h) => {      // both pages as one 512 x 360 drawing
+    c.fillStyle = '#FBF8EE'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(120,150,210,0.45)'; c.lineWidth = 2; for (let y = 40; y < h; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    c.strokeStyle = '#2A2C3A'; c.lineWidth = 6; c.lineCap = 'round'; c.lineJoin = 'round';
+    const x0 = w * 0.62; c.beginPath(); c.arc(x0, 90, 26, 0, TAU); c.stroke(); c.beginPath(); c.moveTo(x0, 116); c.lineTo(x0 + 6, 220); c.lineTo(x0 - 30, 320); c.moveTo(x0 + 6, 220); c.lineTo(x0 + 46, 316); c.moveTo(x0 + 2, 140); c.lineTo(x0 - 60, 190); c.moveTo(x0 + 2, 140); c.lineTo(x0 + 120, 136); c.stroke();      // her, the arm out
+    c.fillStyle = '#2A2C3A'; c.beginPath(); c.arc(x0 + 132, 136, 16, 0, TAU); c.fill();
+    c.strokeStyle = '#D9362F'; c.lineWidth = 5; c.beginPath(); c.moveTo(x0 - 110, 230); c.quadraticCurveTo(x0 - 40, 120, x0 + 110, 112); c.stroke(); c.beginPath(); c.moveTo(x0 + 110, 112); c.lineTo(x0 + 86, 98); c.moveTo(x0 + 110, 112); c.lineTo(x0 + 90, 130); c.stroke();      // the path of the blow
+    c.fillStyle = '#D9362F'; c.font = '44px Marker'; c.textAlign = 'center'; c.fillText('1', x0 - 120, 260); c.fillText('2', x0 + 150, 96);
+    c.fillStyle = '#2A2C3A'; c.font = '34px Marker'; c.textAlign = 'left'; c.fillText('soft. here.', 24, 70); c.fillText('chest,', 24, 300); c.fillText('not face', 24, 336);
+  };
+  const OL = { w: 0.004, min: 1, max: 2.6 };
+  for (const s of [-1, 1]) {      // two halves, open a little toward whoever looks at the pages
+    const tex = canvasTex(256, 360, (c, w, h) => { if (s > 0) c.translate(-256, 0); spread(c, 512, h); });
+    const half = new THREE.Group(); half.rotation.y = -s * 0.12; g.add(half);
+    const leaf = part(box(0.13, 0.18, 0.006), cover, { outline: OL }); leaf.position.set(s * 0.066, 0, -0.004); half.add(leaf);
+    const pg = new THREE.Mesh(new THREE.PlaneGeometry(0.124, 0.172), toonMat({ map: tex })); pg.position.set(s * 0.066, 0, 0.0005); half.add(pg);
+  }
+  return g;
+}
+// Dev's lunch: a round steel tin, the lid off, something with steam on it
+export function makeLunch() {
+  const g = new THREE.Group();
+  const tin = part(lathe([[0.001, 0], [0.085, 0], [0.09, 0.008], [0.09, 0.07], [0.082, 0.07], [0.082, 0.012], [0.001, 0.012]], { seg: 28 }), toonMat({ color: '#B9C0CF', spec: 0.4 }), { outline: OLP }); g.add(tin);
+  const food = new THREE.Mesh(new THREE.CircleGeometry(0.08, 24), toonMat({ color: '#E3A23A' })); food.rotation.x = -Math.PI / 2; food.position.y = 0.055; g.add(food);
+  const rs = srand(9); for (let i = 0; i < 7; i++) { const b = part(ellipsoid(0.018, 0.012, 0.018), toonMat({ color: i % 2 ? '#7DB34A' : '#C7382E' }), { outline: false }); const a = rr(rs, 0, TAU), r = rr(rs, 0.01, 0.055); b.position.set(Math.cos(a) * r, 0.06, Math.sin(a) * r); g.add(b); }
+  return g;
 }
 
 // ---- what they hold ------------------------------------------------------------------------------------------------------------------

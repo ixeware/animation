@@ -90,6 +90,7 @@ export function makeKit(S, TL, cues, q) {
     tally: comic(() => HR.makeTally(), HR.TALLY, 17.9), sloane: comic(() => HR.makeSloane(), HR.SLOANE, 21.3), hollis: comic(() => HR.makeHollis(), HR.HOLLIS, 27.7),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(v => ['s' + v, comic(() => HR.makeStudent(v), HR.STUDENT, 31.1 + v * 4.3)])),
     senior: comic(() => HR.makeStudent(1, { H: 1.95, heavy: 1.3, skin: '#E2AE88', hair: '#4A3020', style: 'crop', iris: '#5A4632' }), HR.STUDENT, 57.3),      // the senior in the hallway
+    dev: comic(() => HR.makeFriend('dev'), HR.STUDENT, 61.9), mia: comic(() => HR.makeFriend('mia'), HR.STUDENT, 66.1), brick: comic(() => HR.makeFriend('brick'), HR.STUDENT, 70.3),      // Theo's three
   };
   for (const n of Object.keys(MAKERS)) Object.defineProperty(K, n, { get() { return cast[n] || (cast[n] = new Actor(n, ...MAKERS[n]())); } });
   K.cast = cast;
