@@ -296,6 +296,9 @@ export function makeStadium() {
   const sun = daylight(scene, { dir: SD.key, key: 2.3, color: '#FFF0D2', sky: '#BFD2FF', ground: '#A6CC86', hemi: 1.05 }), kd = sun.keyDir;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(GX * 2, GZ * 2), toonMat({ map: fieldTex(), bands: [-0.5, 0.1, 0.86] })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const far = new THREE.Mesh(new THREE.CircleGeometry(480, 40), new THREE.MeshBasicMaterial({ color: '#B8C4D8' })); far.rotation.x = -Math.PI / 2; far.position.y = -0.3; scene.add(far);
+  // o.dusk (update): the sky, the haze and the land outside go dark together (the floodlights out, the dust up); the post dims the rest
+  const DUSK = { bg: [scene.background.clone(), new THREE.Color('#1D2335')], fog: [scene.fog.color.clone(), new THREE.Color('#2B3246')], far: [far.material.color.clone(), new THREE.Color('#283042')], dome: [dome.material.color.clone(), new THREE.Color(0.25, 0.27, 0.39)] };
+  let duskOn = false;
 
   // ---- the bowl ------------------------------------------------------------------------------------------------------------------
   const N = 220, bowl = new THREE.Group(); scene.add(bowl);
@@ -403,6 +406,8 @@ export function makeStadium() {
     // o.cheer 0..1: the stands jump; o.glass: 0 none .. 1 the lane (heat: how much of it still glows); o.cut, o.cutGlow: the scoreboard
     update(t, camera, o = {}) {
       if (camera) dome.position.copy(camera.position);
+      const dk = clamp(o.dusk ?? 0);
+      if (dk > 0 || duskOn) { duskOn = dk > 0; scene.background.copy(DUSK.bg[0]).lerp(DUSK.bg[1], dk); scene.fog.color.copy(DUSK.fog[0]).lerp(DUSK.fog[1], dk); far.material.color.copy(DUSK.far[0]).lerp(DUSK.far[1], dk); dome.material.color.copy(DUSK.dome[0]).lerp(DUSK.dome[1], dk); }
       specU.uTime.value = t; specU.uCheer.value = o.cheer ?? 0; specU.uDim.value = o.dim ?? 1;
       const f = scene.fog; specU.uFog.value.set(f.color.r, f.color.g, f.color.b, f.density);
       const gk = clamp(o.glass ?? 0); glass.visible = gk > 0.001; glassM.opacity = 1;

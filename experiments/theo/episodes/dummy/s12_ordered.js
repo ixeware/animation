@@ -67,7 +67,7 @@ export function add(K) {
   const DAWN0 = T('l151') - 0.1;                                                        // the lights are out: the picture comes back up over two shots
   const dawn = t => ease.inOut(clamp((t - DAWN0) / 2.4));
   const dim = t => { const k = dawn(t); return { exposure: lerp(0.52, 1, k), vig: lerp(0.78, 0.3, k), sat: lerp(0.62, 1.04, k) }; };
-  const field = (c, o = {}) => aftermath(K, c, { near: o.near ?? 0.3, time: PHOTO.time + Math.min(0, c.t - HELI1), clear: o.clear });
+  const field = (c, o = {}) => ({ ...aftermath(K, c, { near: o.near ?? 0.3, time: PHOTO.time + Math.min(0, c.t - HELI1), clear: o.clear }), dusk: 1 - dawn(c.t) });      // the sky comes back with the picture
   const theoAt = (h, face = 'deadpan', head = [10, 0, 0], fo) => K.theo.at(BOY.x, BOY.z, h).tilt(0, 0).face(face, fo).pose({ ...K.pocket({ lean: -1 }), head });
   const crane = (face = BROKEN, o = {}) => K.crane.at(KNEEL.x, KNEEL.z, KNEELH).tilt(0, 0).face(face, o.fo).pose(kneelPose(K.crane.d, o));
   const talk = (t, f, open = 0.06) => ({ ...f, open: Math.sin(t * 15) > -0.1 ? open : 0.01 });

@@ -7,6 +7,8 @@ import { V, THREE, TAU, clamp, lerp, ease, srand, rr } from './kit.js';
 import { canvasTex } from './four.js';
 import { toonMat, part } from '../../engine/toon.js';
 import { box, ellipsoid, cyl } from '../../engine/geo.js';
+import { hash, smooth } from '../../engine/util.js';
+import { TONES } from '../../world/powers.js';
 
 export const FIRST = V(0.55, 0, -3.4);                                     // where the first blow lands: the fifty-yard line, beside him
 export const TRENCH = { x: 0.35, hw: 1.45, n: 27.6, s: 34.4, v: 22 };      // centre line, half width, metres north (-z) and south (+z) of FIRST, m/s
@@ -96,12 +98,36 @@ export function xiMarks(K, st, { trench = 0, bite = 0 } = {}) {
 }
 
 // ---- the fight's props ----------------------------------------------------------------------------------------------------------------
-// the vapor cone: apex at the origin, opening back along -y (point +y along the flight); white rings that thin out to the rim
-export function makeCone() {
-  const tex = canvasTex(64, 512, (g, w, h) => { for (let y = 0; y < h; y++) { const u = y / h, a = Math.pow(1 - u, 0.7) * (0.55 + 0.45 * Math.pow(0.5 + 0.5 * Math.sin(u * 46), 2)) * (u < 0.04 ? u / 0.04 : 1); g.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; g.fillRect(0, y, w, 1); } });
-  const geo = new THREE.ConeGeometry(1, 1, 48, 1, true); geo.translate(0, -0.5, 0);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.FrontSide, opacity: 0.9 })); m.userData.inkSkip = true; m.renderOrder = 4;
-  const g = new THREE.Group(); g.add(m); g.userData.mat = m.material; return g;
+// the vapor cone round a body faster than sound, in the film's own smoke: puffs of white steam on a bell round the flight line. A tight bright collar just
+// behind the fist (round the forearm and the head), then a skirt that flares, streams back and thins out. cl: the set's Cloud;
+// F: the fist; dir: the flight (unit); k 0..1: how far it has formed; o: { len, rad (m), n skirt puffs, collar puffs, flow (laps a
+// second), size (puff scale), seed }
+export function vapor(cl, t, F, dir, k, { len = 3.2, rad = 1.4, n = 60, collar = 20, flow = 1.6, size = 1, seed = 7 } = {}) {
+  if (!cl || k <= 0.01) return;
+  const d = dir.clone().normalize(), a = Math.abs(d.y) < 0.9 ? V(0, 1, 0) : V(1, 0, 0), u = new THREE.Vector3().crossVectors(d, a).normalize(), w = new THREE.Vector3().crossVectors(d, u);
+  const S0 = 0.3, R = s => 0.3 + (rad - 0.3) * (1 - Math.exp(-s / (0.3 * len)));      // the radius s metres behind the front edge
+  const put = (s, ang, sz, alpha, tone, ink, sd) => {
+    const r = R(s) * (0.35 + 0.65 * k), c = Math.cos(ang), sn = Math.sin(ang), b = S0 + s;
+    cl.add(F.x - d.x * b + (u.x * c + w.x * sn) * r, F.y - d.y * b + (u.y * c + w.y * sn) * r, F.z - d.z * b + (u.z * c + w.z * sn) * r, sz * size, { seed: sd, tone, alpha, ink, rot: sd * 7 });
+  };
+  for (let i = 0; i < collar; i++) { const r1 = hash(seed * 13.1 + i * 7.7), r2 = hash(seed * 5.9 + i * 3.3); put(0.04 + 0.14 * r1, (i + 0.5 * r2) / collar * TAU + t * 0.8, (0.15 + 0.08 * r1) * (0.6 + 0.4 * k), k, TONES.steam, 0.5, r2 * 0.9 + 0.05); }
+  for (let i = 0; i < n; i++) {
+    const r1 = hash(seed * 31.7 + i * 3.1), r2 = hash(seed * 7.3 + i * 11.9), r3 = hash(seed * 2.3 + i * 5.7), v = (r1 + t * flow * (0.8 + 0.4 * r2)) % 1;
+    const alpha = k * Math.pow(1 - v, 1.4) * smooth(clamp(v / 0.06));
+    put(0.12 + v * len, r2 * TAU + 0.4 * v, (0.14 + 0.34 * v) * (0.75 + 0.5 * r3), alpha, v < 0.3 ? TONES.steam : TONES.pale, 0.45 * (1 - v), r3 * 0.9 + 0.05);
+  }
+}
+// a shock bubble: a sphere lit only at its rim (fresnel), added light; from inside it tints the world. Scale it to the radius in metres;
+// userData.mat.uniforms.uK.value: strength 0..1, uCol: colour (HDR)
+export function makeDome() {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uK: { value: 1 }, uCol: { value: new THREE.Color(1.6, 1.35, 0.9) } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform float uK; uniform vec3 uCol; varying vec3 vN; varying vec3 vV; void main() { float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); float a = (0.08 + 0.92 * pow(f, 2.6)) * uK; gl_FragColor = vec4(uCol * a, 1.0); }',
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), mat); m.userData.inkSkip = true; m.renderOrder = 6; m.frustumCulled = false;
+  const g = new THREE.Group(); g.add(m); g.userData.mat = mat; return g;
 }
 // a ring of air (normal +z): a sonic boom, the wave off a stopped blow, the shock along the grass
 export function makeRing() {

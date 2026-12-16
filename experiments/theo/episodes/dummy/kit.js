@@ -27,7 +27,7 @@ import { LOOK } from '../../world/theo.js';
 LOOK.plaster = false;      // nothing has ever hit him in this film: no plaster on his cheek
 import { CAST_DAY, CAST_ROOM } from '../../world/comic.js';
 import * as FX from '../../world/powers.js';
-import { speedLines, burstStar, inkBurst, glint } from '../../engine/overlay.js';
+import { speedLines, burstStar, inkBurst, glint, impactFrame } from '../../engine/overlay.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export { THREE, A, HUD, CH, FX, HR, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, mixPose, project, SD, RM, LM, ST, HALL, POSES, FACES, standPose, walkPose, pocketPose, speedLines, burstStar, inkBurst, glint };
@@ -189,6 +189,11 @@ export function makeKit(S, TL, cues, q) {
   K.flat = (c, bg, overlay, o = {}) => ({ blank: bg, overlay: g => { overlay(g); HUD.grain(g, c.f, o.grain ?? 0.035); } });
   K.todo = c => ({ blank: '#2A2733', overlay: g => { g.fillStyle = '#8E88A6'; g.font = '60px Bebas'; g.textAlign = 'center'; g.fillText(`${c.line.id}  ·  ${c.shot.t0.toFixed(1)} s`, W / 2, H / 2); } });
   K.px = v => project(v, camera);
+  // a drawn impact frame over this frame's picture (engine/overlay.js): negative ink (invert) then positive, lines bursting from x, y
+  K.impactFrame = (g, x, y, seed = 1, invert = true) => impactFrame(g, S.glc, x, y, seed, { invert });
+  // pixels per metre at a world point (for drawn effects sized to a body)
+  const _pv = new THREE.Vector3();
+  K.ppm = v => { camera.updateMatrixWorld(true); const z = -_pv.copy(v).applyMatrix4(camera.matrixWorldInverse).z; return (H / 2) / Math.tan(camera.fov * DEG / 2) / Math.max(0.05, z); };
   // the Room's schedule for this shot: extra(g, w, h) draws on the sheet (cached by key; K.in restores it)
   K.sheet = (key, extra) => { const s = K.set; if (s.drawSheet && s.sheetKey !== key) { s.drawSheet(extra); s.sheetKey = key; } };
   // sound: a cue on a line. where: a word of the line, a fraction of it, or { at / after / before } seconds

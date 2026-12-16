@@ -8,10 +8,11 @@
 //
 // The field as chapter X left it (photo.js: all 997 where the photograph has them), with this chapter's marks added as they happen
 // (paragon.js: the trench, the bite; the stadium's own smash and lights). The aftermath photograph shows all of them.
-import { V, A, HUD, FX, W, H, DEG, TAU, clamp, lerp, ease, mixPose, standPose, speedLines, burstStar, inkBurst, glint, SD, POSES } from './kit.js';
+import { V, A, HUD, FX, W, H, DEG, TAU, clamp, lerp, ease, mixPose, standPose, speedLines, burstStar, inkBurst, glint, SD, POSES, srand, rr } from './kit.js';
+import { hash } from '../../engine/util.js';
 import { RED, GOLD, INK, punchPose, bigPose, balloon, bump, floorRing } from './four.js';
 import { BOY, CRANE_AT, theoAt, thousand } from './photo.js';
-import { FIRST, TRENCH, BITE, TURF, SOIL, CONCRETE, xiMarks, trenchK, makeCone, makeRing, makeArc, makeSleeve, aimY, aimX } from './paragon.js';
+import { FIRST, TRENCH, BITE, TURF, SOIL, CONCRETE, xiMarks, trenchK, vapor, makeDome, makeRing, makeArc, makeSleeve, aimY, aimX } from './paragon.js';
 import { dotted, cover } from './s10_thousand.js';
 
 const KEY = [-0.7, 0.45, 0.55], KEYR = [0.7, 0.45, 0.55];
@@ -132,7 +133,7 @@ export function add(K) {
     xiMarks(K, st, { trench: o.trench ?? 0, bite: o.bite ?? 0 });
     if ((o.bite ?? 0) >= 1) FX.column(st.cloud, c.t, V(BITE.x, 3.5, 35.5), { rate: 4, rise: 4, spread: 3, size: 2.4, life: 6, seed: 41, lean: [0.1, -0.04], tone: FX.TONES.dark, tone2: FX.TONES.dust });
     if ((o.smash ?? 0) >= 1) FX.column(st.cloud, c.t, V(SD.board.x - 1, 5, -2.5), { rate: 5, rise: 4.5, spread: 3, size: 2.8, life: 7, seed: 43, lean: [0.08, 0.04], tone: FX.TONES.dark, tone2: FX.TONES.soot });
-    return { st, sp: { ...sp, cheer: o.cheer ?? 0, smash: o.smash ?? 0, lights: o.lights ?? 1 } };
+    return { st, sp: { ...sp, cheer: o.cheer ?? 0, smash: o.smash ?? 0, lights: o.lights ?? 1, dusk: o.dusk ?? 0 } };
   };
   const theoA = (P, h, P_, face = 'deadpan', hands = true, fo) => { const a = K.theo.at(P.x, P.z, h).tilt(0, 0).face(face, fo); a.pose(P_(a.d)); if (hands) K.hands(true); return a; };
   const craneA = (P, h, P_, face = 'stern', y = 0) => { const a = K.crane.at(P.x, P.z, h, y).tilt(0, 0).face(face); a.pose(P_(a.d)); return a; };
@@ -142,9 +143,70 @@ export function add(K) {
     a.at(F.x, F.z, h, F.y).tilt(tp, o.roll ?? 0).face(face); a.pose(o.pose ? o.pose(a.d) : flyPose(a.d));
     return pin(a, o.joint || 'wrR', F, h, tp, o.roll ?? 0);
   };
-  const cone = (F, dir, k, len = 3.6, rad = 1.25) => { if (k <= 0.01) return null; const o = K.give('cone', makeCone, K.set.scene, [F.x + dir.x * 0.6, F.y + dir.y * 0.6, F.z + dir.z * 0.6]); aimY(o, dir); o.scale.set(rad * k, len * (0.4 + 0.6 * k), rad * k); o.userData.mat.opacity = 0.9 * clamp(k * 1.5); return o; };
+  // the vapor cone round a body faster than sound: puffs of steam on a bell (paragon.js vapor), its front edge just behind the fist.
+  // A translucent sheet as well veiled his body seen from behind and read as a white cone: puffs only. t: the film's time
+  const cone = (F, dir, k, len = 3.6, rad = 1.25, t = 0) => { if (k > 0.01) vapor(K.set.cloud, t, F, dir, k, { len: len * 0.85, rad }); };
   const ring = (name, P, normal, r, a) => { if (a <= 0.01) return null; const o = K.give(name, makeRing, K.set.scene, [P.x, P.y, P.z]); o.quaternion.setFromUnitVectors(V(0, 0, 1), normal.clone().normalize()); o.scale.setScalar(Math.max(r, 0.01)); o.userData.mat.opacity = clamp(a); return o; };
   const sleeve = (a, glow = 0) => { const wr = a.w('wrR'), el = a.w('elR'), dir = wr.clone().sub(el).normalize(), o = K.give('sleeve', makeSleeve, K.set.scene, [wr.x, wr.y, wr.z]); o.lookAt(wr.clone().add(dir)); o.userData.glow.opacity = 0.35 * glow; o.userData.badge.scale.setScalar(1); return o; };
+
+  // ---- the fight drawn bigger: impact frames, Crane's aura, crackles of power, a comet tail, the shock bubble --------------------------
+  // two drawn frames at a hit (negative ink, then positive) with lines bursting from P (a world point); true while it draws
+  const impact = (g, t, t0, P, seed = 1) => { const f = Math.floor((t - t0) * 30 + 1e-3); if (f < 0 || f > 1) return false; const p = P ? K.px(P) : [W / 2, H / 2, 0]; K.impactFrame(g, p[2] < 1 ? p[0] : W / 2, p[2] < 1 ? p[1] : H / 2, seed + f, f === 0); return true; };
+  // gold light round his whole body, flame tongues licking off it (redrawn on twos) and a crackle of lightning; up: the screen direction
+  // the tongues stream to (default up the screen; a flyer's tail when he moves)
+  const AJ = ['headC', 'neck', 'chest', 'hip', 'shL', 'shR', 'elL', 'elR', 'wrL', 'wrR', 'knL', 'knR', 'anL', 'anR'];
+  const aura = (g, a, t, k = 1, { col = '255,190,70', hot = '255,246,220', up = null, n = 24 } = {}) => {
+    if (k <= 0.01) return;
+    const pts = AJ.map(j => K.px(a.w(j))); if (pts.some(p => p[2] >= 1)) return;
+    const ch = K.px(a.w('chest')), s0 = K.ppm(a.w('chest')); if (s0 < 3) return;
+    const s = clamp(s0, 45, 240), kk = k * (s0 > 240 ? 0.85 : 1);      // close up the drawn fire keeps the size it has at about 6 m, or it covers him
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const p of pts) { const r = 0.42 * s, gr = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gr.addColorStop(0, `rgba(${col},${0.17 * kk})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); }
+    // tongues off the outline: from the head, shoulders, hands, knees and feet, pointing away from his chest and along `up`
+    const rnd = srand(Math.floor(t * 15) * 13 + 5); let ux = 0, uy = -1; if (up) { const m = Math.hypot(up[0], up[1]) || 1; ux = up[0] / m; uy = up[1] / m; }
+    const EXT = [0, 4, 5, 8, 9, 10, 11, 12, 13];
+    for (let i = 0; i < n; i++) {
+      const p = pts[EXT[Math.floor(rnd() * EXT.length)]], ox = p[0] - ch[0], oy = p[1] - ch[1], om = Math.hypot(ox, oy) || 1;
+      let dx = 0.55 * ox / om + 0.85 * ux, dy = 0.55 * oy / om + 0.85 * uy; const sw = rr(rnd, -0.45, 0.45), dm = Math.hypot(dx, dy) || 1; dx /= dm; dy /= dm;
+      const cx = dx * Math.cos(sw) - dy * Math.sin(sw), cy = dx * Math.sin(sw) + dy * Math.cos(sw); dx = cx; dy = cy;
+      const L = s * rr(rnd, 0.25, 0.7), w = s * rr(rnd, 0.035, 0.08), bx = p[0] + dx * 0.08 * s, by = p[1] + dy * 0.08 * s;
+      g.fillStyle = `rgba(${i % 4 ? col : hot},${(0.38 + 0.3 * rnd()) * kk})`; g.beginPath(); g.moveTo(bx - dy * w, by + dx * w);
+      g.quadraticCurveTo(bx + dx * L * 0.5 + dy * w * 1.5, by + dy * L * 0.5 - dx * w * 1.5, bx + dx * L, by + dy * L); g.quadraticCurveTo(bx + dx * L * 0.45, by + dy * L * 0.45, bx + dy * w, by - dx * w); g.closePath(); g.fill();
+    }
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let j = 0; j < 2; j++) { if (rnd() < 0.45) continue; const p = pts[EXT[Math.floor(rnd() * EXT.length)]]; bolt(g, p, rnd() * TAU, s * rr(rnd, 0.4, 0.9), rnd, `rgba(${hot},${0.85 * kk})`, Math.max(1.5, s * 0.012)); }
+    g.restore();
+  };
+  // a jagged arc of lightning from p along angle ang (screen), len px
+  const bolt = (g, p, ang, len, rnd, style, lw) => { g.strokeStyle = style; g.lineWidth = lw; g.beginPath(); g.moveTo(p[0], p[1]); for (let q = 1; q <= 6; q++) { const u = q / 6, j = (rnd() - 0.5) * 0.36 * len * (1 - u * 0.3); g.lineTo(p[0] + Math.cos(ang) * len * u - Math.sin(ang) * j, p[1] + Math.sin(ang) * len * u + Math.cos(ang) * j); } g.stroke(); };
+  // a crackle of power round a point (Theo's fist): short bolts out of it, redrawn on twos
+  const crackle = (g, P, t, k = 1, { col = '255,170,70', n = 5, size = 0.35 } = {}) => {
+    if (k <= 0.01) return; const p = K.px(P); if (p[2] >= 1) return; const s = K.ppm(P), rnd = srand(Math.floor(t * 15) * 7 + 11);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
+    const r = size * s * 0.9, gr = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gr.addColorStop(0, `rgba(${col},${0.5 * k})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r);
+    for (let i = 0; i < n; i++) bolt(g, p, rnd() * TAU, size * s * rr(rnd, 0.5, 1.1), rnd, `rgba(255,236,200,${0.9 * k})`, Math.max(1.2, s * 0.012));
+    g.restore();
+  };
+  // a comet's tail: fire puffs along where he has just been (path(t) gives his position), cooling to smoke as they fall behind
+  const tail = (cl, t, path, { n = 36, dt = 0.012, size = 0.3, grow = 0.035, heat = 1.4, from = -1e9 } = {}) => {
+    for (let i = 1; i <= n; i++) { const ti = t - i * dt; if (ti < from) break; const P = path(ti), u = i / n; cl.add(P.x, P.y, P.z, size + grow * i, { seed: hash(i * 3.7 + Math.floor(t * 15)) * 0.9 + 0.05, heat: heat * (1 - u) ** 1.3, tone: FX.TONES.soot, rot: i * 1.7 + t * 3, ink: 0, alpha: 1 - u * 0.6 }); }
+  };
+  // the shock bubble out of a point: radius r (m), strength k 0..1
+  const behind = (P, dir) => { const a = K.px(P), b = K.px(P.clone().addScaledVector(dir, -1)); return [b[0] - a[0], b[1] - a[1]]; };
+  // slow time (lines 146-148): the world drained and cold, only the glows keep their colour; debris from the blows hangs in the air
+  const BT = { sat: 0.42, contrast: 1.12, tint: [0.93, 0.98, 1.09], vig: 0.5 };
+  const floaters = (cl, t, C, { n = 60, r = 9, seed = 3 } = {}) => {
+    for (let i = 0; i < n; i++) { const a = hash(seed * 7.1 + i * 1.37) * TAU, d = Math.sqrt(hash(seed * 3.3 + i * 2.71)) * r, h = 0.2 + 3.6 * hash(seed * 5.9 + i * 0.77), s = 0.05 + 0.14 * hash(i * 9.1 + seed);
+      cl.add(C.x + Math.cos(a) * d + 0.05 * Math.sin(t * 0.7 + i), C.y + h + 0.06 * t, C.z + Math.sin(a) * d, s, { seed: hash(i * 4.4) * 0.9 + 0.05, tone: i % 3 ? SOIL : TURF, rot: i + t * 0.3 }); }
+  };
+  // a lamp that dies: sparks thrown out and falling (2D), age in seconds, at screen point p
+  const sparks = (g, p, age, seed, { n = 30, v = 520, life = 0.9 } = {}) => {
+    if (age < 0 || age > life) return; const r = srand(seed); g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    for (let i = 0; i < n; i++) { const a = r() * TAU, sp = v * (0.3 + 0.7 * r()), vx = Math.cos(a) * sp, vy = Math.sin(a) * sp - 120, lf = life * (0.5 + 0.5 * r()); if (age > lf) continue;
+      const x = p[0] + vx * age, y = p[1] + vy * age + 700 * age * age, k = 1 - age / lf; g.strokeStyle = `rgba(255,${190 + Math.floor(60 * r())},120,${k})`; g.lineWidth = 2 + 2.5 * r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x - vx * 0.03, y - (vy + 1400 * age) * 0.03); g.stroke(); }
+    g.restore();
+  };
+  const dome = (P, r, k) => { if (k <= 0.01 || r <= 0.01) return null; const o = K.give('dome', makeDome, K.set.scene, [P.x, P.y, P.z]); o.scale.setScalar(r); o.userData.mat.uniforms.uK.value = k; return o; };
 
   // the place he will punch from and where the fists meet: his fist out west from the place, the sleeve's tip
   let XH = null;
@@ -168,14 +230,18 @@ export function add(K) {
     if (up <= 0) cr = craneA(CRANE_AT, CH0, d => crouchPose(d, ease.inOut(clamp(lt / 0.36))), 'strain');
     else cr = flyer(V(CRANE_AT.x, 2.35 + y, CRANE_AT.z), V(0, 1, 0), 'strain', { hv: CH0 });
     const ft = V(CRANE_AT.x, 0.1, CRANE_AT.z);
-    FX.burst(st.cloud, c.t, ft, { t0: at('upAndGone', 0.38), n: 26, speed: 15, size: 0.8, life: 0.9, up: 0.12, flat: 0, tone: FX.TONES.dust, tone2: FX.TONES.pale, seed: 151 });
+    const tl0 = at('upAndGone', 0.38);
+    FX.burst(st.cloud, c.t, ft, { t0: tl0, n: 44, speed: 22, size: 1.2, life: 1.1, up: 0.15, flat: 0, tone: FX.TONES.dust, tone2: FX.TONES.pale, seed: 151 });
+    if (c.t > tl0) st.turf.update(c.t - tl0, ft, { speed: 15, up: 1, g: 16 });
     ring('ring1', V(CRANE_AT.x, 0.15, CRANE_AT.z), V(0, 1, 0), 0.6 + 14 * Math.max(0, lt - 0.38), 0.8 * (1 - clamp((lt - 0.38) / 0.5)));
     const cp = R(rel(BOY, TH0 * DEG, -1.6, -0.55, 1.3)), hd = cr.w('chest'), tg = V(lerp(CRANE_AT.x, hd.x, 0.7), Math.min(hd.y, 1.3 + 30 * ease.inOut(clamp((lt - 0.4) / 0.8))), lerp(CRANE_AT.z, hd.z, 0.7));
-    K.cam(c, [cp.x, cp.y, cp.z], [tg.x, tg.y, tg.z], 40, { shake: 0.012 * bump(lt, 0.38, 0.5) });
+    K.cam(c, [cp.x, cp.y, cp.z], [tg.x, tg.y, tg.z], 40, { shake: lt > 0.38 ? 0.07 * Math.exp(-(lt - 0.38) * 4) : 0.008 * clamp(lt / 0.38) });
     return K.out(c, {}, g => {
+      aura(g, cr, c.t, up <= 0 ? 0.35 + 0.65 * clamp(lt / 0.36) : 1, { up: up > 0 ? [0, 1] : null });
       if (lt > 0.4) { const p = K.px(hd); if (p[2] < 1) speedLines(g, p[0], p[1], { n: 50, inner: 0.35, reach: 0.8, alpha: 0.55 * bump(lt, 0.4, 0.8), seed: 3 }); }
       if (lt > 1.05) { const p = K.px(V(hd.x, hd.y + 4, hd.z)); if (p[2] < 1) glint(g, p[0], clamp(p[1], 60, H), 120 * bump(lt, 1.05, 0.55) + 30, 1); }
-    }, { key: KEY, set: sp });
+      impact(g, c.t, tl0, ft, 31);
+    }, { key: KEY, set: sp, flash: lt > 0.38 ? 0.4 * Math.exp(-(lt - 0.38) * 9) : 0 });
   };
   // the Room: he stands at its door and does not come in
   const neverRoom = c => {
@@ -191,8 +257,9 @@ export function add(K) {
     const th = theoA(BOY, 90, d => K.pocket({ lean: -1 }), 'resolve', false); th.pose({ ...K.pocket({ lean: -1 }), head: th.eyes(F) });
     const cr = flyer(F, DIVE.clone().negate(), 'strain');
     const cp = R(rel(BOY, Math.PI / 2, -2.2, -0.45, 1.2));
-    K.cam(c, [cp.x, cp.y, cp.z], [cp.x + 10, cp.y + 3.74, cp.z - 0.2], 46, { push: 0.04 });
+    K.cam(c, [cp.x, cp.y, cp.z], [cp.x + 10, cp.y + 3.74, cp.z - 0.2], 46, { push: 0.04, shake: 0.004 + 0.02 * c.u * c.u });
     return K.out(c, {}, g => {
+      aura(g, cr, c.t, 1, { up: behind(cr.w('chest'), DIVE.clone().negate()) });
       const p = K.px(cr.w('chest')), D = s; if (p[2] < 1) speedLines(g, p[0], p[1], { n: 44, inner: 0.06, reach: 0.5, alpha: 0.4, seed: 4 }); streak(g, p, null, 2400 / D);
       const k = clamp((c.lt - 0.2) / 0.2);
       if (k > 0) { HUD.label(g, 'ROUNDS VS PARAGON', W * 0.73, H * 0.8, 62, { color: '#FFFFFF', ink: INK, pop: ease.out(k) }); HUD.label(g, '0', W * 0.73, H * 0.66, 190, { color: GOLD, ink: INK, pop: ease.out(k) }); }
@@ -212,14 +279,20 @@ export function add(K) {
     if (tau >= 0) {
       st.turf.update(tau, V(FIRST.x, 0.2, FIRST.z), { speed: 17, up: 1, g: 16 });
       FX.burst(st.cloud, tau, V(FIRST.x, 0.3, FIRST.z), { n: 44, speed: 21, size: 1.5, life: 1.5, up: 0.45, tone: FX.TONES.dust, tone2: SOIL, seed: 161, rise: 0.8 });
-      ring('ring1', V(FIRST.x, 0.12, FIRST.z), V(0, 1, 0), 0.8 + 18 * tau, 0.85 * (1 - clamp(tau / 0.45)));
+      ring('ring1', V(FIRST.x, 0.12, FIRST.z), V(0, 1, 0), 0.8 + 24 * tau, 0.9 * (1 - clamp(tau / 0.5)));
+      st.clods.update(tau, V(FIRST.x, 0.4, FIRST.z), { speed: 19, up: 1, g: 13, dir: V(0.62, 0.32, 0.72), spread: 0.9 });
+      dome(V(FIRST.x, 0, FIRST.z), 1 + 30 * tau, 0.55 * (1 - clamp(tau / 0.4)));
     }
-    K.cam(c, [8.5, 3.8, 6.0], [1.5, lerp(4.2, 1.0, ease.inOut(clamp(c.lt / 0.85))), -3.2], 46, { shake: tau > 0 ? 0.03 * Math.exp(-tau * 4) : 0 });
-    return K.out(c, {}, g => { if (tau < 0 && tau > -0.6) { const p = K.px(cr.w('chest')); if (p[2] < 1) speedLines(g, p[0], p[1], { n: 60, inner: 0.3, reach: 0.9, alpha: 0.5, seed: 5 }); } }, { key: KEY, set: sp, flash: tau > 0 ? 0.7 * Math.exp(-tau * 9) : 0 });
+    K.cam(c, [8.5, 3.8, 6.0], [1.5, lerp(4.2, 1.0, ease.inOut(clamp(c.lt / 0.85))), -3.2], 46, { shake: tau > 0 ? 0.11 * Math.exp(-tau * 3.5) : 0.01 * clamp((tau + 0.6) / 0.6) });
+    return K.out(c, {}, g => {
+      if (tau < 0 && tau > -0.6) { const p = K.px(cr.w('chest')); if (p[2] < 1) speedLines(g, p[0], p[1], { n: 60, inner: 0.3, reach: 0.9, alpha: 0.5, seed: 5 }); }
+      if (tau < 0.3) aura(g, cr, c.t, tau < 0 ? 1 : 1 - tau / 0.3, { up: tau < 0 ? behind(cr.w('chest'), DIVE.clone().negate()) : null });
+      impact(g, c.t, tFirst(), V(FIRST.x, 0.3, FIRST.z), 41);
+    }, { key: KEY, set: sp, flash: tau > 0 ? 0.7 * Math.exp(-tau * 9) : 0 });
   };
   // the tear runs both ways along the line to the walls, the turf thrown up at its front
   const fiftyLine = c => {
-    const tau = c.t - tFirst(), { st, sp } = field(c, { trench: trenchK(tau) });
+    const tau = c.t - tFirst(), { st, sp } = field(c, { trench: trenchK(tau), clear: [[TRENCH.x + 4.6, FIRST.z - 25.5, 2.8]] });
     theoA(T1P, 300, d => swayPose(d, 0.3, 0), 'deadpan');
     craneA(V(FIRST.x + 0.62, 0, FIRST.z), 270, d => mixPose(slamPose(d), crouchPose(d, 0.6), ease.inOut(clamp((c.lt - 0.9) / 0.5))), 'strain');
     for (const [dir, len] of [[-1, TRENCH.n], [1, TRENCH.s]]) for (let m = 1.5, i = 0; m <= len; m += 1.6, i++) {
@@ -227,8 +300,9 @@ export function add(K) {
       FX.burst(st.cloud, tau, V(TRENCH.x + (i % 2 ? 0.5 : -0.5), 0.15, FIRST.z + dir * m), { t0, n: 7, speed: 6, size: 0.75, life: 1.0, up: 1, tone: i % 3 ? SOIL : TURF, tone2: FX.TONES.dust, seed: 170 + i * 2 + (dir > 0 ? 1 : 0), rise: 1.2 });
     }
     st.turf.update(tau, V(FIRST.x, 0.2, FIRST.z), { speed: 17, up: 1, g: 16 });
-    K.cam(c, [24, 15.5, 21], [0.5, 0, -2.5], 50, { push: 0.03 });
-    return K.out(c, {}, null, { key: KEY, set: sp });
+    const CZ = FIRST.z - 25.5, front = 0.1 + 25.5 / TRENCH.v, near = Math.exp(-Math.abs(tau - front) * 3.2);      // the tear passes the lens at tau = front
+    K.cam(c, [TRENCH.x + 4.6, 1.25, CZ], [TRENCH.x - 0.6, 0.9, FIRST.z + 4], 40, { shake: 0.012 + 0.09 * near });
+    return K.out(c, {}, g => { const p = K.px(V(TRENCH.x, 0.3, FIRST.z - Math.max(0, (tau - 0.1) * TRENCH.v))); if (p[2] < 1) speedLines(g, p[0], p[1], { n: 46, inner: 0.25, reach: 0.7, alpha: 0.35 * near, seed: 6 }); }, { key: KEY, set: sp });
   };
   // the second: a right hook over his head as he ducks; the air it throws goes on south
   const tSwing = () => at('secondSwing', 0.5), ARCV = 55;
@@ -252,9 +326,10 @@ export function add(K) {
       FX.burst(st.cloud, tb, B, { n: 50, speed: 24, size: 2.4, life: 1.8, up: 0.8, tone: FX.TONES.dust, tone2: CONCRETE, seed: 181, rise: 1.0 });
       FX.burst(st.cloud, tb, V(BITE.x, 5.5, 38), { n: 30, speed: 14, size: 2.0, life: 1.6, up: 1, tone: FX.TONES.dark, tone2: FX.TONES.dust, seed: 183, rise: 1.4 });
       st.clods.update(tb, B, { speed: 16, up: 1, g: 14, dir: V(0, 0.3, -0.6), spread: 0.8 });
+      dome(B, 2 + 40 * tb, 0.5 * (1 - clamp(tb / 0.45)));
     }
-    K.cam(c, [15, 3.4, 13], [3.2, 5.0, 36], 46, { shake: tb > 0 ? 0.02 * Math.exp(-tb * 3) : 0 });
-    return K.out(c, {}, null, { key: KEY, set: sp, flash: tb > 0 ? 0.5 * Math.exp(-tb * 8) : 0 });
+    K.cam(c, [15, 3.4, 13], [3.2, 5.0, 36], 46, { shake: tb > 0 ? 0.07 * Math.exp(-tb * 3) : 0 });
+    return K.out(c, {}, g => impact(g, c.t, tBite(), V(BITE.x, 3.2, 34.2), 47), { key: KEY, set: sp, flash: tb > 0 ? 0.5 * Math.exp(-tb * 8) : 0 });
   };
   TL.line('l140', firstBlow, 'fifty', fiftyLine, 'the#2', secondSwing, 'a', standGone);
 
@@ -268,7 +343,7 @@ export function add(K) {
     const hit = cr.w('wrR');
     const ch = th.w('chest');
     K.cam(c, [0.6, 1.3, -3.6], [2.3, 1.0, -2.45], 36, { push: 0.05 });
-    return K.out(c, { blur: 3, range: 0.4 }, g => { if (k > 0.6) { const p = K.px(hit), a = bump(s, 0.38, 0.4); if (p[2] < 1 && a > 0) { inkBurst(g, p[0], p[1], 40, 130, Math.floor(c.t * 15), { n: 14, alpha: a, color: '#FFFFFF', lw: 6 }); glint(g, p[0], p[1], 70, a, 0.3); } } }, { key: KEY, set: sp });
+    return K.out(c, { blur: 3, range: 0.4 }, g => { if (k > 0.6) { const p = K.px(hit), a = bump(s, 0.38, 0.4); if (p[2] < 1 && a > 0) { inkBurst(g, p[0], p[1], 40, 130, Math.floor(c.t * 15), { n: 14, alpha: a, color: '#FFFFFF', lw: 6 }); glint(g, p[0], p[1], 70, a, 0.3); } } aura(g, cr, c.t, 0.8); impact(g, c.t, at('ribs', 0.4 / 0.45), hit, 53); }, { key: KEY, set: sp });
   };
   // the bib throbs red and the alarm goes off: a balloon of noise; his face does not change
   const suitScreams = c => {
@@ -304,9 +379,9 @@ export function add(K) {
     const reach = ease.inOut(clamp((lt - 0.2) / 0.3));
     const th = K.theo.at(T1P.x, T1P.z, 180).tilt(0, 0).face('deadpan'), d = th.d, s0 = A.dimsOf(d), loc = toL(th, wr);
     th.pose({ ...standPose(d, { lean: -1 }), handR: [lerp(-s0.sx - 0.05, loc[0], reach), lerp(s0.shY - 0.6, loc[1], reach), lerp(0.02, loc[2], reach)], elbowR: [-0.7, 1, -0.2], curlR: stop ? 0.85 : 0.2, curlL: 0.5 }); K.hands(true);
-    if (stop) { const tt = lt - 0.5; ring('ring1', wr, V(1, 0, 0), 0.2 + 3.2 * tt, 0.8 * (1 - clamp(tt / 0.35))); FX.burst(st.cloud, tt, V(wr.x, 0.15, wr.z), { n: 22, speed: 9, size: 0.6, life: 0.8, up: 0.05, flat: 0, tone: FX.TONES.dust, seed: 201 }); }
-    K.cam(c, [T1P.x + 2.0, 1.75, T1P.z + 0.35], [wr.x - 0.05, wr.y - 0.08, wr.z - 0.12], 34, { shake: stop ? 0.012 * Math.exp(-(lt - 0.5) * 5) : 0 });
-    return K.out(c, {}, g => { if (stop && lt < 0.75) { const p = K.px(wr); burstStar(g, p[0], p[1], 90 * (1 - (lt - 0.5) * 2), 7, { points: 10, fill: 'rgba(255,255,255,0.9)', inner: 0.5 }); } }, { key: KEY, set: sp });
+    if (stop) { const tt = lt - 0.5; ring('ring1', wr, V(1, 0, 0), 0.2 + 5 * tt, 0.85 * (1 - clamp(tt / 0.4))); ring('ring2', V(wr.x, 0.06, wr.z), V(0, 1, 0), 0.5 + 14 * tt, 0.8 * (1 - clamp(tt / 0.5))); FX.burst(st.cloud, tt, V(wr.x, 0.15, wr.z), { n: 40, speed: 15, size: 0.8, life: 1.0, up: 0.05, flat: 1, tone: FX.TONES.dust, tone2: FX.TONES.pale, seed: 201 }); dome(wr, 0.3 + 9 * tt, 0.5 * (1 - clamp(tt / 0.3))); }
+    K.cam(c, [T1P.x + 2.0, 1.75, T1P.z + 0.35], [wr.x - 0.05, wr.y - 0.08, wr.z - 0.12], 34, { shake: stop ? 0.04 * Math.exp(-(lt - 0.5) * 5) : 0 });
+    return K.out(c, {}, g => { if (stop && lt < 0.75) { const p = K.px(wr); burstStar(g, p[0], p[1], 90 * (1 - (lt - 0.5) * 2), 7, { points: 10, fill: 'rgba(255,255,255,0.9)', inner: 0.5 }); } aura(g, cr, c.t, stop ? 0.9 : 0.6); impact(g, c.t, at('catchWrist', 0.5), wr, 61); }, { key: KEY, set: sp, flash: stop ? 0.35 * Math.exp(-(lt - 0.5) * 10) : 0 });
   };
   // from the front: his eyes on nothing; Crane behind him over his shoulder
   const withoutLooking = c => {
@@ -376,8 +451,11 @@ export function add(K) {
       const i = p.i, col = i % CLASS.cols, row = Math.floor(i / CLASS.cols);
       if (row >= CLASS.rows) { q.on = false; return; }
       q.x = CLASS.x0 + row * CLASS.dx; q.z = (col - (CLASS.cols - 1) / 2) * CLASS.dz; q.y = 0; q.rot = -Math.PI / 2;
-      POSES.stand(p, t, q); q.lean = 0.05; q.armL = [0.5, 0.2];
-      const u = beat(c.lt + 0.6 + p.ph * 0.06); q.armR = [1.45, lerp(-0.8, 1.15, u)]; q.head = [0, 0];
+      // the same backhand as his: the right arm out level at the shoulder (out pi/2) sweeps from across the chest (up 2.55) out past
+      // the right side (up -0.12), the body turns with it and the fist is lit, so the sweep reads from the back rows too
+      const u = beat(c.lt + 0.6 + p.ph * 0.06), tw = lerp(0.3, -0.3, u);
+      POSES.stand(p, t, q); q.lean = 0.06 + 0.06 * Math.sin(u * Math.PI); q.armL = [0.9, 0.35]; q.face = 1;
+      q.armR = [lerp(2.55, -0.12, u), Math.PI / 2]; q.rot += tw; q.head = [-0.7 * tw, 0]; q.orbR = 0.6 + 0.4 * Math.sin(u * Math.PI);
     });
     const cr = craneA(V(-2.2, 0, 0), 90, d => backhandPose(d, beat(c.lt + 0.6)), 'order');
     K.cam(c, [-8.5, 3.4, 2.6], [12, 0.4, -0.5], 44, { push: 0.04 });
@@ -400,12 +478,13 @@ export function add(K) {
     const free = ease.out(clamp(lt / 0.25));
     let cr; if (up <= 0) cr = backhander(KC - 0.25 * free, 'strain'); else cr = flyer(V(C4P.x, 2.4 + y, C4P.z + 0.05), V(0, 1, 0), 'strain', { hv: 180 });
     const th = K.theo.at(T1P.x, T1P.z, 180).tilt(0, 0).face(lt > 0.5 ? 'resolve' : 'deadpan'), s0 = A.dimsOf(th.d); th.pose({ ...standPose(th.d, { lean: -1 }), handR: [-0.2, lerp(s0.shY + 0.3, s0.shY - 0.6, ease.inOut(clamp((lt - 0.3) / 0.6))), lerp(-0.18, 0.02, ease.inOut(clamp((lt - 0.3) / 0.6)))], curlR: 0.3, curlL: 0.5, head: [-30 * ease.inOut(clamp((lt - 0.35) / 0.4)), 0, 0] }); K.hands(true);
-    FX.burst(st.cloud, lt, V(C4P.x, 0.1, C4P.z), { t0: 0.3, n: 30, speed: 14, size: 0.9, life: 1.0, up: 0.1, tone: FX.TONES.dust, tone2: SOIL, seed: 211 });
+    FX.burst(st.cloud, lt, V(C4P.x, 0.1, C4P.z), { t0: 0.3, n: 46, speed: 20, size: 1.2, life: 1.2, up: 0.1, tone: FX.TONES.dust, tone2: SOIL, seed: 211 });
+    if (lt > 0.3) { st.turf.update(lt - 0.3, V(C4P.x, 0.2, C4P.z), { speed: 16, up: 1, g: 16 }); dome(V(C4P.x, 0.5, C4P.z), 0.5 + 26 * (lt - 0.3), 0.5 * (1 - clamp((lt - 0.3) / 0.35))); }
     ring('ring1', V(C4P.x, 0.15, C4P.z), V(0, 1, 0), 0.5 + 16 * up, 0.8 * (1 - clamp(up / 0.5)));
     const hd = cr.w('chest'), ty = Math.min(hd.y, 9);
-    K.cam(c, [0.9, 0.5, -1.0], [lerp(2.4, hd.x, 0.8), lerp(1.6, ty, 0.95), hd.z], 46, { shake: 0.02 * bump(lt, 0.3, 0.6) });
+    K.cam(c, [0.9, 0.5, -1.0], [lerp(2.4, hd.x, 0.8), lerp(1.6, ty, 0.95), hd.z], 46, { shake: lt > 0.3 ? 0.08 * Math.exp(-(lt - 0.3) * 3.5) : 0 });
     const ft = Math.min(5280, Math.max(0, (lt - 0.3) / 0.75) ** 1.7 * 5280);
-    return K.out(c, {}, g => { if (up > 0) { const p = K.px(hd); if (p[2] < 1) speedLines(g, p[0], clamp(p[1], 0, H), { n: 60, inner: 0.3, reach: 0.9, alpha: 0.5 * bump(lt, 0.3, 0.9), seed: 17 }); } ruler(g, ft, clamp((lt - 0.25) / 0.2)); }, { key: KEY, set: sp });
+    return K.out(c, {}, g => { aura(g, cr, c.t, 1, { up: up > 0 ? [0, 1] : null }); impact(g, c.t, at('goesUp', 0.3), V(C4P.x, 0.5, C4P.z), 71); if (up > 0) { const p = K.px(hd); if (p[2] < 1) speedLines(g, p[0], clamp(p[1], 0, H), { n: 60, inner: 0.3, reach: 0.9, alpha: 0.5 * bump(lt, 0.3, 0.9), seed: 17 }); } ruler(g, ft, clamp((lt - 0.25) / 0.2)); }, { key: KEY, set: sp });
   };
   // down out of the mile: the chase from above, the stadium below; the cone grows round him and the boom goes off
   const DOWN = V(-0.26, -0.965, 0).normalize(), DA = V(-34, 215, -3.4);
@@ -413,13 +492,14 @@ export function add(K) {
     const { sp } = field(c, { trench: 1, bite: 1, fog: 0.0011, near: 2, noMasts: true }), u = c.u, P = DA.clone().addScaledVector(DOWN, 190 * Math.pow(u, 1.25));
     flyer(P, DOWN, 'strain');
     const kc = clamp((c.t - TL.wordTime('l145', 'faster') + 0.1) / 0.3), tb = c.t - TL.wordTime('l145', 'sound');
-    cone(P, DOWN, kc, 4.2, 1.5);
-    if (tb > 0) ring('ring1', P.clone().addScaledVector(DOWN, -1.5), DOWN, 1.5 + 60 * tb, 0.9 * (1 - clamp(tb / 0.6)));
+    cone(P, DOWN, kc, 4.2, 1.5, c.t);
+    if (tb > 0) { ring('ring1', P.clone().addScaledVector(DOWN, -1.5), DOWN, 1.5 + 60 * tb, 0.9 * (1 - clamp(tb / 0.6))); dome(P.clone().addScaledVector(DOWN, -1), 1.5 + 70 * tb, 0.6 * (1 - clamp(tb / 0.5))); }
     const side = V(0, 0, 1), cp = P.clone().addScaledVector(DOWN, -5).addScaledVector(side, 4.5), tg = P.clone().addScaledVector(DOWN, 0.5);
-    K.cam(c, [cp.x, cp.y, cp.z], [tg.x, tg.y, tg.z], 50, { shake: tb > 0 ? 0.02 * Math.exp(-tb * 4) : 0.004 });
+    K.cam(c, [cp.x, cp.y, cp.z], [tg.x, tg.y, tg.z], 50, { shake: tb > 0 ? 0.08 * Math.exp(-tb * 3) : 0.006 + 0.01 * kc });
     return K.out(c, {}, g => {
       const p = K.px(P); if (p[2] < 1) speedLines(g, p[0], p[1], { n: 70, inner: 0.22, reach: 0.95, alpha: 0.55, seed: 19 });
       if (kc > 0) HUD.label(g, 'MACH 1', W * 0.24, H * 0.84, 150, { color: '#FFFFFF', ink: INK, pop: ease.out(kc) });
+      aura(g, K.crane, c.t, 1, { up: behind(P, DOWN) }); impact(g, c.t, TL.wordTime('l145', 'sound'), P, 73);
     }, { key: KEY, set: sp, flash: tb > 0 ? 0.6 * Math.exp(-tb * 7) : 0 });
   };
   TL.line('l145', goesUp, 'and', machDown);
@@ -437,21 +517,21 @@ export function add(K) {
   const enough = c => {
     const { sp } = field(c, { trench: 1, bite: 1 });
     theoA(BOY, 270, d => K.pocket({ lean: -1 }), 'deadpan', false);
-    const F = inF(c.t), cr = flyer(F, UIN, 'strain'); cone(F, UIN, 1, 3.8, 1.35);
+    const F = inF(c.t), cr = flyer(F, UIN, 'strain'); cone(F, UIN, 1, 3.8, 1.35, c.t);
     const cp = R(rel(BOY, 1.5 * Math.PI, -1.25, -0.42, 1.55));
     K.cam(c, [cp.x, cp.y, cp.z], [F.x * 0.25 + BOY.x * 0.75 - 6, 2.2, -3.4], 30);
     const share = clamp((c.t - TL.wordTime('l146', 'both') + 0.1) / 0.5);
-    return K.out(c, {}, g => { streak(g, K.px(cr.w('chest')), null, 5200 / inD(c.t), 0.9); bars(g, clamp(c.lt / 0.2), share); }, { key: KEY, set: sp });
+    return K.out(c, {}, g => { streak(g, K.px(cr.w('chest')), null, 5200 / inD(c.t), 0.9); aura(g, K.crane, c.t, 1, { up: behind(F, UIN) }); bars(g, clamp(c.lt / 0.2), share); }, { key: KEY, set: sp });
   };
   TL.line('l146', noPower, 'he', enough);
 
   // ---- 147  A punch is only a place and a time. 82 years to learn the place. He is telling you the time. -----------------------------------
   const placeTime = c => {
-    const { sp } = field(c, { trench: 1, bite: 1 });
+    const { st, sp } = field(c, { trench: 1, bite: 1 }); floaters(st.cloud, c.t, V(BOY.x, 0, BOY.z), { n: 50, r: 10, seed: 3 });
     theoA(TQ, 270, d => K.pocket({ lean: -1 }), 'deadpan', false);
     K.cam(c, [BOY.x - 0.6, 6.2 - 0.5 * c.u, BOY.z + 0.06], [BOY.x - 0.6, 0, BOY.z], 40);
     const kp = clamp((c.t - TL.wordTime('l147', 'place') + 0.1) / 0.3), kt = clamp((c.t - TL.wordTime('l147', 'time') + 0.1) / 0.3);
-    return K.out(c, {}, g => {
+    return K.out(c, BT, g => {
       dotted(g, [0, K.px(V(BOY.x - 30, 0, BOY.z))[1]], K.px(V(BOY.x - 0.9, 0.05, BOY.z)), clamp(c.lt / 0.8), { bend: 0.05, n: null });
       groundCross(g, K.px, V(BOY.x, 0.02, BOY.z), 0.55, kp); if (kp > 0) HUD.label(g, 'PLACE', W * 0.5, H * 0.17, 110, { color: RED, ink: INK, pop: ease.out(kp) });
       clockIcon(g, W * 0.8, H * 0.3, 90, c.t, kt); if (kt > 0) HUD.label(g, 'TIME', W * 0.8, H * 0.47, 100, { color: '#FFFFFF', ink: INK, pop: ease.out(kt) });
@@ -459,24 +539,24 @@ export function add(K) {
   };
   // at his feet: the right foot slides onto the mark; then up to his face
   const learnPlace = c => {
-    const { sp } = field(c, { trench: 1, bite: 1, clear: [[BOY.x, BOY.z, 1.6]] }), k = ease.inOut(clamp((c.lt - 0.35) / 0.7)), P = mid(TQ, BOY, k);
+    const { st, sp } = field(c, { trench: 1, bite: 1, clear: [[BOY.x, BOY.z, 1.6]] }), k = ease.inOut(clamp((c.lt - 0.35) / 0.7)), P = mid(TQ, BOY, k); floaters(st.cloud, c.t, V(BOY.x, 0, BOY.z), { n: 40, r: 5, seed: 5 });
     const th = theoA(P, 270, d => ({ ...K.pocket({ lean: -1 }), footR: [-d.hipW - 0.04, d.ankleH + 0.03 * bump(c.lt, 0.35, 0.7), 0.06 * bump(c.lt, 0.35, 0.7)] }), c.lt > 1.6 ? 'resolve' : 'deadpan', false);
     const tl = ease.inOut(clamp((c.lt - 1.5) / 1.1)), hd = th.w('headC');
     K.cam(c, [BOY.x - 0.95, lerp(0.22, 1.45, tl), BOY.z + 0.55], [BOY.x, lerp(0.05, hd.y - 0.05, tl), BOY.z], lerp(34, 30, tl));
-    return K.out(c, {}, g => {
+    return K.out(c, BT, g => {
       groundCross(g, K.px, V(BOY.x, 0.02, BOY.z), 0.55, 1 - tl);
       const k8 = clamp((c.lt - 0.7) / 0.15); if (k8 > 0) HUD.label(g, '82 YEARS', W * 0.5, H * 0.2, 150, { color: GOLD, ink: INK, pop: ease.out(k8) });
     }, { key: KEY, set: sp });
   };
   // over his shoulder down the field: the light coming low out of the west, the seconds left counting down
   const tellsTime = c => {
-    const { sp } = field(c, { trench: 1, bite: 1 });
+    const { st, sp } = field(c, { trench: 1, bite: 1 }); floaters(st.cloud, c.t, V(BOY.x - 6, 0, BOY.z), { n: 50, r: 9, seed: 7 });
     theoA(BOY, 270, d => K.pocket({ lean: -1 }), 'resolve', false);
-    const F = inF(c.t), cr = flyer(F, UIN, 'strain'); cone(F, UIN, 1, 3.8, 1.35);
+    const F = inF(c.t), cr = flyer(F, UIN, 'strain'); cone(F, UIN, 1, 3.8, 1.35, c.t);
     const cp = R(rel(BOY, 1.5 * Math.PI, -1.2, -0.4, 1.55));
     K.cam(c, [cp.x, cp.y, cp.z], [BOY.x - 30, 3.2, -3.3], 32);
     const left = Math.max(0, (inD(c.t) / 343));
-    return K.out(c, {}, g => { { const p = K.px(cr.w('chest')); if (p[2] < 1) speedLines(g, p[0], p[1], { n: 40, inner: 0.05, reach: 0.4, alpha: 0.35, seed: 21 }); streak(g, p, null, 5200 / inD(c.t), 0.9); } HUD.label(g, `${left.toFixed(2)} s`, W * 0.5, H * 0.15, 170, { color: '#FFFFFF', ink: RED, pop: ease.out(clamp(c.lt / 0.15)) }); }, { key: KEY, set: sp });
+    return K.out(c, BT, g => { { const p = K.px(cr.w('chest')); if (p[2] < 1) speedLines(g, p[0], p[1], { n: 40, inner: 0.05, reach: 0.4, alpha: 0.35, seed: 21 }); streak(g, p, null, 5200 / inD(c.t), 0.9); aura(g, K.crane, c.t, 1, { up: behind(F, UIN) }); } HUD.label(g, `${left.toFixed(2)} s`, W * 0.5, H * 0.15, 170, { color: '#FFFFFF', ink: RED, pop: ease.out(clamp(c.lt / 0.15)) }); }, { key: KEY, set: sp });
   };
   TL.line('l147', placeTime, 'you', learnPlace, 'he', tellsTime);
 
@@ -489,16 +569,16 @@ export function add(K) {
     g.restore();
   };
   const suitBuilt = c => {
-    const { sp } = field(c, { trench: 1, bite: 1, clear: [[BOY.x, BOY.z, 1.8]] });
+    const { st, sp } = field(c, { trench: 1, bite: 1, clear: [[BOY.x, BOY.z, 1.8]] }); floaters(st.cloud, c.t, V(BOY.x, 0, BOY.z), { n: 40, r: 6, seed: 9 });
     const th = theoA(BOY, 270, d => K.pocket({ lean: -1 }), 'resolve', false), ch = th.w('chest');
     const cp = R(rel(ch, 1.5 * Math.PI, 1.45, lerp(-0.75, 0.6, ease.inOut(c.u)), ch.y + 0.08));
     K.cam(c, [cp.x, cp.y, cp.z], [ch.x, ch.y - 0.02, ch.z], 32);
-    return K.out(c, {}, g => { stripeGlow(g, th, clamp((c.lt - 0.2) / 0.5), c.t); const k = clamp((c.lt - 1.1) / 0.2); if (k > 0) HUD.label(g, 'TAKES ANYTHING', W * 0.5, H * 0.86, 96, { color: '#FFFFFF', ink: INK, pop: ease.out(k) }); }, { key: KEY, set: sp });
+    return K.out(c, BT, g => { stripeGlow(g, th, clamp((c.lt - 0.2) / 0.5), c.t); const k = clamp((c.lt - 1.1) / 0.2); if (k > 0) HUD.label(g, 'TAKES ANYTHING', W * 0.5, H * 0.86, 96, { color: '#FFFFFF', ink: INK, pop: ease.out(k) }); }, { key: KEY, set: sp });
   };
   // he raises his right fist; the glow runs from the stripe down the arm and the target's roundel pops onto his knuckles
   const guard = (d, k) => { const s = A.dimsOf(d), P = punchPose(d, 0); return { ...P, handR: [-0.13, s.shY - 0.05, 0.2], elbowR: [-1, -0.6, 0], curlR: 1, handL: [lerp(-0.05, 0.15, k), lerp(s.shY - 0.2, s.shY - 0.12, k), lerp(0.28, 0.3, k)], elbowL: [1, -0.5, 0], curlL: 1 }; };
   const onFist = c => {
-    const { sp } = field(c, { trench: 1, bite: 1, clear: [[BOY.x, BOY.z, 1.8]] }), lt = c.lt;
+    const { st, sp } = field(c, { trench: 1, bite: 1, clear: [[BOY.x, BOY.z, 1.8]] }), lt = c.lt; floaters(st.cloud, c.t, V(BOY.x, 0, BOY.z), { n: 40, r: 6, seed: 11 });
     const th = K.theo.at(BOY.x, BOY.z, 270).tilt(0, 0).face('resolve'), d = th.d, s0 = A.dimsOf(d);
     const up = ease.inOut(clamp(lt / 0.45)), P = guard(d, 1);
     th.pose({ ...P, handR: [lerp(-0.2, -0.13, up), lerp(s0.shY - 0.55, s0.shY - 0.05, up), lerp(0.06, 0.2, up)], handL: [s0.sx + 0.04, s0.shY - 0.55, 0.06], elbowL: [1, 0, -0.2], curlL: 0.6 }); K.hands(true); K.fist('R');
@@ -507,8 +587,9 @@ export function add(K) {
     const cp = R(rel(wr, 1.5 * Math.PI, 0.75, -0.42, wr.y + 0.12));
     K.cam(c, [cp.x, cp.y, cp.z], [lerp(wr.x, hd.x, 0.25), lerp(wr.y, hd.y, 0.3), lerp(wr.z, hd.z, 0.25)], 32);
     if (sl) sl.userData.badge.lookAt(K.pos);      // the roundel turned to us on his knuckles
-    return K.out(c, { blur: 4, range: 0.35 }, g => {
+    return K.out(c, { ...BT, sat: 0.6, blur: 4, range: 0.35 }, g => {
       const run = clamp((lt - 0.5) / 0.45); if (pop > 0 && pop < 1) { const p = K.px(th.w('wrR')); glint(g, p[0], p[1], 160, 1 - pop, 0.4); } if (run > 0 && run < 1) { const a = K.px(th.w('shR')), b = K.px(wr), x = lerp(a[0], b[0], run), y = lerp(a[1], b[1], run); g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(x, y, 0, x, y, 120); gr.addColorStop(0, 'rgba(255,170,60,0.9)'); gr.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = gr; g.fillRect(x - 120, y - 120, 240, 240); g.restore(); }
+      crackle(g, wr, c.t, clamp((lt - 1.0) / 0.3), { size: 0.3, n: 6 });
     }, { key: KEY, set: sp });
   };
   TL.line('l148', suitBuilt, 'today', onFist);
@@ -523,30 +604,34 @@ export function add(K) {
   };
   const eightyTwo = c => {
     const { st, sp } = fistsSide(c, 0), F = inF(c.t), cr = flyer(F, UIN, 'strain');
-    cone(F, UIN, 1, 3.8, 1.35);
+    cone(F, UIN, 1, 3.8, 1.35, c.t);
     FX.burst(st.cloud, c.lt, F.clone().addScaledVector(UIN, -1.2), { n: 18, speed: 2, size: 0.35, life: 2, up: 0.3, tone: FX.TONES.pale, seed: 221, rise: 0 });
     const m = mid(V(BOY.x, 1.3, BOY.z), F), dist = 1.9 + 0.55 * V(BOY.x, 1.3, BOY.z).distanceTo(F);
-    K.cam(c, [m.x + 0.3, 1.25, m.z - dist], [m.x, 1.35, m.z], 40);
-    return K.out(c, { sat: 0.85, bloom: [0.6, 0.45, 1.1] }, g => { const k = clamp((c.lt - 0.2) / 0.15); if (k > 0) HUD.label(g, '82 YEARS', W * 0.5, H * 0.14, 110, { color: GOLD, ink: INK, pop: ease.out(k) }); }, { key: KEY, set: sp });
+    K.cam(c, [m.x + 0.3, 1.25, m.z - dist], [m.x, 1.35, m.z], 40, { shake: 0.006 + 0.02 * c.u });
+    return K.out(c, { sat: 0.85, bloom: [0.6, 0.45, 1.1] }, g => { aura(g, cr, c.t, 1, { up: behind(F, UIN) }); crackle(g, xhit().wr, c.t, 1, { size: 0.32, n: 6 }); const k = clamp((c.lt - 0.2) / 0.15); if (k > 0) HUD.label(g, '82 YEARS', W * 0.5, H * 0.14, 110, { color: GOLD, ink: INK, pop: ease.out(k) }); }, { key: KEY, set: sp });
   };
   // fist meets fist; the frame goes white, the ground ring goes out over the field, he is thrown back the way he came
   const onePunch = c => {
     const ti = c.t - tHit(), { st, sp } = fistsSide(c, clamp((c.lt + 0.04) / 0.16)), X = xhit().tip;
     let cr;
-    if (ti < 0) { const F = inF(c.t); cr = flyer(F, UIN, 'strain'); cone(F, UIN, 1, 3.8, 1.35); }
+    if (ti < 0) { const F = inF(c.t); cr = flyer(F, UIN, 'strain'); cone(F, UIN, 1, 3.8, 1.35, c.t); }
     else { const B = backAt(c.t); K.crane.at(B.x, B.z, 90, B.y).tilt(-80, 0).face('shock').pose(limpPose(K.crane.d, ti * 8)); pin(K.crane, 'hip', B, 90, -80, 0); }
     if (ti >= 0) {
       ring('ring1', V(X.x, 0.08, X.z), V(0, 1, 0), 0.5 + 55 * ti, 0.9 * (1 - clamp(ti / 0.8)));
       ring('ring2', X, V(1, 0, 0), 0.3 + 9 * ti, 0.9 * (1 - clamp(ti / 0.4)));
-      FX.burst(st.cloud, ti, V(X.x, 0.2, X.z), { n: 44, speed: 20, size: 0.8, life: 0.9, up: 0.03, flat: 1, tone: FX.TONES.dust, tone2: FX.TONES.pale, seed: 231 });
+      FX.burst(st.cloud, ti, V(X.x, 0.2, X.z), { n: 70, speed: 30, size: 1.1, life: 1.1, up: 0.03, flat: 1, tone: FX.TONES.dust, tone2: FX.TONES.pale, seed: 231 });
+      st.clods.update(ti, V(X.x, 0.3, X.z), { speed: 22, up: 0.7, g: 12, dir: V(0.3, 0.4, -0.85), spread: 1.3 });
+      dome(X, 0.5 + 130 * ti, 0.8 * (1 - clamp(ti / 0.75)));
       FX.burst(st.cloud, ti, X, { n: 24, speed: 8, size: 0.4, life: 0.6, up: 1, heat: 1.6, cool: 5, seed: 233, ink: 0 });
     }
     const m = V(X.x - 0.6, 0, X.z), back = ease.out(clamp(ti / 0.7));
-    K.cam(c, [m.x + 0.4 + 2 * back, 1.15 + 1.6 * back, m.z - 4.3 - 5 * back], [m.x - 1.5 * back, 1.35 + 0.4 * back, m.z], 40, { shake: ti > 0 ? 0.05 * Math.exp(-ti * 3) : 0 });
+    K.cam(c, [m.x + 0.4 + 2 * back, 1.15 + 1.6 * back, m.z - 4.3 - 5 * back], [m.x - 1.5 * back, 1.35 + 0.4 * back, m.z], 40, { shake: ti > 0 ? 0.14 * Math.exp(-ti * 2.6) : 0.01 });
     return K.out(c, {}, g => {
-      if (ti >= 0 && ti < 0.07) { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H); const p = K.px(X); burstStar(g, p[0], p[1], 520, 11, { points: 16, fill: INK, inner: 0.35 }); }
-      else if (ti >= 0.07 && ti < 0.3) { const p = K.px(X); inkBurst(g, p[0], p[1], 120 + 900 * ti, 300 + 1400 * ti, 23, { n: 26, alpha: 1 - ti / 0.3, lw: 10 }); }
-    }, { key: KEY, set: sp, flash: ti >= 0.07 ? 0.5 * Math.exp(-(ti - 0.07) * 6) : 0 });
+      if (ti < 0) { aura(g, K.crane, c.t, 1, { up: behind(inF(c.t), UIN) }); crackle(g, xhit().wr, c.t, 1, { size: 0.34, n: 7 }); }
+      if (impact(g, c.t, tHit(), X, 81)) return;
+      if (ti >= 2 / 30 && ti < 0.13) { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H); const p = K.px(X); burstStar(g, p[0], p[1], 520, 11, { points: 16, fill: INK, inner: 0.35 }); }
+      else if (ti >= 0.13 && ti < 0.36) { const p = K.px(X); inkBurst(g, p[0], p[1], 120 + 900 * ti, 300 + 1400 * ti, 23, { n: 26, alpha: 1 - ti / 0.36, lw: 10 }); }
+    }, { key: KEY, set: sp, flash: ti >= 0.13 ? 0.55 * Math.exp(-(ti - 0.13) * 5) : 0 });
   };
   TL.line('l149', eightyTwo, 'one', onePunch);
 
@@ -556,12 +641,14 @@ export function add(K) {
     const { st, sp } = field(c, { trench: 1, bite: 1, boardSmoke: 0.5 }), { B } = thrown(c.t);
     for (let x = 0, i = 0; x > -60; x -= 3, i++) { const tx = tHit() + (tBoard() - tHit()) * Math.pow((xhit().tip.x - 0.2 - x) / BACK, 1 / 0.85); if (c.t < tx || c.t > tx + 1.2) continue; FX.burst(st.cloud, c.t, V(x, 0.2, B.z), { t0: tx, n: 6, speed: 6, size: 0.7, life: 1.0, up: 0.5, tone: FX.TONES.dust, seed: 240 + i }); }
     theoA(BOY, 270, d => punchPose(d, 1), 'resolve'); sleeve(K.theo, 0.6);
-    K.cam(c, [B.x + 3.2, B.y + 1.1, B.z - 6.4], [B.x - 0.5, B.y, B.z], 40);
+    tail(st.cloud, c.t, backAt, { from: tHit(), n: 40, dt: 0.014, size: 0.32, grow: 0.04 });
+    K.cam(c, [B.x + 3.2, B.y + 1.1, B.z - 6.4], [B.x - 0.5, B.y, B.z], 40, { shake: 0.03 });
     return K.out(c, {}, g => { const p = K.px(B); if (p[2] < 1) speedLines(g, p[0], p[1], { n: 70, inner: 0.3, reach: 0.95, alpha: 0.45, seed: 29 }); }, { key: KEY, set: sp });
   };
   const throughBoard = c => {
     const tb = c.t - tBoard(), { st, sp } = field(c, { trench: 1, bite: 1, smash: clamp(tb / 0.9), boardSmoke: 0.3 });
-    if (tb < 0.15) thrown(c.t);
+    if (tb < 0.15) { thrown(c.t); tail(st.cloud, c.t, backAt, { from: tHit(), n: 40, dt: 0.014, size: 0.32, grow: 0.04 }); }
+    if (tb >= 0) dome(V(SD.board.x + 0.4, xhit().tip.y + 0.1 + BACK * 0.108, xhit().tip.z + 0.75), 1 + 45 * tb, 0.6 * (1 - clamp(tb / 0.5)));
     const HIT = V(SD.board.x + 0.4, xhit().tip.y + 0.1 + BACK * 0.108, xhit().tip.z + 0.75);
     if (tb >= 0) {
       st.shards.update(tb, HIT, { speed: 12, up: 0.6, g: 12, dir: V(-0.6, 0.2, 0), spread: 0.9 });
@@ -571,12 +658,12 @@ export function add(K) {
       K.board({ off: true });
     }
     theoA(BOY, 270, d => mixPose(punchPose(d, 1), guard(d, 1), ease.inOut(clamp((c.lt - 0.6) / 0.8))), 'resolve'); sleeve(K.theo, 0.4);
-    K.cam(c, [-47, 6.5, -15.5], [-59.5, 8.2, -2.8], 40, { shake: tb > 0 ? 0.03 * Math.exp(-tb * 3) : 0 });
-    return K.out(c, {}, g => { if (tb < 0.1) { const p = K.px(backAt(c.t)); if (p[2] < 1) speedLines(g, p[0], p[1], { n: 50, inner: 0.2, reach: 0.8, alpha: 0.45, seed: 31 }); } }, { key: KEY, set: sp, flash: tb > 0 ? 0.35 * Math.exp(-tb * 8) : 0 });
+    K.cam(c, [-47, 6.5, -15.5], [-59.5, 8.2, -2.8], 40, { shake: tb > 0 ? 0.1 * Math.exp(-tb * 2.5) : 0.02 });
+    return K.out(c, {}, g => { if (tb < 0.1) { const p = K.px(backAt(c.t)); if (p[2] < 1) speedLines(g, p[0], p[1], { n: 50, inner: 0.2, reach: 0.8, alpha: 0.45, seed: 31 }); } impact(g, c.t, tBoard(), HIT, 91); }, { key: KEY, set: sp, flash: tb > 0 ? 0.45 * Math.exp(-tb * 7) : 0 });
   };
   // behind him, low: the smoking stump of the board; the floodlights die bank by bank
   const lightsOut = c => {
-    const lk = 1 - clamp((c.lt - 0.15) / 1.1), { sp } = field(c, { trench: 1, bite: 1, smash: 1, lights: lk, clear: [[12, -8, 3]] });
+    const lk = 1 - clamp((c.lt - 0.15) / 1.1), { sp } = field(c, { trench: 1, bite: 1, smash: 1, lights: lk, dusk: ease.inOut(1 - lk), clear: [[12, -8, 3]] });
     K.board({ off: true });
     const th = theoA(BOY, 270, d => ({ ...guard(d, 1), handR: [-0.16, A.dimsOf(d).shY - 0.55, 0.1], elbowR: [-1, -0.2, 0] }), 'resolve'); K.fist('R'); sleeve(th, 0);
     K.cam(c, [12, 1.0, -8], [-60, 13.7, -10], 52, { push: 0.03 });
@@ -587,6 +674,12 @@ export function add(K) {
         const p = K.px(V(sx * 100, 47.5, sz * 69.5)); if (p[2] >= 1) return;
         g.save(); g.globalCompositeOperation = 'lighter'; const r = 70, gr = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gr.addColorStop(0, `rgba(255,255,245,${0.95 * on})`); gr.addColorStop(0.3, `rgba(255,240,200,${0.45 * on})`); gr.addColorStop(1, 'rgba(255,230,180,0)'); g.fillStyle = gr; g.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); g.restore();
         glint(g, p[0], p[1], 90, on, 0.2);
+      });
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz], i) => {
+        const td = 0.15 + 1.1 * (1 - (3 - i) / 4), age = c.lt - td; if (age < 0 || age > 1) return;
+        const p = K.px(V(sx * 100, 47.5, sz * 69.5)); if (p[2] >= 1) return;
+        if (age < 0.1) glint(g, p[0], p[1], 260 * (1 - age / 0.1), 1, 0.4);
+        sparks(g, p, age, 300 + i * 17, { n: 34, v: 480, life: 1.0 });
       });
     }, { key: KEY, set: sp });
   };
