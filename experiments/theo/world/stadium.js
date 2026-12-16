@@ -272,7 +272,7 @@ function stage() {
   const back = part(box(0.3, 5.6, T.d), [toonMat({ color: NAVY }), toonMat({ map: wallT, bands: [-0.5, 0.1, 0.85] }), navy, navy, navy, navy], { outline: OL }); back.position.set(T.w / 2 - 0.2, T.h + 2.8, 0); g.add(back);
   const pod = part(rbox(0.6, 1.15, 0.9, 0.05), wood, { outline: OL }); pod.position.set(-T.w / 2 + 1.4, T.h + 0.62, 0); g.add(pod);
   const podS = part(box(0.04, 0.5, 0.5), gold, { outline: OLT }); podS.position.set(-T.w / 2 + 1.08, T.h + 0.7, 0); g.add(podS);
-  for (const z of [-T.d / 2 - 1.2, T.d / 2 + 1.2]) for (let i = 0; i < 4; i++) { const st = part(box(1.3, 0.3, 1.6), wood, { outline: OLT }); st.position.set(-T.w / 2 + 0.7 + i * 0.01, 0.18 + i * 0.3, z - Math.sign(z) * (1.3 - i * 0.42)); st.scale.z = 1; g.add(st); }
+  for (const z of [-T.d / 2 - 1.2, T.d / 2 + 1.2]) for (let i = 0; i < 4; i++) { const st = part(box(1.3, 0.3, 1.6), wood, { outline: OLT }); st.position.set(-T.w / 2 + 0.74 + i * 0.06, 0.18 + i * 0.3, z - Math.sign(z) * (1.3 - i * 0.42)); st.scale.z = 1; g.add(st); }
   for (let i = 0; i < 9; i++) { const ch = part(box(0.5, 0.9, 0.5), toonMat({ color: CREAM }), { outline: OLT }); ch.position.set(T.w / 2 - 1.6, T.h + 0.5, -6.2 + i * 1.55); g.add(ch); }
   g.position.set(T.x, 0, 0);
   return { g, pod, podAt: V(T.x - T.w / 2 + 1.4, T.h, 0) };
