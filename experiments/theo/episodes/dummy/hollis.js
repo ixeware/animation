@@ -8,7 +8,7 @@ import { V, A, HUD, HR, W, H, TAU, clamp, lerp, ease, standPose, glint } from '.
 export const HO = V(0.55, 0, 0.85), HOH = 10, TS = V(0.02, 0, -1.3), EVE = { door: 1, dim: 1 };
 
 // an index card from the Room's archive: the Target of 1986, a faded photo of a boy in the bib
-export function fileCard(g, k, typed) {
+export function fileCard(g, k, typed, o = {}) {      // o.lines: the four typed lines (default: Hollis's)
   if (k <= 0) return;
   g.save(); g.translate(W * 0.5, H * 0.52 + 60 * (1 - ease.out(clamp(k)))); g.rotate(-0.035); g.globalAlpha = clamp(k * 3);
   g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(-596, -326, 1200, 660); g.fillStyle = '#EFE4C8'; g.fillRect(-600, -330, 1200, 660);
@@ -26,7 +26,7 @@ export function fileCard(g, k, typed) {
   g.restore();
   g.fillStyle = '#2A2C3A'; g.font = '52px Elite'; g.textAlign = 'left';
   g.fillText('ROOM 0  ·  TARGET FILE', -560, -258);
-  const L = ['NAME:    E. HOLLIS', 'YEAR:    1986', 'LASTED:  365 DAYS', 'STATUS:  RETIRED'];
+  const L = o.lines || ['NAME:    E. HOLLIS', 'YEAR:    1986', 'LASTED:  365 DAYS', 'STATUS:  RETIRED'];
   g.font = '50px Elite'; L.forEach((ln, i) => { const n = Math.floor(ln.length * clamp(typed - i)); if (n > 0) g.fillText(ln.slice(0, n), -70, -110 + i * 104); });
   g.restore();
 }
