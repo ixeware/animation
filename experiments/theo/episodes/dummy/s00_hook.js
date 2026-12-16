@@ -390,7 +390,8 @@ export function add(K) {
     CH.write(g, 'A FEW THOUSAND ROUNDS', W * 0.62, H * 0.86, { size: 84, prog: clamp((c.lt - 2.0) / 0.5) });
   });
   const wall = c => K.flat(c, BOARD, g => {
-    const k = 0.05 + 0.95 * Math.pow(clamp(c.lt / 1.7), 1.6), rows = 13, cols = 22, total = Math.floor(k * rows * cols), s = lerp(1.3, 0.85, ease.out(clamp(c.lt / 2.2)));
+    // at the starting zoom (1.3 about the centre) rows 0-1 lie above the frame: start with row 1 begun, or the first 0.2 s is a blank board
+    const k = 0.13 + 0.87 * Math.pow(clamp(c.lt / 1.7), 1.6), rows = 13, cols = 22, total = Math.floor(k * rows * cols), s = lerp(1.3, 0.85, ease.out(clamp(c.lt / 2.2)));
     g.save(); g.translate(W / 2, H / 2); g.scale(s, s); g.translate(-W / 2, -H / 2);
     for (let i = 0; i < total; i++) tally5(g, 40 + (i % cols) * 86, 34 + Math.floor(i / cols) * 80, 54, 5, i * 5, 5);
     g.restore();
