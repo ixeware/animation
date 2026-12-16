@@ -4,10 +4,10 @@
 import { Timeline } from '../../engine/film.js';
 import { makeKit } from './kit.js';
 
-const PARTS = ['s00_hook', 's01_nine', 's02_honor', 's03_hands', 's04_defective', 's05_nothere', 's06_hands', 's07_years', 's08_grad', 's09_picture', 's10_thousand'];
+const PARTS = ['s00_hook', 's01_nine', 's02_honor', 's03_hands', 's04_defective', 's05_nothere', 's06_hands', 's07_years', 's08_grad', 's09_picture', 's10_thousand', 's11_paragon'];
 // sections that replay another section's frames (TL.frame at that section's time) load it too; its shots and sound stay out of the
 // build's shot list and cues, so a check or a render of the section covers only its own lines
-const NEEDS = { s09: ['s00'], s10: ['s00'] };
+const NEEDS = { s09: ['s00'], s10: ['s00'], s11: ['s00'] };
 export async function build(S, timing, q) {
   const TL = new Timeline(timing, { lead: 0.08 }), cues = [], K = makeKit(S, TL, cues, q), only = q.get('part');
   K.preps = [];

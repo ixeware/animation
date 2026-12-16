@@ -20,7 +20,7 @@ const STRAYS = PLAN.filter(p => p && p.kind === 2).sort((a, b) => a.tf - b.tf); 
 
 // ---- 2D ---------------------------------------------------------------------------------------------------------------------------
 // a dotted line from a to b, drawn up to k (0..1), bent sideways by `bend`; a ring and a number where it ends
-function dotted(g, a, b, k, { bend = 0.2, color = CYAN, n = null, alpha = 1 } = {}) {
+export function dotted(g, a, b, k, { bend = 0.2, color = CYAN, n = null, alpha = 1 } = {}) {
   if (k <= 0) return;
   const mx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * bend, my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * bend, e = clamp(k), N = 48;
   g.save(); g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = 14; g.lineCap = 'round'; g.setLineDash([1, 26]); g.shadowColor = color; g.shadowBlur = 16;
@@ -31,7 +31,7 @@ function dotted(g, a, b, k, { bend = 0.2, color = CYAN, n = null, alpha = 1 } = 
   g.restore();
 }
 // an image into a box, cropped to fill it (mirrored if flip)
-function cover(g, img, x, y, w, h, flip = false) {
+export function cover(g, img, x, y, w, h, flip = false) {
   const s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s, sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
   g.save(); if (flip) { g.translate(x + w, y); g.scale(-1, 1); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h); } else g.drawImage(img, sx, sy, sw, sh, x, y, w, h); g.restore();
 }
@@ -45,7 +45,7 @@ function bracket(g, a, b, k, text) {
   HUD.label(g, text, (a[0] + b[0]) / 2 + nx * 4, (a[1] + b[1]) / 2 + ny * 4 - 10, 64, { color: '#FFFFFF', ink: INK, pop: ease.out(clamp(k * 2)) });
 }
 // the stopwatch at the top of the frame
-function stopwatch(g, s, k) {
+export function stopwatch(g, s, k) {
   if (k <= 0) return;
   const m = Math.floor(s / 60), r = s - m * 60, txt = `${m}:${String(Math.floor(r)).padStart(2, '0')}.${Math.floor((r % 1) * 10)}`;
   HUD.label(g, txt, W / 2, 170, 150, { color: s >= 60 ? GOLD : '#FFFFFF', ink: INK, pop: ease.out(clamp(k * 3)) });

@@ -692,7 +692,117 @@ def music_thousand(dur, m):
     out = reverb(buf[:ns(dur)], 1.5, 0.2)[:ns(dur)]
     return out * np.clip((dur - t) / 0.01, 0, 1)[:, None]
 
-MUSIC = dict(thousand=(music_thousand, -31), clash=(music_clash, -30), after=(music_after, -33), chip8=(music_chip, -31), hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
+def music_paragon(dur, m):
+    """Chapter XI of the dummy episode (Paragon), on the film's marks (seconds from its start): a drone and a heartbeat while he goes
+    up and comes down; drums, bass and brass through the blows with a hit on each; a held cluster on the ribs; a trill and a riser into
+    the caught wrist, then nothing; a low choir for the memory, plucks up to 720,000, sad brass for the lesson, a stab on every punch;
+    a riser up the mile and a hit on the boom; a heartbeat and a clock while he takes the place; the brass rising on the suit; one high
+    note on 82 years; the biggest hit on the punch, the choir over his flight and the board; everything goes out with the lights."""
+    buf = np.zeros((ns(dur) + SR, 2)); t = T(dur); b = 60 / 140
+    first, swing, bite, ribs, scream, behind, catch, past, count, smaller, taught, every, up, boom, place, suit, slow, punch, board, dark = (m[k] for k in (
+        'first', 'swing', 'bite', 'ribs', 'scream', 'behind', 'catch', 'past', 'count', 'smaller', 'taught', 'every', 'up', 'boom', 'place', 'suit', 'slow', 'punch', 'board', 'dark'))
+    win = lambda a, z, fi=0.05, fo=0.3: np.clip((t - a) / fi, 0, 1) * np.clip((z - t) / fo, 0, 1)
+    def chord(ns_, d, tau, f=1600): return lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in ns_ for dd in (-0.004, 0.004)) * decay(d, tau) * np.minimum(1, T(d) / 0.01), f)
+    def held(ns_, a, z, g, f=1300, fi=0.2, fo=0.3):                       # strings or brass held from a to z
+        d = z - a
+        if d > 0.05: add(buf, lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in ns_ for dd in (-0.003, 0.003)), f) * fade(np.ones(ns(d)), fi, fo), a, g)
+    def hit(t0, big=1.0, seed=0, notes=(50, 57, 62, 65)):
+        add(buf, taiko(1.3 * big, 50 + seed), t0, 1.0); add(buf, cym(1.4, 260 + seed), t0, 0.35 * big); add(buf, chord(notes, 0.9, 0.35, 2200), t0, 0.08 * big)
+    def riser(a, z, g=0.6):
+        rz = z - a
+        if rz <= 0.05: return
+        u = np.linspace(0, 1, ns(rz)); add(buf, sweep(noise(rz, int(a * 10) + 300), 300, 6000) * u ** 2 * g, a)
+        add(buf, lp(saw(glide(mtof(38), mtof(62), rz, 1.0)), 1800) * u ** 2 * 0.07, a)
+    CH = [(50, 53, 57), (46, 50, 53), (43, 46, 50), (45, 49, 52)]; ROOT = [38, 34, 31, 33]      # Dm Bb Gm A
+    def groove(a, z, seed=0, g=1.0):                                       # taiko, bass in eighths, a brass stab on each bar
+        nb = int((z - a) / (4 * b)) + 1
+        for bar in range(nb):
+            for k, bt in enumerate([0, 1.5, 2, 3, 3.5]):
+                t0 = a + (bar * 4 + bt) * b
+                if t0 < z - 0.03: add(buf, pan(taiko(1.0 if bt in (0, 2) else 0.55, seed + bar * 8 + k), 0.25 * np.sin(bar * 3 + k)), t0, 0.9 * g)
+            t0 = a + bar * 4 * b
+            if t0 < z - 0.03: add(buf, chord(CH[bar % 4], 0.3, 0.12), t0, 0.07 * g)
+            for i, o in enumerate([0, 0, 12, 0, 7, 0, 12, 7]):
+                t1 = a + (bar * 4 + i * 0.5) * b
+                if t1 >= z - 0.03: break
+                n = ROOT[bar % 4] + o; d = 0.17
+                add(buf, lp((saw(2 * np.pi * mtof(n) * T(d)) + 0.5 * saw(2 * np.pi * mtof(n) * 1.006 * T(d))) * decay(d, 0.08) * np.minimum(1, T(d) / 0.003), 900), t1, 0.35 * g)
+    def beat(t0, g=0.5): add(buf, np.sin(glide(80, 50, 0.25)) * decay(0.25, 0.07), t0, g); add(buf, np.sin(glide(70, 45, 0.25)) * decay(0.25, 0.07), t0 + 0.24, g * 0.7)
+    drone = lp(saw(2 * np.pi * mtof(26) * t) + saw(2 * np.pi * mtof(38) * t * 1.003), 260)
+    choir = sum(np.sin(2 * np.pi * mtof(n) * t * (1 + 0.004 * np.sin(2 * np.pi * 5.2 * t + n))) + 0.3 * np.sin(4 * np.pi * mtof(n) * t) for n in (50, 57, 62, 65))
+    major = sum(np.sin(2 * np.pi * mtof(n) * t * (1 + 0.004 * np.sin(2 * np.pi * 5.0 * t + n))) + 0.3 * np.sin(4 * np.pi * mtof(n) * t) for n in (50, 57, 62, 66, 69))
+    # 1. up and gone, the Room, the rounds: drone, a thin high line, a heartbeat; a riser into the first blow
+    add(buf, drone * win(0, first + 0.1, 0.4, 0.1) * 0.09, 0)
+    hi = (np.sin(2 * np.pi * mtof(81) * t) + np.sin(2 * np.pi * mtof(81) * 1.003 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t))
+    add(buf, hi * win(0.4, first, 0.6, 0.1) * 0.03, 0)
+    for i in range(int(first / 0.85)):
+        t0 = 0.5 + i * 0.85
+        if t0 < first - 1.3: beat(t0, 0.45)
+    riser(first - 1.3, first, 0.5)
+    # 2. the blows: the groove with a hit on each; the ribs in slow time: a held cluster swelling; the scream: back in
+    groove(first, ribs, 10); hit(first, 1.3, 1); hit(swing, 0.8, 2); hit(bite, 1.1, 3)
+    cl = (50, 51, 57, 62); d = scream - ribs
+    if d > 0.1: add(buf, lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in cl for dd in (-0.004, 0.004)), 1500) * np.linspace(0.2, 1, ns(d)) ** 2 * 0.05, ribs); add(buf, drone[:ns(d)] * 0.08, ribs)
+    groove(scream, behind, 30, 0.8); hit(scream, 0.8, 4)
+    # 3. from behind: a trill high up, a low pulse, a riser; the wrist: one hit and nothing
+    tr = lp(sum(saw(2 * np.pi * mtof(n) * t) for n in (81,)) * (np.sign(np.sin(2 * np.pi * 7 * t)) * 0.5 + 0.5), 3000) + lp(saw(2 * np.pi * mtof(82) * t), 3000) * (0.5 - 0.5 * np.sign(np.sin(2 * np.pi * 7 * t)))
+    add(buf, tr * win(behind, catch, 0.2, 0.02) * 0.025, 0)
+    for i in range(int((catch - behind) / (2 * b))):
+        t0 = behind + 0.2 + i * 2 * b
+        if t0 < catch - 0.3: add(buf, np.sin(glide(70, 45, 0.3)) * decay(0.3, 0.08), t0, 0.4)
+    riser(catch - 0.9, catch, 0.45); hit(catch, 1.25, 5)
+    # 4. the memory: a low choir; plucks up to 720,000 and a hit on the thousand smaller hands; sad brass for the lesson; a stab on each punch
+    add(buf, choir * win(catch + 0.6, count + 0.2, 1.0, 0.3) * 0.035, 0); add(buf, drone * win(catch + 0.6, every, 1.0, 0.5) * 0.06, 0)
+    for i in range(int((smaller - count) / (b / 2))):
+        t0 = count + i * b / 2; n = [62, 65, 69, 74, 69, 65][i % 6]
+        if t0 < smaller - 0.1: add(buf, pan(pluck(mtof(n), 0.3, i, 0.35) * decay(0.3, 0.08), 0.5 * np.sin(i)), t0, 0.14 * min(1, (i + 4) / 18))
+    held((62, 65, 69), count, smaller, 0.025, 1500, 1.5, 0.1); hit(smaller, 0.9, 6)
+    add(buf, choir * win(smaller, every, 0.2, 0.4) * 0.04, 0)
+    seq = [(50, 53, 57), (46, 50, 53), (41, 45, 48), (45, 49, 52)]; step = (every - taught) / 4
+    for i, ch in enumerate(seq): held(tuple(n + 12 for n in ch), taught + i * step, taught + (i + 1) * step + 0.15, 0.035, 1100, 0.15, 0.25)
+    k = 0
+    while True:
+        t0 = every + 0.4 + 1.25 * k
+        if t0 > up - 0.4: break
+        add(buf, taiko(1.0, 140 + k), t0, 0.9); add(buf, chord((50, 51, 57), 0.4, 0.15, 1800), t0, 0.06); k += 1
+    # 5. up a mile: a riser and a snare roll; the boom: a hit, then a rumble
+    rz = boom - up; ti = 0.0; k = 0
+    while ti < rz - 0.02:
+        u0 = ti / rz; add(buf, bp(noise(0.05, 400 + k), 1500, 6000) * decay(0.05, 0.012), up + ti, 0.12 + 0.5 * u0 ** 2); ti += 0.16 - 0.12 * u0; k += 1
+    riser(up, boom, 0.6); hit(boom, 1.4, 7)
+    add(buf, drone * win(boom, place + 0.5, 0.05, 0.6) * 0.1, 0)
+    # 6. the place and the time: a heartbeat, a clock, a slow tremolo rising
+    wood = np.sin(2 * np.pi * 1480 * T(0.05)) * decay(0.05, 0.008)
+    for i in range(int((suit - place) / b)):
+        t0 = place + 0.2 + i * b
+        if t0 < suit - 0.1: add(buf, wood, t0, 0.22 if i % 2 == 0 else 0.1)
+    for i in range(int((suit - place) / 0.9)):
+        t0 = place + 0.35 + i * 0.9
+        if t0 < suit - 0.2: beat(t0, 0.5)
+    trem = lp(sum(saw(2 * np.pi * mtof(n) * t) for n in (57, 69)), 2000) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 10 * t)))
+    add(buf, trem * win(place, suit, 0.6, 0.1) * np.clip((t - place) / max(suit - place, 0.1), 0, 1) * 0.03, 0)
+    add(buf, drone * win(place, slow, 0.5, 0.3) * 0.07, 0)
+    # 7. the suit: brass rising in D, drums on every beat, a roll into 82 years
+    seq = [(50, 57, 62), (46, 53, 58), (48, 55, 60), (50, 57, 62, 66)]; step = (slow - suit) / 4
+    for i, ch in enumerate(seq): held(tuple(n + 12 for n in ch), suit + i * step, suit + (i + 1) * step + 0.1, 0.03 + 0.008 * i, 1600, 0.08, 0.15)
+    add(buf, major * win(suit + step * 2, slow, 1.0, 0.1) * 0.03, 0)
+    for i in range(int((slow - suit) / b)):
+        t0 = suit + i * b
+        if t0 < slow - 0.1: add(buf, taiko(0.5 + 0.5 * i * b / (slow - suit), 160 + i), t0, 0.8)
+    # 8. 82 years: one high note and two heartbeats; silence before the punch
+    held((86,), slow, punch - 0.12, 0.02, 4000, 0.2, 0.05); beat(slow + 0.15, 0.6); beat(slow + 0.95, 0.6)
+    # 9. the punch: everything; the choir over his flight; a hit on the board; all of it goes out with the lights
+    hit(punch, 1.6, 8, (50, 57, 62, 66, 69)); add(buf, taiko(1.5, 171), punch + 0.02, 1.0)
+    add(buf, major * win(punch, dur, 0.05, 1.2) * np.clip(1 - (t - dark) / max(dur - dark, 0.1), 0, 1) ** 1.5 * 0.06, 0)
+    seq = [(50, 57, 62, 66), (43, 50, 55, 59), (45, 52, 57, 61), (50, 57, 62, 66)]; step = (board - punch) / 4
+    for i, ch in enumerate(seq): held(tuple(n + 12 for n in ch), punch + i * step, punch + (i + 1) * step + 0.1, 0.04, 1800, 0.05, 0.15)
+    groove(punch + 4 * b, board, 70, 0.7)
+    hit(board, 1.3, 9, (50, 57, 62, 66))
+    held((38, 50, 57, 62, 66), board, dur, 0.045, 1500, 0.05, max(0.3, dur - dark))
+    out = reverb(buf[:ns(dur)], 1.6, 0.22)[:ns(dur)]
+    return out * np.clip((dur - t) / 0.3, 0, 1)[:, None]
+
+MUSIC = dict(paragon=(music_paragon, -31), thousand=(music_thousand, -31), clash=(music_clash, -30), after=(music_after, -33), chip8=(music_chip, -31), hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
 
 
 # ---- assembly --------------------------------------------------------------------------------------------------------------

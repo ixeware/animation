@@ -6,6 +6,7 @@
 import { V, THREE, FX, POSES, SPOT, SD, W, H, DEG, TAU, clamp, lerp, srand, rr, ease } from './kit.js';
 import { studentSeats } from '../../world/stadium.js';
 import { WRECK, CRATER } from './s00_hook.js';
+import { xiMarks } from './paragon.js';
 
 export const PHOTO = { pos: V(40, 66, 80), tgt: V(-3, 0, -3), fov: 38, aspect: 1.5, time: 1200, near: 6 };
 export const BOY = V(2.4, 0, -3.4), BOYH = Math.atan2(PHOTO.pos.x - BOY.x, PHOTO.pos.z - BOY.z) / DEG;      // where he stands in it, looking up at the helicopter
@@ -128,7 +129,8 @@ export function aftermath(K, c, o = {}) {
   FX.column(st.cloud, T, V(WRECK.x, 1.6, WRECK.z), { rate: 4, rise: 3.6, spread: 1.6, size: 1.6, life: 6, seed: 23, lean: [0.14, 0.04], tone: FX.TONES.dark, tone2: FX.TONES.soot });
   FX.column(st.cloud, T, V(CRATER.x, 0.2, CRATER.z), { rate: 3, rise: 3.2, spread: 0.8, size: 1.1, life: 5, seed: 11, lean: [0.12, 0.05] });
   FX.column(st.cloud, T, V(SD.board.x + 1, 6.5, 2), { rate: 3, rise: 4, spread: 3, size: 2.4, life: 7, seed: 37, lean: [0.1, 0.06], tone: FX.TONES.dark });
-  return { glass: 1, heat: 0.04, cut: 1, cutGlow: 0, cheer: 0 };
+  xiMarks(K, st, { trench: 1, bite: 1 });      // chapter XI: the torn fifty-yard line, the bite out of the south student stand
+  return { glass: 1, heat: 0.04, cut: 1, cutGlow: 0, cheer: 0, smash: 1, lights: 0 };      // the scoreboard gone, the floodlights out
 }
 
 // ---- the photo, full frame ----------------------------------------------------------------------------------------------------------
