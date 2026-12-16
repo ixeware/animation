@@ -186,12 +186,16 @@ export function add(K) {
     });
   });
   const mosaic = c => K.flat(c, '#0E0C14', g => {
-    const T0 = [0, 0.5, 0.95], lv = c.lt < T0[1] ? 0 : c.lt < T0[2] ? 1 : 2, cols = [3, 6, 12][lv], rows = [2, 4, 8][lv], cw = W / cols, ch = H / rows, gap = [6, 4, 2][lv];
-    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
-      const n = r * cols + q, j = (r * 5 + q * 3 + lv) % 6, k = clamp((c.lt - T0[lv] - n * [0.06, 0.01, 0.0025][lv]) / 0.08);
-      if (k <= 0) continue;
-      g.save(); g.globalAlpha = k; cover(g, K.mugs[j], q * cw + gap, r * ch + gap, cw - 2 * gap, ch - 2 * gap, (r + q) % 2 === 1); g.restore();
-      if (lv < 2) HUD.label(g, '720', (q + 1) * cw - [78, 44][lv], (r + 1) * ch - [48, 28][lv], [70, 38][lv], { color: '#FFFFFF', ink: RED, pop: ease.out(k) });
+    const T0 = [0, 0.5, 0.95], lv = c.lt < T0[1] ? 0 : c.lt < T0[2] ? 1 : 2;
+    // each grid is dealt over the one before it (never an empty frame between them)
+    for (let l = Math.max(0, lv - 1); l <= lv; l++) {
+      const cols = [3, 6, 12][l], rows = [2, 4, 8][l], cw = W / cols, ch = H / rows, gap = [6, 4, 2][l];
+      for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+        const n = r * cols + q, j = (r * 5 + q * 3 + l) % 6, k = l < lv ? 1 : clamp((c.lt - T0[l] - n * [0.06, 0.01, 0.0025][l]) / 0.08 + 0.5);
+        if (k <= 0) continue;
+        g.save(); g.globalAlpha = k; cover(g, K.mugs[j], q * cw + gap, r * ch + gap, cw - 2 * gap, ch - 2 * gap, (r + q) % 2 === 1); g.restore();
+        if (l < 2) HUD.label(g, '720', (q + 1) * cw - [78, 44][l], (r + 1) * ch - [48, 28][l], [70, 38][l], { color: '#FFFFFF', ink: RED, pop: l < lv ? 1 : ease.out(k) });
+      }
     }
     if (c.lt > 1.0) HUD.title(g, '720 EACH', c.lt - 1.0, { x: W / 2, y: H * 0.5, size: 230 });
   });
@@ -228,9 +232,9 @@ export function add(K) {
     return K.out(c, {}, null, { key: KEY, set: sp });
   };
   const walk = c => {
-    const tau = 0.3 + c.lt, { sp } = field(c, tau, { spot: 0 });
+    const tau = 0.3 + c.lt, t0 = theoAt(tau), cp = rel(t0, t0.h, 3.0, 0.3, 0.9), { sp } = field(c, tau, { spot: 0, clear: [[cp[0], cp[2], 1.8]] });      // nobody falls into the lens
     const { th } = walker(tau);
-    K.cam(c, rel(th, th.h, 3.0, 0.3, 0.9), [th.x, 1.25, th.z], 32);
+    K.cam(c, cp, [th.x, 1.25, th.z], 32);
     return K.out(c, {}, null, { key: KEY, set: sp });
   };
   TL.line('l133', dontRun, 'you#2', walk);
@@ -324,7 +328,7 @@ export function add(K) {
   // over his shoulder as he walks on: one of them still standing in front of him, and afraid
   const T6 = 31, th6 = theoAt(T6 + 1.0), P6 = R(rel(th6, th6.h, 2.6, 0.9, 0)), H6 = Math.atan2(th6.x - P6.x, th6.z - P6.z) / DEG;
   const frightening = c => {
-    const tau = T6 + c.lt * 0.8, { sp } = field(c, tau, { spot: 0, clear: [[P6.x, P6.z, 2.0]] });
+    const tau = T6 + c.lt * 0.8, t6 = theoAt(tau), cp = rel(t6, t6.h, -0.8, 0.45, 0), { sp } = field(c, tau, { spot: 0, clear: [[P6.x, P6.z, 2.0], [cp[0], cp[2], 1.8]] });
     const { a: th } = walker(tau, 'deadpan');
     const back = 0.35 * ease.inOut(clamp(c.lt / c.dur)), hr = H6 * DEG, a = K.s0, d = a.d;
     a.at(P6.x - Math.sin(hr) * back, P6.z - Math.cos(hr) * back, H6, 0).tilt(0, 0).face(c.lt < 0.6 ? 'worry' : 'shock').pose({ ...standPose(d, { lean: -6 }), handL: [0.32, d.hipH + 0.35, 0.3], handR: [-0.3, d.hipH + 0.3, 0.32], curlL: 0.3, curlR: 0.3, elbowL: [1, -0.4, 0], elbowR: [-1, -0.4, 0], head: [6, 0, 0] });

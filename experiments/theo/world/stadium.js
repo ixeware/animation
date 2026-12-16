@@ -253,6 +253,11 @@ function scoreboard() {
       hi.grp.position.set(-DIR.x * sl, -DIR.y * sl - drop, 1.2 * u + 5.5 * Math.pow(Math.max(0, u - 0.45) / 0.55, 1.5)); hi.grp.rotation.set(0.9 * Math.pow(Math.max(0, u - 0.3) / 0.7, 1.6), 0, -0.16 * u - 0.5 * Math.pow(Math.max(0, u - 0.45) / 0.55, 2));
       e1.visible = e2.visible = glow > 0.01; edgeM.color.setRGB(3.2 * glow, 2.2 * glow, 0.9 * glow);
     },
+    // k 0: the lower half where the cut left it; 0..1: it goes over backwards about its bottom edge and drops behind the posts
+    smash(k) {
+      const u = clamp(k), th = -1.5 * Math.pow(u, 1.4), py = -H / 2, drop = 5.2 * Math.pow(Math.max(0, u - 0.35) / 0.65, 2);
+      lo.grp.position.set(0, py - py * Math.cos(th) - drop, -py * Math.sin(th) - 0.8 * u); lo.grp.rotation.set(th, 0, 0.1 * u);
+    },
     // world point of the cut line at share u (0..1 along it)
     cutPoint(u) { return V(lerp(CUT.a[0], CUT.b[0], u), B.y + lerp(CUT.a[1], CUT.b[1], u), 0.4).applyAxisAngle(V(0, 1, 0), Math.PI / 2).add(V(B.x, 0, 0)); } };
 }
@@ -282,6 +287,7 @@ function floodlight(h = 46) {
   const mast = part(cyl(0.5, 0.8, h, 8), steel, { outline: OL }); mast.position.y = h / 2; g.add(mast);
   const head = part(box(9, 5, 0.8), toonMat({ color: '#3A4058' }), { outline: OL }); head.position.set(0, h + 1.5, 0.4); head.rotation.x = 0.35; g.add(head);
   const lamps = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 4.4), new THREE.MeshBasicMaterial({ map: canvasTex(256, 128, (c, w, hh) => { c.fillStyle = '#3A4058'; c.fillRect(0, 0, w, hh); c.fillStyle = '#F3F6FF'; for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { c.beginPath(); c.arc(16 + i * 32, 16 + j * 32, 11, 0, TAU); c.fill(); } }), fog: false })); lamps.position.set(0, h + 1.5, 0.83); lamps.rotation.x = 0.35 - Math.PI; lamps.rotation.set(-0.35, 0, 0); head.add(lamps); lamps.position.set(0, 0, 0.42); lamps.rotation.set(0, 0, 0);
+  g.userData.lamp = lamps.material;
   return g;
 }
 
@@ -359,7 +365,8 @@ export function makeStadium() {
   const posts = [-1, 1].map(s => { const gp = goalpost(); gp.position.set(s * (SD.FL + 0.05), 0, 0); gp.rotation.y = s > 0 ? 0 : Math.PI; scene.add(gp); return gp; });
   const board = scoreboard(); scene.add(board.g);
   const stg = stage(); scene.add(stg.g);
-  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const f = floodlight(); f.position.set(sx * (SD.BX + 36), 0, sz * (SD.BZ + 36)); f.rotation.y = Math.atan2(-sx, -sz); scene.add(f); }
+  const lamps = [];
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const f = floodlight(); f.position.set(sx * (SD.BX + 36), 0, sz * (SD.BZ + 36)); f.rotation.y = Math.atan2(-sx, -sz); scene.add(f); lamps.push(f.userData.lamp); }
   // flags on the rim, a row of them along the upper tier's back
   { const fl = [], p = {}, cols = [NAVY, GOLD, '#E8533A', CREAM], poles = [];
     for (let s = 6; s < PERIM; s += 21) { if (!upperAt(s)) continue; ringAt(s, SD.upper.off[1] + 2, p); poles.push(placed(cyl(0.07, 0.07, 7, 6), { p: [p.x, SD.upper.y[1] + 9.5, p.z] })); const g = new THREE.BoxGeometry(2.8, 1.7, 0.04); g.translate(1.45, 0, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationY(0.7)); g.translate(p.x, SD.upper.y[1] + 12, p.z); fl.push([g, cols[fl.length % 4]]); }
@@ -401,7 +408,9 @@ export function makeStadium() {
       const gk = clamp(o.glass ?? 0); glass.visible = gk > 0.001; glassM.opacity = 1;
       if (glass.visible) { const len = LANE.x1 - LANE.x0 + 2.4; glass.scale.x = gk; glass.position.x = LANE.x0 - 1.2 + len * gk / 2; glassT.repeat.x = gk; hot.scale.x = gk; hot.position.x = glass.position.x; }
       const hk = clamp(o.heat ?? 0); glassM.color.setRGB(1 + 2.1 * hk, 1 + 0.12 * hk, 1 - 0.72 * hk); hot.visible = glass.visible && hk > 0.01; hotM.opacity = 0.3 * hk;      // molten orange that cools to pale glass
-      board.cut(o.cut ?? 0, o.cutGlow ?? 0, o.cutSweep ?? 1);
+      board.cut(o.cut ?? 0, o.cutGlow ?? 0, o.cutSweep ?? 1); board.smash(o.smash ?? 0);
+      // o.lights: 1 all four banks on .. 0 all out (they go one by one: NE, SE, NW, SW)
+      const lk = o.lights ?? 1; lamps.forEach((m, i) => { const v = clamp(lk * 4 - (3 - i)); m.color.setRGB(lerp(0.13, 1, v), lerp(0.14, 1, v), lerp(0.2, 1, v)); });
     },
   };
   return st;
