@@ -7,10 +7,10 @@ const KEY = [-0.7, 0.45, 0.55], KEYR = [0.7, 0.45, 0.55];
 // the fire: from the palms of a student at the west 10-yard line to the spot
 const FIRE_A = V(SPOT.fire[0] + 0.7, 1.32, 0), FIRE_B = V(1.6, 1.0, 0), FIRE_V = 46, FIRE_L = FIRE_A.distanceTo(FIRE_B);
 // the bus: thrown from the east end, it comes down nose first on the spot and tumbles on west along the lane of glass
-const LIFT = { x: 37, z: 0.35, rot: -90 }, BUS0 = V(LIFT.x - 1.5, 3.4, LIFT.z), BUS1 = V(0.5, 1.5, 0.35), APEX = 12, WRECK = V(-12.5, 1.25, 0.45);
+export const LIFT = { x: 37, z: 0.35, rot: -90 }, BUS0 = V(LIFT.x - 1.5, 3.4, LIFT.z), BUS1 = V(0.5, 1.5, 0.35), APEX = 12, WRECK = V(-12.5, 1.25, 0.45);
 // the light: from Cade's palm, over the spot at head height, into the scoreboard
 const PALM = V(SPOT.cade[0] - 0.62, 1.4, SPOT.cade[1] - 0.2);
-const CRATER = V(0.25, 0, 0.2);
+export const CRATER = V(0.25, 0, 0.2);
 
 // a bolt of lightning between two points of the screen, redrawn on twos
 function bolt(g, x0, y0, x1, y1, seed, { w = 5, color = '#BDF3FF', jag = 0.16, n = 7 } = {}) {

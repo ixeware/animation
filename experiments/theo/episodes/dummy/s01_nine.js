@@ -43,7 +43,7 @@ function bill(g, x, y, rot, month, k, st) {
 // the ticket from dryer No. 7: typed[i] 0..1 types its four lines, hand[i] 0..1 writes the two lines underneath in another ink
 const TYPED = [['TARGET WANTED.', 'Anton', 96], ['HARBOR HILL ACADEMY', 'Elite', 60], ['$9.00 AN HOUR', 'Elite', 60], ['NO POWER REQUIRED.', 'Elite', 60]];
 const HAND = ['You will not age.', 'You will not forget.'];
-function ticket(g, x, y, s, { typed = [1, 1, 1, 1], hand = [0, 0], rot = -0.02 } = {}) {
+export function ticket(g, x, y, s, { typed = [1, 1, 1, 1], hand = [0, 0], rot = -0.02 } = {}) {
   const w = 860, h = 1440;
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
   g.fillStyle = 'rgba(8,4,6,0.5)'; g.fillRect(-w / 2 + 22, 30, w, h);

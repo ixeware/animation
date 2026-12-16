@@ -14,6 +14,11 @@ if (q.has('near')) S.check.nearK = +q.get('near');      // ?near=1.37&quiet=1: w
 if (q.has('quiet')) globalThis.QUIET = true;
 const timing = await (await fetch(`episodes/${ep}/timings.json`, { cache: 'no-store' })).json();
 const film = await (await import(`../episodes/${ep}/film.js`)).build(S, timing, q);
+// a film may take pictures of its own frames before the first one (a photograph in a hand that is a frame of the film):
+// prepare(snap), snap(fr, w, h, crop = [x, y, w, h] of the frame) -> a canvas with the 3D picture of fr, no overlay
+if (film.prepare) await film.prepare((fr, w, h, crop = [0, 0, W, H]) => {
+  S.render(fr.post); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(S.glc, ...crop, 0, 0, w, h); return cv;
+});
 
 function renderFrame(t, f) {
   const fr = film.frame(t, f ?? Math.round(t * FPS));
