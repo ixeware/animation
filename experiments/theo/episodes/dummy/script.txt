@@ -1,0 +1,192 @@
+# Narration of "What If You Were the Training Dummy for 1,000 Superheroes?" (script v1, 2026-12-16).
+# One line of the film per row: number, two spaces, text; "|0.8" at the end sets the pause after it (default 0.3 s).
+# "## block  chapter | mood of the read" starts a block (one request to the voice). Lines in quotes are spoken by characters.
+
+
+## A  0 · One order | hook: fast, low, certain; the last line is his, dry
+001  A thousand superheroes. One order. And you.
+002  First, the fire. It turns forty yards of grass to glass.
+003  Then the team bus. Somebody throws it.
+004  Then the light that has won every final this school ever held. It cuts the scoreboard in half.
+005  Thirty thousand people watch the smoke. Live.|0.4
+006  You are standing one step to the left. Your sleeve is smoking. Your hands are in your pockets.|0.4
+007  You have no power. You never did.|0.5
+008  For four years, a thousand superheroes practised on you. One hour each. Every day.
+009  A professional boxer spars a few thousand rounds in a whole career.
+010  You have had seven hundred and twenty thousand.|0.5
+011  They did not miss. They aimed exactly where you taught them to.|0.5
+012  You take your hands out of your pockets.|0.6
+013  "Round seven hundred and twenty thousand and one."|1.0
+
+## B  I · Nine dollars an hour | light, dry, then the arithmetic lands
+014  Four years earlier, you last four tenths of a second.
+015  Your name is Theo. You are sixteen, and in Harbor Hill everybody has a power except you.
+016  Your grandmother's laundromat is three months behind on rent.
+017  Dryer number seven has been broken for twenty years. Last night it printed a ticket.
+018  "Target wanted. Harbor Hill Academy. Nine dollars an hour. No power required."
+019  And under that, in different ink: "You will not age. You will not forget."|0.5
+020  The Room is white, and it has no corners.
+021  A thousand students walk in at nine o'clock. Each one gets a private hour with the Target.
+022  For them, the hours all happen at once. For you, they happen one after another.
+023  The suit puts you back together after every one. No bruise. No hunger. No sleep.
+024  A thousand hours. That is forty-one days.
+025  They walk out at ten. You walk out forty-one days later. It is still ten.
+026  One school year is twenty years. High school is eighty-two.
+027  Eleven Targets came before you. None of them finished a semester.|0.8
+
+## C  II · The Honor Roll | quick portraits, a little contempt; then wry
+028  Four freshmen already win everything here.
+029  Hog. He hits the ground, and the ground loses.
+030  "It resets, right?"
+031  Tally. Faster than her own camera.
+032  "Smile, Target."
+033  Sloane lifts whatever she is looking at. Today it is you.
+034  "Say please."
+035  And Cade. The light. He never looks at your face. He is practising his graduation speech.|0.4
+036  Day one ends. For the school, one night passes.
+037  Next morning, in the hallway, a senior swings at you out of habit.
+038  A body needs a fifth of a second just to start moving.
+039  So you were never watching the fist. You were watching the shoulder. For forty-one days.
+040  He hits the locker. Every phone in the hallway catches it.
+041  He has had one night. You have had six weeks.|0.8
+
+## D  III · Hands remember | warm and patient; the old man is gruff
+042  Somebody is mopping the Room when you come in. He does not look up.
+043  "You dodged. In the hallway. Don't do that in here."
+044  Mister Hollis. Janitor. Forty years ago, he was the Target. He lasted a whole year. Nobody else came close.
+045  A dryer token comes over his shoulder and hits you between the eyes.
+046  "It's in the handbook. A Target that dodges is defective. Defective gets recalibrated."
+047  Recalibrated means wiped. Everything the Room ever put in you, gone.
+048  "So you don't learn to win, kid. You learn to lose. Lose so well they never see you choose it."
+049  Every evening, your evening, he teaches you one way to fall.
+050  "Half a second early. They'll aim where you're going."
+051  And every evening, the token. Round nine thousand: your ear. Round forty thousand: your palm.
+052  Round ninety thousand, you catch it without looking. The mop stops for one second. From him, that is applause.
+053  "Hands remember."|0.5
+054  The best batters start to move before the ball leaves the bowler's hand. They are not reading the ball. They are reading the body.
+055  By spring, you can read a thousand of them.
+056  Dev warms your lunch in his hands and spends his hour eating it with you.
+057  Mia draws every punch before she throws it.
+058  Brick hits harder than anyone, and then asks: "Does it reset the hurt too?"
+059  Those three, you let hit you the right way. They get better. Nobody knows why.|0.8
+
+## E  IV · Defective | tired, then it goes wrong; the music leaves
+060  Round one hundred and eighty thousand. The last week of freshman year.
+061  Cade's hour. He is on page three of his speech, and the light comes the way it has come a hundred and eighty times.
+062  You are so tired of page three.
+063  You step left. For the first time in a year, he looks at your face.|0.5
+064  By lunch there are four names on a report.
+065  That evening you tell the old man. The token stays in his fist.
+066  "Then tomorrow you fall twice as well, and they'll call it a glitch."
+067  "I'm done learning how to lose."
+068  It is the last thing you say to him.|0.9
+069  In the morning there is a form on the principal's desk. "Target evaded. Cause: the janitor tampered with the suit. Signed, E. Hollis."|0.6
+070  A former Target is still school property. So they don't recalibrate you.
+071  At noon he is mopping the hallway. Same mop. Same corner first.
+072  "Mister Hollis."
+073  "Morning, son. You new here?"|1.0
+
+## F  V · Not in here | tense, held back
+074  That afternoon the four of them walk into the Room together. That is not allowed. Nobody stops them.
+075  "Heard the janitor took your wipe. Dance for us, Target."
+076  You could end it here. They have had one year. You have had twenty.
+077  Your right hand is halfway out of your pocket.
+078  And then you are defective by dinner, and wiped by morning.
+079  Everything he taught you lives in one place now. Erase you, and he is gone twice.
+080  The hand goes back.|0.5
+081  You fall. Half a second early. Perfectly.|0.5
+082  Not in here. Out there, where everybody is watching.
+083  Subscribing takes one second. In the Room, that is seventeen minutes of getting hit.|0.8
+
+## G  VI · What hands know | quiet wonder, then resolve
+084  Evening. You sit where you always sit. He mops where he always mops, and does not know you.
+085  Then his hand goes to his pocket, and a token comes over his shoulder.
+086  You catch it. He never noticed he threw it.|0.6
+087  In nineteen fifty-three, a surgeon removed the part of a man's brain that makes new memories.
+088  Years later, they taught him to draw in a mirror. He got better every day. Every day he swore he had never tried it before.
+089  They can wipe what a man knows. They cannot wipe what his hands know.|0.6
+090  So you stop learning how to lose.
+091  You start teaching them how to win. Wrong.
+092  You have sixty-one years and a thousand students.|0.8
+
+## H  VII · Sixty-one years | methodical, years passing
+093  Hog. You let the big one land, every time. He never has to keep his feet. Year by year, all his weight moves onto the front one.
+094  Tally. You flinch right. Always right. So she circles left. After twenty years, left is the only way she knows.
+095  Sloane. You scream when she squeezes, and she shuts her eyes for it. Soon she shuts them first.
+096  And Cade. You fall half a second early, on the same spot, for sixty years. He stops aiming at you. He aims at the spot.
+097  The other nine hundred and ninety-six learn where you stand. You decide where that is.
+098  Sophomore year. Junior year. Your receipts fill a jar, then a drawer, then dryer number seven.
+099  Every evening an old man throws a token at a stranger. You never miss it.
+100  You have been sixteen for eighty-two years.|0.9
+
+## I  VIII · Graduation Day | sports-commentary energy, each payoff shorter
+101  Graduation Day. Thirty thousand in the stands, and the whole city watching live.
+102  Tradition closes the show: the Honor Roll against the Target. Four on one. It usually lasts nine seconds.
+103  You walk out with your hands in your pockets.
+104  Hog first. Both fists, the big one.
+105  A punch starts in the feet. Take away the ground, and there is nothing behind it.
+106  You move one inch. All his weight is already on the front foot. It has been for sixty years.
+107  He goes into the turf up to his waist.
+108  "It resets, right?"|0.5
+109  Tally is a blur on your left. Of course on your left.
+110  You were standing in front of the goalpost. Now you are not.
+111  Her phone lands at your feet, still streaming. "Smile."|0.5
+112  Sloane lifts you, and shuts her eyes for the scream.
+113  She cannot hold what she cannot see. When she opens them, you are standing beside her.
+114  "Please."
+115  She sits down on the grass.|0.5
+116  And Cade, at last, looks at your face. Then he does what he has always done. He fires at the spot.
+117  You are not falling. The spot is empty. The light goes through the stage, and through the podium with his speech on it.
+118  Four on one. Eleven seconds. Your hands never left your pockets.|0.5
+119  Thirty thousand people make no sound at all.|0.9
+
+## J  IX · The picture | cold, formal; then the order
+120  Then someone lands on the field. Principal Crane. Before he ran this school he was Paragon, the strongest hero alive.
+121  He is not surprised. He takes a photograph out of his jacket.
+122  "Four years ago an oracle handed me this. A date. A place. The worst day this city will ever have."
+123  A stadium. A thousand heroes on the ground. One boy standing, in a jacket with a stripe.
+124  "I had four years and a face. So I hired the face."
+125  "And I gave a thousand heroes seven hundred hours each to learn how to stop it."
+126  He lifts the microphone.
+127  "All of you. Now."|0.6
+128  You know the rest.
+129  The fire. The bus. The light. One step to the left.|0.8
+
+## K  X · One against a thousand | almost a whisper, steady
+130  Your hands come out of your pockets.|0.7
+131  A thousand heroes come down from the stands.
+132  You have fought every one of them seven hundred and twenty times. You know what they will do before they have decided.
+133  You don't run. You walk.
+134  A touch on an elbow. A heel behind a heel. A shoulder turned one inch.
+135  They fall the way you taught them to fall. Nobody is hurt. That is the frightening part.
+136  Three of them never left their seats. A boy with warm hands. A girl with a notebook. And one who sat down first.
+137  Sixty seconds. Nine hundred and ninety-three on the grass.
+138  One left.|0.8
+
+## L  XI · Paragon | big, building to one punch
+139  He comes out of the sky. He never set foot in the Room. You have never fought him once.
+140  His first blow takes the fifty-yard line with it. The second takes a stand.
+141  The third only brushes your ribs, and the suit screams.
+142  The fourth comes from behind. Your hand goes up and closes on his wrist. Without looking.|0.5
+143  You have seen that backhand before. Seven hundred and twenty thousand times, in a thousand smaller hands.
+144  He never needed the Room. He taught every one of them. He was in every punch you ever took.
+145  So he goes up. One mile. And comes back down faster than sound.
+146  You have no power. He is bringing enough for both of you.
+147  A punch is only a place and a time. You have had eighty-two years to learn the place. He is telling you the time.
+148  The suit was built to take anything a hero can give. Today it is on your fist.
+149  Eighty-two years. One punch.|0.6
+150  He crosses the whole field and goes through what is left of the scoreboard. The lights go out.|0.9
+
+## M  XII · What you ordered | cold; then the quiet coda and the question
+151  He is on his knees in the glass.
+152  "I did it to save them. What are you?"
+153  "What you ordered."|0.8
+154  The helicopter pulls back. A stadium. A thousand heroes on the ground. One boy standing.
+155  It is the photograph, to the inch. He spent four years building it himself.
+156  The oracle was right. She never said who made you.|0.7
+157  Under the school there is a white room, and a schedule on its door. A thousand students. One hour each.
+158  "It's only one school day. You wrote the schedule yourself."|0.9
+159  Evening. An old man mops a hallway, the same corner first.
+160  You flick a token over his shoulder. He catches it without looking, and keeps mopping.
+161  He taught you everything you are. He does not know your name.|0.8
+162  Seven hundred and twenty thousand rounds. How many would you have lasted?|1.2

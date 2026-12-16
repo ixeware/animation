@@ -246,8 +246,10 @@ function scoreboard() {
   const DIR = V(W, CUT.b[1] - CUT.a[1], 0).normalize();
   return { g, draw, board, hi: hi.grp, lo: lo.grp,
     // k 0: whole; 0..1: the upper half slides down along the cut, tips forward and falls; glow: the cut's edge still hot
-    cut(k, glow = 0) {
-      const u = clamp(k), sl = 8.5 * u * u, drop = 14 * Math.pow(Math.max(0, u - 0.45) / 0.55, 2);
+    // sweep 0..1: how much of the cut's edge glows yet (the light is still crossing the board)
+    cut(k, glow = 0, sweep = 1) {
+      const u = clamp(k), sl = 8.5 * u * u, drop = 14 * Math.pow(Math.max(0, u - 0.45) / 0.55, 2), sw = clamp(sweep), EL = Math.hypot(W, CUT.b[1] - CUT.a[1]);
+      for (const e of [e1, e2]) { e.scale.x = Math.max(0.001, sw); e.position.set(-(1 - sw) * EL / 2 * Math.cos(ang), (CUT.a[1] + CUT.b[1]) / 2 - (1 - sw) * EL / 2 * Math.sin(ang), 0); }
       hi.grp.position.set(-DIR.x * sl, -DIR.y * sl - drop, 1.2 * u + 5.5 * Math.pow(Math.max(0, u - 0.45) / 0.55, 1.5)); hi.grp.rotation.set(0.9 * Math.pow(Math.max(0, u - 0.3) / 0.7, 1.6), 0, -0.16 * u - 0.5 * Math.pow(Math.max(0, u - 0.45) / 0.55, 2));
       e1.visible = e2.visible = glow > 0.01; edgeM.color.setRGB(3.2 * glow, 2.2 * glow, 0.9 * glow);
     },
@@ -373,13 +375,16 @@ export function makeStadium() {
     const edge = up => { const pts = []; for (let x = 0; x <= w; x += 24) pts.push([x, (up ? 34 : h - 34) + rr(r2, -16, 16) * (x < 180 ? x / 180 : 1)]); return pts; };
     const top = edge(true), bot = edge(false);
     const path = k => { g.beginPath(); g.moveTo(0, h / 2); for (const [x, y] of top) g.lineTo(x, h / 2 + (y - h / 2) * k); g.quadraticCurveTo(w + 60 * k, h / 2, w, h / 2 + (bot[bot.length - 1][1] - h / 2) * k); for (const [x, y] of bot.slice().reverse()) g.lineTo(x, h / 2 + (y - h / 2) * k); g.closePath(); };
-    path(1.12); g.fillStyle = '#3B2A22'; g.fill();                                                                             // the burnt rim
-    path(1); const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#16303E'); gr.addColorStop(0.5, '#0E1D2C'); gr.addColorStop(1, '#1B3A46'); g.fillStyle = gr; g.fill();
+    path(1.14); g.fillStyle = '#2E211C'; g.fill();                                                                             // the burnt rim
+    path(1.04); g.fillStyle = '#5B3A24'; g.fill();
+    // the glass itself: the pale sky lying in it, a darker band of depth down the middle, hard white glints, a few cracks
+    path(1); const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#BFEFF6'); gr.addColorStop(0.34, '#8FDDEC'); gr.addColorStop(0.55, '#5FBBD6'); gr.addColorStop(0.8, '#A6E6F2'); gr.addColorStop(1, '#D6F7FA'); g.fillStyle = gr; g.fill();
     g.save(); path(1); g.clip();
-    g.strokeStyle = 'rgba(170,236,255,0.55)'; g.lineWidth = 5; for (let i = 0; i < 26; i++) { const x = r2() * w, y = rr(r2, 40, h - 40), l = rr(r2, 60, 260); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - l * 0.16); g.stroke(); }      // the sky in it
-    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 3; for (let i = 0; i < 14; i++) { const x = r2() * w, y = rr(r2, 50, h - 50), l = rr(r2, 30, 110); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - l * 0.16); g.stroke(); }
-    g.strokeStyle = 'rgba(6,10,18,0.8)'; g.lineWidth = 2.5; for (let i = 0; i < 40; i++) { let x = r2() * w, y = rr(r2, 30, h - 30), a = r2() * TAU; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { a += rr(r2, -0.8, 0.8); x += Math.cos(a) * rr(r2, 14, 46); y += Math.sin(a) * rr(r2, 8, 22); g.lineTo(x, y); } g.stroke(); }      // cracks
+    g.fillStyle = 'rgba(46,128,168,0.5)'; for (let i = 0; i < 16; i++) { const x = r2() * w, y = rr(r2, 60, h - 60), l = rr(r2, 120, 420), t = rr(r2, 8, 22); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - l * 0.1); g.lineTo(x + l - 30, y - l * 0.1 + t); g.lineTo(x - 30, y + t); g.closePath(); g.fill(); }      // the depth
+    g.fillStyle = 'rgba(255,255,255,0.95)'; for (let i = 0; i < 30; i++) { const x = r2() * w, y = rr(r2, 40, h - 40), l = rr(r2, 50, 260), t = rr(r2, 4, 13); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - l * 0.1); g.lineTo(x + l - 14, y - l * 0.1 + t); g.lineTo(x - 14, y + t); g.closePath(); g.fill(); }      // glints
+    g.strokeStyle = 'rgba(20,52,84,0.75)'; g.lineWidth = 2.5; for (let i = 0; i < 26; i++) { let x = r2() * w, y = rr(r2, 30, h - 30), a = r2() * TAU; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { a += rr(r2, -0.8, 0.8); x += Math.cos(a) * rr(r2, 14, 46); y += Math.sin(a) * rr(r2, 8, 22); g.lineTo(x, y); } g.stroke(); }      // cracks
     g.restore();
+    path(1); g.strokeStyle = '#1D3A5C'; g.lineWidth = 5; g.stroke();
   }, { aniso: 16 });
   const LANE = { x0: -40 * YD, x1: 1.6, hw: 1.0 };
   const glassM = new THREE.MeshBasicMaterial({ map: glassT, transparent: true, depthWrite: false, fog: true }), glass = new THREE.Mesh(new THREE.PlaneGeometry(LANE.x1 - LANE.x0 + 2.4, 2 * LANE.hw * 1.3), glassM);
@@ -395,8 +400,8 @@ export function makeStadium() {
       const f = scene.fog; specU.uFog.value.set(f.color.r, f.color.g, f.color.b, f.density);
       const gk = clamp(o.glass ?? 0); glass.visible = gk > 0.001; glassM.opacity = 1;
       if (glass.visible) { const len = LANE.x1 - LANE.x0 + 2.4; glass.scale.x = gk; glass.position.x = LANE.x0 - 1.2 + len * gk / 2; glassT.repeat.x = gk; hot.scale.x = gk; hot.position.x = glass.position.x; }
-      hot.visible = glass.visible && (o.heat ?? 0) > 0.01; hotM.opacity = clamp(o.heat ?? 0);
-      board.cut(o.cut ?? 0, o.cutGlow ?? 0);
+      const hk = clamp(o.heat ?? 0); glassM.color.setRGB(1 + 2.1 * hk, 1 + 0.12 * hk, 1 - 0.72 * hk); hot.visible = glass.visible && hk > 0.01; hotM.opacity = 0.3 * hk;      // molten orange that cools to pale glass
+      board.cut(o.cut ?? 0, o.cutGlow ?? 0, o.cutSweep ?? 1);
     },
   };
   return st;

@@ -1,0 +1,1331 @@
+{
+ "episode": "dummy",
+ "part": "whole episode, script v1",
+ "voice": {
+  "provider": "ElevenLabs",
+  "name": "Mike Mills - Engaging Social Media",
+  "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+  "model_id": "eleven_v4",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.2,
+   "use_speaker_boost": true,
+   "speed": 1.08
+  },
+  "takes": {}
+ },
+ "blocks": {
+  "A": "hook: fast, low, certain; the last line is his, dry",
+  "B": "light, dry, then the arithmetic lands",
+  "C": "quick portraits, a little contempt; then wry",
+  "D": "warm and patient; the old man is gruff",
+  "E": "tired, then it goes wrong; the music leaves",
+  "F": "tense, held back",
+  "G": "quiet wonder, then resolve",
+  "H": "methodical, years passing",
+  "I": "sports-commentary energy, each payoff shorter",
+  "J": "cold, formal; then the order",
+  "K": "almost a whisper, steady",
+  "L": "big, building to one punch",
+  "M": "cold; then the quiet coda and the question"
+ },
+ "lines": [
+  {
+   "id": "l001",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "A thousand superheroes. One order. And you.",
+   "est": 3.45,
+   "gap": 0.3
+  },
+  {
+   "id": "l002",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "First, the fire. It turns forty yards of grass to glass.",
+   "est": 3.39,
+   "gap": 0.3
+  },
+  {
+   "id": "l003",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "Then the team bus. Somebody throws it.",
+   "est": 2.65,
+   "gap": 0.3
+  },
+  {
+   "id": "l004",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "Then the light that has won every final this school ever held. It cuts the scoreboard in half.",
+   "est": 5.21,
+   "gap": 0.3
+  },
+  {
+   "id": "l005",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "Thirty thousand people watch the smoke. Live.",
+   "est": 3.05,
+   "gap": 0.4
+  },
+  {
+   "id": "l006",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "You are standing one step to the left. Your sleeve is smoking. Your hands are in your pockets.",
+   "est": 5.73,
+   "gap": 0.4
+  },
+  {
+   "id": "l007",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "You have no power. You never did.",
+   "est": 2.36,
+   "gap": 0.5
+  },
+  {
+   "id": "l008",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "For four years, a thousand superheroes practised on you. One hour each. Every day.",
+   "est": 5.22,
+   "gap": 0.3
+  },
+  {
+   "id": "l009",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "A professional boxer spars a few thousand rounds in a whole career.",
+   "est": 3.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l010",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "You have had seven hundred and twenty thousand.",
+   "est": 2.59,
+   "gap": 0.5
+  },
+  {
+   "id": "l011",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "They did not miss. They aimed exactly where you taught them to.",
+   "est": 3.79,
+   "gap": 0.5
+  },
+  {
+   "id": "l012",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "You take your hands out of your pockets.",
+   "est": 2.19,
+   "gap": 0.6
+  },
+  {
+   "id": "l013",
+   "block": "A",
+   "chapter": "0 · One order",
+   "text": "\"Round seven hundred and twenty thousand and one.\"",
+   "est": 2.64,
+   "gap": 1.0
+  },
+  {
+   "id": "l014",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "Four years earlier, you last four tenths of a second.",
+   "est": 2.76,
+   "gap": 0.3
+  },
+  {
+   "id": "l015",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "Your name is Theo. You are sixteen, and in Harbor Hill everybody has a power except you.",
+   "est": 4.87,
+   "gap": 0.3
+  },
+  {
+   "id": "l016",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "Your grandmother's laundromat is three months behind on rent.",
+   "est": 3.32,
+   "gap": 0.3
+  },
+  {
+   "id": "l017",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "Dryer number seven has been broken for twenty years. Last night it printed a ticket.",
+   "est": 4.81,
+   "gap": 0.3
+  },
+  {
+   "id": "l018",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "\"Target wanted. Harbor Hill Academy. Nine dollars an hour. No power required.\"",
+   "est": 5.56,
+   "gap": 0.3
+  },
+  {
+   "id": "l019",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "And under that, in different ink: \"You will not age. You will not forget.\"",
+   "est": 4.65,
+   "gap": 0.5
+  },
+  {
+   "id": "l020",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "The Room is white, and it has no corners.",
+   "est": 2.13,
+   "gap": 0.3
+  },
+  {
+   "id": "l021",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "A thousand students walk in at nine o'clock. Each one gets a private hour with the Target.",
+   "est": 5.04,
+   "gap": 0.3
+  },
+  {
+   "id": "l022",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "For them, the hours all happen at once. For you, they happen one after another.",
+   "est": 4.41,
+   "gap": 0.3
+  },
+  {
+   "id": "l023",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "The suit puts you back together after every one. No bruise. No hunger. No sleep.",
+   "est": 5.62,
+   "gap": 0.3
+  },
+  {
+   "id": "l024",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "A thousand hours. That is forty-one days.",
+   "est": 2.76,
+   "gap": 0.3
+  },
+  {
+   "id": "l025",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "They walk out at ten. You walk out forty-one days later. It is still ten.",
+   "est": 4.65,
+   "gap": 0.3
+  },
+  {
+   "id": "l026",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "One school year is twenty years. High school is eighty-two.",
+   "est": 3.62,
+   "gap": 0.3
+  },
+  {
+   "id": "l027",
+   "block": "B",
+   "chapter": "I · Nine dollars an hour",
+   "text": "Eleven Targets came before you. None of them finished a semester.",
+   "est": 3.96,
+   "gap": 0.8
+  },
+  {
+   "id": "l028",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "Four freshmen already win everything here.",
+   "est": 2.41,
+   "gap": 0.3
+  },
+  {
+   "id": "l029",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "Hog. He hits the ground, and the ground loses.",
+   "est": 2.93,
+   "gap": 0.3
+  },
+  {
+   "id": "l030",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "\"It resets, right?\"",
+   "est": 1.11,
+   "gap": 0.3
+  },
+  {
+   "id": "l031",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "Tally. Faster than her own camera.",
+   "est": 2.48,
+   "gap": 0.3
+  },
+  {
+   "id": "l032",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "\"Smile, Target.\"",
+   "est": 0.99,
+   "gap": 0.3
+  },
+  {
+   "id": "l033",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "Sloane lifts whatever she is looking at. Today it is you.",
+   "est": 3.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l034",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "\"Say please.\"",
+   "est": 0.88,
+   "gap": 0.3
+  },
+  {
+   "id": "l035",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "And Cade. The light. He never looks at your face. He is practising his graduation speech.",
+   "est": 6.08,
+   "gap": 0.4
+  },
+  {
+   "id": "l036",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "Day one ends. For the school, one night passes.",
+   "est": 2.99,
+   "gap": 0.3
+  },
+  {
+   "id": "l037",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "Next morning, in the hallway, a senior swings at you out of habit.",
+   "est": 3.27,
+   "gap": 0.3
+  },
+  {
+   "id": "l038",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "A body needs a fifth of a second just to start moving.",
+   "est": 2.76,
+   "gap": 0.3
+  },
+  {
+   "id": "l039",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "So you were never watching the fist. You were watching the shoulder. For forty-one days.",
+   "est": 5.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l040",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "He hits the locker. Every phone in the hallway catches it.",
+   "est": 3.56,
+   "gap": 0.3
+  },
+  {
+   "id": "l041",
+   "block": "C",
+   "chapter": "II · The Honor Roll",
+   "text": "He has had one night. You have had six weeks.",
+   "est": 2.88,
+   "gap": 0.8
+  },
+  {
+   "id": "l042",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "Somebody is mopping the Room when you come in. He does not look up.",
+   "est": 3.9,
+   "gap": 0.3
+  },
+  {
+   "id": "l043",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "\"You dodged. In the hallway. Don't do that in here.\"",
+   "est": 3.68,
+   "gap": 0.3
+  },
+  {
+   "id": "l044",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "Mister Hollis. Janitor. Forty years ago, he was the Target. He lasted a whole year. Nobody else came close.",
+   "est": 7.39,
+   "gap": 0.3
+  },
+  {
+   "id": "l045",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "A dryer token comes over his shoulder and hits you between the eyes.",
+   "est": 3.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l046",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "\"It's in the handbook. A Target that dodges is defective. Defective gets recalibrated.\"",
+   "est": 5.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l047",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "Recalibrated means wiped. Everything the Room ever put in you, gone.",
+   "est": 4.07,
+   "gap": 0.3
+  },
+  {
+   "id": "l048",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "\"So you don't learn to win, kid. You learn to lose. Lose so well they never see you choose it.\"",
+   "est": 5.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l049",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "Every evening, your evening, he teaches you one way to fall.",
+   "est": 3.04,
+   "gap": 0.3
+  },
+  {
+   "id": "l050",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "\"Half a second early. They'll aim where you're going.\"",
+   "est": 3.33,
+   "gap": 0.3
+  },
+  {
+   "id": "l051",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "And every evening, the token. Round nine thousand: your ear. Round forty thousand: your palm.",
+   "est": 6.82,
+   "gap": 0.3
+  },
+  {
+   "id": "l052",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "Round ninety thousand, you catch it without looking. The mop stops for one second. From him, that is applause.",
+   "est": 6.47,
+   "gap": 0.3
+  },
+  {
+   "id": "l053",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "\"Hands remember.\"",
+   "est": 1.11,
+   "gap": 0.5
+  },
+  {
+   "id": "l054",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "The best batters start to move before the ball leaves the bowler's hand. They are not reading the ball. They are reading the body.",
+   "est": 7.44,
+   "gap": 0.3
+  },
+  {
+   "id": "l055",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "By spring, you can read a thousand of them.",
+   "est": 2.24,
+   "gap": 0.3
+  },
+  {
+   "id": "l056",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "Dev warms your lunch in his hands and spends his hour eating it with you.",
+   "est": 3.67,
+   "gap": 0.3
+  },
+  {
+   "id": "l057",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "Mia draws every punch before she throws it.",
+   "est": 2.36,
+   "gap": 0.3
+  },
+  {
+   "id": "l058",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "Brick hits harder than anyone, and then asks: \"Does it reset the hurt too?\"",
+   "est": 4.19,
+   "gap": 0.3
+  },
+  {
+   "id": "l059",
+   "block": "D",
+   "chapter": "III · Hands remember",
+   "text": "Those three, you let hit you the right way. They get better. Nobody knows why.",
+   "est": 4.93,
+   "gap": 0.8
+  },
+  {
+   "id": "l060",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "Round one hundred and eighty thousand. The last week of freshman year.",
+   "est": 4.19,
+   "gap": 0.3
+  },
+  {
+   "id": "l061",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "Cade's hour. He is on page three of his speech, and the light comes the way it has come a hundred and eighty times.",
+   "est": 6.01,
+   "gap": 0.3
+  },
+  {
+   "id": "l062",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "You are so tired of page three.",
+   "est": 1.73,
+   "gap": 0.3
+  },
+  {
+   "id": "l063",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "You step left. For the first time in a year, he looks at your face.",
+   "est": 3.79,
+   "gap": 0.5
+  },
+  {
+   "id": "l064",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "By lunch there are four names on a report.",
+   "est": 2.24,
+   "gap": 0.3
+  },
+  {
+   "id": "l065",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "That evening you tell the old man. The token stays in his fist.",
+   "est": 3.73,
+   "gap": 0.3
+  },
+  {
+   "id": "l066",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "\"Then tomorrow you fall twice as well, and they'll call it a glitch.\"",
+   "est": 3.38,
+   "gap": 0.3
+  },
+  {
+   "id": "l067",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "\"I'm done learning how to lose.\"",
+   "est": 1.73,
+   "gap": 0.3
+  },
+  {
+   "id": "l068",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "It is the last thing you say to him.",
+   "est": 1.9,
+   "gap": 0.9
+  },
+  {
+   "id": "l069",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "In the morning there is a form on the principal's desk. \"Target evaded. Cause: the janitor tampered with the suit. Signed, E. Hollis.\"",
+   "est": 9.11,
+   "gap": 0.6
+  },
+  {
+   "id": "l070",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "A former Target is still school property. So they don't recalibrate you.",
+   "est": 4.3,
+   "gap": 0.3
+  },
+  {
+   "id": "l071",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "At noon he is mopping the hallway. Same mop. Same corner first.",
+   "est": 4.31,
+   "gap": 0.3
+  },
+  {
+   "id": "l072",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "\"Mister Hollis.\"",
+   "est": 1.05,
+   "gap": 0.3
+  },
+  {
+   "id": "l073",
+   "block": "E",
+   "chapter": "IV · Defective",
+   "text": "\"Morning, son. You new here?\"",
+   "est": 2.08,
+   "gap": 1.0
+  },
+  {
+   "id": "l074",
+   "block": "F",
+   "chapter": "V · Not in here",
+   "text": "That afternoon the four of them walk into the Room together. That is not allowed. Nobody stops them.",
+   "est": 6.07,
+   "gap": 0.3
+  },
+  {
+   "id": "l075",
+   "block": "F",
+   "chapter": "V · Not in here",
+   "text": "\"Heard the janitor took your wipe. Dance for us, Target.\"",
+   "est": 3.39,
+   "gap": 0.3
+  },
+  {
+   "id": "l076",
+   "block": "F",
+   "chapter": "V · Not in here",
+   "text": "You could end it here. They have had one year. You have had twenty.",
+   "est": 4.42,
+   "gap": 0.3
+  },
+  {
+   "id": "l077",
+   "block": "F",
+   "chapter": "V · Not in here",
+   "text": "Your right hand is halfway out of your pocket.",
+   "est": 2.47,
+   "gap": 0.3
+  },
+  {
+   "id": "l078",
+   "block": "F",
+   "chapter": "V · Not in here",
+   "text": "And then you are defective by dinner, and wiped by morning.",
+   "est": 3.04,
+   "gap": 0.3
+  },
+  {
+   "id": "l079",
+   "block": "F",
+   "chapter": "V · Not in here",
+   "text": "Everything he taught you lives in one place now. Erase you, and he is gone twice.",
+   "est": 4.53,
+   "gap": 0.3
+  },
+  {
+   "id": "l080",
+   "block": "F",
+   "chapter": "V · Not in here",
+   "text": "The hand goes back.",
+   "est": 1.22,
+   "gap": 0.5
+  },
+  {
+   "id": "l081",
+   "block": "F",
+   "chapter": "V · Not in here",
+   "text": "You fall. Half a second early. Perfectly.",
+   "est": 3.34,
+   "gap": 0.5
+  },
+  {
+   "id": "l082",
+   "block": "F",
+   "chapter": "V · Not in here",
+   "text": "Not in here. Out there, where everybody is watching.",
+   "est": 3.27,
+   "gap": 0.3
+  },
+  {
+   "id": "l083",
+   "block": "F",
+   "chapter": "V · Not in here",
+   "text": "Subscribing takes one second. In the Room, that is seventeen minutes of getting hit.",
+   "est": 4.81,
+   "gap": 0.8
+  },
+  {
+   "id": "l084",
+   "block": "G",
+   "chapter": "VI · What hands know",
+   "text": "Evening. You sit where you always sit. He mops where he always mops, and does not know you.",
+   "est": 5.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l085",
+   "block": "G",
+   "chapter": "VI · What hands know",
+   "text": "Then his hand goes to his pocket, and a token comes over his shoulder.",
+   "est": 3.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l086",
+   "block": "G",
+   "chapter": "VI · What hands know",
+   "text": "You catch it. He never noticed he threw it.",
+   "est": 2.82,
+   "gap": 0.6
+  },
+  {
+   "id": "l087",
+   "block": "G",
+   "chapter": "VI · What hands know",
+   "text": "In nineteen fifty-three, a surgeon removed the part of a man's brain that makes new memories.",
+   "est": 4.63,
+   "gap": 0.3
+  },
+  {
+   "id": "l088",
+   "block": "G",
+   "chapter": "VI · What hands know",
+   "text": "Years later, they taught him to draw in a mirror. He got better every day. Every day he swore he had never tried it before.",
+   "est": 6.92,
+   "gap": 0.3
+  },
+  {
+   "id": "l089",
+   "block": "G",
+   "chapter": "VI · What hands know",
+   "text": "They can wipe what a man knows. They cannot wipe what his hands know.",
+   "est": 4.01,
+   "gap": 0.6
+  },
+  {
+   "id": "l090",
+   "block": "G",
+   "chapter": "VI · What hands know",
+   "text": "So you stop learning how to lose.",
+   "est": 1.85,
+   "gap": 0.3
+  },
+  {
+   "id": "l091",
+   "block": "G",
+   "chapter": "VI · What hands know",
+   "text": "You start teaching them how to win. Wrong.",
+   "est": 2.82,
+   "gap": 0.3
+  },
+  {
+   "id": "l092",
+   "block": "G",
+   "chapter": "VI · What hands know",
+   "text": "You have sixty-one years and a thousand students.",
+   "est": 2.64,
+   "gap": 0.8
+  },
+  {
+   "id": "l093",
+   "block": "H",
+   "chapter": "VII · Sixty-one years",
+   "text": "Hog. You let the big one land, every time. He never has to keep his feet. Year by year, all his weight moves onto the front one.",
+   "est": 7.56,
+   "gap": 0.3
+  },
+  {
+   "id": "l094",
+   "block": "H",
+   "chapter": "VII · Sixty-one years",
+   "text": "Tally. You flinch right. Always right. So she circles left. After twenty years, left is the only way she knows.",
+   "est": 7.56,
+   "gap": 0.3
+  },
+  {
+   "id": "l095",
+   "block": "H",
+   "chapter": "VII · Sixty-one years",
+   "text": "Sloane. You scream when she squeezes, and she shuts her eyes for it. Soon she shuts them first.",
+   "est": 5.73,
+   "gap": 0.3
+  },
+  {
+   "id": "l096",
+   "block": "H",
+   "chapter": "VII · Sixty-one years",
+   "text": "And Cade. You fall half a second early, on the same spot, for sixty years. He stops aiming at you. He aims at the spot.",
+   "est": 7.16,
+   "gap": 0.3
+  },
+  {
+   "id": "l097",
+   "block": "H",
+   "chapter": "VII · Sixty-one years",
+   "text": "The other nine hundred and ninety-six learn where you stand. You decide where that is.",
+   "est": 4.87,
+   "gap": 0.3
+  },
+  {
+   "id": "l098",
+   "block": "H",
+   "chapter": "VII · Sixty-one years",
+   "text": "Sophomore year. Junior year. Your receipts fill a jar, then a drawer, then dryer number seven.",
+   "est": 5.73,
+   "gap": 0.3
+  },
+  {
+   "id": "l099",
+   "block": "H",
+   "chapter": "VII · Sixty-one years",
+   "text": "Every evening an old man throws a token at a stranger. You never miss it.",
+   "est": 4.19,
+   "gap": 0.3
+  },
+  {
+   "id": "l100",
+   "block": "H",
+   "chapter": "VII · Sixty-one years",
+   "text": "You have been sixteen for eighty-two years.",
+   "est": 2.36,
+   "gap": 0.9
+  },
+  {
+   "id": "l101",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "Graduation Day. Thirty thousand in the stands, and the whole city watching live.",
+   "est": 4.64,
+   "gap": 0.3
+  },
+  {
+   "id": "l102",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "Tradition closes the show: the Honor Roll against the Target. Four on one. It usually lasts nine seconds.",
+   "est": 6.87,
+   "gap": 0.3
+  },
+  {
+   "id": "l103",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "You walk out with your hands in your pockets.",
+   "est": 2.41,
+   "gap": 0.3
+  },
+  {
+   "id": "l104",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "Hog first. Both fists, the big one.",
+   "est": 2.42,
+   "gap": 0.3
+  },
+  {
+   "id": "l105",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "A punch starts in the feet. Take away the ground, and there is nothing behind it.",
+   "est": 4.53,
+   "gap": 0.3
+  },
+  {
+   "id": "l106",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "You move one inch. All his weight is already on the front foot. It has been for sixty years.",
+   "est": 5.56,
+   "gap": 0.3
+  },
+  {
+   "id": "l107",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "He goes into the turf up to his waist.",
+   "est": 2.02,
+   "gap": 0.3
+  },
+  {
+   "id": "l108",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "\"It resets, right?\"",
+   "est": 1.11,
+   "gap": 0.5
+  },
+  {
+   "id": "l109",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "Tally is a blur on your left. Of course on your left.",
+   "est": 3.22,
+   "gap": 0.3
+  },
+  {
+   "id": "l110",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "You were standing in front of the goalpost. Now you are not.",
+   "est": 3.62,
+   "gap": 0.3
+  },
+  {
+   "id": "l111",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "Her phone lands at your feet, still streaming. \"Smile.\"",
+   "est": 3.33,
+   "gap": 0.5
+  },
+  {
+   "id": "l112",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "Sloane lifts you, and shuts her eyes for the scream.",
+   "est": 2.7,
+   "gap": 0.3
+  },
+  {
+   "id": "l113",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "She cannot hold what she cannot see. When she opens them, you are standing beside her.",
+   "est": 4.81,
+   "gap": 0.3
+  },
+  {
+   "id": "l114",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "\"Please.\"",
+   "est": 0.71,
+   "gap": 0.3
+  },
+  {
+   "id": "l115",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "She sits down on the grass.",
+   "est": 1.56,
+   "gap": 0.5
+  },
+  {
+   "id": "l116",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "And Cade, at last, looks at your face. Then he does what he has always done. He fires at the spot.",
+   "est": 5.67,
+   "gap": 0.3
+  },
+  {
+   "id": "l117",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "You are not falling. The spot is empty. The light goes through the stage, and through the podium with his speech on it.",
+   "est": 6.81,
+   "gap": 0.3
+  },
+  {
+   "id": "l118",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "Four on one. Eleven seconds. Your hands never left your pockets.",
+   "est": 4.42,
+   "gap": 0.5
+  },
+  {
+   "id": "l119",
+   "block": "I",
+   "chapter": "VIII · Graduation Day",
+   "text": "Thirty thousand people make no sound at all.",
+   "est": 2.41,
+   "gap": 0.9
+  },
+  {
+   "id": "l120",
+   "block": "J",
+   "chapter": "IX · The picture",
+   "text": "Then someone lands on the field. Principal Crane. Before he ran this school he was Paragon, the strongest hero alive.",
+   "est": 6.87,
+   "gap": 0.3
+  },
+  {
+   "id": "l121",
+   "block": "J",
+   "chapter": "IX · The picture",
+   "text": "He is not surprised. He takes a photograph out of his jacket.",
+   "est": 3.67,
+   "gap": 0.3
+  },
+  {
+   "id": "l122",
+   "block": "J",
+   "chapter": "IX · The picture",
+   "text": "\"Four years ago an oracle handed me this. A date. A place. The worst day this city will ever have.\"",
+   "est": 6.3,
+   "gap": 0.3
+  },
+  {
+   "id": "l123",
+   "block": "J",
+   "chapter": "IX · The picture",
+   "text": "A stadium. A thousand heroes on the ground. One boy standing, in a jacket with a stripe.",
+   "est": 5.39,
+   "gap": 0.3
+  },
+  {
+   "id": "l124",
+   "block": "J",
+   "chapter": "IX · The picture",
+   "text": "\"I had four years and a face. So I hired the face.\"",
+   "est": 2.99,
+   "gap": 0.3
+  },
+  {
+   "id": "l125",
+   "block": "J",
+   "chapter": "IX · The picture",
+   "text": "\"And I gave a thousand heroes seven hundred hours each to learn how to stop it.\"",
+   "est": 3.89,
+   "gap": 0.3
+  },
+  {
+   "id": "l126",
+   "block": "J",
+   "chapter": "IX · The picture",
+   "text": "He lifts the microphone.",
+   "est": 1.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l127",
+   "block": "J",
+   "chapter": "IX · The picture",
+   "text": "\"All of you. Now.\"",
+   "est": 1.57,
+   "gap": 0.6
+  },
+  {
+   "id": "l128",
+   "block": "J",
+   "chapter": "IX · The picture",
+   "text": "You know the rest.",
+   "est": 1.16,
+   "gap": 0.3
+  },
+  {
+   "id": "l129",
+   "block": "J",
+   "chapter": "IX · The picture",
+   "text": "The fire. The bus. The light. One step to the left.",
+   "est": 4.2,
+   "gap": 0.8
+  },
+  {
+   "id": "l130",
+   "block": "K",
+   "chapter": "X · One against a thousand",
+   "text": "Your hands come out of your pockets.",
+   "est": 2.02,
+   "gap": 0.7
+  },
+  {
+   "id": "l131",
+   "block": "K",
+   "chapter": "X · One against a thousand",
+   "text": "A thousand heroes come down from the stands.",
+   "est": 2.41,
+   "gap": 0.3
+  },
+  {
+   "id": "l132",
+   "block": "K",
+   "chapter": "X · One against a thousand",
+   "text": "You have fought every one of them seven hundred and twenty times. You know what they will do before they have decided.",
+   "est": 6.35,
+   "gap": 0.3
+  },
+  {
+   "id": "l133",
+   "block": "K",
+   "chapter": "X · One against a thousand",
+   "text": "You don't run. You walk.",
+   "est": 1.97,
+   "gap": 0.3
+  },
+  {
+   "id": "l134",
+   "block": "K",
+   "chapter": "X · One against a thousand",
+   "text": "A touch on an elbow. A heel behind a heel. A shoulder turned one inch.",
+   "est": 4.53,
+   "gap": 0.3
+  },
+  {
+   "id": "l135",
+   "block": "K",
+   "chapter": "X · One against a thousand",
+   "text": "They fall the way you taught them to fall. Nobody is hurt. That is the frightening part.",
+   "est": 5.44,
+   "gap": 0.3
+  },
+  {
+   "id": "l136",
+   "block": "K",
+   "chapter": "X · One against a thousand",
+   "text": "Three of them never left their seats. A boy with warm hands. A girl with a notebook. And one who sat down first.",
+   "est": 6.99,
+   "gap": 0.3
+  },
+  {
+   "id": "l137",
+   "block": "K",
+   "chapter": "X · One against a thousand",
+   "text": "Sixty seconds. Nine hundred and ninety-three on the grass.",
+   "est": 3.62,
+   "gap": 0.3
+  },
+  {
+   "id": "l138",
+   "block": "K",
+   "chapter": "X · One against a thousand",
+   "text": "One left.",
+   "est": 0.76,
+   "gap": 0.8
+  },
+  {
+   "id": "l139",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "He comes out of the sky. He never set foot in the Room. You have never fought him once.",
+   "est": 5.27,
+   "gap": 0.3
+  },
+  {
+   "id": "l140",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "His first blow takes the fifty-yard line with it. The second takes a stand.",
+   "est": 4.3,
+   "gap": 0.3
+  },
+  {
+   "id": "l141",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "The third only brushes your ribs, and the suit screams.",
+   "est": 2.87,
+   "gap": 0.3
+  },
+  {
+   "id": "l142",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "The fourth comes from behind. Your hand goes up and closes on his wrist. Without looking.",
+   "est": 5.56,
+   "gap": 0.5
+  },
+  {
+   "id": "l143",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "You have seen that backhand before. Seven hundred and twenty thousand times, in a thousand smaller hands.",
+   "est": 5.84,
+   "gap": 0.3
+  },
+  {
+   "id": "l144",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "He never needed the Room. He taught every one of them. He was in every punch you ever took.",
+   "est": 5.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l145",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "So he goes up. One mile. And comes back down faster than sound.",
+   "est": 4.25,
+   "gap": 0.3
+  },
+  {
+   "id": "l146",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "You have no power. He is bringing enough for both of you.",
+   "est": 3.45,
+   "gap": 0.3
+  },
+  {
+   "id": "l147",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "A punch is only a place and a time. You have had eighty-two years to learn the place. He is telling you the time.",
+   "est": 6.41,
+   "gap": 0.3
+  },
+  {
+   "id": "l148",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "The suit was built to take anything a hero can give. Today it is on your fist.",
+   "est": 4.36,
+   "gap": 0.3
+  },
+  {
+   "id": "l149",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "Eighty-two years. One punch.",
+   "est": 2.19,
+   "gap": 0.6
+  },
+  {
+   "id": "l150",
+   "block": "L",
+   "chapter": "XI · Paragon",
+   "text": "He crosses the whole field and goes through what is left of the scoreboard. The lights go out.",
+   "est": 5.21,
+   "gap": 0.9
+  },
+  {
+   "id": "l151",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "He is on his knees in the glass.",
+   "est": 1.73,
+   "gap": 0.3
+  },
+  {
+   "id": "l152",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "\"I did it to save them. What are you?\"",
+   "est": 2.42,
+   "gap": 0.3
+  },
+  {
+   "id": "l153",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "\"What you ordered.\"",
+   "est": 1.16,
+   "gap": 0.8
+  },
+  {
+   "id": "l154",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "The helicopter pulls back. A stadium. A thousand heroes on the ground. One boy standing.",
+   "est": 6.08,
+   "gap": 0.3
+  },
+  {
+   "id": "l155",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "It is the photograph, to the inch. He spent four years building it himself.",
+   "est": 4.3,
+   "gap": 0.3
+  },
+  {
+   "id": "l156",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "The oracle was right. She never said who made you.",
+   "est": 3.16,
+   "gap": 0.7
+  },
+  {
+   "id": "l157",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "Under the school there is a white room, and a schedule on its door. A thousand students. One hour each.",
+   "est": 6.07,
+   "gap": 0.3
+  },
+  {
+   "id": "l158",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "\"It's only one school day. You wrote the schedule yourself.\"",
+   "est": 3.62,
+   "gap": 0.9
+  },
+  {
+   "id": "l159",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "Evening. An old man mops a hallway, the same corner first.",
+   "est": 3.5,
+   "gap": 0.3
+  },
+  {
+   "id": "l160",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "You flick a token over his shoulder. He catches it without looking, and keeps mopping.",
+   "est": 4.87,
+   "gap": 0.3
+  },
+  {
+   "id": "l161",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "He taught you everything you are. He does not know your name.",
+   "est": 3.67,
+   "gap": 0.8
+  },
+  {
+   "id": "l162",
+   "block": "M",
+   "chapter": "XII · What you ordered",
+   "text": "Seven hundred and twenty thousand rounds. How many would you have lasted?",
+   "est": 4.36,
+   "gap": 1.2
+  }
+ ]
+}

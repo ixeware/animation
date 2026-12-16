@@ -45,8 +45,9 @@ const PUFF_FS = /* glsl */`
     if ( a * vT.z < 0.01 ) discard;
     vec3 col;
     if ( vT.y > 0.02 ) {                                     // fire: stepped bands by depth inside the shape and the puff's heat
-      float T = vT.y + ( -d - 0.3 ) * 0.9 + 0.08 * sin( vUv.x * 9.0 + vT.x * 40.0 ) * sin( vUv.y * 8.0 + vT.x * 13.0 );
-      col = T > 0.9 ? vec3( 1.75, 1.6, 1.15 ) : T > 0.62 ? vec3( 1.65, 0.98, 0.2 ) : T > 0.36 ? vec3( 1.4, 0.44, 0.07 ) : T > 0.14 ? vec3( 0.78, 0.15, 0.05 ) : vS.rgb;
+      // a hot puff runs from a white core to an orange edge; a cooling one keeps a red body and only a thin dark rim
+      float T = vT.y + ( -d - 0.3 ) * ( 0.4 + 0.5 * clamp( vT.y, 0.0, 1.0 ) ) + 0.07 * sin( vUv.x * 9.0 + vT.x * 40.0 ) * sin( vUv.y * 8.0 + vT.x * 13.0 );
+      col = T > 0.9 ? vec3( 1.75, 1.6, 1.15 ) : T > 0.62 ? vec3( 1.65, 0.98, 0.2 ) : T > 0.36 ? vec3( 1.4, 0.44, 0.07 ) : T > 0.17 ? vec3( 0.78, 0.15, 0.05 ) : T > 0.02 ? vec3( 0.3, 0.085, 0.07 ) : vS.rgb;
       col = mix( col, col.bgr * vec3( 0.9, 1.0, 1.25 ), vS.a );      // vS.a: a cold flame (blue)
     } else {
       float d2 = blob( vUv - uLight * 0.2, vT.x );
@@ -84,7 +85,7 @@ export class Cloud {
     for (let i = 0; i < L.length; i++) { const q = L[i], j = i * 4; P[j] = q[0]; P[j + 1] = q[1]; P[j + 2] = q[2]; P[j + 3] = q[3]; T[j] = q[4]; T[j + 1] = q[5]; T[j + 2] = q[6]; T[j + 3] = q[7]; A[j] = q[8]; A[j + 1] = q[9]; A[j + 2] = q[10]; A[j + 3] = q[11]; S[j] = q[12]; S[j + 1] = q[13]; S[j + 2] = q[14]; S[j + 3] = q[15]; }
     this.mesh.geometry.instanceCount = L.length; this.aP.needsUpdate = this.aT.needsUpdate = this.aL.needsUpdate = this.aS.needsUpdate = true;
     if (keyDir) { const e = camera.matrixWorld.elements, x = keyDir.x * e[0] + keyDir.y * e[1] + keyDir.z * e[2], y = keyDir.x * e[4] + keyDir.y * e[5] + keyDir.z * e[6], n = Math.hypot(x, y) || 1; this.U.uLight.value.set(x / n, y / n); }
-    const f = this.scene.fog; if (f) this.U.uFog.value.set(f.color.r, f.color.g, f.color.b, f.density); else this.U.uFog.value.w = 0;
+    const f = this.scene.fog; if (f) this.U.uFog.value.set(f.color.r, f.color.g, f.color.b, f.isFogExp2 ? f.density : 1.1 / f.far); else this.U.uFog.value.w = 0;
   }
 }
 
@@ -94,14 +95,14 @@ const R3 = (seed, k) => hash(seed * 131.7 + k * 17.31);      // 0..1
 const twos = t => Math.floor(t * 15) / 15;
 // a column of smoke that rises from `at` since t0 (until t1): o = { n, rate (puffs/s), rise (m/s), spread, size, life, lean: [x, z] per metre of height, tone, heat }
 export function column(cl, t, at, o = {}) {
-  const { t0 = 0, t1 = 1e9, rate = 14, rise = 6, spread = 1.2, size = 1.6, life = 3.5, lean = [0.12, 0.04], tone = TONES.smoke, tone2 = TONES.dark, heat = 0, seed = 1, grow = 1.6, ink = 1, pre = 0 } = o;
+  const { t0 = 0, t1 = 1e9, rate = 14, rise = 6, spread = 1.2, size = 1.6, life = 3.5, lean = [0.12, 0.04], tone = TONES.smoke, tone2 = TONES.dark, heat = 0, seed = 1, grow = 1.6, ink = 1, pre = 0, cool = 3.2 } = o;      // cool: how soon a hot puff turns to smoke (1: only at the end of its life)
   const first = Math.max(0, Math.floor((t - t0 - life) * rate)), last = Math.floor((Math.min(t, t1) - t0 + pre) * rate);
   for (let i = first; i <= last; i++) {
     const b = t0 - pre + i / rate, age = t - b; if (age < 0 || age > life) continue;
     const u = age / life, r1 = R3(seed, i), r2 = R3(seed + 3, i), r3 = R3(seed + 7, i), h = rise * life * (1 - Math.pow(1 - u, 1.7)) / 1.7 * (0.75 + 0.5 * r3);
     const w = spread * (0.35 + 1.5 * u), a = r1 * TAU, x = at.x + Math.cos(a) * w * r2 + lean[0] * h * (1 + u), z = at.z + Math.sin(a) * w * r2 + lean[1] * h;
     const s = size * (0.45 + grow * u) * (0.75 + 0.5 * r2) * smooth(clamp(age / 0.18)) * (1 - smooth(clamp((u - 0.78) / 0.22)));
-    cl.add(x, at.y + h + s * 0.4, z, s, { seed: r1 * 0.9 + 0.05, heat: heat * Math.max(0, 1 - u * 3.2), tone: r3 > 0.55 ? tone2 : tone, rot: (r2 - 0.5) * 1.2 + (r1 - 0.5) * age * 0.5, ink });
+    cl.add(x, at.y + h + s * 0.4, z, s, { seed: r1 * 0.9 + 0.05, heat: heat * Math.max(0, 1 - u * cool), tone: r3 > 0.55 ? tone2 : tone, rot: (r2 - 0.5) * 1.2 + (r1 - 0.5) * age * 0.5, ink });
   }
 }
 // a burst from `at` at t0: n puffs thrown out, slowed by drag, growing; up: 0 flat ring .. 1 a dome; heat cools with age
@@ -151,11 +152,12 @@ export function makeBeam({ core = [1.9, 1.8, 1.45], sheath = [1.5, 1.05, 0.25], 
   g.add(coreM, sheathM, flare, halo, hit); g.visible = false; for (const m of g.children) { m.frustumCulled = false; m.renderOrder = 7; }
   const Y = V(0, 1, 0), d = V(0, 0, 0), q = new THREE.Quaternion();
   return { group: g,
-    // k: 0 off .. 1 full width; t: time (the flicker and the rings); charge: the glow at a before it fires (0..1); hitK: the glow at b
-    set(a, b, { k = 1, t = 0, charge = 0, hitK = 1 } = {}) {
+    // k: 0 off .. 1 full width; t: time (the flicker and the rings); charge: the glow at a before it fires (0..1); hitK: the glow at b;
+    // r: the beam's radius in this shot (thin near the lens, thick in a wide view)
+    set(a, b, { k = 1, t = 0, charge = 0, hitK = 1, r: r0 = r } = {}) {
       g.visible = k > 0.001 || charge > 0.001; if (!g.visible) return;
       d.subVectors(b, a); const L = d.length(); d.normalize(); q.setFromUnitVectors(Y, d);
-      const fl = 1 + 0.12 * Math.sin(t * 70) + 0.08 * Math.sin(t * 113 + 1), w = r * k * fl;
+      const r = r0, fl = 1 + 0.12 * Math.sin(t * 70) + 0.08 * Math.sin(t * 113 + 1), w = r * k * fl;
       for (const m of [coreM, sheathM]) { m.position.copy(a).addScaledVector(d, L / 2); m.quaternion.copy(q); m.visible = k > 0.001; }
       coreM.scale.set(w * 0.55, L, w * 0.55); sheathM.scale.set(w * 1.25, L, w * 1.25);
       rings.forEach((m, i) => { const u = ((t * 2.6 + i / rings.length) % 1); m.visible = k > 0.3; m.position.copy(a).addScaledVector(d, u * Math.min(L, 60)); m.quaternion.copy(q); m.rotateX(Math.PI / 2); m.scale.setScalar(w * (1.6 + 1.4 * u)); });
