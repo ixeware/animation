@@ -355,6 +355,15 @@ export function makeBucket() {
   const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.1), toonMat({ map: tx })); lab.position.set(0, 0.26, 0.232); lab.rotation.x = -0.09; g.add(lab);
   return g;
 }
+// a phone held up to film: screen toward the holder (+z), the lens and the flash on the back (-z). flash(k) lights the LED
+export function makePhone() {
+  const g = new THREE.Group(), scr = canvasTex(64, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#7FC8F2'); gr.addColorStop(1, '#3A6FB8'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#E8443A'; c.beginPath(); c.arc(w / 2, h - 16, 7, 0, TAU); c.fill(); });
+  const body = part(rbox(0.072, 0.148, 0.009, 0.008), toonMat({ color: '#23252F' }), { outline: OLP }); g.add(body);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(0.064, 0.136), toonMat({ map: scr, emissive: '#5A9AD8', emissiveIntensity: 0.6 })); s.position.z = 0.0048; g.add(s);
+  const led = new THREE.Mesh(new THREE.CircleGeometry(0.008, 12), toonMat({ color: '#FFF6D8' })); led.position.set(0.022, 0.06, -0.0048); led.rotation.y = Math.PI; g.add(led);
+  g.flash = k => { led.material.color.setRGB(1 + 6 * k, 0.96 + 6 * k, 0.85 + 5 * k); };
+  return g;
+}
 // a brass token of dryer no. 7: a disc that spins in the air
 export function makeToken(R = 0.017) {
   const tex = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#E0A93A'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8A5E12'; c.lineWidth = 8; c.beginPath(); c.arc(w / 2, h / 2, w * 0.4, 0, TAU); c.stroke(); c.fillStyle = '#8A5E12'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '74px Anton'; c.fillText('7', w / 2, h / 2 + 5); });

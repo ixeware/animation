@@ -18,6 +18,7 @@ import { makeStadium, SD, studentSeats } from '../../world/stadium.js';
 import { makeRoom, RM } from '../../world/room.js';
 import { makeLaundromat, LM } from '../../world/laundromat.js';
 import { makeStreet, ST } from '../../world/street.js';
+import { makeHall, HALL } from '../../world/school.js';
 import { makeHeroCrowd, POSES, FACES } from '../../world/herocrowd.js';
 import * as HR from '../../world/heroes.js';
 import { makeTarget, DAY, ROOM, pocketPose } from '../../world/targetkit.js';
@@ -27,7 +28,7 @@ import * as FX from '../../world/powers.js';
 import { speedLines, burstStar, inkBurst, glint } from '../../engine/overlay.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
-export { THREE, A, HUD, CH, FX, HR, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, mixPose, project, SD, RM, LM, ST, POSES, FACES, standPose, walkPose, pocketPose, speedLines, burstStar, inkBurst, glint };
+export { THREE, A, HUD, CH, FX, HR, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, mixPose, project, SD, RM, LM, ST, HALL, POSES, FACES, standPose, walkPose, pocketPose, speedLines, burstStar, inkBurst, glint };
 // Theo at night in the laundromat (the dusk tones; the dryer's glow is a warm light per shot) and on Gull Street by day (grey sky)
 export const NIGHT = { ...PAL.dusk, bib: DAY.bib };
 export const GREY = { ...DAY, all: { ...DAY.all, key: [-0.3, 0.8, 0.5] }, head: { c: ['#F6F2EE', '#AAA8CC'], at: -0.02 }, jacket: { c: ['#474A60', '#2A2B40'] } };
@@ -59,7 +60,8 @@ export function makeKit(S, TL, cues, q) {
     },
     laundromat: () => { const lm = makeLaundromat(); lm.setLights('dim'); return lm; },
     street: () => { const sr = makeStreet(); sr.setMood(false); sr.cloud = new FX.Cloud(sr.scene, 300); return sr; },
-    room: () => { const rm = makeRoom(); rm.cloud = new FX.Cloud(rm.scene, 500); rm.beam = FX.makeBeam({ core: [1.3, 0.82, 0.22], sheath: [0.95, 0.4, 0.08], blend: 'normal' }); rm.scene.add(rm.beam.group); return rm; },      // light on white reads only in colour
+    hall: () => { const h = makeHall(); h.cloud = new FX.Cloud(h.scene, 200); return h; },      // the school's hallway by day: lockers, the one that sticks (jam)
+    room: () => { const rm = makeRoom(); rm.cloud = new FX.Cloud(rm.scene, 500); rm.beam = FX.makeBeam({ core: [1.3, 0.82, 0.22], sheath: [0.95, 0.4, 0.08], blend: 'normal' }); rm.scene.add(rm.beam.group); rm.chunks = new FX.Chunks(rm.scene, 60, { colors: ['#E9EBF3', '#CDD1DE', '#AEB3C8'], size: [0.04, 0.18], seed: 5, flatK: 0.5 }); return rm; },      // light on white reads only in colour
   };
   K.loc = name => sets[name] || (sets[name] = MAKE[name]());
 
@@ -87,6 +89,7 @@ export function makeKit(S, TL, cues, q) {
     crane: comic(() => HR.makeCrane(), HR.CRANE, 5.2), paragon: comic(() => HR.makeCrane({ hero: true }), HR.CRANE, 5.2), cade: comic(() => HR.makeCade(), HR.CADE, 9.4), hog: comic(() => HR.makeHog(), HR.HOG, 13.7),
     tally: comic(() => HR.makeTally(), HR.TALLY, 17.9), sloane: comic(() => HR.makeSloane(), HR.SLOANE, 21.3), hollis: comic(() => HR.makeHollis(), HR.HOLLIS, 27.7),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(v => ['s' + v, comic(() => HR.makeStudent(v), HR.STUDENT, 31.1 + v * 4.3)])),
+    senior: comic(() => HR.makeStudent(1, { H: 1.95, heavy: 1.3, skin: '#E2AE88', hair: '#4A3020', style: 'crop', iris: '#5A4632' }), HR.STUDENT, 57.3),      // the senior in the hallway
   };
   for (const n of Object.keys(MAKERS)) Object.defineProperty(K, n, { get() { return cast[n] || (cast[n] = new Actor(n, ...MAKERS[n]())); } });
   K.cast = cast;
@@ -105,11 +108,16 @@ export function makeKit(S, TL, cues, q) {
     K.keyCam = o.key ?? null; K.crowdFn = null; K.set0 = {}; K.near = o.near ?? 0.3;
     if (set.cloud) set.cloud.begin();
     if (set.beam) set.beam.group.visible = false;
+    if (set.chunks) set.chunks.mesh.visible = false;
+    if (set.jam) set.jam(0);
     K.bibOn = name === 'stadium' || name === 'room';
     if (name === 'laundromat' || name === 'street') {
       K.post0 = { blur: 0, range: 0.3, nearGain: 0, bloom: [0.45, 0.5, 1.0], exposure: 1.0, contrast: 1.03, sat: 1.04, vig: name === 'laundromat' ? 0.34 : 0.26, tint: [1, 1, 1] };
       K.pal = name === 'laundromat' ? NIGHT : GREY; K.castPal = CAST_DAY;
-      if (name === 'street') K.set0 = { rainAmt: 0, wet: 0, sheen: 0 };
+      if (name === 'street') { set.setMood(!!o.night); K.set0 = { rainAmt: 0, wet: o.night ? 0.35 : 0, sheen: 0 }; if (o.night) K.pal = NIGHT; }
+    } else if (name === 'hall') {
+      K.post0 = { blur: 0, range: 0.3, nearGain: 0, bloom: [0.45, 0.55, 1.05], exposure: 1.0, contrast: 1.02, sat: 1.04, vig: 0.26, tint: [1, 1, 1] };
+      K.pal = DAY; K.castPal = CAST_DAY; K.set0 = { empty: true };      // the old sphere-headed walkers stay hidden: the drawn students fill the hall
     } else if (name === 'stadium') {
       set.bus.root.visible = false; set.crater.group.visible = false; set.turf.mesh.visible = false; set.shards.mesh.visible = false; set.hc.group.visible = true;
       K.post0 = { blur: 0, range: 0.3, nearGain: 0, bloom: [0.4, 0.55, 1.1], exposure: 1.0, contrast: 1.02, sat: 1.04, vig: 0.3, tint: [0.99, 0.99, 1.02] };
