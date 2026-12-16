@@ -407,7 +407,7 @@ export function add(K) {
   fx(at('page3'), 'paper', { seed: 25, gain: 0.6 }); fx(at('page3', 0.45), 'scribble', { dur: 0.7, seed: 16, gain: 0.35 });
   fx(at('light180'), 'zap', { dur: 0.3, gain: 0.6 }); fx(at('light180', 0.15), 'beam', { dur: TSTEP - at('light180') + 0.1, seed: 236, gain: 0.7 }); fx(at('light180', 0.15), 'boom', { gain: 0.35 });
   fx(wd('l061', 'comes'), 'odometer', { dur: wd('l061', 'times') - wd('l061', 'comes'), gain: 0.4, seed: 6 }); fx(wd('l061', 'times') + 0.05, 'ding', { gain: 0.45 });
-  fx(at('tired', 0.25), 'inhale', { gain: 0.35 });
+  fx(at('tired', 0.25), 'inhale', { dur: 0.9, gain: 0.35 });
   // the step: the light goes through, then nothing
   fx(TSTEP - 0.05, 'whoosh', { dur: 0.5, f0: 300, f1: 1400, gain: 0.45, seed: 52 }); fx(TSTEP + 0.15, 'freeze', { gain: 0.5 }); fx(TSTEP + 0.2, 'riser', { dur: at('cardsFall') - TSTEP, gain: 0.2 });
   fx(at('cardsFall', 0.1), 'paper', { seed: 26, gain: 0.55 }); fx(at('cardsFall', 0.65), 'tap', { gain: 0.3 }); fx(at('cardsFall', 0.75), 'tap', { gain: 0.25 });
@@ -418,7 +418,7 @@ export function add(K) {
   const EVE0 = at('tell'), EVE1 = at('morning');
   fx(EVE0, 'air', { to: EVE1, gain: 0.55, seed: 199 });
   for (let t = Math.ceil(EVE0 * 1.1) / 1.1; t < at('tell', 1.2); t += 1 / 1.1) fx(t - 0.12, 'swish', { gain: 0.16, seed: 300 + Math.round(t * 7) % 40, pan: 0.2 });
-  fx(at('fist', 0.45), 'chip', { gain: 0.3 }); fx(at('fist', 0.75), 'pat', { gain: 0.5 });
+  fx(at('fist', 0.45), 'click', { gain: 0.3 }); fx(at('fist', 0.75), 'pat', { gain: 0.5 });
   fx(at('glitch'), 'switch', { gain: 0.45 }); fx(at('glitch', 0.05), 'hum7', { to: at('done'), gain: 0.3 }); fx(at('glitch', 0.12), 'zap', { dur: 0.3, gain: 0.4 });
   fx(at('glitch', 0.2 + 0.62), 'thud', { seed: 18 }); fx(at('glitch', 0.2 + 0.64), 'slap', { gain: 0.5, seed: 3 }); fx(wd('l066', 'glitch') - 0.12, 'buzz', { gain: 0.45 }); fx(at('done') - 0.02, 'switch', { gain: 0.35 });
   for (let t = at('leaves', 0.45); t < at('morning') - 0.2; t += 0.5) fx(t, 'step', { gain: 0.3, seed: 410 + Math.round(t * 10) % 50 });
