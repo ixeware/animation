@@ -408,13 +408,24 @@ def ring(n=1, **_):                                                         # th
     for k in range(n): i = ns(0.3 * k); x[i:i + len(one)] += one
     return x
 
+def rotor(dur, seed=337, **_):                                              # a helicopter we are climbing to: blade slap at 6.2 Hz over a turbine whine, growing
+    t = T(dur); ph = (t * 6.2) % 1
+    slap = np.exp(-ph / 0.07) * lp(noise(dur, seed), 700) * 2.4 + np.sin(2 * np.pi * 58 * t) * np.exp(-ph / 0.09) * 0.8
+    x = (slap + bp(noise(dur, seed + 1), 2600, 4200) * 0.06 + np.sin(2 * np.pi * 3150 * t) * 0.01 + lp(noise(dur, seed + 2), 120) * 1.5) * (0.2 + 0.8 * np.clip(t / dur, 0, 1) ** 1.5)
+    return bed(dur, 0.4, 0.05)(np.stack([x, np.roll(x, 240)], 1))
+def mop(seed=341, **_):                                                     # a wet mop dragged one stroke across the tiles
+    d = 0.6; return bp(noise(d, seed), 220, 1300) * np.hanning(ns(d)) ** 1.3
+def coin(seed=347, **_):                                                    # a token flicked off a thumb: a click and a bright ring
+    d = 0.6; t = T(d); x = sum(a * np.sin(2 * np.pi * f * t) * decay(d, tau) for f, a, tau in ((3150, 1, 0.22), (4870, 0.6, 0.14), (6930, 0.35, 0.08), (2210, 0.4, 0.3)))
+    c = hp(noise(0.006, seed), 3000) * decay(0.006, 0.0015) * 0.8; x[:len(c)] += c; return x * np.minimum(1, t / 0.0015)
+
 SFX = dict(rain=rain, heart=heart, van=van, horn=horn, splash=splash, paper=paper, click=click, odometer=odometer, drops=drops, foil=foil, lock=lock, whoosh=whoosh, riser=riser,
            ghosts=ghosts, thud=thud, boom=boom, inhale=inhale, impact=impact, freeze=freeze, rewind=rewind, room=room, tap=tap, neon=neon, thunder=thunder, fwump=fwump, pat=pat, lint=lint,
            snore=snore, whistle=whistle, pad=pad, tick=tick, night=night, chip=chip, ding=ding, drumhum=drumhum, blip=blip, creak=creak, steam=steam, key=key, pluck=pluck2, switch=switch,
            dark=dark, step=step, hum7=hum7, murmur=murmur, cheer=cheer, laughs=laughs, birds=birds, air=air, bell=bell, save=save, load=load, bonk=bonk, slap=slap,
            gasp=gasp, squeak=squeak, swish=swish, clatter=clatter, shing=shing, zap=zap,
            win8=win8, die8=die8, levelup=levelup, buzz=buzz, chime=chime, scribble=scribble, ref=ref, skid=skid,
-           flame=flame, beam=beam, glass=glass, crash=crash, ring=ring)
+           flame=flame, beam=beam, glass=glass, crash=crash, ring=ring, rotor=rotor, mop=mop, coin=coin)
 # How loud each effect plays before the master gain: peak in dBFS for short sounds, RMS for beds.
 # The yardstick is the voice: about -23.5 dBFS RMS while speaking, peaks (99.9 %) near -9.5. Anything that sounds under a
 # line stays under those peaks; the balance was set against the first two minutes of two Miko videos (see README).
@@ -424,8 +435,8 @@ G = dict(rain=('rms', -40), room=('rms', -40), night=('rms', -46), neon=('rms', 
          pluck=-17, switch=-12, step=-19, hum7=-15,
          murmur=('rms', -36), cheer=('rms', -31), laughs=('rms', -31), birds=('rms', -40), air=('rms', -48), bell=-17, save=-13, load=-12, bonk=-13, slap=-13, gasp=-19, squeak=-24, swish=-18, clatter=-18, shing=-19, zap=-22,
          win8=-22, die8=-24, levelup=-13, buzz=-21, chime=-15, scribble=-27, ref=-22, skid=-15,
-         flame=-13, beam=-16, glass=-21, crash=-9, ring=-14)
-BEDS = {'rain', 'room', 'night', 'neon', 'pad', 'drumhum', 'chip', 'dark', 'murmur', 'cheer', 'laughs', 'birds', 'air'}
+         flame=-13, beam=-16, glass=-21, crash=-9, ring=-14, rotor=('rms', -34), mop=-30, coin=-22)
+BEDS = {'rotor', 'rain', 'room', 'night', 'neon', 'pad', 'drumhum', 'chip', 'dark', 'murmur', 'cheer', 'laughs', 'birds', 'air'}
 
 
 # ---- music --------------------------------------------------------------------------------------------------------------
@@ -802,7 +813,80 @@ def music_paragon(dur, m):
     out = reverb(buf[:ns(dur)], 1.6, 0.22)[:ns(dur)]
     return out * np.clip((dur - t) / 0.3, 0, 1)[:, None]
 
-MUSIC = dict(paragon=(music_paragon, -31), thousand=(music_thousand, -31), clash=(music_clash, -30), after=(music_after, -33), chip8=(music_chip, -31), hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
+def music_ordered(dur, m):
+    """Chapter XII of the dummy episode (What you ordered), the end of the film, on its marks (seconds from its start): a low drone in
+    the glass and one deep note after "What you ordered"; strings stepping up Dm Bb F C with a choir and drums closing in on the
+    helicopter's pull-back, the biggest hit on the photograph, the choir held through "to the inch"; a shimmer for the oracle and a dark
+    stab on who made you; a cold pulse in the Room that stops dead when the door shuts; one low note on his signature; a warm pad for the
+    evening and a slow piano from "He taught you"; then the finale: Bb F C Dm with choir and drums, cut to black on a D major hit."""
+    buf = np.zeros((ns(dur) + SR, 2)); t = T(dur)
+    say, ordered, heli, match, oracle, made, room, shut, sig, eve, taught, he2, name, rounds, rword, how, hit_ = (m[k] for k in (
+        'say', 'ordered', 'heli', 'match', 'oracle', 'made', 'room', 'shut', 'sig', 'eve', 'taught', 'he2', 'name', 'rounds', 'rword', 'how', 'hit'))
+    win = lambda a, z, fi=0.05, fo=0.3: np.clip((t - a) / fi, 0, 1) * np.clip((z - t) / fo, 0, 1)
+    def chord(ns_, d, tau, f=1600): return lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in ns_ for dd in (-0.004, 0.004)) * decay(d, tau) * np.minimum(1, T(d) / 0.01), f)
+    def held(ns_, a, z, g0, g1=None, f=1300, fi=0.2, fo=0.3):           # strings held from a to z, the gain going g0 -> g1
+        d = z - a
+        if d > 0.05: add(buf, lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in ns_ for dd in (-0.003, 0.003)), f) * fade(np.ones(ns(d)), fi, fo) * np.linspace(g0, g0 if g1 is None else g1, ns(d)), a)
+    def vox(ns_, a, z, g, fi=0.6, fo=0.6, vib=5.2):                       # a wordless choir
+        d = z - a
+        if d <= 0.05: return
+        tt = T(d); add(buf, sum(np.sin(2 * np.pi * mtof(n) * tt * (1 + 0.004 * np.sin(2 * np.pi * vib * tt + n))) + 0.3 * np.sin(4 * np.pi * mtof(n) * tt) for n in ns_) * fade(np.ones(ns(d)), fi, fo), a, g)
+    def hit(t0, big=1.0, seed=0, notes=(38, 50, 57, 62, 65)):
+        add(buf, taiko(1.3 * big, 70 + seed), t0, 1.0); add(buf, cym(1.4, 280 + seed), t0, 0.35 * big); add(buf, chord(notes, 0.9, 0.35, 2200), t0, 0.08 * big)
+    def riser(a, z, g=0.6):
+        rz = z - a
+        if rz <= 0.05: return
+        u = np.linspace(0, 1, ns(rz)); add(buf, sweep(noise(rz, int(a * 10) + 500), 300, 6000) * u ** 2 * g, a)
+        add(buf, lp(saw(glide(mtof(38), mtof(62), rz, 1.0)), 1800) * u ** 2 * 0.07, a)
+    def drums(a, z, n, g=0.7, seed=0):                                      # hits closing in: far apart, then faster and harder
+        for k in range(n):
+            u = k / n; t0 = a + (z - a) * (1 - (1 - u) ** 1.6)
+            if t0 < z - 0.08: add(buf, pan(taiko(0.5 + 0.6 * u, seed + k), 0.3 * np.sin(k)), t0, g)
+    drone = lp(saw(2 * np.pi * mtof(26) * t) + saw(2 * np.pi * mtof(38) * t * 1.003), 260)
+    # 1. the glass: a drone, one thin high line; a deep note after "What you ordered"
+    add(buf, drone * win(0, heli + 0.5, 2.0, 0.6) * 0.07, 0)
+    hi = (np.sin(2 * np.pi * mtof(81) * t) + np.sin(2 * np.pi * mtof(81) * 1.003 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 6 * t))
+    add(buf, hi * win(say, heli, 1.0, 0.3) * 0.018, 0)
+    add(buf, taiko(0.9, 71), ordered + 0.55, 0.8); add(buf, chord((26, 38, 45, 50), 2.4, 0.9, 900), ordered + 0.55, 0.09)
+    # 2. the pull-back: strings a step up every quarter, a choir, drums closing in, a riser; the photograph: the biggest hit
+    D = match - heli
+    for i, ch in enumerate([(38, 50, 53, 57, 62), (34, 50, 53, 58, 62), (41, 48, 53, 57, 60), (36, 48, 52, 55, 60)]):
+        held(ch, heli + i * D / 4, heli + (i + 1) * D / 4 + 0.05, 0.02 + 0.03 * i, 0.04 + 0.03 * i, 900 + 500 * i, 0.15, 0.05)
+    vox((50, 57, 62, 65), heli + D * 0.35, match, 0.03, fi=1.5, fo=0.05)
+    drums(heli + D * 0.4, match, 14, 0.7, 80); riser(match - 1.6, match, 0.55)
+    hit(match, 1.5, 1, (26, 38, 50, 57, 62, 65))
+    vox((50, 57, 62, 65, 69), match, oracle - 0.2, 0.05, fi=0.05, fo=1.2); held((38, 45, 50, 53), match, oracle - 0.2, 0.04, None, 1100, 0.05, 1.2)
+    add(buf, drone * win(match, oracle + 0.4, 0.1, 1.0) * 0.06, 0)
+    # 3. the oracle: a shimmer high up; who made you: a dark stab
+    shim = sum(np.sin(2 * np.pi * mtof(n) * t * (1 + 0.002 * k)) for k, n in enumerate((86, 89, 93))) * (0.55 + 0.45 * np.sin(2 * np.pi * 7.5 * t))
+    add(buf, shim * win(oracle - 0.2, made + 0.3, 0.8, 0.2) * 0.01, 0)
+    add(buf, taiko(1.2, 90), made, 1.0); add(buf, chord((22, 34, 41, 46, 49), 2.8, 1.0, 1100), made, 0.12)
+    # 4. the Room: a cold pulse, a thin clinical tone, a cluster swelling under them; all of it stops dead when the door shuts
+    for i in range(int((shut - room) / 0.8) + 1):
+        t0 = room + 0.3 + i * 0.8
+        if t0 < shut - 0.1: add(buf, np.sin(glide(75, 48, 0.3)) * decay(0.3, 0.08), t0, 0.45)
+    tone = (np.sin(2 * np.pi * mtof(88) * t) + np.sin(2 * np.pi * mtof(88) * 1.002 * t)) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.7 * t))
+    add(buf, tone * win(room + 0.3, shut, 1.5, 0.01) * 0.008, 0)
+    d = shut - room
+    if d > 0.5: add(buf, lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in (38, 39, 45, 50) for dd in (-0.004, 0.004)), 900) * np.linspace(0, 1, ns(d)) ** 2 * fade(np.ones(ns(d)), 0.5, 0.005) * 0.05, room)
+    held((26, 38), sig, sig + 2.2, 0.06, None, 500, 0.6, 1.2)                # his signature: one low note
+    # 5. evening: a warm pad; a slow piano from "He taught you"; the bass steps down under "He does not know your name"
+    vox((53, 57, 60, 65), eve + 0.3, rounds + 0.2, 0.012, fi=2.5, fo=0.6, vib=4.5); held((41, 53), eve + 0.5, he2, 0.018, None, 600, 2.0, 0.4)
+    for dt, n in ((0.0, 69), (0.62, 67), (1.24, 65), (1.86, 67)): add(buf, pan(epiano(n, 1.6), -0.15), taught + dt, 0.07)
+    for i, n in enumerate((69, 72, 70, 69)): add(buf, pan(epiano(n, 1.8), 0.15), he2 + (name - he2) * i / 3, 0.07)
+    held((38, 50), he2, name + 0.1, 0.02, None, 600, 0.3, 0.1); held((34, 46), name, rounds + 0.1, 0.022, None, 600, 0.1, 0.1)
+    # 6. the finale: Bb F C Dm rising, choir and drums, a hit on "rounds", drums closing in on the last word; cut to black on D major
+    fin = [(rounds, (34, 46, 50, 53, 58)), (rword, (41, 45, 48, 53, 57)), (how, (36, 48, 52, 55, 60)), (how + (hit_ - how) * 0.5, (38, 50, 53, 57, 62))]
+    for i, (a, ch) in enumerate(fin):
+        z = fin[i + 1][0] + 0.05 if i + 1 < len(fin) else hit_
+        held(ch, a, z, 0.04 + 0.015 * i, 0.055 + 0.015 * i, 1000 + 400 * i, 0.4 if i == 0 else 0.06, 0.04)
+    vox((50, 57, 62, 65, 69), rounds + 0.3, hit_, 0.035, fi=1.5, fo=0.02)
+    hit(rword, 1.1, 5, (34, 46, 53, 58, 62)); drums(how, hit_, 12, 0.75, 100); riser(hit_ - 1.8, hit_, 0.6)
+    add(buf, taiko(1.8, 99), hit_, 1.0); add(buf, taiko(1.2, 98), hit_ + 0.02, 0.6); add(buf, cym(2.4, 299), hit_, 0.45)
+    add(buf, chord((26, 38, 45, 50, 54, 57, 62, 66, 69), dur - hit_ + 0.5, 1.4, 2600), hit_, 0.1); vox((50, 54, 57, 62, 66), hit_, dur, 0.05, fi=0.02, fo=1.6)
+    return reverb(buf[:ns(dur)], 1.8, 0.25)[:ns(dur)]
+
+MUSIC = dict(ordered=(music_ordered, -31), paragon=(music_paragon, -31), thousand=(music_thousand, -31), clash=(music_clash, -30), after=(music_after, -33), chip8=(music_chip, -31), hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
 
 
 # ---- assembly --------------------------------------------------------------------------------------------------------------

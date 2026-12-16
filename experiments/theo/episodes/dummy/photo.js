@@ -3,7 +3,7 @@
 // takes it, and usePhoto(K) has every page render it once, before its first frame, into K.photo (a canvas: the 3:2 middle of the
 // frame) for the print in a hand. The full-screen photo shots film the same staging through the same lens, and so will the last
 // shot of chapter XII ("It is the photograph, to the inch"): what chapter XI breaks goes into aftermath() and so into all of them.
-import { V, THREE, FX, POSES, SPOT, SD, W, H, DEG, TAU, clamp, lerp, srand, rr, ease } from './kit.js';
+import { V, THREE, A, HR, FX, POSES, SPOT, SD, W, H, DEG, TAU, clamp, lerp, srand, rr, ease, standPose } from './kit.js';
 import { studentSeats } from '../../world/stadium.js';
 import { WRECK, CRATER } from './s00_hook.js';
 import { xiMarks } from './paragon.js';
@@ -117,14 +117,38 @@ export function standAt(i, tau) {
   return { ...jog(tau), down: 0 };
 }
 
+// ---- Crane after chapter XI: on his knees in the glass, just west of the trench, facing the boy (in the photograph too: from the
+// helicopter he is one more of them on the ground) ---------------------------------------------------------------------------------------
+export const KNEEL = V(-1.75, 0, 0.2), KNEELH = Math.atan2(BOY.x - KNEEL.x, BOY.z - KNEEL.z) / DEG;
+export const KNEEL_CLEAR = 1.55;      // the lying ones whose hips are this close to him are not in the aftermath: he went down where they lay
+export const BROKEN = { ...HR.CRANE.calm, browIn: 0.5, browOut: 0.37, eyeH: 0.068, lidDrop: 0.44, smile: -0.05, crease: 0.5 };
+// upright on both knees, the shins flat behind him, slumped (slump 0..1); hands: 0 hanging, 1 holding something up in front of his
+// chest (the print), look: head pitch added (negative: up)
+export function kneelPose(d, { slump = 1, hands = 0, look = 0, turn = 0, sit = 0.6 } = {}) {
+  const s = A.dimsOf(d), a = (12 + 24 * sit) * DEG, kz = 0.06, ky = 0.06;      // the thighs lean back by a: he sits back toward his heels
+  const hy = ky + d.thigh * Math.cos(a), hz = kz - d.thigh * Math.sin(a), lean = 10 + 20 * slump, c = Math.cos(lean * DEG), sn = Math.sin(lean * DEG);
+  const shY = hy + (d.spine + d.shoulder[1]) * c, shZ = hz + (d.spine + d.shoulder[1]) * sn;
+  const rest = [lerp(hy, ky, 0.5) + 0.08, lerp(hz, kz, 0.5) + 0.05], up = [shY - 0.2, shZ + 0.3];      // on his thighs, or up in front of his chest
+  const hY = lerp(rest[0], up[0], hands), hZ = lerp(rest[1], up[1], hands), hx = lerp(d.hipW + 0.06, 0.11, hands), hold = hands > 0.5;
+  return { ...standPose(d, {}), hip: [0, hy, hz], chest: [lean, turn, 0], head: [16 * slump + look, turn * 0.5, 0],
+    footL: [d.hipW + 0.03, d.ankleH * 0.75, kz - d.shin + 0.02], footR: [-d.hipW - 0.03, d.ankleH * 0.75, kz - d.shin + 0.04],
+    kneeL: [0.1, -0.3, 1], kneeR: [-0.1, -0.3, 1], footRotL: [78, 4, 0], footRotR: [78, -4, 0],
+    handL: [hx, hY, hZ], handR: [-hx, hY, hZ], elbowL: [1, -0.4, 0.3], elbowR: [-1, -0.4, 0.3],
+    fingersL: hold ? [-0.2, -0.3, 1] : [0, -0.3, 1], fingersR: hold ? [0.2, -0.3, 1] : [0, -0.3, 1], palmL: hold ? [-1, 0, 0.3] : [0, -1, 0.2], palmR: hold ? [1, 0, 0.3] : [0, -1, 0.2],
+    curlL: lerp(0.2, 0.6, hands), curlR: lerp(0.2, 0.6, hands) };
+}
+
 // ---- the field after the last blow --------------------------------------------------------------------------------------------------
 const wreck = st => { const b = st.bus.root; b.visible = true; b.scale.set(1, 1, 0.78); b.rotation.set(0, -1.25, Math.PI / 2 - 0.08, 'YXZ'); b.position.copy(WRECK); };
 // stages it in the stadium (c: the shot's ctx, its time is not used: the photograph does not move) and returns the stadium's options
+// o.time: the smoke's clock (default the photograph's frozen moment); o.clear: [[x, z, r]] lying ones kept out of a close shot
 export function aftermath(K, c, o = {}) {
-  const st = K.in(c, 'stadium', { near: o.near ?? PHOTO.near }), T = PHOTO.time;
+  const st = K.in(c, 'stadium', { near: o.near ?? PHOTO.near }), T = o.time ?? PHOTO.time, cl = o.clear;
   st.crater.group.visible = true; st.crater.group.position.copy(CRATER); wreck(st);
-  K.crowd((p, t, q) => { const l = PLAN[p.i]; if (!l) return POSES.sit(p, T, q); q.x = l.F.x; q.y = 0; q.z = l.F.z; q.rot = l.F.rot; POSES.fall(p, T, q, 1, l.F.dir); });
+  K.crowd((p, t, q) => { const l = PLAN[p.i]; if (!l) return POSES.sit(p, T, q); q.x = l.F.x; q.y = 0; q.z = l.F.z; q.rot = l.F.rot; POSES.fall(p, T, q, 1, l.F.dir);
+    if (Math.hypot(q.x - KNEEL.x, q.z - KNEEL.z) < KNEEL_CLEAR) q.on = false; else if (cl) for (const [x, z, r] of cl) if (Math.hypot(q.x - x, q.z - z) < r) { q.on = false; break; } });
   K.theo.at(BOY.x, BOY.z, BOYH).tilt(0, 0).face('deadpan', { blink: 0 }).pose({ ...K.pocket({ lean: -1 }), head: [-30, 0, 0] });
+  K.crane.at(KNEEL.x, KNEEL.z, KNEELH).tilt(0, 0).face(BROKEN, { blink: 0 }).pose(kneelPose(K.crane.d));
   // what is still smoking, thin now: the wreck, the spot, the stump of the scoreboard
   FX.column(st.cloud, T, V(WRECK.x, 1.6, WRECK.z), { rate: 4, rise: 3.6, spread: 1.6, size: 1.6, life: 6, seed: 23, lean: [0.14, 0.04], tone: FX.TONES.dark, tone2: FX.TONES.soot });
   FX.column(st.cloud, T, V(CRATER.x, 0.2, CRATER.z), { rate: 3, rise: 3.2, spread: 0.8, size: 1.1, life: 5, seed: 11, lean: [0.12, 0.05] });

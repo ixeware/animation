@@ -114,6 +114,7 @@ export function makeKit(S, TL, cues, q) {
     if (set.beam) set.beam.group.visible = false;
     if (set.chunks) set.chunks.mesh.visible = false;
     if (set.jam) set.jam(0);
+    if (set.sheetKey) { set.drawSheet(); set.sheetKey = null; }      // the Room's schedule back to its own words (K.sheet)
     K.bibOn = name === 'stadium' || name === 'room';
     if (name === 'laundromat' || name === 'street') {
       K.post0 = { blur: 0, range: 0.3, nearGain: 0, bloom: [0.45, 0.5, 1.0], exposure: 1.0, contrast: 1.03, sat: 1.04, vig: name === 'laundromat' ? 0.34 : 0.26, tint: [1, 1, 1] };
@@ -186,6 +187,8 @@ export function makeKit(S, TL, cues, q) {
   K.flat = (c, bg, overlay, o = {}) => ({ blank: bg, overlay: g => { overlay(g); HUD.grain(g, c.f, o.grain ?? 0.035); } });
   K.todo = c => ({ blank: '#2A2733', overlay: g => { g.fillStyle = '#8E88A6'; g.font = '60px Bebas'; g.textAlign = 'center'; g.fillText(`${c.line.id}  ·  ${c.shot.t0.toFixed(1)} s`, W / 2, H / 2); } });
   K.px = v => project(v, camera);
+  // the Room's schedule for this shot: extra(g, w, h) draws on the sheet (cached by key; K.in restores it)
+  K.sheet = (key, extra) => { const s = K.set; if (s.drawSheet && s.sheetKey !== key) { s.drawSheet(extra); s.sheetKey = key; } };
   // sound: a cue on a line. where: a word of the line, a fraction of it, or { at / after / before } seconds
   K.sfx = (id, where, sfx, o = {}) => { const l = TL.byId.get(id), t = TL.cutTime(l, where) + (typeof where === 'string' ? 0.05 : 0) + (o.dt || 0); const { dt, ...rest } = o; cues.push({ t: +Math.max(0, t).toFixed(3), sfx, ...rest }); return t; };
   K.time = (id, where) => TL.cutTime(TL.byId.get(id), where) + (typeof where === 'string' ? 0.05 : 0);
