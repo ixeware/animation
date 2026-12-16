@@ -179,7 +179,7 @@ export function add(K) {
   const rent = c => K.flat(c, '#2E2220', g => {
     const gr = g.createRadialGradient(W * 0.5, H * 0.4, 100, W * 0.5, H * 0.5, W * 0.7); gr.addColorStop(0, '#5B4236'); gr.addColorStop(1, '#1E1517'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     const t1 = c.word('three') - 0.25, t2 = t1 + 0.3, t3 = t1 + 0.6;
-    bill(g, W * 0.2, H * 0.55, -0.08, 'OCTOBER', (c.lt - 0.05) / 0.3, (c.lt - t1) / 0.15);
+    bill(g, W * 0.2, H * 0.55, -0.08, 'OCTOBER', (c.lt + 0.12) / 0.3, (c.lt - t1) / 0.15);
     bill(g, W * 0.5, H * 0.53, 0.04, 'NOVEMBER', (c.lt - 0.35) / 0.3, (c.lt - t2) / 0.15);
     bill(g, W * 0.8, H * 0.56, 0.1, 'DECEMBER', (c.lt - 0.65) / 0.3, (c.lt - t3) / 0.15);
     HUD.label(g, '3 MONTHS BEHIND', W * 0.5, H * 0.12, 96, { pop: clamp((c.lt - c.word('rent') + 0.1) / 0.2), color: '#FF6B5B' });
@@ -374,7 +374,7 @@ export function add(K) {
     const tn = c.word('none') - 0.05, ty = c.word('you') - 0.05;
     for (let i = 0; i < 12; i++) {
       const x = 250 + (i % 6) * 284, y = 280 + Math.floor(i / 6) * 500;
-      if (i < 11) bibCard(g, x, y, i + 1, TAGS[i], (c.lt - 0.05 - i * 0.07) / 0.3, (c.lt - tn - i * 0.06) / 0.3);
+      if (i < 11) bibCard(g, x, y, i + 1, TAGS[i], (c.lt + 0.12 - i * 0.07) / 0.3, (c.lt - tn - i * 0.06) / 0.3);
       else bibCard(g, x, y, 0, null, (c.lt - ty) / 0.3, 0, { fresh: 1 });
     }
     HUD.label(g, 'NONE FINISHED A SEMESTER', W * 0.5, H * 0.51, 84, { pop: clamp((c.lt - c.word('semester') + 0.15) / 0.2), color: '#FF6B5B' });
