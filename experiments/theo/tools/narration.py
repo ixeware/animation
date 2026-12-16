@@ -4,11 +4,14 @@
   narration.py <episode dir> --estimate
       No audio yet: write timings.json from the per-line estimates in script.json, so the picture can be built first.
 
-  narration.py <episode dir> --assemble <takes dir> [--prefix mike_v4_] [--pick A=2,C=1]
+  narration.py <episode dir> --assemble <takes dir> [--prefix mike_v4_] [--pick A=2,C=1] [--blocks A,B]
       Takes are raw ElevenLabs "with-timestamps" answers saved by tools/el_tts.py as <prefix><block>_<seed>.json.
       Each block of lines is one request (natural flow between sentences); the pauses between lines are then
       re-timed to the `gap` values of script.json by cutting in the middle of the silence. Writes
       build/<ep>/narration.wav (48 kHz mono) and episodes/<ep>/timings.json with the real word times.
+
+      --blocks: only these blocks are voiced so far (they must come first in the script); the lines after them keep
+      estimated times, shifted to follow the real audio, so the rest of the picture can still be built.
 
 timings.json: { duration, lines: [ { id, t0, t1, words: [[word, start, end], ...] } ] }  (all in seconds)
 """
@@ -120,12 +123,13 @@ def pauses(env, hop, thr, marks, tol=0.7, miss=0.8):
     return out[::-1]
 
 
-def assemble(script, takes_dir, pick, tmp, prefix=''):
+def assemble(script, takes_dir, pick, tmp, prefix='', only=None):
     blocks = {}
     for ln in script['lines']: blocks.setdefault(ln['block'], []).append(ln)
     out, lines, t = [np.zeros(int(LEAD * SR), dtype=np.float32)], [], LEAD
     report, used, need = [], {}, 0.0
     for b, lns in blocks.items():
+        if only and b not in only: continue
         seed = pick.get(b)
         cands = sorted(f for f in os.listdir(takes_dir) if f.startswith(prefix + b + '_') and f.endswith('.json'))
         if seed is not None: cands = [f for f in cands if f == f'{prefix}{b}_{seed}.json']
@@ -171,6 +175,7 @@ def assemble(script, takes_dir, pick, tmp, prefix=''):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('ep'); ap.add_argument('--estimate', action='store_true'); ap.add_argument('--assemble'); ap.add_argument('--pick', default=''); ap.add_argument('--prefix', default='')
+    ap.add_argument('--blocks', default='')
     a = ap.parse_args()
     script = json.load(open(os.path.join(a.ep, 'script.json')))
     name = os.path.basename(os.path.normpath(a.ep))
@@ -179,7 +184,15 @@ def main():
     else:
         build = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', name); os.makedirs(build, exist_ok=True)
         pick = dict(kv.split('=') for kv in a.pick.split(',') if kv)
-        y, tm, rep = assemble(script, a.assemble, pick, build, a.prefix)
+        only = set(b for b in a.blocks.split(',') if b) or None
+        y, tm, rep = assemble(script, a.assemble, pick, build, a.prefix, only)
+        if only:      # the lines not voiced yet follow the real audio with their estimated lengths
+            rest = [ln for ln in script['lines'] if ln['block'] not in only]
+            if rest:
+                est = estimate({'lines': rest}); dt = tm['duration'] - LEAD
+                for ln in est['lines']:
+                    ln['t0'] = round(ln['t0'] + dt, 3); ln['t1'] = round(ln['t1'] + dt, 3); ln['words'] = [[w, round(a0 + dt, 3), round(a1 + dt, 3)] for w, a0, a1 in ln['words']]
+                tm['voiced'] = tm['duration']; tm['lines'] += est['lines']; tm['duration'] = round(est['duration'] + dt, 3); tm['estimated'] = 'after %.2f s' % tm['voiced']
         pk = float(np.max(np.abs(y))) or 1.0; y = y / pk * 0.89
         with wave.open(os.path.join(build, 'narration.wav'), 'wb') as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y, -1, 1) * 32767).astype('<i2').tobytes())

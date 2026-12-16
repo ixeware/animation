@@ -1,0 +1,25 @@
+{
+ "out": "tts_takes_dummy_hook",
+ "jobs": [
+  {
+   "id": "dummy_A_1",
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "text": "A thousand superheroes. One order. And you. First, the fire. It turns forty yards of grass to glass. Then the team bus. Somebody throws it. Then the light that has won every final this school ever held. It cuts the scoreboard in half. Thirty thousand people watch the smoke. Live. You are standing one step to the left. Your sleeve is smoking. Your hands are in your pockets. You have no power. You never did. For four years, a thousand superheroes practised on you. One hour each. Every day. A professional boxer spars a few thousand rounds in a whole career. You have had seven hundred and twenty thousand. They did not miss. They aimed exactly where you taught them to. You take your hands out of your pockets. \"Round seven hundred and twenty thousand and one.\"",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seed": 1,
+   "previous_text": null,
+   "next_text": "Four years earlier, you last four tenths of a second. Your name is Theo. You are sixteen, and in Harbor Hill everybody has a power except you."
+  }
+ ]
+}

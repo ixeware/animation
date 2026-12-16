@@ -16,16 +16,21 @@ import * as CH from '../../world/chalk.js';
 import { standPose, walkPose } from '../../world/people.js';
 import { makeStadium, SD, studentSeats } from '../../world/stadium.js';
 import { makeRoom, RM } from '../../world/room.js';
+import { makeLaundromat, LM } from '../../world/laundromat.js';
+import { makeStreet, ST } from '../../world/street.js';
 import { makeHeroCrowd, POSES, FACES } from '../../world/herocrowd.js';
 import * as HR from '../../world/heroes.js';
 import { makeTarget, DAY, ROOM, pocketPose } from '../../world/targetkit.js';
-import { THEO } from '../../world/theocel.js';
+import { THEO, PAL } from '../../world/theocel.js';
 import { CAST_DAY, CAST_ROOM } from '../../world/comic.js';
 import * as FX from '../../world/powers.js';
 import { speedLines, burstStar, inkBurst, glint } from '../../engine/overlay.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
-export { THREE, A, HUD, CH, FX, HR, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, mixPose, project, SD, RM, POSES, FACES, standPose, walkPose, pocketPose, speedLines, burstStar, inkBurst, glint };
+export { THREE, A, HUD, CH, FX, HR, W, H, DEG, TAU, clamp, lerp, smooth, noise1, srand, rr, ease, pulse, mixPose, project, SD, RM, LM, ST, POSES, FACES, standPose, walkPose, pocketPose, speedLines, burstStar, inkBurst, glint };
+// Theo at night in the laundromat (the dusk tones; the dryer's glow is a warm light per shot) and on Gull Street by day (grey sky)
+export const NIGHT = { ...PAL.dusk, bib: DAY.bib };
+export const GREY = { ...DAY, all: { ...DAY.all, key: [-0.3, 0.8, 0.5] }, head: { c: ['#F6F2EE', '#AAA8CC'], at: -0.02 }, jacket: { c: ['#474A60', '#2A2B40'] } };
 const YAX = V(0, 1, 0), _k = V(0, 0, 0);
 const blinkAt = (t, seed) => { const p = 3.3 + (seed % 1.4), x = (t + seed * 1.7) % p; return x < 0.13 ? Math.sin(x / 0.13 * Math.PI) : 0; };
 
@@ -52,6 +57,8 @@ export function makeKit(S, TL, cues, q) {
       st.shards = new FX.Chunks(st.scene, 70, { colors: ['#2A2F45', '#3A4060', '#C9CCD8', '#F2B92E'], size: [0.2, 0.8], seed: 9, flatK: 0.4 });
       return st;
     },
+    laundromat: () => { const lm = makeLaundromat(); lm.setLights('dim'); return lm; },
+    street: () => { const sr = makeStreet(); sr.setMood(false); sr.cloud = new FX.Cloud(sr.scene, 300); return sr; },
     room: () => { const rm = makeRoom(); rm.cloud = new FX.Cloud(rm.scene, 500); rm.beam = FX.makeBeam({ core: [1.3, 0.82, 0.22], sheath: [0.95, 0.4, 0.08], blend: 'normal' }); rm.scene.add(rm.beam.group); return rm; },      // light on white reads only in colour
   };
   K.loc = name => sets[name] || (sets[name] = MAKE[name]());
@@ -98,7 +105,12 @@ export function makeKit(S, TL, cues, q) {
     K.keyCam = o.key ?? null; K.crowdFn = null; K.set0 = {}; K.near = o.near ?? 0.3;
     if (set.cloud) set.cloud.begin();
     if (set.beam) set.beam.group.visible = false;
-    if (name === 'stadium') {
+    K.bibOn = name === 'stadium' || name === 'room';
+    if (name === 'laundromat' || name === 'street') {
+      K.post0 = { blur: 0, range: 0.3, nearGain: 0, bloom: [0.45, 0.5, 1.0], exposure: 1.0, contrast: 1.03, sat: 1.04, vig: name === 'laundromat' ? 0.34 : 0.26, tint: [1, 1, 1] };
+      K.pal = name === 'laundromat' ? NIGHT : GREY; K.castPal = CAST_DAY;
+      if (name === 'street') K.set0 = { rainAmt: 0, wet: 0, sheen: 0 };
+    } else if (name === 'stadium') {
       set.bus.root.visible = false; set.crater.group.visible = false; set.turf.mesh.visible = false; set.shards.mesh.visible = false; set.hc.group.visible = true;
       K.post0 = { blur: 0, range: 0.3, nearGain: 0, bloom: [0.4, 0.55, 1.1], exposure: 1.0, contrast: 1.02, sat: 1.04, vig: 0.3, tint: [0.99, 0.99, 1.02] };
       K.pal = DAY; K.castPal = CAST_DAY;
@@ -137,7 +149,11 @@ export function makeKit(S, TL, cues, q) {
     }
     for (const a of Object.values(cast)) {
       if (!a.on) continue; const blink = a.opts.blink ?? blinkAt(c.t, a.seed);
-      if (a.kind === 'cel') { if (a.raw.pal !== theoPal) a.raw.palette(theoPal); a.raw.update(t, { wind: a.opts.wind ?? 0.12, blink }); a.raw.shade(camera); }
+      if (a.kind === 'cel') {
+        if (a.raw.pal !== theoPal) { a.raw.palette(theoPal); a._warm = true; }
+        if (o.warm || a._warm) { a.raw.warm(o.warm || { k: 0 }); a._warm = !!o.warm; }      // o.warm: a warm light on Theo ({ k, dir, ramp })
+        if (a.raw.kit) a.raw.kit.show(K.bibOn !== false);
+        a.raw.update(t, { wind: a.opts.wind ?? 0.12, blink }); a.raw.shade(camera); }
       else { if (a.raw.pal !== K.castPal) a.raw.palette(K.castPal); a.raw.update(t, { blink }); a.raw.light(camera, keyCam); a.raw.shade(camera); }
     }
     if (set.hc && set.hc.group.visible) { const seats = set.seats, fn = K.crowdFn; set.hc.update(t, (p, tt, oo) => { const se = seats[p.i]; oo.x = se.x; oo.y = se.y; oo.z = se.z; oo.rot = se.rot; if (fn) fn(p, tt, oo, se); else POSES.sit(p, tt, oo); }); }
