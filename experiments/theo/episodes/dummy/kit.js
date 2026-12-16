@@ -23,6 +23,8 @@ import { makeHeroCrowd, POSES, FACES } from '../../world/herocrowd.js';
 import * as HR from '../../world/heroes.js';
 import { makeTarget, DAY, ROOM, pocketPose } from '../../world/targetkit.js';
 import { THEO, PAL } from '../../world/theocel.js';
+import { LOOK } from '../../world/theo.js';
+LOOK.plaster = false;      // nothing has ever hit him in this film: no plaster on his cheek
 import { CAST_DAY, CAST_ROOM } from '../../world/comic.js';
 import * as FX from '../../world/powers.js';
 import { speedLines, burstStar, inkBurst, glint } from '../../engine/overlay.js';

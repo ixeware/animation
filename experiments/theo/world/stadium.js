@@ -210,7 +210,7 @@ function goalpost() {
 function scoreboard() {
   const B = SD.board, g = new THREE.Group(), W = B.w, H = B.h, c = document.createElement('canvas'); c.width = 2048; c.height = Math.round(2048 * H / W);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const draw = ({ top = 'HARBOR HILL ACADEMY · GRADUATION DAY', left = 'HONOR ROLL', right = 'TARGET', a = '4', b = '0', clock = '0:11', note = 'LIVE', off = false } = {}) => {
+  const draw = ({ top = 'HARBOR HILL ACADEMY · GRADUATION DAY', left = 'HONOR ROLL', right = 'TARGET', a = '1000', b = '1', clock = '0:11', note = 'LIVE', off = false } = {}) => {      // default: the finale, a thousand on one
     const q = c.getContext('2d'), w = c.width, h = c.height; q.fillStyle = '#0B0E1C'; q.fillRect(0, 0, w, h);
     if (!off) {
       q.textAlign = 'center'; q.textBaseline = 'middle';

@@ -12,6 +12,8 @@ import { sneaker, shadeDecal } from './parts.js';
 import { makeYoke } from './yoke.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const LOOK = { plaster: true };      // per-episode switches of his look
+
 export const ORANGE = '#F28A1E';
 const SKIN = '#F7ECE4', CHAR = '#3A3C47', CHAR_D = '#272832', WHITE = '#F1EEE6', PANTS = '#262831', HAIR = '#1E1A28';
 
@@ -87,13 +89,15 @@ export function drawTheoFace(g, E) {
     g.restore();
     g.strokeStyle = INK; g.lineWidth = 0.036; path(); g.stroke();
   } else { g.beginPath(); g.moveTo(-w + 0.01, my + E.mouthC * 0.5); g.quadraticCurveTo(0.01, my - E.mouthC * 1.5, w + 0.01, my + E.mouthC * 0.5); g.stroke(); }
-  // plaster on his left cheek
+  // plaster on his left cheek (LOOK.plaster false: an episode where nothing has ever hit him)
+  if (LOOK.plaster) {
   g.save(); g.translate(0.56, -0.2); g.rotate(-24 * DEG);
   g.fillStyle = '#E9C9A0'; g.strokeStyle = '#B48A62'; g.lineWidth = 0.012;
   g.beginPath(); g.roundRect(-0.135, -0.05, 0.27, 0.1, 0.045); g.fill(); g.stroke();
   g.fillStyle = '#F4E2C4'; g.beginPath(); g.roundRect(-0.05, -0.05, 0.1, 0.1, 0.01); g.fill(); g.stroke();
   g.fillStyle = '#B48A62'; for (const dx of [-0.1, -0.075, 0.075, 0.1]) for (const dy of [-0.02, 0.02]) { g.beginPath(); g.arc(dx, dy, 0.006, 0, TAU); g.fill(); }
   g.restore();
+  }
   if (E.blush > 0.01) { g.fillStyle = `rgba(240,120,130,${0.4 * E.blush})`; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 0.5, -0.17, 0.11, 0.06, 0, 0, TAU); g.fill(); } }
   if (E.sweat > 0.01) drop(g, -0.62, 0.3 - E.sweat * 0.12, 0.07, E.sweat);
 }
