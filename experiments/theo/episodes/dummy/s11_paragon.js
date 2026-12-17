@@ -353,7 +353,7 @@ export function add(K) {
     const ch = th.w('chest'), hf = V(Math.sin(th.rot), 0, Math.cos(th.rot)), bib = V(ch.x + hf.x * 0.13, ch.y - 0.12, ch.z + hf.z * 0.13);
     FX.burst(st.cloud, c.lt, V(bib.x - 0.15, bib.y + 0.05, bib.z), { t0: 0.05, n: 10, speed: 3, size: 0.12, life: 0.45, up: 0.7, heat: 1.5, cool: 6, seed: 195, ink: 0 });
     const cp = R(rel(bib, th.rot + 0.9, 1.1, 0, bib.y + 0.08));
-    K.cam(c, [cp.x, cp.y, cp.z], [bib.x, bib.y + 0.05, bib.z], 30, { shake: 0.006 });
+    K.cam(c, [cp.x, cp.y, cp.z], [bib.x, bib.y + 0.05, bib.z], lerp(30, 27, c.u), { shake: 0.022 });
     return K.out(c, {}, g => { const p = K.px(bib); alarm(g, p, clamp(c.lt / 0.1), c.t); balloon(g, W * 0.76, H * 0.26, clamp((c.lt - 0.15) / 0.2), 1.25, 'SKREEEE!'); }, { key: KEY, set: sp });
   };
   TL.line('l141', ribs, 'and', suitScreams);
@@ -401,7 +401,9 @@ export function add(K) {
     const { sp } = field(c, { trench: 1, bite: 1, clear: [[BOY.x, T1P.z, 2.6]] });
     const cr = backhander(KC, 'shock'), wr = cr.w('wrR');
     const th = K.theo.at(T1P.x, T1P.z, 180).tilt(0, 0).face('deadpan'), d = th.d; th.pose({ ...standPose(d, { lean: -1 }), handR: toL(th, wr), elbowR: [-0.7, 1, -0.2], curlR: 0.85, curlL: 0.5 }); K.hands(true);
-    K.cam(c, [4.7, 2.9, -0.55], [2.45, 1.4, -1.95], 34, { push: 0.04 });
+    { const tg = [2.45, 1.4, -1.95], a = 0.5566 + lerp(-0.5, 0.42, ease.inOut(c.u)), r = lerp(2.75, 2.45, c.u);      // frozen time: the camera goes round the pair
+      K.cam(c, [tg[0] + r * Math.cos(a), lerp(3.0, 2.5, ease.inOut(c.u)), tg[2] + r * Math.sin(a)], tg, lerp(36, 31, c.u)); }
+    floaters(K.set.cloud, c.t * 0.1, V(2.4, 0, -1.9), { n: 36, r: 4.5, seed: 13 });
     const sh = A.dimsOf(cr.d), pts = [];
     for (let i = 0; i <= 24; i++) { const [bx, bz] = bhAt(i / 24), p = cr.fig.root.position, cs = Math.cos(cr.rot), sn = Math.sin(cr.rot); pts.push(K.px(V(p.x + bx * cs + bz * sn, sh.shY + 0.03, p.z - bx * sn + bz * cs))); }
     return K.out(c, { sat: 0.25, tint: [0.94, 0.98, 1.08] }, g => {
@@ -425,6 +427,8 @@ export function add(K) {
   });
   const sevenTwenty = c => K.flat(c, '#0E0C14', g => {
     const T0 = [0, 0.7, 1.35, 2.0], lv = c.lt < T0[1] ? 0 : c.lt < T0[2] ? 1 : c.lt < T0[3] ? 2 : 3, C = [3, 6, 12, 24], Rw = [2, 4, 8, 16], GAP = [6, 4, 2, 1], D = [0.06, 0.012, 0.003, 0.0006];
+    const zl = 1 + 0.16 * ease.out(clamp((c.lt - T0[lv]) / 0.5)) * (lv < 3 ? 1 : 0.6) + 0.04 * c.lt / len('sevenTwenty');      // each grid punches in, then the next one replaces it
+    g.save(); g.translate(W / 2, H / 2); g.scale(zl, zl); g.translate(-W / 2, -H / 2);
     for (let l = Math.max(0, lv - 1); l <= lv; l++) {
       const cols = C[l], rows = Rw[l], cw = W / cols, ch = H / rows, gap = GAP[l];
       for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
@@ -433,11 +437,15 @@ export function add(K) {
         g.save(); g.globalAlpha = k; cover(g, K.hands6[j], q * cw + gap, r * ch + gap, cw - 2 * gap, ch - 2 * gap, (r + q) % 2 === 1); g.restore();
       }
     }
-    const n = Math.round(720000 * ease.inOut(clamp((c.lt - 0.1) / 2.2)));
+    g.restore();
+    const fl = Math.max(...T0.slice(1).map(a => 1 - clamp((c.lt - a) / 0.1) - (c.lt < a ? 1 : 0)));    // two frames of white on each new grid
+    if (fl > 0) { g.save(); g.fillStyle = `rgba(255,255,255,${0.55 * fl})`; g.fillRect(0, 0, W, H); g.restore(); }
+    const n = Math.round(720000 * ease.inOut(clamp((c.lt - 0.1) / 2.2))), tSm = TL.wordTime('l143', 'smaller') - at('sevenTwenty', 0);
+    const jit = n < 720000 ? 7 : 22 * Math.exp(-Math.max(0, c.lt - 2.3) / 0.12) + 18 * Math.exp(-Math.max(0, c.lt - tSm) / 0.1) * (c.lt > tSm ? 1 : 0), jx = jit * (hash(c.f * 1.7) - 0.5), jy = jit * (hash(c.f * 3.1 + 2) - 0.5);
     g.save(); g.fillStyle = 'rgba(10,8,16,0.35)'; g.fillRect(0, H * 0.36, W, H * 0.28); g.restore();
-    HUD.label(g, n.toLocaleString('en-US'), W / 2, H * 0.47, 230, { color: '#FFFFFF', ink: RED, pop: ease.out(clamp(c.lt / 0.2)) });
-    const ks = clamp((c.lt - (TL.wordTime('l143', 'smaller') - at('sevenTwenty', 0)) + 0.35) / 0.2);
-    if (ks > 0) HUD.label(g, '1,000 SMALLER HANDS', W / 2, H * 0.6, 84, { color: GOLD, ink: INK, pop: ease.out(ks) });
+    HUD.label(g, n.toLocaleString('en-US'), W / 2 + jx, H * 0.47 + jy, 230 * (1 + 0.12 * Math.exp(-Math.max(0, c.lt - 2.3) / 0.15) * (c.lt > 2.3 ? 1 : 0)), { color: '#FFFFFF', ink: RED, pop: ease.out(clamp(c.lt / 0.2)) });
+    const ks = clamp((c.lt - tSm + 0.35) / 0.2);
+    if (ks > 0) HUD.label(g, '1,000 SMALLER HANDS', W / 2 + jx * 0.5, H * 0.6 + jy * 0.5, 84, { color: GOLD, ink: INK, pop: ease.out(ks) });
   });
   TL.line('l143', backhand, 'seven', sevenTwenty);
 
@@ -458,7 +466,7 @@ export function add(K) {
       q.armR = [lerp(2.55, -0.12, u), Math.PI / 2]; q.rot += tw; q.head = [-0.7 * tw, 0]; q.orbR = 0.6 + 0.4 * Math.sin(u * Math.PI);
     });
     const cr = craneA(V(-2.2, 0, 0), 90, d => backhandPose(d, beat(c.lt + 0.6)), 'order');
-    K.cam(c, [-8.5, 3.4, 2.6], [12, 0.4, -0.5], 44, { push: 0.04 });
+    { const k = ease.inOut(c.u); K.cam(c, [lerp(-8.8, -6.6, k), lerp(3.9, 2.1, k), lerp(5.2, -3.6, k)], [12, lerp(0.2, 0.9, k), lerp(2.0, -2.4, k)], lerp(46, 40, k)); }      // travelling across the rows
     return K.out(c, PAST, null, { key: KEY, set: { cheer: 0 } });
   };
   // in the Room: Hog's big one into him, and Crane behind Hog throwing the same punch
@@ -467,8 +475,8 @@ export function add(K) {
     const cyc = (c.lt + 0.15) % 1.25, sw = { w: ease.inOut(clamp(cyc / 0.4)), k: ease.in(clamp((cyc - 0.4) / 0.16)), b: ease.inOut(clamp((cyc - 0.75) / 0.4)), f: 0 }, hitK = bump(cyc, 0.55, 0.3);
     const th = K.theo.at(0, 0, 180).tilt(0, 0).face('deadpan'); th.pose({ ...K.pocket({ lean: -1 - 7 * hitK }), head: [-6 * hitK, 0, 0] });
     for (const [a, x, z] of [[K.hog, 0, -1.02], [K.crane, -0.62, -2.05]]) { a.at(x, z, 0).tilt(0, 0).face(a === K.crane ? 'strain' : 'rage'); a.pose(bigPose(a.d, sw, 0.4, 1.15)); }
-    K.cam(c, [3.5, 1.3, -1.0], [0, 1.25, -1.05], 38);
-    return K.out(c, ROOMPOST, g => HUD.label(g, 'THE ROOM', 210, 110, 64, { color: '#FFFFFF', ink: INK }), { set: { door: 0, dim: 0 }, key: KEY });
+    K.cam(c, [lerp(3.5, 2.7, c.u), 1.3, lerp(-1.0, -0.8, c.u)], [0, 1.25, -1.05], 38, { shake: 0.05 * hitK });
+    return K.out(c, ROOMPOST, g => { HUD.label(g, 'THE ROOM', 210, 110, 64, { color: '#FFFFFF', ink: INK }); if (hitK > 0.5) { const p = K.px(th.w('chest')); if (p[2] < 1) inkBurst(g, p[0], p[1], 50, 170, Math.floor(c.t * 15), { n: 14, alpha: (hitK - 0.5) * 2, color: '#FFFFFF', lw: 6 }); } }, { set: { door: 0, dim: 0 }, key: KEY });
   };
   TL.line('l144', taught, 'he#3', everyPunch);
 
@@ -511,7 +519,7 @@ export function add(K) {
     theoA(BOY, 270, d => K.pocket({ lean: -1 }), 'deadpan', false);
     const F = inF(c.t);
     flyer(F, UIN, 'strain');
-    K.cam(c, [9, 2.6, -5.2], [-30, 6, -3.4], 44, { push: 0.03 });
+    K.cam(c, [lerp(9, 7.2, ease.out(c.u)), lerp(2.6, 2.1, c.u), lerp(-5.2, -4.4, c.u)], [-30, 6, -3.4], lerp(44, 38, c.u), { shake: 0.01 });
     return K.out(c, {}, g => { streak(g, K.px(F), null, 5200 / inD(c.t), 0.95); const k = clamp((c.lt - 0.15) / 0.15); if (k > 0) HUD.label(g, 'POWER: 0', W * 0.5, H * 0.16, 120, { color: '#FFFFFF', ink: INK, pop: ease.out(k) }); }, { key: KEY, set: sp });
   };
   const enough = c => {
@@ -529,7 +537,7 @@ export function add(K) {
   const placeTime = c => {
     const { st, sp } = field(c, { trench: 1, bite: 1 }); floaters(st.cloud, c.t, V(BOY.x, 0, BOY.z), { n: 50, r: 10, seed: 3 });
     theoA(TQ, 270, d => K.pocket({ lean: -1 }), 'deadpan', false);
-    K.cam(c, [BOY.x - 0.6, 6.2 - 0.5 * c.u, BOY.z + 0.06], [BOY.x - 0.6, 0, BOY.z], 40);
+    { const a = 0.55 * ease.inOut(c.u); K.cam(c, [BOY.x - 0.6 + 0.06 * Math.sin(a), 6.4 - 1.6 * ease.inOut(c.u), BOY.z + 0.06 * Math.cos(a)], [BOY.x - 0.6, 0, BOY.z], 40); }      // straight down, turning as it drops
     const kp = clamp((c.t - TL.wordTime('l147', 'place') + 0.1) / 0.3), kt = clamp((c.t - TL.wordTime('l147', 'time') + 0.1) / 0.3);
     return K.out(c, BT, g => {
       dotted(g, [0, K.px(V(BOY.x - 30, 0, BOY.z))[1]], K.px(V(BOY.x - 0.9, 0.05, BOY.z)), clamp(c.lt / 0.8), { bend: 0.05, n: null });
@@ -571,7 +579,7 @@ export function add(K) {
   const suitBuilt = c => {
     const { st, sp } = field(c, { trench: 1, bite: 1, clear: [[BOY.x, BOY.z, 1.8]] }); floaters(st.cloud, c.t, V(BOY.x, 0, BOY.z), { n: 40, r: 6, seed: 9 });
     const th = theoA(BOY, 270, d => K.pocket({ lean: -1 }), 'resolve', false), ch = th.w('chest');
-    const cp = R(rel(ch, 1.5 * Math.PI, 1.45, lerp(-0.75, 0.6, ease.inOut(c.u)), ch.y + 0.08));
+    const cp = R(rel(ch, 1.5 * Math.PI, lerp(1.6, 1.2, c.u), lerp(-1.05, 0.85, ease.inOut(c.u)), ch.y + 0.08));
     K.cam(c, [cp.x, cp.y, cp.z], [ch.x, ch.y - 0.02, ch.z], 32);
     return K.out(c, BT, g => { stripeGlow(g, th, clamp((c.lt - 0.2) / 0.5), c.t); const k = clamp((c.lt - 1.1) / 0.2); if (k > 0) HUD.label(g, 'TAKES ANYTHING', W * 0.5, H * 0.86, 96, { color: '#FFFFFF', ink: INK, pop: ease.out(k) }); }, { key: KEY, set: sp });
   };
@@ -690,7 +698,7 @@ export function add(K) {
   const st0 = (name, dt = 0) => shot(name).t0 + dt, len = name => shot(name).t1 - shot(name).t0;
   const fx = (t, sfx, o = {}) => K.cues.push({ t: +Math.max(0, t).toFixed(3), sfx, ...o });
   const T0 = st0('upAndGone'), END = L('l150').cutOut, rel0 = t => +(t - T0).toFixed(3);
-  fx(T0, 'music', { id: 'paragon', to: END, marks: {
+  fx(T0, 'music', { id: 'paragon', to: END, marks: { launch: rel0(st0('upAndGone', 0.38)),
     first: rel0(tFirst()), swing: rel0(tSwing()), bite: rel0(tBite()), ribs: rel0(st0('ribs')), scream: rel0(st0('suitScreams')), behind: rel0(st0('fromBehind')),
     catch: rel0(st0('catchWrist', 0.5)), past: rel0(st0('backhand')), count: rel0(st0('sevenTwenty')), smaller: rel0(TL.wordTime('l143', 'smaller')), taught: rel0(st0('taught')),
     every: rel0(st0('everyPunch')), up: rel0(st0('goesUp', 0.3)), boom: rel0(TL.wordTime('l145', 'sound')), place: rel0(st0('noPower')), suit: rel0(st0('suitBuilt')),

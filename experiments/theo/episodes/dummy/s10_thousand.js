@@ -7,7 +7,8 @@
 // per shot (photo.js: PLAN, theoAt, thousand): the leap of the hook's last shot, the landing, the walk along the trail to BOY at
 // WALK_T, every one of them going down where the oracle's photograph has him lying. The music stops at 130: steps and breath only,
 // until the trail.
-import { V, A, HUD, HR, FX, W, H, DEG, TAU, clamp, lerp, ease, srand, mixPose, standPose, walkPose, SPOT } from './kit.js';
+import { V, A, HUD, HR, FX, W, H, DEG, TAU, clamp, lerp, ease, srand, mixPose, standPose, walkPose, SPOT, speedLines, burstStar, glint } from './kit.js';
+import { fight2D } from './fx2d.js';
 import { RED, GOLD, INK, punchPose, runPose } from './four.js';
 import { PLAN, LEAP0, LEAP_T, WALK_T, CRANE_AT, BOY, theoAt, thousand, standAt } from './photo.js';
 import { hollisKit } from './hollis.js';
@@ -54,7 +55,7 @@ export function stopwatch(g, s, k) {
 // ---- add ----------------------------------------------------------------------------------------------------------------------------
 export function add(K) {
   const TL = K.TL, L = id => TL.byId.get(id);
-  const HK = hollisKit(K);
+  const HK = hollisKit(K), F2 = fight2D(K);
   // a point h (radians) ahead f, to the left l and at height y from p
   const rel = (p, h, f, l, y) => [p.x + f * Math.sin(h) + l * Math.cos(h), y, p.z + f * Math.cos(h) - l * Math.sin(h)];
   const R = a => V(...a);
@@ -68,6 +69,9 @@ export function add(K) {
     K.crowd((p, t, q, se) => { thousand(p, t, q, se, tau, th); if (cl && q.on !== false) for (const [x, z, r] of cl) if (Math.hypot(q.x - x, q.z - z) < r) { q.on = false; break; } });
     // the power of others: a burst where each of the scattered ones is hit
     for (const P of STRAYS) { if (P.tf > tau) break; if (tau - P.tf < 0.9) FX.burst(st.cloud, tau, V(P.F.x, 1.05, P.F.z), { t0: P.tf, n: 9, speed: 5, size: 0.42, life: 0.55, up: 0.6, heat: 1.3, cool: 4, seed: P.i, ink: 0 }); }
+    // o.dust: a puff of dust where each one hits the grass (not inside the clear circles, where nobody is drawn)
+    if (o.dust) for (const P of PLAN) { if (!P || P.kind === 2) continue; const a = tau - P.tf - 0.35; if (a < 0 || a > 0.9 || (cl && cl.some(([x, z, r]) => Math.hypot(P.F.x - x, P.F.z - z) < r))) continue;
+      FX.burst(st.cloud, tau, V(P.F.x, 0.05, P.F.z), { t0: P.tf + 0.35, n: 4, speed: 2.4, size: 0.4, life: 0.85, up: 0.25, seed: P.i + 7 }); }
     return { st, sp: { ...sp, cheer: 0 }, th };
   };
   // Theo on his way at tau, hands out of his pockets at last (o.h, o.at: hold him somewhere else; o.pose: on top of the walk)
@@ -131,8 +135,8 @@ export function add(K) {
     const a = K.theo.at(SPOT.x, SPOT.step, 90).tilt(0, 0).face(c.lt < 0.45 ? 'deadpan' : 'resolve'), d = a.d, k = ease.inOut(clamp((c.lt - 0.1) / 0.6));
     a.pose({ ...standPose(d, { lean: -2, armOut: 0.07 }), curlL: lerp(0.95, 0.35, k), curlR: lerp(0.95, 0.35, k) }); K.hands(true);
     const hp = a.w('wrR');
-    K.cam(c, [hp.x + 0.35, 0.5, hp.z + 2.0], [hp.x - 0.1, 1.35, hp.z - 0.5], 36, { push: 0.07 });
-    return K.out(c, { blur: 4, range: 0.3 }, null, { key: KEY, set: sp });
+    K.cam(c, [hp.x + 0.35, 0.5, hp.z + 2.0], [hp.x - 0.1, 1.35, hp.z - 0.5], 36, { push: 0.07, shake: 0.03, decay: 5, from: 0.55 });
+    return K.out(c, { blur: 4, range: 0.3 }, g => { F2.ring(g, K.px(a.w('wrR')), c.lt - 0.55, { r1: 520, life: 0.4, lw: 14 }); F2.ring(g, K.px(a.w('wrL')), c.lt - 0.6, { r1: 460, life: 0.4, lw: 12 }); }, { key: KEY, set: sp });
   };
   TL.line('l130', replay('handsOut', 'handsAgain', 0), 'pockets', freeHands);
 
@@ -142,15 +146,15 @@ export function add(K) {
   const landing = c => {
     const tau = -8.9 + c.lt, { st, sp } = field(c, tau, { spot: 0 });
     walker(tau);
-    for (let i = 500; i < 1000; i += 2) { const P = PLAN[i]; if (!P) continue; const tl = landsAt(st, i); if (tau > tl && tau < tl + 0.9) FX.burst(st.cloud, tau, V(P.L.x, 0.05, P.L.z), { t0: tl, n: 5, speed: 3, size: 0.45, life: 0.7, up: 0.15, seed: i }); }
-    K.cam(c, [5.5, 1.1, 4.5], [-2.0, 1.4, -8.0], 40, { push: 0.05, shake: 0.04 });
-    return K.out(c, {}, null, { key: KEY, set: sp });
+    for (let i = 500; i < 1000; i += 2) { const P = PLAN[i]; if (!P) continue; const tl = landsAt(st, i); if (tau > tl && tau < tl + 1.1) FX.burst(st.cloud, tau, V(P.L.x, 0.05, P.L.z), { t0: tl, n: 7, speed: 4.2, size: 0.62, life: 1.0, up: 0.2, seed: i }); }
+    K.cam(c, [5.5, 1.1, 4.5], [-2.0, 1.4, -8.0], 40, { push: 0.05, shake: 0.03 + 0.09 * Math.exp(-Math.max(0, c.lt - 0.35) * 3) * (c.lt > 0.35 ? 1 : 0) });
+    return K.out(c, {}, g => { F2.impact(g, c.t, c.t - c.lt + 0.35, V(-2.0, 1.0, -8.0), 17); }, { key: KEY, set: sp });
   };
   const leapSky = c => {
     const tau = -10.7 + c.lt, { sp } = field(c, tau, { spot: 0 });
     const a = K.theo.at(SPOT.x, SPOT.step, 90).tilt(0, 0).face('resolve'), d = a.d; a.pose({ ...standPose(d, { lean: -3 }), curlL: 0.95, curlR: 0.95 }); K.hands(true);
-    K.cam(c, [2.0, 0.3, -0.15], [-0.4, 1.75, -2.2], 38, { push: 0.06, ease: ease.out, shake: 0.02 });
-    return K.out(c, {}, null, { key: KEYR, set: sp });
+    K.cam(c, [2.0, 0.3, -0.15], [-0.4, 1.75, -2.2], 38, { push: 0.06, ease: ease.out, shake: 0.02 + 0.03 * clamp(c.lt / 0.8) });
+    return K.out(c, {}, g => speedLines(g, W * 0.5, H * 0.62, { n: 70, inner: 0.55, reach: 0.7, alpha: 0.32 * clamp(c.lt / 0.3), seed: 31 + Math.floor(c.t * 15) }), { key: KEYR, set: sp });
   };
   TL.line('l131', leapSky, 'come', landing);
 
@@ -187,6 +191,8 @@ export function add(K) {
   });
   const mosaic = c => K.flat(c, '#0E0C14', g => {
     const T0 = [0, 0.5, 0.95], lv = c.lt < T0[1] ? 0 : c.lt < T0[2] ? 1 : 2;
+    const zl = 1 + 0.14 * ease.out(clamp((c.lt - T0[lv]) / 0.4)) + 0.05 * c.u;      // each grid punches in
+    g.save(); g.translate(W / 2, H / 2); g.scale(zl, zl); g.translate(-W / 2, -H / 2);
     // each grid is dealt over the one before it (never an empty frame between them)
     for (let l = Math.max(0, lv - 1); l <= lv; l++) {
       const cols = [3, 6, 12][l], rows = [2, 4, 8][l], cw = W / cols, ch = H / rows, gap = [6, 4, 2][l];
@@ -197,7 +203,11 @@ export function add(K) {
         if (l < 2) HUD.label(g, '720', (q + 1) * cw - [78, 44][l], (r + 1) * ch - [48, 28][l], [70, 38][l], { color: '#FFFFFF', ink: RED, pop: l < lv ? 1 : ease.out(k) });
       }
     }
-    if (c.lt > 1.0) HUD.title(g, '720 EACH', c.lt - 1.0, { x: W / 2, y: H * 0.5, size: 230 });
+    g.restore();
+    const fl = Math.max(0, ...[0.5, 0.95, 1.0].map(a => c.lt >= a ? 1 - (c.lt - a) / 0.1 : 0));      // two frames of white on each new grid and the title
+    if (fl > 0) { g.save(); g.fillStyle = `rgba(255,255,255,${0.5 * fl})`; g.fillRect(0, 0, W, H); g.restore(); }
+    const j = c.lt > 1.0 ? 20 * Math.exp(-(c.lt - 1.0) / 0.12) : 0, sr = srand(c.f * 7 + 3);
+    if (c.lt > 1.0) HUD.title(g, '720 EACH', c.lt - 1.0, { x: W / 2 + j * (sr() - 0.5), y: H * 0.5 + j * (sr() - 0.5), size: 230 });
   });
   // the one in front of him: the dotted line is where his fist will go, drawn before he has decided to throw it
   const ONE = 's1', TP = -2.6, th0 = theoAt(TP), P1 = R(rel(th0, th0.h, 1.55, 0.08, 0)), H1 = th0.h / DEG + 180;
@@ -219,8 +229,11 @@ export function add(K) {
     walker(tau, 'deadpan', { h: th0.h, at: th0, stand: true, pose: { hip: [0, td.hipH - 0.03 * slip, -0.08 * slip], chest: [-16 * slip, 0, 0], head: [-8 * slip, 0, 0] } });
     const step = R(rel(th0, th0.h, 1.55 - 0.5 * k, 0.08, 0)), one = K[ONE].at(step.x, step.z, H1).tilt(0, 0).face('strain'); one.pose(punchPose(one.d, lerp(0.3, 1, k)));
     const mid = R(rel(th0, th0.h, 0.6, 0.04, 0));
-    K.cam(c, rel(mid, th0.h, 0, -2.7, 1.45), [mid.x, 1.38, mid.z], 32);
-    return K.out(c, {}, g => {}, { key: KEY, set: sp });
+    K.cam(c, rel(mid, th0.h, 0, -2.7, 1.45), [mid.x, 1.38, mid.z], 32, { shake: 0.05, decay: 6, from: 0.18 });
+    return K.out(c, {}, g => {
+      const p = K.px(one.w('wrR')), a = clamp(1 - Math.abs(c.lt - 0.22) / 0.12);
+      if (a > 0 && p[2] < 1) { speedLines(g, p[0], p[1], { n: 40, inner: 0.12, reach: 0.5, alpha: 0.5 * a, seed: 41 + Math.floor(c.t * 30) }); burstStar(g, p[0], p[1], 70 * a, 43, { alpha: a }); }
+    }, { key: KEY, set: sp });
   };
   TL.line('l132', tagged, 'seven', mosaic, 'you#2', predict, 'decided', decided);
 
@@ -228,8 +241,8 @@ export function add(K) {
   const dontRun = c => {
     const tau = -1.6 + c.lt, { sp } = field(c, tau, { spot: 0, clear: [[3.2, -4.4, 1.6]] });
     walker(tau, 'deadpan', { h: Math.PI / 2, stand: true });
-    K.cam(c, [3.2, 1.0, -4.4], [-0.6, 1.2, 1.0], 36, { push: 0.04 });
-    return K.out(c, {}, null, { key: KEY, set: sp });
+    K.cam(c, [3.2, 1.0, -4.4], [-0.6, 1.2, 1.0], 36, { push: 0.04, shake: 0.01 + 0.025 * c.u });
+    return K.out(c, {}, g => speedLines(g, W * 0.42, H * 0.45, { n: 60, inner: 0.6, reach: 0.6, alpha: 0.22 * c.u, seed: 51 + Math.floor(c.t * 15) }), { key: KEY, set: sp });
   };
   const walk = c => {
     const tau = 0.3 + c.lt, t0 = theoAt(tau), cp = rel(t0, t0.h, 3.0, 0.3, 0.9), { sp } = field(c, tau, { spot: 0, clear: [[cp[0], cp[2], 1.8]] });      // nobody falls into the lens
@@ -244,8 +257,9 @@ export function add(K) {
   const elbow = c => {
     const tau = 3.0 + c.lt * 0.55, lt = c.lt, thx = theoAt(tau), h = thx.h;
     const s2a = R(rel(thx, h, 3.0, 1.2, 0)), s2b = R(rel(thx, h, 0.85, 0.72, 0)), s2c = R(rel(thx, h, -0.6, 1.3, 0));
-    const { sp } = field(c, tau, { spot: 0, clear: [[thx.x, thx.z, 2.6]] });
+    const { st, sp } = field(c, tau, { spot: 0, clear: [[thx.x, thx.z, 2.6]] });
     const tch = bump(lt, 0.42, 0.42), sh = A.dimsOf(K.theo.d);
+    if (lt > 1.2) FX.burst(st.cloud, c.t, V(s2c.x, 0.05, s2c.z), { t0: c.t - lt + 1.2, n: 9, speed: 3.2, size: 0.5, life: 0.9, up: 0.2, seed: 61 });
     walker(tau, 'deadpan', { pose: { handL: [sh.sx + 0.25 * tch, sh.shY - 0.32 + 0.22 * tch, 0.03 + 0.4 * tch], elbowL: [1, -0.3, 0], curlL: [0.6, 0.05, 0.1, 0.9, 0.9], palmL: [0.4, 0, 1] } });
     const a = K.s2, d = a.d;
     if (lt < 0.62) {
@@ -253,8 +267,8 @@ export function add(K) {
     } else {
       const u = clamp((lt - 0.62) / 0.6), p = s2b.clone().lerp(s2c, ease.out(u)); topple(a, p, h / DEG + 180 - 25 + 140 * ease.inOut(u), clamp((lt - 0.8) / 0.45), 1);
     }
-    K.cam(c, rel(thx, h, 2.4, -0.6, 1.4), rel(thx, h, 0.5, 0.35, 1.2), 34);
-    return K.out(c, {}, g => { if (tch > 0.6) { const [x, y] = K.px(K.s2.w('elR')); g.save(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 7; g.globalAlpha = tch; g.beginPath(); g.arc(x, y, 30 + 50 * (1 - tch), 0, TAU); g.stroke(); g.restore(); } }, { key: KEY, set: sp });
+    K.cam(c, rel(thx, h, 2.4, -0.6, 1.4), rel(thx, h, 0.5, 0.35, 1.2), 34, { shake: 0.045, decay: 5, from: 0.62 });
+    return K.out(c, {}, g => { if (F2.impact(g, c.t, c.t - lt + 0.62, K.s2.w('elR'), 63)) return; if (lt < 0.62) F2.crackle(g, K.s2.w('wrR'), c.t, 1, { col: '120,200,255', n: 6, size: 0.3 }); if (tch > 0.6) { const [x, y] = K.px(K.s2.w('elR')); g.save(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 7; g.globalAlpha = tch; g.beginPath(); g.arc(x, y, 30 + 50 * (1 - tch), 0, TAU); g.stroke(); g.restore(); } }, { key: KEY, set: sp });
   };
   const heel = c => {
     const tau = 9.0 + c.lt * 0.6, lt = c.lt, thx = theoAt(9.0), h = thx.h;
@@ -266,9 +280,10 @@ export function add(K) {
     const a = K.s3, ad = a.d;
     if (lt < 0.72) a.at(P3.x, P3.z, h / DEG + 180, 0).tilt(0, 0).face(lt < 0.5 ? 'fierce' : 'shock').pose(punchPose(ad, 0));
     else breakfall(a, (lt - 0.72) * 1.3, P3, h / DEG + 180, 'shock');
+    const hb = (h / DEG + 180) * DEG; if (lt > 1.22) FX.burst(K.set.cloud, c.t, V(P3.x - Math.sin(hb) * 1.2, 0.05, P3.z - Math.cos(hb) * 1.2), { t0: c.t - lt + 1.22, n: 9, speed: 3.2, size: 0.5, life: 0.9, up: 0.2, seed: 65 });
     const ty = lerp(0.32, 0.8, ease.inOut(clamp((lt - 0.7) / 0.5)));
-    K.cam(c, CAM, rel(thx, h, 0.7, 0, ty), 36);
-    return K.out(c, {}, null, { key: KEY, set: sp });
+    K.cam(c, CAM, rel(thx, h, 0.7, 0, ty), 36, { shake: 0.04, decay: 5, from: 0.66 });
+    return K.out(c, {}, g => { if (F2.impact(g, c.t, c.t - lt + 0.66, a.w('chest'), 67)) return; if (lt < 0.72) F2.crackle(g, a.w('wrR'), c.t, 1, { col: '255,140,60', n: 6, size: 0.3 }); }, { key: KEY, set: sp });
   };
   // the near miss slows almost to a stop: story time runs at 1 - 0.85 bump
   const ramp = lt => { const a = 0.7, w = 0.6, e = clamp((lt - a) / w); return lt - 0.85 * (w / Math.PI) * (1 - Math.cos(Math.PI * e)); };
@@ -283,17 +298,17 @@ export function add(K) {
     if (lt < 0.95) { const u = clamp(lt / 0.55), p = s4a.clone().lerp(s4b, ease.out(u)); a.at(p.x, p.z, h / DEG + 180 + 10, 0).tilt(0, 0).face('fierce').pose(lt < 0.5 ? runPose(ad, lt * 2.2) : punchPose(ad, clamp((lt - 0.5) / 0.3))); fist = a.w('wrR'); }
     else { const u = clamp((lt - 0.95) / 0.7), p = s4b.clone().lerp(s4c, ease.out(u)); topple(a, p, h / DEG + 180 + 10, clamp((lt - 1.1) / 0.5), -1); }
     if (fist) FX.column(st.cloud, tau * 3, fist, { rate: 30, rise: 0.5, spread: 0.06, size: 0.2, life: 0.22, heat: 1.4, ink: 0, cool: 0.5, seed: 4, lean: [0, 0] });
-    K.cam(c, rel(thx, h, 1.3, 0.5, hd.y + 0.02), [hd.x, hd.y - 0.04, hd.z], 28);
-    return K.out(c, {}, g => { if (fist) bracket(g, K.px(fist), K.px(R(rel(thx, h, 0.08, -0.17, hd.y - 0.12))), bump(c.lt, 0.75, 0.9) * 1.5, '1 INCH'); }, { key: KEY, set: sp });
+    K.cam(c, rel(thx, h, 1.3, 0.5, hd.y + 0.02), [hd.x, hd.y - 0.04, hd.z], 28, { shake: 0.035, decay: 5, from: 1.32 });
+    return K.out(c, {}, g => { if (fist) F2.ring(g, K.px(fist), c.lt - 0.72, { r1: 300, life: 0.5, lw: 9 }); if (fist) bracket(g, K.px(fist), K.px(R(rel(thx, h, 0.08, -0.17, hd.y - 0.12))), bump(c.lt, 0.75, 0.9) * 1.5, '1 INCH'); }, { key: KEY, set: sp });
   };
   TL.line('l134', elbow, 'a#2', heel, 'a#4', shoulder);
 
   // ---- 135  They fall the way you taught them to fall. Nobody is hurt. That is the frightening part. --------------------------------------
   const fallWay = c => {
-    const tau = 22 + c.lt, { sp } = field(c, tau, { spot: 1 });
+    const tau = 22 + c.lt, { sp } = field(c, tau, { spot: 1, dust: true });
     walker(tau);
     const p0 = theoAt(22.6);
-    K.cam(c, rel(p0, p0.h, -5, 3.2, 4.2), rel(p0, p0.h, 2.5, 0, 0.7), 34, { push: 0.04 });
+    K.cam(c, rel(p0, p0.h, -5, 3.2, 4.2), rel(p0, p0.h, 2.5, 0, 0.7), 34, { push: 0.04, shake: 0.012 });
     return K.out(c, {}, null, { key: KEY, set: sp });
   };
   // the Room, years ago: his own fall; then one of them on the grass, the same fall, the same frame
@@ -309,7 +324,8 @@ export function add(K) {
     const tau = T5 + c.lt, { sp } = field(c, tau, { spot: 0, clear: [[P5.x, P5.z, 2.2], [C5.cam[0], C5.cam[2], 2.2]] });
     walker(tau);
     breakfall(K.s5, c.lt + 0.05, P5, H5, 'shock');
-    K.cam(c, C5.cam, [C5.mid.x, 0.72, C5.mid.z], 34);
+    if (c.lt > 0.6) FX.burst(K.set.cloud, c.t, V(C5.mid.x, 0.05, C5.mid.z), { t0: c.t - c.lt + 0.6, n: 10, speed: 3, size: 0.45, life: 0.9, up: 0.2, seed: 69 });
+    K.cam(c, C5.cam, [C5.mid.x, 0.72, C5.mid.z], 34, { shake: 0.035, decay: 6, from: 0.6 });
     return K.out(c, {}, null, { key: KEY, set: sp });
   };
   // he sits up where he went down and looks himself over: nothing
@@ -372,11 +388,11 @@ export function add(K) {
   const sixty = c => {
     const tau = 56.2 + c.lt, { sp } = field(c, tau, { spot: 1 });
     const { th } = walker(tau);
-    K.cam(c, rel(th, th.h, 1.4, -0.9, 0.38), rel(th, th.h, 0.3, 0, 0.35), 40);
-    return K.out(c, {}, g => stopwatch(g, Math.min(60, 58.95 + c.lt * 1.25), clamp(c.lt / 0.1)), { key: KEY, set: sp });
+    K.cam(c, rel(th, th.h, 1.4, -0.9, 0.38), rel(th, th.h, 0.3, 0, 0.35), 40, { shake: 0.03, decay: 5, from: 0.84 });
+    return K.out(c, {}, g => { stopwatch(g, Math.min(60, 58.95 + c.lt * 1.25), clamp(c.lt / 0.1)); const a = clamp(1 - Math.abs(c.lt - 0.9) / 0.15); if (a > 0) glint(g, W / 2 + 150, 120, 150 * a, a, 0.3); }, { key: KEY, set: sp });
   };
   const trail = c => {
-    const tau = 57 + c.lt, { sp } = field(c, tau, { spot: 0, near: 1 });
+    const tau = 57 + c.lt, { sp } = field(c, tau, { spot: 0, near: 1, dust: true });
     walker(tau);
     const k = ease.inOut(clamp(c.lt / c.dur));
     const p0 = [BOY.x + 2.8, 1.6, BOY.z + 2.2], p1 = [BOY.x + 15, 26, BOY.z + 13], t0 = [BOY.x - 2.5, 0.9, BOY.z - 2.5], t1 = [-7, 0, -3];
@@ -397,7 +413,7 @@ export function add(K) {
     cr.pose({ ...standPose(cr.d, { lean: -2 }), curlL: 0.8, curlR: 0.8 });
     const hd = th.w('headC'), ct = cr.w('chest');
     K.cam(c, rel(hd, t.h, -1.3, -0.45, hd.y + 0.05), [ct.x, ct.y + 0.15, ct.z], 26, { push: 0.08 });
-    return K.out(c, { blur: 4, range: 0.3 }, null, { key: KEYR, set: sp });
+    return K.out(c, { blur: 4, range: 0.3 }, g => F2.aura(g, cr, c.t, 0.7 * ease.inOut(clamp((c.lt - 0.25) / 0.8)), { n: 16 }), { key: KEYR, set: sp });
   };
   TL.line('l138', oneLeft);
 
@@ -406,7 +422,13 @@ export function add(K) {
   const at = (name, dt = 0) => shot(name).t0 + dt, len = name => shot(name).t1 - shot(name).t0;
   const fx = (t, sfx, o = {}) => K.cues.push({ t: +Math.max(0, t).toFixed(3), sfx, ...o });
   const END = L('l138').cutOut, r = srand(130);
-  // no music from here: wind over an empty field, his breath, his steps
+  // the music drives the whole chapter (tools/sound.py music_walk, 120 bpm: the march falls on his steps)
+  const mk = x => +(x - at('handsAgain')).toFixed(3);
+  fx(at('handsAgain'), 'music', { id: 'walk', to: END, marks: {
+    pockets: mk(TL.wordTime('l130', 'pockets')), leap: mk(at('leapSky')), land: mk(at('landing', 0.9)), mosaic: mk(at('mosaic', 1.0)), run: mk(at('dontRun')),
+    walk: mk(at('walk', 0.1)), elbow: mk(at('elbow', 1.2)), heel: mk(at('heel', 1.2)), slow: mk(at('shoulder', 0.72)), shoulder: mk(at('shoulder', 1.9)),
+    fall: mk(at('fallWay', 0.1)), fright: mk(at('frightening')), seats: mk(at('threeSeats')), sixty: mk(at('sixty', 0.1)), grass: mk(TL.wordTime('l137', 'grass')),
+    one: mk(at('oneLeft')) } });
   fx(at('handsAgain'), 'air', { to: END, gain: 0.3, seed: 230 });
   fx(at('handsAgain', 0.15), 'inhale', { dur: 0.9, gain: 0.5 }); fx(at('handsAgain', 0.7), 'swish', { gain: 0.3, seed: 231 });
   fx(at('freeHands', 0.25), 'heart', { gain: 0.6 });
@@ -434,8 +456,6 @@ export function add(K) {
   fx(at('warmHands', 0.1), 'steam', { dur: len('warmHands') - 0.1, gain: 0.25 });
   fx(at('notebook', 0.2), 'scribble', { dur: 1.0, gain: 0.35 });
   fx(at('satFirst', 0.85), 'creak', { gain: 0.4 });
-  fx(at('sixty', 0.55), 'ring', { n: 1, gain: 0.6 });
-  // the choir comes back for the trail and holds over the last one standing
-  fx(at('trail'), 'music', { id: 'after', to: END });
+  fx(at('sixty', 0.84), 'ring', { n: 1, gain: 0.6 });
   fx(at('oneLeft', 0.2), 'heart', { gain: 0.7 }); fx(at('oneLeft', 0.95), 'heart', { gain: 0.7 });
 }

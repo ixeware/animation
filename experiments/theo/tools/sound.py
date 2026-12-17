@@ -703,113 +703,238 @@ def music_thousand(dur, m):
     out = reverb(buf[:ns(dur)], 1.5, 0.2)[:ns(dur)]
     return out * np.clip((dur - t) / 0.01, 0, 1)[:, None]
 
+# ---- the dummy finale (chapters X and XI), rewritten 2026-12-17: the old one had long quiet stretches and the user nearly fell asleep,
+# so this music never lets go. Shared pieces: spiccato strings, snare, sub drop, reversed cymbal, low brass, drums and bass per bar.
+_SPIC = {}
+def spic(n, d=0.13, tau=0.045, f=2600):                                     # strings playing one short note (spiccato), cached
+    k = (n, d, tau, f)
+    if k not in _SPIC:
+        tt = T(d); _SPIC[k] = lp(sum(saw(2 * np.pi * mtof(n) * tt * (1 + dd)) for dd in (-0.005, 0.0, 0.005)) * decay(d, tau) * np.minimum(1, tt / 0.004), f)
+    return _SPIC[k]
+def snare(seed=0, d=0.16): return bp(noise(d, 500 + seed), 1200, 7000) * decay(d, 0.035) + np.sin(2 * np.pi * 190 * T(d)) * decay(d, 0.02) * 0.6
+def sub(d=1.2, f0=58, f1=28): return np.sin(glide(f0, f1, d, 0.7)) * decay(d, d / 3) * np.minimum(1, T(d) / 0.004)
+def revcym(d=1.0, seed=263): x = cym(d, seed)[::-1]; return x * np.linspace(0, 1, len(x)) ** 1.5
+def horn(n, d, f=1500, fi=0.06, fo=0.15):                                   # brass holding one note
+    tt = T(d); x = sum(saw(2 * np.pi * mtof(n) * tt * (1 + dd)) for dd in (-0.004, 0.004)) + 0.4 * sq(2 * np.pi * mtof(n) * tt)
+    return lp(x, f) * fade(np.ones(ns(d)), min(fi, d / 3), min(fo, d / 3))
+def sawchord(notes, d, tau, f=1600): return lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in notes for dd in (-0.004, 0.004)) * decay(d, tau) * np.minimum(1, T(d) / 0.01), f)
+def hold(buf, notes, a, z, g, f=1300, fi=0.2, fo=0.3):                       # strings or brass held from a to z
+    d = z - a
+    if d > 0.05: add(buf, lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in notes for dd in (-0.003, 0.003)), f) * fade(np.ones(ns(d)), fi, fo), a, g)
+def bighit(buf, t0, big=1.0, seed=0, notes=(50, 57, 62, 65)):              # taiko, crash, a brass chord and a sub drop
+    add(buf, taiko(1.3 * big, 50 + seed), t0, 1.0); add(buf, cym(1.4, 260 + seed), t0, 0.35 * big)
+    add(buf, sawchord(notes, 0.9, 0.35, 2200), t0, 0.08 * big); add(buf, sub(1.0), t0, 0.3 * big)
+def rise(buf, a, z, g=0.6, n0=38, n1=62):                                   # noise sweeping up with a gliding saw
+    rz = z - a
+    if rz <= 0.05: return
+    u = np.linspace(0, 1, ns(rz)); add(buf, sweep(noise(rz, int(a * 10) + 300), 300, 6000) * u ** 2 * g, a)
+    add(buf, lp(saw(glide(mtof(n0), mtof(n1), rz, 1.0)), 1800) * u ** 2 * 0.07, a)
+def roll(buf, a, z, g0=0.12, g1=0.6, seed=400):                             # a snare roll that speeds up
+    rz = z - a; ti = 0.0; k = 0
+    while ti < rz - 0.02:
+        u0 = ti / rz; add(buf, bp(noise(0.05, seed + k), 1500, 6000) * decay(0.05, 0.012), a + ti, g0 + (g1 - g0) * u0 ** 2); ti += 0.16 - 0.12 * u0; k += 1
+def voices(t, notes, rate=5.2): return sum(np.sin(2 * np.pi * mtof(n) * t * (1 + 0.004 * np.sin(2 * np.pi * rate * t + n))) + 0.3 * np.sin(4 * np.pi * mtof(n) * t) for n in notes)
+def ostinato(buf, a, z, chords, step, g=0.1, per=16, rise_=None, f=2600, seed=0):
+    """Strings in sixteenths: root, fifth, octave, fifth, root, fifth, octave, octave + third; a new chord every `per` notes."""
+    acc = (1.0, 0.45, 0.7, 0.45, 0.9, 0.45, 0.7, 0.55); i = 0
+    while True:
+        t0 = a + i * step
+        if t0 >= z - 0.02: break
+        r, th = chords[(i // per) % len(chords)]; n = r + (0, 7, 12, 7, 0, 7, 12, 12 + th)[i % 8]
+        add(buf, pan(spic(n, f=f), 0.35 * np.sin(i * 1.7 + seed)), t0, g * acc[i % 8] * (1 if rise_ is None else rise_(t0))); i += 1
+def drums(buf, a, z, b, seed=0, g=1.0, beats=(0, 1.5, 2, 3, 3.5), snares=(1, 3), sg=0.5):
+    """Taiko on a pattern in each bar of 4 beats (big on 1 and 3) and a snare on 2 and 4."""
+    for bar in range(int((z - a) / (4 * b)) + 1):
+        for k, bt in enumerate(beats):
+            t0 = a + (bar * 4 + bt) * b
+            if t0 < z - 0.03: add(buf, pan(taiko(1.0 if bt in (0, 2) else 0.55, seed + bar * 8 + k), 0.25 * np.sin(bar * 3 + k)), t0, 0.9 * g)
+        for k, bt in enumerate(snares):
+            t0 = a + (bar * 4 + bt) * b
+            if t0 < z - 0.03: add(buf, pan(snare(seed + bar * 4 + k), 0.15), t0, sg * g)
+def bassline(buf, a, z, b, roots, g=0.35, pat=(0, 0, 12, 0, 7, 0, 12, 7)):  # bass in eighths, one root a bar
+    for bar in range(int((z - a) / (4 * b)) + 1):
+        for i, o in enumerate(pat):
+            t1 = a + (bar * 4 + i * 0.5) * b
+            if t1 >= z - 0.03: break
+            n = roots[bar % len(roots)] + o; d = min(0.17, b * 0.45)
+            add(buf, lp((saw(2 * np.pi * mtof(n) * T(d)) + 0.5 * saw(2 * np.pi * mtof(n) * 1.006 * T(d))) * decay(d, 0.08) * np.minimum(1, T(d) / 0.003), 900), t1, g)
+def ramp(a, z, g0, g1): return lambda x: g0 + (g1 - g0) * min(1.0, max(0.0, (x - a) / max(z - a, 0.1)))
+DM, BB, GM, AA = (50, 3), (46, 4), (43, 3), (45, 4)                         # (root, third) for the ostinato: Dm Bb Gm A
+FINALE = [DM, BB, GM, AA]; FROOT = [38, 34, 31, 33]
+
+def music_walk(dur, m):
+    """Chapter X of the dummy episode (one against a thousand), on its marks (seconds from its start), at 120 bpm so the march falls on
+    his steps: a drum heartbeat and low brass while his hands come out, a stab on "pockets", a roll into the leap; the choir, drums and
+    strings on the leap, a hit on the landing and on the mosaic; on "he doesn't run" everything stops but one low note and a reversed
+    cymbal; on "he walks" a march on his steps with the brass theme, a hit on each one who falls, slow time on the shoulder; the march
+    again; dark low strings on "frightening"; the theme's chords in major for the three seats; the march on sixty, a chord on "the grass";
+    a hit and a held drone on the one left (chapter XI starts with a reversed cymbal into Crane's launch)."""
+    buf = np.zeros((ns(dur) + SR, 2)); t = T(dur); b = 0.5; s16 = b / 4
+    pockets, leap, land, mosaic, run, walk, elbow, heel, slow, shoulder, fall, fright, seats, sixty, grass, one = (m[k] for k in (
+        'pockets', 'leap', 'land', 'mosaic', 'run', 'walk', 'elbow', 'heel', 'slow', 'shoulder', 'fall', 'fright', 'seats', 'sixty', 'grass', 'one'))
+    win = lambda a, z, fi=0.05, fo=0.3: np.clip((t - a) / fi, 0, 1) * np.clip((z - t) / fo, 0, 1)
+    drone = lp(saw(2 * np.pi * mtof(26) * t) + saw(2 * np.pi * mtof(38) * t * 1.003), 260)
+    choir = voices(t, (50, 57, 62, 65)); major = voices(t, (50, 57, 62, 66, 69), 5.0)
+    TH = [(62, 2), (65, 1), (69, 1), (70, 3), (69, 1), (67, 2), (70, 1), (74, 1), (69, 4)]      # D F A | Bb . . A | G . Bb D | A
+    def march(a, z, seed=0, g=1.0):                                        # taiko on every beat, snare on 2 and 4, bass, strings, the theme
+        for k in range(int((z - a) / b) + 1):
+            t0 = a + k * b
+            if t0 >= z - 0.03: break
+            add(buf, pan(taiko(1.0 if k % 2 == 0 else 0.62, seed + k), 0.2 * np.sin(k)), t0, 0.9 * g)
+            if k % 2 == 1: add(buf, pan(snare(seed + k), 0.15), t0, 0.55 * g)
+        bassline(buf, a, z, b, FROOT, 0.33 * g); ostinato(buf, a, z, FINALE, s16, 0.08 * g, seed=seed)
+        tt = a
+        for n, nb in TH:
+            if tt >= z - 0.05: break
+            d = min(nb * b, z - tt); add(buf, horn(n - 12, d, 1500), tt, 0.05 * g); add(buf, horn(n, d, 2300), tt, 0.028 * g); tt += nb * b
+    # 1. his hands come out: a drum heartbeat growing, low brass swelling, a stab on "pockets", a roll and a riser into the leap
+    for k in range(int(leap / 0.85) + 1):
+        t0 = 0.15 + k * 0.85
+        if t0 < leap - 0.45: add(buf, taiko(0.6 + 0.2 * k, 10 + k), t0, 0.7); add(buf, taiko(0.4 + 0.15 * k, 30 + k), t0 + 0.24, 0.5)
+    hold(buf, (38, 45, 50), 0, leap, 0.05, 900, 1.0, 0.05); add(buf, drone * win(0, leap, 0.6, 0.05) * 0.07, 0)
+    bighit(buf, pockets, 0.8, 11, (38, 50, 57)); roll(buf, leap - 1.0, leap, 0.1, 0.5, 600); rise(buf, leap - 1.1, leap, 0.5)
+    # 2. the leap: everything and the choir, a hit on the landing; 3. every face read: the same drive, a hit on the mosaic
+    bighit(buf, leap, 1.3, 12); add(buf, choir * win(leap, run, 0.1, 0.3) * 0.045, 0)
+    drums(buf, leap, run, b, 100, 0.9); bassline(buf, leap, run, b, FROOT, 0.33); ostinato(buf, leap, run, FINALE, s16, 0.09, seed=12)
+    bighit(buf, land, 1.3, 13); bighit(buf, mosaic, 1.0, 14)
+    # 4. "he doesn't run": everything stops but one low note, a reversed cymbal into the march
+    bighit(buf, run, 0.8, 15, (38, 50, 57)); hold(buf, (26, 38), run, walk, 0.09, 400, 0.02, 0.05)
+    rc = min(1.2, walk - run); add(buf, revcym(rc, 601), walk - rc, 0.5)
+    # 5. "he walks": the march on his steps, a hit on each one who falls, slow time on the shoulder
+    march(walk, slow, 200); bighit(buf, walk, 1.0, 16); bighit(buf, elbow, 0.9, 17); bighit(buf, heel, 1.0, 18)
+    hold(buf, (50, 51, 57), slow, shoulder, 0.045, 1500, 0.3, 0.02); add(buf, sub(1.2), slow, 0.6); add(buf, drone * win(slow, shoulder, 0.1, 0.05) * 0.08, 0)
+    rc = min(1.0, shoulder - slow); add(buf, revcym(rc, 611), shoulder - rc, 0.5); bighit(buf, shoulder, 1.2, 19)
+    # 6. the march again while they fall; 7. frightening: low strings creeping a semitone, a cluster, the drone
+    march(fall, fright, 300); add(buf, choir * win(fall, fright, 0.3, 0.2) * 0.04, 0)
+    ostinato(buf, fright, seats, [(38, 3), (39, 3)], s16, 0.08, per=8, f=1500, seed=19)
+    hold(buf, (50, 51, 56), fright, seats, 0.03, 1400, 0.3, 0.2); add(buf, drone * win(fright, seats, 0.1, 0.2) * 0.09, 0)
+    for k in range(int((seats - fright) / (2 * b)) + 1):
+        t0 = fright + 2 * b * k
+        if t0 < seats - 0.2: add(buf, taiko(0.9, 650 + k), t0, 0.7)
+    # 8. the three seats: the chords in major, the choir, strings and a lighter pulse; a roll into sixty
+    MAJ = [(50, 54, 57), (46, 50, 53), (53, 57, 60), (45, 49, 52)]; step = (sixty - seats) / 4
+    for i, ch in enumerate(MAJ):
+        hold(buf, tuple(n + 12 for n in ch), seats + i * step, seats + (i + 1) * step + 0.15, 0.035, 1500, 0.2, 0.25)
+        hold(buf, (ch[0] - 12,), seats + i * step, seats + (i + 1) * step + 0.1, 0.07, 500, 0.05, 0.2)
+    add(buf, major * win(seats, sixty, 0.8, 0.2) * 0.05, 0)
+    ostinato(buf, seats, sixty, [(50, 4), (46, 4), (53, 4), (45, 4)], s16, 0.075, per=max(4, int(round(step / s16))), seed=20)
+    for k in range(int((sixty - seats) / b) + 1):
+        t0 = seats + k * b
+        if t0 < sixty - 0.1: add(buf, taiko(0.8 if k % 2 == 0 else 0.45, 700 + k), t0, 0.7)
+    roll(buf, sixty - 1.0, sixty, 0.1, 0.5, 620)
+    # 9. sixty seconds: the march on his steps with everything; a chord on "the grass"
+    march(sixty, one, 400, 1.1); bighit(buf, sixty, 1.2, 21); add(buf, choir * win(sixty, one, 0.2, 0.2) * 0.05, 0)
+    bighit(buf, grass, 1.1, 22, (50, 57, 62, 66))
+    # 10. one left: a hit, a held drone and one high line
+    bighit(buf, one, 1.3, 23); add(buf, drone * win(one, dur, 0.05, 0.05) * 0.1, 0)
+    hi = (np.sin(2 * np.pi * mtof(81) * t) + np.sin(2 * np.pi * mtof(81) * 1.003 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t))
+    add(buf, hi * win(one + 0.2, dur, 0.4, 0.05) * 0.03, 0)
+    out = reverb(buf[:ns(dur)], 1.5, 0.2)[:ns(dur)]
+    return out * np.clip((dur - t) / 0.05, 0, 1)[:, None]
+
 def music_paragon(dur, m):
-    """Chapter XI of the dummy episode (Paragon), on the film's marks (seconds from its start): a drone and a heartbeat while he goes
-    up and comes down; drums, bass and brass through the blows with a hit on each; a held cluster on the ribs; a trill and a riser into
-    the caught wrist, then nothing; a low choir for the memory, plucks up to 720,000, sad brass for the lesson, a stab on every punch;
-    a riser up the mile and a hit on the boom; a heartbeat and a clock while he takes the place; the brass rising on the suit; one high
-    note on 82 years; the biggest hit on the punch, the choir over his flight and the board; everything goes out with the lights."""
-    buf = np.zeros((ns(dur) + SR, 2)); t = T(dur); b = 60 / 140
+    """Chapter XI of the dummy episode (Paragon), on the film's marks (seconds from its start), rewritten 2026-12-17 to drive from the
+    first frame: a reversed cymbal into Crane's launch and the biggest drum on it; strings in sixteenths, half-time drums and the choir
+    climbing into the first blow; the groove with a hit on each blow; slow time on the ribs (sub drops, a swelling cluster); the groove
+    again on the scream; strings climbing a semitone every half bar from behind into the caught wrist; strings, choir and drums under
+    the memory (plucks counting to 720,000, sad brass on the lesson, a stab on every punch); a roll up the mile and a hit on the boom;
+    low strings climbing D Eb E F with a clock and drums through the place and the time; brass rising on the suit; one high note and
+    two heartbeats on 82 years (the only breath); everything on the punch; a sub drop and a drum with each bank of lights going out."""
+    buf = np.zeros((ns(dur) + SR, 2)); t = T(dur); b = 60 / 140; s16 = b / 4
     first, swing, bite, ribs, scream, behind, catch, past, count, smaller, taught, every, up, boom, place, suit, slow, punch, board, dark = (m[k] for k in (
         'first', 'swing', 'bite', 'ribs', 'scream', 'behind', 'catch', 'past', 'count', 'smaller', 'taught', 'every', 'up', 'boom', 'place', 'suit', 'slow', 'punch', 'board', 'dark'))
+    launch = m.get('launch', 0.38)
     win = lambda a, z, fi=0.05, fo=0.3: np.clip((t - a) / fi, 0, 1) * np.clip((z - t) / fo, 0, 1)
-    def chord(ns_, d, tau, f=1600): return lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in ns_ for dd in (-0.004, 0.004)) * decay(d, tau) * np.minimum(1, T(d) / 0.01), f)
-    def held(ns_, a, z, g, f=1300, fi=0.2, fo=0.3):                       # strings or brass held from a to z
-        d = z - a
-        if d > 0.05: add(buf, lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in ns_ for dd in (-0.003, 0.003)), f) * fade(np.ones(ns(d)), fi, fo), a, g)
-    def hit(t0, big=1.0, seed=0, notes=(50, 57, 62, 65)):
-        add(buf, taiko(1.3 * big, 50 + seed), t0, 1.0); add(buf, cym(1.4, 260 + seed), t0, 0.35 * big); add(buf, chord(notes, 0.9, 0.35, 2200), t0, 0.08 * big)
-    def riser(a, z, g=0.6):
-        rz = z - a
-        if rz <= 0.05: return
-        u = np.linspace(0, 1, ns(rz)); add(buf, sweep(noise(rz, int(a * 10) + 300), 300, 6000) * u ** 2 * g, a)
-        add(buf, lp(saw(glide(mtof(38), mtof(62), rz, 1.0)), 1800) * u ** 2 * 0.07, a)
-    CH = [(50, 53, 57), (46, 50, 53), (43, 46, 50), (45, 49, 52)]; ROOT = [38, 34, 31, 33]      # Dm Bb Gm A
-    def groove(a, z, seed=0, g=1.0):                                       # taiko, bass in eighths, a brass stab on each bar
-        nb = int((z - a) / (4 * b)) + 1
-        for bar in range(nb):
-            for k, bt in enumerate([0, 1.5, 2, 3, 3.5]):
-                t0 = a + (bar * 4 + bt) * b
-                if t0 < z - 0.03: add(buf, pan(taiko(1.0 if bt in (0, 2) else 0.55, seed + bar * 8 + k), 0.25 * np.sin(bar * 3 + k)), t0, 0.9 * g)
+    def groove(a, z, seed=0, g=1.0):                                       # drums, bass in eighths, a brass stab on each bar
+        drums(buf, a, z, b, seed, g); bassline(buf, a, z, b, FROOT, 0.35 * g)
+        for bar in range(int((z - a) / (4 * b)) + 1):
             t0 = a + bar * 4 * b
-            if t0 < z - 0.03: add(buf, chord(CH[bar % 4], 0.3, 0.12), t0, 0.07 * g)
-            for i, o in enumerate([0, 0, 12, 0, 7, 0, 12, 7]):
-                t1 = a + (bar * 4 + i * 0.5) * b
-                if t1 >= z - 0.03: break
-                n = ROOT[bar % 4] + o; d = 0.17
-                add(buf, lp((saw(2 * np.pi * mtof(n) * T(d)) + 0.5 * saw(2 * np.pi * mtof(n) * 1.006 * T(d))) * decay(d, 0.08) * np.minimum(1, T(d) / 0.003), 900), t1, 0.35 * g)
+            if t0 < z - 0.03: add(buf, sawchord(((50, 53, 57), (46, 50, 53), (43, 46, 50), (45, 49, 52))[bar % 4], 0.3, 0.12), t0, 0.07 * g)
     def beat(t0, g=0.5): add(buf, np.sin(glide(80, 50, 0.25)) * decay(0.25, 0.07), t0, g); add(buf, np.sin(glide(70, 45, 0.25)) * decay(0.25, 0.07), t0 + 0.24, g * 0.7)
+    climb = [(50 + k, 3) for k in range(16)]
     drone = lp(saw(2 * np.pi * mtof(26) * t) + saw(2 * np.pi * mtof(38) * t * 1.003), 260)
-    choir = sum(np.sin(2 * np.pi * mtof(n) * t * (1 + 0.004 * np.sin(2 * np.pi * 5.2 * t + n))) + 0.3 * np.sin(4 * np.pi * mtof(n) * t) for n in (50, 57, 62, 65))
-    major = sum(np.sin(2 * np.pi * mtof(n) * t * (1 + 0.004 * np.sin(2 * np.pi * 5.0 * t + n))) + 0.3 * np.sin(4 * np.pi * mtof(n) * t) for n in (50, 57, 62, 66, 69))
-    # 1. up and gone, the Room, the rounds: drone, a thin high line, a heartbeat; a riser into the first blow
-    add(buf, drone * win(0, first + 0.1, 0.4, 0.1) * 0.09, 0)
-    hi = (np.sin(2 * np.pi * mtof(81) * t) + np.sin(2 * np.pi * mtof(81) * 1.003 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t))
-    add(buf, hi * win(0.4, first, 0.6, 0.1) * 0.03, 0)
-    for i in range(int(first / 0.85)):
-        t0 = 0.5 + i * 0.85
-        if t0 < first - 1.3: beat(t0, 0.45)
-    riser(first - 1.3, first, 0.5)
-    # 2. the blows: the groove with a hit on each; the ribs in slow time: a held cluster swelling; the scream: back in
-    groove(first, ribs, 10); hit(first, 1.3, 1); hit(swing, 0.8, 2); hit(bite, 1.1, 3)
+    choir = voices(t, (50, 57, 62, 65)); major = voices(t, (50, 57, 62, 66, 69), 5.0)
+    # 0. the launch: a reversed cymbal into it and the biggest drum on it
+    if launch > 0.2: add(buf, revcym(launch, 263), 0, 0.5)
+    bighit(buf, launch, 1.3, 0)
+    # 1. up and gone, the Room, never fought: strings in sixteenths, half-time drums, the choir, all of it climbing into the first blow
+    ostinato(buf, launch, first, [DM, DM, BB, AA], s16, 0.09, rise_=ramp(launch, first, 0.45, 1.0), seed=1)
+    for k in range(1, 60):
+        t0 = launch + 2 * b * k
+        if t0 >= first - 0.25: break
+        add(buf, taiko(0.7 + 0.5 * (t0 - launch) / (first - launch), 20 + k), t0, 0.85)
+    add(buf, drone * win(launch, first + 0.1, 0.3, 0.1) * 0.08, 0)
+    add(buf, choir * win(launch + 0.3, first, 1.0, 0.05) * np.clip((t - launch) / max(first - launch, 0.1), 0, 1) * 0.045, 0)
+    roll(buf, first - 1.4, first, 0.1, 0.55, 410); rise(buf, first - 1.5, first, 0.5)
+    # 2. the blows: the groove with a hit on each
+    groove(first, ribs, 10); bighit(buf, first, 1.4, 1); bighit(buf, swing, 0.8, 2); bighit(buf, bite, 1.1, 3)
+    ostinato(buf, first, ribs, FINALE, s16, 0.1, seed=2)
+    # 3. the ribs in slow time: sub drops on a slow beat, a cluster swelling, a reversed cymbal into the scream
     cl = (50, 51, 57, 62); d = scream - ribs
     if d > 0.1: add(buf, lp(sum(saw(2 * np.pi * mtof(n) * T(d) * (1 + dd)) for n in cl for dd in (-0.004, 0.004)), 1500) * np.linspace(0.2, 1, ns(d)) ** 2 * 0.05, ribs); add(buf, drone[:ns(d)] * 0.08, ribs)
-    groove(scream, behind, 30, 0.8); hit(scream, 0.8, 4)
-    # 3. from behind: a trill high up, a low pulse, a riser; the wrist: one hit and nothing
-    tr = lp(sum(saw(2 * np.pi * mtof(n) * t) for n in (81,)) * (np.sign(np.sin(2 * np.pi * 7 * t)) * 0.5 + 0.5), 3000) + lp(saw(2 * np.pi * mtof(82) * t), 3000) * (0.5 - 0.5 * np.sign(np.sin(2 * np.pi * 7 * t)))
+    for k, t0 in enumerate(np.arange(ribs, scream - 0.35, 0.72)): add(buf, sub(1.1), t0, 0.6); add(buf, taiko(1.2, 80 + k), t0, 0.7)
+    rc = min(1.2, d); add(buf, revcym(rc, 271), scream - rc, 0.45)
+    # 4. the scream: the groove again
+    groove(scream, behind, 30, 0.9); bighit(buf, scream, 0.9, 4); ostinato(buf, scream, behind, FINALE, s16, 0.1, seed=3)
+    # 5. from behind: strings climbing a semitone every half bar, drums, a trill, a roll and a riser; the wrist: a hit
+    ostinato(buf, behind, catch, climb, s16, 0.1, per=8, rise_=ramp(behind, catch, 0.7, 1.15), seed=4); drums(buf, behind, catch, b, 40, 0.75)
+    tr = lp(saw(2 * np.pi * mtof(81) * t) * (np.sign(np.sin(2 * np.pi * 7 * t)) * 0.5 + 0.5), 3000) + lp(saw(2 * np.pi * mtof(82) * t), 3000) * (0.5 - 0.5 * np.sign(np.sin(2 * np.pi * 7 * t)))
     add(buf, tr * win(behind, catch, 0.2, 0.02) * 0.025, 0)
-    for i in range(int((catch - behind) / (2 * b))):
-        t0 = behind + 0.2 + i * 2 * b
-        if t0 < catch - 0.3: add(buf, np.sin(glide(70, 45, 0.3)) * decay(0.3, 0.08), t0, 0.4)
-    riser(catch - 0.9, catch, 0.45); hit(catch, 1.25, 5)
-    # 4. the memory: a low choir; plucks up to 720,000 and a hit on the thousand smaller hands; sad brass for the lesson; a stab on each punch
-    add(buf, choir * win(catch + 0.6, count + 0.2, 1.0, 0.3) * 0.035, 0); add(buf, drone * win(catch + 0.6, every, 1.0, 0.5) * 0.06, 0)
+    roll(buf, catch - 1.2, catch, 0.12, 0.6, 430); rise(buf, catch - 1.2, catch, 0.45); bighit(buf, catch, 1.3, 5)
+    # 6. the memory: strings, choir and lighter drums all through; plucks counting to 720,000, a hit on the thousand smaller hands;
+    #    sad brass on the lesson; a stab on every punch
+    ostinato(buf, catch + 0.05, up, FINALE, s16, 0.075, seed=5); groove(catch, every, 50, 0.55)
+    add(buf, choir * win(catch + 0.3, up, 0.8, 0.3) * 0.04, 0); add(buf, drone * win(catch + 0.6, every, 1.0, 0.5) * 0.06, 0)
     for i in range(int((smaller - count) / (b / 2))):
         t0 = count + i * b / 2; n = [62, 65, 69, 74, 69, 65][i % 6]
         if t0 < smaller - 0.1: add(buf, pan(pluck(mtof(n), 0.3, i, 0.35) * decay(0.3, 0.08), 0.5 * np.sin(i)), t0, 0.14 * min(1, (i + 4) / 18))
-    held((62, 65, 69), count, smaller, 0.025, 1500, 1.5, 0.1); hit(smaller, 0.9, 6)
-    add(buf, choir * win(smaller, every, 0.2, 0.4) * 0.04, 0)
+    hold(buf, (62, 65, 69), count, smaller, 0.025, 1500, 1.5, 0.1); bighit(buf, smaller, 1.0, 6)
     seq = [(50, 53, 57), (46, 50, 53), (41, 45, 48), (45, 49, 52)]; step = (every - taught) / 4
-    for i, ch in enumerate(seq): held(tuple(n + 12 for n in ch), taught + i * step, taught + (i + 1) * step + 0.15, 0.035, 1100, 0.15, 0.25)
+    for i, ch in enumerate(seq): hold(buf, tuple(n + 12 for n in ch), taught + i * step, taught + (i + 1) * step + 0.15, 0.035, 1100, 0.15, 0.25)
     k = 0
     while True:
         t0 = every + 0.4 + 1.25 * k
         if t0 > up - 0.4: break
-        add(buf, taiko(1.0, 140 + k), t0, 0.9); add(buf, chord((50, 51, 57), 0.4, 0.15, 1800), t0, 0.06); k += 1
-    # 5. up a mile: a riser and a snare roll; the boom: a hit, then a rumble
-    rz = boom - up; ti = 0.0; k = 0
-    while ti < rz - 0.02:
-        u0 = ti / rz; add(buf, bp(noise(0.05, 400 + k), 1500, 6000) * decay(0.05, 0.012), up + ti, 0.12 + 0.5 * u0 ** 2); ti += 0.16 - 0.12 * u0; k += 1
-    riser(up, boom, 0.6); hit(boom, 1.4, 7)
-    add(buf, drone * win(boom, place + 0.5, 0.05, 0.6) * 0.1, 0)
-    # 6. the place and the time: a heartbeat, a clock, a slow tremolo rising
+        add(buf, taiko(1.1, 140 + k), t0, 0.95); add(buf, sawchord((50, 51, 57), 0.4, 0.15, 1800), t0, 0.07); add(buf, sub(0.6), t0, 0.25); k += 1
+    # 7. up a mile: a roll, a riser, strings climbing, drums; the boom: a hit and a long sub
+    roll(buf, up, boom, 0.12, 0.62, 400); rise(buf, up, boom, 0.6); drums(buf, up, boom, b, 60, 0.8)
+    ostinato(buf, up, boom, climb, s16, 0.1, per=8, rise_=ramp(up, boom, 0.8, 1.2), seed=6)
+    bighit(buf, boom, 1.5, 7); add(buf, sub(2.0, 50, 22), boom, 0.6); add(buf, drone * win(boom, place + 0.5, 0.05, 0.6) * 0.1, 0)
+    # 8. no power, the place, the time: low strings in eighths climbing D Eb E F, a clock, drums on 1 and 3, a tremolo rising above
+    ostinato(buf, boom + 0.25, suit, [(38, 3), (38, 3), (39, 3), (39, 3), (40, 3), (40, 3), (41, 4)], b / 2, 0.12, per=8, f=1800, rise_=ramp(boom, suit, 0.6, 1.1), seed=7)
     wood = np.sin(2 * np.pi * 1480 * T(0.05)) * decay(0.05, 0.008)
-    for i in range(int((suit - place) / b)):
-        t0 = place + 0.2 + i * b
+    for i in range(int((suit - place) / (b / 2))):
+        t0 = place + 0.2 + i * b / 2
         if t0 < suit - 0.1: add(buf, wood, t0, 0.22 if i % 2 == 0 else 0.1)
-    for i in range(int((suit - place) / 0.9)):
-        t0 = place + 0.35 + i * 0.9
-        if t0 < suit - 0.2: beat(t0, 0.5)
+    for k in range(int((suit - boom) / (2 * b)) + 1):
+        t0 = boom + 0.25 + 2 * b * (k + 1)
+        if t0 < suit - 0.2: add(buf, taiko(0.8 + 0.4 * (t0 - boom) / (suit - boom), 600 + k), t0, 0.8); add(buf, pan(snare(600 + k), 0.15), t0 + b, 0.3 + 0.2 * (t0 - boom) / (suit - boom))
     trem = lp(sum(saw(2 * np.pi * mtof(n) * t) for n in (57, 69)), 2000) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 10 * t)))
-    add(buf, trem * win(place, suit, 0.6, 0.1) * np.clip((t - place) / max(suit - place, 0.1), 0, 1) * 0.03, 0)
+    add(buf, trem * win(place, suit, 0.6, 0.1) * np.clip((t - place) / max(suit - place, 0.1), 0, 1) * 0.04, 0)
     add(buf, drone * win(place, slow, 0.5, 0.3) * 0.07, 0)
-    # 7. the suit: brass rising in D, drums on every beat, a roll into 82 years
+    # 9. the suit: brass rising in D, strings, drums on every beat, the choir in major, a roll into 82 years
     seq = [(50, 57, 62), (46, 53, 58), (48, 55, 60), (50, 57, 62, 66)]; step = (slow - suit) / 4
-    for i, ch in enumerate(seq): held(tuple(n + 12 for n in ch), suit + i * step, suit + (i + 1) * step + 0.1, 0.03 + 0.008 * i, 1600, 0.08, 0.15)
-    add(buf, major * win(suit + step * 2, slow, 1.0, 0.1) * 0.03, 0)
+    for i, ch in enumerate(seq): hold(buf, tuple(n + 12 for n in ch), suit + i * step, suit + (i + 1) * step + 0.1, 0.03 + 0.008 * i, 1600, 0.08, 0.15)
+    ostinato(buf, suit, slow - 0.1, [(50, 4), (46, 4), (48, 4), (50, 4)], s16, 0.1, per=max(4, int(round(step / s16))), seed=8)
+    add(buf, major * win(suit + step * 2, slow, 1.0, 0.1) * 0.035, 0)
     for i in range(int((slow - suit) / b)):
         t0 = suit + i * b
-        if t0 < slow - 0.1: add(buf, taiko(0.5 + 0.5 * i * b / (slow - suit), 160 + i), t0, 0.8)
-    # 8. 82 years: one high note and two heartbeats; silence before the punch
-    held((86,), slow, punch - 0.12, 0.02, 4000, 0.2, 0.05); beat(slow + 0.15, 0.6); beat(slow + 0.95, 0.6)
-    # 9. the punch: everything; the choir over his flight; a hit on the board; all of it goes out with the lights
-    hit(punch, 1.6, 8, (50, 57, 62, 66, 69)); add(buf, taiko(1.5, 171), punch + 0.02, 1.0)
+        if t0 < slow - 0.1: add(buf, taiko(0.5 + 0.5 * i * b / (slow - suit), 160 + i), t0, 0.85)
+    roll(buf, slow - 1.0, slow - 0.05, 0.15, 0.6, 450)
+    # 10. 82 years: one high note and two heartbeats, a reversed cymbal into the punch
+    hold(buf, (86,), slow, punch - 0.12, 0.02, 4000, 0.2, 0.05); beat(slow + 0.15, 0.6); beat(slow + 0.95, 0.6)
+    rc = min(1.0, punch - slow); add(buf, revcym(rc, 281), punch - rc, 0.5)
+    # 11. the punch: everything; the choir over his flight, the march, a hit on the board; a drum and a sub drop with each bank of lights
+    bighit(buf, punch, 1.6, 8, (50, 57, 62, 66, 69)); add(buf, taiko(1.5, 171), punch + 0.02, 1.0); add(buf, sub(2.5, 55, 20), punch, 0.8)
     add(buf, major * win(punch, dur, 0.05, 1.2) * np.clip(1 - (t - dark) / max(dur - dark, 0.1), 0, 1) ** 1.5 * 0.06, 0)
     seq = [(50, 57, 62, 66), (43, 50, 55, 59), (45, 52, 57, 61), (50, 57, 62, 66)]; step = (board - punch) / 4
-    for i, ch in enumerate(seq): held(tuple(n + 12 for n in ch), punch + i * step, punch + (i + 1) * step + 0.1, 0.04, 1800, 0.05, 0.15)
-    groove(punch + 4 * b, board, 70, 0.7)
-    hit(board, 1.3, 9, (50, 57, 62, 66))
-    held((38, 50, 57, 62, 66), board, dur, 0.045, 1500, 0.05, max(0.3, dur - dark))
+    for i, ch in enumerate(seq): hold(buf, tuple(n + 12 for n in ch), punch + i * step, punch + (i + 1) * step + 0.1, 0.04, 1800, 0.05, 0.15)
+    groove(punch + 4 * b, board, 70, 0.85); ostinato(buf, punch + 2 * b, board, [(50, 4), (43, 4), (45, 4), (50, 4)], s16, 0.09, per=max(4, int(round(step / s16))), seed=9)
+    bighit(buf, board, 1.3, 9, (50, 57, 62, 66))
+    hold(buf, (38, 50, 57, 62, 66), board, dur, 0.045, 1500, 0.05, max(0.3, dur - dark))
+    for i in range(4):
+        t0 = dark + 0.275 * (i + 1)
+        if t0 < dur - 0.1: add(buf, sub(0.9, 52, 24), t0, 0.5); add(buf, taiko(0.9, 190 + i), t0, 0.6)
     out = reverb(buf[:ns(dur)], 1.6, 0.22)[:ns(dur)]
     return out * np.clip((dur - t) / 0.3, 0, 1)[:, None]
 
@@ -886,7 +1011,7 @@ def music_ordered(dur, m):
     add(buf, chord((26, 38, 45, 50, 54, 57, 62, 66, 69), dur - hit_ + 0.5, 1.4, 2600), hit_, 0.1); vox((50, 54, 57, 62, 66), hit_, dur, 0.05, fi=0.02, fo=1.6)
     return reverb(buf[:ns(dur)], 1.8, 0.25)[:ns(dur)]
 
-MUSIC = dict(ordered=(music_ordered, -31), paragon=(music_paragon, -31), thousand=(music_thousand, -31), clash=(music_clash, -30), after=(music_after, -33), chip8=(music_chip, -31), hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
+MUSIC = dict(ordered=(music_ordered, -31), paragon=(music_paragon, -28.5), walk=(music_walk, -28), thousand=(music_thousand, -31), clash=(music_clash, -30), after=(music_after, -33), chip8=(music_chip, -31), hook=(music_hook, -33), lofi=(music_lofi, -33.5), mystery=(music_mystery, -33.5), pep=(music_pep, -32), pizz=(music_pizz, -33))      # piece, RMS in dBFS before ducking
 
 
 # ---- assembly --------------------------------------------------------------------------------------------------------------
@@ -932,21 +1057,27 @@ def master(x, target, tp=-1.0):                                            # one
 def main():
     ep = sys.argv[1]; build = HERE / 'build' / ep; info = json.loads((build / 'cues.json').read_text()); dur = info['duration']
     if '--to' in sys.argv: dur = min(dur, float(sys.argv[sys.argv.index('--to') + 1]))      # an excerpt: the first seconds of the film
-    N = ns(dur) + 1
+    t_from = float(sys.argv[sys.argv.index('--from') + 1]) if '--from' in sys.argv else 0.0   # an excerpt from here (mix.wav starts there)
+    N = ns(dur - t_from) + 1
     target = float(sys.argv[sys.argv.index('--lufs') + 1]) if '--lufs' in sys.argv else -14.0
-    vo = read(build / 'narration.wav'); vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
+    vo = read(build / 'narration.wav')[ns(t_from):]; vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
     vo = shelf(vo, 6500, -3.0)                                             # the TTS voice carries 5 dB more above 6 kHz than the reference mixes: take 3 back
     duck = envelope(vo)
     sfx, beds, mus = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros((N, 2)); report = []
+    def put(buf, x, t0, g=1.0):                                            # add() that also takes a start before the excerpt
+        x = stereo(x); i = int(round((t0 - t_from) * SR))
+        if i < 0: x = x[-i:]; i = 0
+        if i >= len(buf) or len(x) == 0: return
+        n = min(len(x), len(buf) - i); buf[i:i + n] += x[:n] * g
     for c in info['cues']:
-        if c['t'] >= dur: continue
+        if c['t'] >= dur or c.get('to', c['t'] + 6) <= t_from: continue
         name = c['sfx']; a = {k: v for k, v in c.items() if k not in ('t', 'sfx', 'gain', 'to', 'pan')}
         if 'to' in c: a['dur'] = c['to'] - c['t']
         if name == 'music':
-            fn, lv = MUSIC[c['id']]; x = level(fn(a['dur'], c['marks']) if 'marks' in c else fn(a['dur']), ('rms', lv)); add(mus, x, c['t'], c.get('gain', 1)); report.append((c['t'], 'music:' + c['id'], a['dur'])); continue
+            fn, lv = MUSIC[c['id']]; x = level(fn(a['dur'], c['marks']) if 'marks' in c else fn(a['dur']), ('rms', lv)); put(mus, x, c['t'], c.get('gain', 1)); report.append((c['t'], 'music:' + c['id'], a['dur'])); continue
         x = SFX[name](**a); x = stereo(np.asarray(x, dtype=np.float64)); x = level(x, G[name]) * c.get('gain', 1)
         if 'pan' in c: x = pan(x.mean(1), c['pan'])
-        add(beds if name in BEDS else sfx, x, c['t']); report.append((c['t'], name, len(x) / SR))
+        put(beds if name in BEDS else sfx, x, c['t']); report.append((c['t'], name, len(x) / SR))
     d2 = duck[:, None]
     mix_m = mus * (1 - 0.45 * d2); mix_b = beds * (1 - 0.3 * d2)         # the voice pushes music down 5 dB and beds 3 dB
     bus = sfx + mix_b + mix_m; bus = np.stack([hp(bus[:, k], 30) for k in range(2)], 1)      # nothing useful lives under 30 Hz
