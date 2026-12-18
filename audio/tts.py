@@ -33,6 +33,8 @@ import io
 import json
 import shutil
 import os
+# Another ElevenLabs host (e.g. https://api.us.elevenlabs.io) if the default one is unreachable or proxied with a stale key.
+EL_BASE = os.environ.get('ELEVENLABS_BASE', 'https://api.elevenlabs.io')
 import re
 import subprocess
 import sys
@@ -249,7 +251,7 @@ class VoiceChanger:
             k = os.environ.get('ELEVENLABS_API_KEY') or sys.exit('ELEVENLABS_API_KEY is not set')
             buf = io.BytesIO(); sf.write(buf, a, SR, format='WAV', subtype='PCM_16')
             settings = {x: self.v[x] for x in ('stability', 'similarity_boost', 'style', 'use_speaker_boost') if x in self.v}
-            r = requests.post(f"https://api.elevenlabs.io/v1/speech-to-speech/{self.v['voice_id']}", headers={'xi-api-key': k},
+            r = requests.post(f"{EL_BASE}/v1/speech-to-speech/{self.v['voice_id']}", headers={'xi-api-key': k},
                               params={'output_format': 'mp3_44100_128'}, timeout=180,
                               data={'model_id': self.v.get('model', 'eleven_multilingual_sts_v2'), 'voice_settings': json.dumps(settings),
                                     'remove_background_noise': 'false'},
@@ -317,7 +319,7 @@ class ElevenLabs(Cached):
                 if take: body['seed'] = 1000 + take
             else:
                 body.update(previous_text=prev, next_text=nxt)
-            r = requests.post(f"https://api.elevenlabs.io/v1/text-to-speech/{v['voice_id']}/with-timestamps",
+            r = requests.post(f"{EL_BASE}/v1/text-to-speech/{v['voice_id']}/with-timestamps",
                               params={'output_format': 'mp3_44100_128'}, headers={'xi-api-key': key}, timeout=120, json=body)
             if r.status_code != 200: sys.exit(f'ElevenLabs {r.status_code}: {r.text[:300]}')
             f.write_text(r.text)

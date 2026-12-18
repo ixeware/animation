@@ -1,10 +1,10 @@
 {
  "title": "The Soviets X-rayed Fischer's chair (The 64 Files × Amochiroom Puzzle: Room Sort)",
  "channel": "THE 64 FILES",
- "post": "Bobby Fischer was so strong, the Soviets had his chair X-rayed 😳 What they found was not in the chair. How many moves would you last against Fischer? Comment your number 👇\nAmochiroom Puzzle: Room Sort is free to play.\n#ad #chess #bobbyfischer #chesshistory #coldwar #amochiroom #chesstok",
+ "post": "Bobby Fischer was so strong, the Soviets had his chair X-rayed 😳 What they found was not in the chair. How many moves would you last against Fischer? Comment your number 👇\nAMochiRoom @amochiroom is free to play. Try it!\n#ad #chess #bobbyfischer #chesshistory #chesstok #amochiroom #tidyroom #roomclean #cleanroom #puzzlegame",
  "pinned": "Reykjavik, August 1972: Spassky's second Efim Geller read a statement about letters claiming chemicals and electronic devices in the hall were affecting Spassky. Icelandic scientists X-rayed the chairs (especially Fischer's), ran scrapings through gas chromatography and inspected the lighting: nothing but two dead flies. Fischer won 12½–8½. Sources: New York Times (Harold Schonberg, 1972), BBC (2011).",
- "_status": "1.12.2026: draft v2 for Bioby (Amochiroom): the hook per the author's wish ('Bobby Fischer was so strong, the Soviets had his chair X-rayed.'), the story first, the answer right after 'they found something', the ad at the very end before the question (rule 61). The readable script is SCRIPT.md, the facts SOURCES.md.",
- "_note": "The Amochiroom part (you…free) is the sponsor's, always with 'you', never with Fischer or Spassky (rule 78); it comes after the story ends ('Fischer won the match'). AD tag on screen from 'you' to 'free'. The slots line paraphrases the Google Play text ('limited temporary slots… a little planning helps').",
+ "_status": "18.12.2026: draft v3 for Bioby (Amochiroom) by their brief of 11.12: their gameplay recording (Walk-In Closet) on your phone, the name said 'Ah-mochi', #1 on Google Play with their picture, 'Try AMochiRoom' with their logo; the story and the hook as in v2. The readable script is SCRIPT.md, the facts SOURCES.md.",
+ "_note": "The AMochiRoom part (you…try) is the sponsor's, always with 'you', never with Fischer or Spassky (rule 78); it comes after the story ends ('Fischer won the match'). AD tag on screen from 'you' to 'try'. The game on the phone is their own recording (photos/rec/closet.mp4, from 19_Walk-In Closet_60s.mp4), with its own sorting sounds; #1: their picture (photos/amo_top1.jpg: #1 on the U.S. Google Play Top Free Games chart, 20 Nov 2026); the logo: photos/amo_icon.png (the same picture as the brief's logo). Hashtags and @amochiroom: their mail of 14.12.",
  "lead_in": 0.05,
  "tail": 1.6,
  "voice": {
@@ -237,29 +237,27 @@
   },
   {
    "id": "amo",
-   "text": "This is Amochiroom Puzzle: Room Sort.",
-   "say": "This is Amochiroom Puzzle: Room Sort.",
+   "text": "This is AMochiRoom.",
+   "say": "This is Ah-mochi Room.",
    "pause": 0.15,
    "colors": {
-    "Amochiroom": "gold",
-    "Puzzle:": "gold",
-    "Room": "gold",
-    "Sort.": "gold"
-   }
+    "AMochiRoom.": "gold"
+   },
+   "take": 2
   },
   {
    "id": "boxes",
-   "text": "Every basket needs something. Socks, cushions, plates.",
-   "say": "Every basket needs something. Socks, cushions, plates.",
+   "text": "Every box needs something. Handbags, suitcases, hangers.",
+   "say": "Every box needs something. Handbags, suitcases, hangers.",
    "pause": 0.1,
    "colors": {
-    "basket": "gold",
-    "Socks,": "blue",
-    "cushions,": "blue",
-    "plates.": "blue"
+    "box": "gold",
+    "Handbags,": "blue",
+    "suitcases,": "blue",
+    "hangers.": "blue"
    },
    "gain": {
-    "from": "Socks,",
+    "from": "Handbags,",
     "db": 2.5
    }
   },
@@ -280,7 +278,7 @@
    "id": "slots",
    "text": "Think one move ahead, or the slots fill up.",
    "say": "Think one move ahead, or the slots fill up.",
-   "pause": 0.1,
+   "pause": 1.9,
    "colors": {
     "one": "gold",
     "move": "gold",
@@ -292,29 +290,39 @@
    "take": 1
   },
   {
-   "id": "rooms",
-   "text": "Then the next room. And the next.",
-   "say": "Then the next room. And the next.",
-   "pause": 0.1,
+   "id": "top",
+   "text": "It hit #1 on Google Play's top free games.",
+   "say": "It hit number one on Google Play's top free games.",
+   "pause": 0.15,
    "colors": {
-    "next": "lime",
-    "room.": "lime",
-    "next.": "lime"
-   },
-   "gain": {
-    "from": "And",
-    "db": 2.5
+    "#1": "gold",
+    "Google": "lime",
+    "Play's": "lime",
+    "top": "gold",
+    "free": "gold",
+    "games.": "gold"
    }
   },
   {
    "id": "free",
    "text": "It's free to play.",
    "say": "It's free to play.",
-   "pause": 0.3,
+   "pause": 0.1,
    "colors": {
     "free": "lime",
     "play.": "lime"
    }
+  },
+  {
+   "id": "try",
+   "text": "Try AMochiRoom.",
+   "say": "Try Ah-mochi Room.",
+   "pause": 0.3,
+   "colors": {
+    "Try": "lime",
+    "AMochiRoom.": "gold"
+   },
+   "take": 1
   },
   {
    "id": "q",

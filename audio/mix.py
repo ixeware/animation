@@ -40,6 +40,18 @@ def envelope(x, win=0.08):
 
 # ---------------------------------------------------------------- v2: real samples, SFX bus with reverb, music ducked
 SAMPLES = Path(__file__).parent / 'samples'
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def clip_audio(src, cache):
+    """A recording's own sound as a stereo array at SR (a 'clip' cue: {id: 'clip', src, from, dur}), src from the repo root."""
+    if src not in cache:
+        x, sr = sf.read(ROOT / src, dtype='float32', always_2d=True)
+        if sr != SR:
+            from math import gcd
+            g = gcd(SR, sr); x = resample_poly(x, SR // g, sr // g, axis=0)
+        cache[src] = x if x.shape[1] == 2 else np.repeat(x[:, :1], 2, 1)
+    return cache[src]
 # old synth cue ids -> sample ids, so scenes written for the synth bank use the library
 ALIAS = {'whoosh': 'whoosh_fast', 'boom': 'boom_cine', 'hit': 'hit_punch', 'clack': 'piece', 'tick': 'clock_press', 'ting': 'reveal_bell',
          'pluck': 'success', 'sparkle': 'shimmer', 'clock': 'clock_tick', 'shutter': 'camera', 'cheer': 'applause', 'sting': 'dun_dun'}
@@ -140,9 +152,14 @@ def mix_v2(b, meta, vv, n, dur, cfg, lv=None):
     # SFX from the sample library (variants in turn), synth bank as the fallback
     bank, synth = load_samples(), sfx.render_all()
     fx = np.zeros((n, 2)); used = {}; r = np.random.default_rng(3)
+    clips = {}
     for c in sorted(meta['cues'], key=lambda c: c['t']):
         sid = c['id'] if c['id'] in bank else ALIAS.get(c['id'], c['id'])
-        if sid in bank:
+        if c['id'] == 'clip':  # a slice of a recording's own sound (episodes/amochiroom: the game's sorting sounds), 5 ms fades
+            y = clip_audio(c['src'], clips); a = max(0, int(c.get('from', 0) * SR))
+            x = y[a:len(y) if c.get('dur') is None else a + int(c['dur'] * SR)].copy(); f = min(len(x) // 2, int(0.005 * SR))
+            if f: x[:f] *= np.linspace(0, 1, f)[:, None]; x[-f:] *= np.linspace(1, 0, f)[:, None]
+        elif sid in bank:
             k = used.get(sid, 0); used[sid] = k + 1; x = bank[sid][k % len(bank[sid])]
         elif c['id'] in synth:
             x = np.repeat(synth[c['id']][:, None], 2, 1)

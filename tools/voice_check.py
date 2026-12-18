@@ -27,6 +27,9 @@ The report, per phrase (from the takes in build/tts_cache and build/narration.wa
 Needs ELEVENLABS_API_KEY only for readings that are not cached yet.
 """
 import base64, json, sys
+import os
+# Another ElevenLabs host (e.g. https://api.us.elevenlabs.io) if the default one is unreachable or proxied with a stale key.
+EL_BASE = os.environ.get('ELEVENLABS_BASE', 'https://api.elevenlabs.io')
 from pathlib import Path
 import numpy as np
 
@@ -145,7 +148,7 @@ def plot(ep, out, ids=None):
 def quota():
     import datetime, os, requests
     key = os.environ.get('ELEVENLABS_API_KEY') or sys.exit('ELEVENLABS_API_KEY is not set')
-    r = requests.get('https://api.elevenlabs.io/v1/user/subscription', headers={'xi-api-key': key}, timeout=30)
+    r = requests.get(f'{EL_BASE}/v1/user/subscription', headers={'xi-api-key': key}, timeout=30)
     if r.status_code != 200: sys.exit(f'ElevenLabs {r.status_code}: {r.text[:200]}')
     d = r.json()
     reset = datetime.datetime.fromtimestamp(d['next_character_count_reset_unix'], datetime.timezone.utc)

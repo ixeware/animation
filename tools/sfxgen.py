@@ -8,6 +8,8 @@ peak-normalizes to -1 dBFS, writes audio/samples/<id>_<k>.flac and adds the id t
 Raw downloads are cached in build/sfx_cache so a re-run costs no credits. Needs ELEVENLABS_API_KEY.
 """
 import argparse, hashlib, json, os, subprocess, sys
+# Another ElevenLabs host (e.g. https://api.us.elevenlabs.io) if the default one is unreachable or proxied with a stale key.
+EL_BASE = os.environ.get('ELEVENLABS_BASE', 'https://api.elevenlabs.io')
 from pathlib import Path
 import numpy as np
 import requests
@@ -29,7 +31,7 @@ def fetch(prompt, sec, influence, k):
     f = CACHE / (hashlib.sha1(json.dumps([prompt, sec, influence, k]).encode()).hexdigest()[:16] + '.mp3')
     if not f.exists():
         key = os.environ.get('ELEVENLABS_API_KEY') or sys.exit('ELEVENLABS_API_KEY is not set')
-        r = requests.post('https://api.elevenlabs.io/v1/sound-generation', params={'output_format': 'mp3_44100_128'}, headers={'xi-api-key': key},
+        r = requests.post(f'{EL_BASE}/v1/sound-generation', params={'output_format': 'mp3_44100_128'}, headers={'xi-api-key': key},
                           timeout=180, json={'text': prompt, 'duration_seconds': sec, 'prompt_influence': influence})
         if r.status_code != 200: sys.exit(f'ElevenLabs {r.status_code}: {r.text[:300]}')
         f.write_bytes(r.content)

@@ -38,6 +38,19 @@ const PEACH = '#F6B98A';
 // game screen inside their frame, the Google Play screenshots whole, the Play icon ----------
 const AMO = Object.fromEntries(await Promise.all(['find', 'sort', 'rooms', 'home', 'porch', 'kitchen'].map(async k => [k, await loadImage(`../episodes/amochiroom/photos/amo_${k}.jpg`)])));
 const AMO_ICON = await loadImage('../episodes/amochiroom/photos/amo_icon.png');
+// their picture for the brief's "#1 on the Google Play games chart" (Bioby's brief, 11 Dec: #1 on the U.S. Google Play Top Free
+// Games chart, 20 Nov 2026), as it is
+const AMO_TOP = await loadImage('../episodes/amochiroom/photos/amo_top1.jpg');
+// their gameplay recording (Bioby, 11 Dec: 19_Walk-In Closet_60s.mp4, 1080x1920, a closet sorted for 60 s; it does not reach
+// a tidy room): the parts we show, 0-10.6 s and 25.4-35.4 s of it, are photos/rec/closet.mp4 (tools/frames.py makes
+// build/rec/closet) and its own sorting sounds closet.flac, their onsets and lengths in closet_sfx.json
+const RECI = await fetch('../episodes/amochiroom/build/rec/index.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
+if (!RECI?.closet) throw new Error('amochiroom: no build/rec/closet — run python3 tools/frames.py episodes/amochiroom');
+const CLOSET = await Promise.all(Array.from({ length: RECI.closet.n }, (_, k) => loadImage(`../episodes/amochiroom/build/rec/closet/${String(k + 1).padStart(3, '0')}.jpg`)));
+const CSFX = await fetch('../episodes/amochiroom/photos/rec/closet_sfx.json').then(r => r.json());
+const CLOSET_SND = 'episodes/amochiroom/photos/rec/closet.flac';
+const recT = src => (src <= CSFX.cut[0] ? src : src - (CSFX.cut[1] - CSFX.cut[0]));   // a time of their 60-s video -> of closet.mp4
+const closetAt = src => CLOSET[Math.max(0, Math.min(RECI.closet.n - 1, Math.floor(recT(src) * RECI.closet.fps)))];
 // game 3 of the match (Spassky – Fischer, 16 July 1972, Fischer's first win) for the board on the table
 const G3 = await fetch('../engine/data/spassky_fischer_1972_g3.json').then(r => r.json());
 const POS = piecesAt(G3, 40), POS2 = piecesAt(G3, 41);
@@ -525,7 +538,7 @@ function paintScreen({ img, img2 = null, swipe = 0, rings = [], tap = null, fly 
 }
 // the phone held in your hand, first person (from `nobrilliant`): the sleeve from below, the palm, the fingers round the edge
 const PHW = 1.25, PHH = 2.56;
-function phoneInHand(g, t, img, c, R, { night = false, keep = [] } = {}) {  // keep: [u0, v0, u1, v1, kind, label] on the screen, 0..1
+function phoneInHand(g, t, img, c, R, { night = false, keep = [], thumbY = -1.05 } = {}) {  // keep: [u0, v0, u1, v1, kind, label] on the screen, 0..1; thumbY: the right thumb's height on the phone
   const Rr = { rx: R.rx + Math.sin(t * 1.1) * 0.012, ry: R.ry + Math.sin(t * 0.8) * 0.018, rz: R.rz || 0 };
   const F = (x, y, z) => { const p = rot3([x, y, z], Rr); return [c[0] + p[0], c[1] + p[1], c[2] + p[2]]; };
   const skin = night ? '#C9A592' : SKIN2.base, skinD = night ? '#A9806E' : SKIN2.shade, sleeve = '#2A2D36';
@@ -539,7 +552,7 @@ function phoneInHand(g, t, img, c, R, { night = false, keep = [] } = {}) {  // k
     if (q.every(p => p.z > 0.5)) { const xs = q.map(p => p.x), ys = q.map(p => p.y); qaRect(g, Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), kind, label); }
   }
   for (const y of [-0.15, -0.75, -1.35]) obox(g, F(-PHW - 0.1, y, 0.02), [0.16, 0.24, 0.17], skin, Rr);
-  obox(g, F(PHW - 0.02, -1.05, -0.1), [0.2, 0.5, 0.14], skin, { ...Rr, rz: (Rr.rz || 0) - 0.35 });
+  obox(g, F(PHW - 0.02, thumbY, -0.1), [0.2, 0.5, 0.14], skin, { ...Rr, rz: (Rr.rz || 0) - 0.35 });
 }
 function adTag(g, a = 1) { plate(g, 'AD', 96, 146, { color: '#16161E', size: 26, a: a * 0.92, rot: 0 }); }
 
@@ -795,14 +808,16 @@ export async function build(T) {
   const flA = s('flies') - 0.08, deadT = w('flies', 1), fliesT = w('flies', 2);
   const bgA = s('bugs') - 0.05, bugsT = w('bugs', 2);
   const woA = s('won') - 0.05, wonT = w('won', 1), scoreT = w('won', 4), score2T = w('won', 6);
-  // the sponsor's part after the story (rule 61), from "Your turn to search a room." to "It's free to play."
+  // the sponsor's part after the story (rule 61), from "Your turn to search a room." to "Try AMochiRoom."
   const ADA = s('you') - 0.06, roomT = w('you', 5);
   const amA = s('amo') - 0.05, amoT = w('amo', 2);
-  const bxA = s('boxes') - 0.05, basketT = w('boxes', 1), socksT = w('boxes', 4), cushT = w('boxes', 5), platesT = w('boxes', 6);
-  const tpA = s('tap') - 0.05, findT = w('tap', 1), messT = w('tap', 5), tapT = w('tap', 7), sortT = w('tap', 9);
-  const roA = s('rooms') - 0.05, next1T = w('rooms', 2), next2T = w('rooms', 5);
-  const frA = s('free') - 0.05, freeT = w('free', 1);
-  const AD_END = en('free') + 0.3;
+  const bxA = s('boxes') - 0.05, boxT = w('boxes', 1), bagsT = w('boxes', 4), suitT = w('boxes', 5), hangT = w('boxes', 6);
+  const tpA = s('tap') - 0.05, messT = w('tap', 5), tapT = w('tap', 7);
+  const slA = s('slots') - 0.05, aheadT = w('slots', 3), slotsT = w('slots', 6), fillT = w('slots', 7);
+  const niA = en('slots') + 0.05;  // the beat after "fill up": their handbags box closes for real, "Nice!", with its own sounds
+  const t1A = s('top') - 0.05, oneT = w('top', 2), gpT = w('top', 4), topT = w('top', 6);
+  const frA = s('free') - 0.05, freeT = w('free', 1), tryT = w('try', 0);
+  const AD_END = en('try') + 0.3;
   const qA = s('q') - 0.05, movesT = w('q', 2), youQT = w('q', 4), fiQT = w('q', 7), comT = w('q', 8);
   const LOOP = comT - 0.1;
 
@@ -1030,15 +1045,25 @@ export async function build(T) {
   } });
   cue(wonT, 'applause', 0.4); cue(wonT + 0.02, 'confetti', 0.35); cue(scoreT, 'hit', 0.4); cue(score2T, 'hit', 0.3);
 
-  // ======================= YOUR TURN (the sponsor's part after the story, rules 61, 78: you; AD from here to "free") =======================
+  // ======================= YOUR TURN (the sponsor's part after the story, rules 61, 78: you; AD from here to "Try") =======================
+  // v3 (18.12) by Bioby's brief of 11.12: their own gameplay on your phone with its own sounds, the name said "Ah-mochi", #1 on
+  // Google Play with their picture, "Try AMochiRoom" with their logo
   const adHud = (g, t) => adTag(g);
+  // their sounds under a stretch of their video: one slice as it is at speed 1, else each sorting sound at its own (faster) time
+  const gameSnd = (t0, src0, src1, speed, gain = 0.7) => {
+    const r0 = recT(src0), r1 = recT(src1);
+    if (speed === 1) { cues.push({ t: +t0.toFixed(3), id: 'clip', src: CLOSET_SND, from: r0, dur: +(r1 - r0).toFixed(3), gain }); return; }
+    for (const [r, d] of CSFX.events) if (r >= r0 && r < r1) cues.push({ t: +(t0 + (r - r0) / speed).toFixed(3), id: 'clip', src: CLOSET_SND, from: r, dur: Math.min(d, 0.5), gain });
+  };
+  const BOXES = [[270, 250], [540, 250], [810, 250]], ROW = [540, 250, 840, 255], SLOTROW = [540, 468, 770, 124];
+  const KEEP_BOXES = [[0.06, 0.06, 0.94, 0.3, 'text', 'their boxes and slots']];
   // "Your turn to search a room.": a whip from the champion's stage into your room by day, the phone in your hands
   shot(ADA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([6.6, 5.2, -5.6], [4, 2.6, 8.6]), KE([5.6, 4.6, -3.4], [4, 2.8, 8.8]));
     yourRoom(g, t, { e: t < roomT ? EX.focus : EX.happy });
   }, { kb: 0, grade: 'warm', trans: 'whip', hud: (g, lt, t) => adHud(g, t) });
   cue(ADA - 0.03, 'whoosh_fast', 0.35); cue(ADA + 0.1, 'notify', 0.3);
-  // "This is Amochiroom Puzzle: Room Sort.": over your shoulder: the game's home screen; Play
+  // "This is AMochiRoom." (said "Ah-mochi", as the brief asks): over your shoulder: the game's home screen; Play
   const playT = en('amo') - 0.12;
   shot(amA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([4.4, 3.6, -7.2], [4.1, 2.0, 1.0]), KE([4.3, 3.0, -5.4], [4.1, 2.0, 1.0]));
@@ -1046,65 +1071,70 @@ export async function build(T) {
     phoneInHand(g, t, paintScreen({ img: AMO.home, tap: { x: 437, y: 1474, u: (t - playT) / 0.4 } }), [4.1, 2.0, 1.0], { rx: -0.08, ry: 0.06 }, { keep: [[0.1, 0.1, 0.9, 0.35, 'text', 'their logo']] });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => {
     adHud(g, t);
-    if (after(t, amoT - 0.05)) badge(g, 'AMOCHIROOM PUZZLE', W / 2, 300, { color: PEACH, size: 52, sub: 'ROOM SORT', ...popW(t, amoT - 0.05) });
+    if (after(t, amoT - 0.05)) badge(g, 'AMOCHIROOM', W / 2, 300, { color: PEACH, size: 60, sub: 'PUZZLE · ROOM SORT', ...popW(t, amoT - 0.05) });
   } });
   cue(amA, 'swipe_card', 0.3); cue(amoT, 'sparkle_pop', 0.35); cue(playT, 'clack', 0.4);
-  // "Every basket needs something. Socks, cushions, plates.": the baskets of two rooms, each one ringed as it is said
+  // "Every box needs something. Handbags, suitcases, hangers.": Play opens their walk-in closet, the mess as it is (their
+  // video from its start, at speed 1); the three boxes up top ringed together, then each as it is named
   shot(bxA, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([4.2, 3.0, -3.3], [4.1, 2.6, 1.0]), KE([4.15, 2.95, -2.6], [4.1, 2.7, 1.0]));
+    cam(lt, t, sh, KE([4.2, 3.3, -3.4], [4.1, 2.9, 1.0]), KE([4.15, 3.25, -2.7], [4.1, 3.0, 1.0]));
     yourRoom(g, t, { you: false });
-    const sw = clamp((t - (cushT - 0.3)) / 0.25);
-    const scr = sw < 1
-      ? paintScreen({ img: AMO.find, img2: AMO.kitchen, swipe: sw, rings: [[312, 274, 534, 212, t < socksT - 0.05 ? (t - basketT) / 0.5 : 0, GOLD], [175, 274, 236, 200, (t - socksT) / 0.3, LIME]] })
-      : paintScreen({ img: AMO.kitchen, rings: [[222, 236, 200, 180, (t - cushT) / 0.3, GOLD], [450, 236, 200, 180, (t - platesT) / 0.3, GOLD]] });
-    phoneInHand(g, t, scr, [4.1, 2.0, 1.0], { rx: -0.06, ry: 0.03 });
+    const rings = [[...ROW, t < bagsT - 0.05 ? (t - boxT) / 0.4 : 0, GOLD], ...[bagsT, suitT, hangT].map((t0, i) => [...BOXES[i], 250, 250, (t - t0) / 0.3, LIME])];
+    phoneInHand(g, t, paintScreen({ img: closetAt(Math.max(0, t - bxA)), rings }), [4.1, 2.0, 1.0], { rx: -0.06, ry: 0.03 }, { keep: KEEP_BOXES });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => adHud(g, t) });
-  cue(socksT, 'pluck', 0.4); cue(cushT - 0.3, 'swipe_card', 0.3); cue(cushT, 'pluck', 0.4); cue(platesT, 'pluck', 0.45);
-  // "You find them in the mess and tap to sort them.": the plate: the tap, the flight into its basket, 1/6
-  const flyT = tapT + 0.12, landT = flyT + 0.55;
+  gameSnd(bxA, 0, tpA - bxA, 1);
+  cue(bagsT, 'pluck', 0.3); cue(suitT, 'pluck', 0.3); cue(hangT, 'pluck', 0.35);
+  // "You find them in the mess and tap to sort them.": the same video on, 2.6 times faster: their taps, things flying into
+  // their boxes, the counts going up (handbags 3/4, suitcases 3/5); "mess" rings the floor
+  const tapSrc = t => (tpA - bxA) + (t - tpA) * 2.6;
   shot(tpA, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([4.3, 2.9, -3.1], [4.1, 2.3, 1.0]), KE([4.2, 2.8, -2.7], [4.1, 2.45, 1.0]));
+    cam(lt, t, sh, KE([4.3, 2.9, -3.3], [4.1, 2.3, 1.0]), KE([4.2, 2.85, -2.8], [4.1, 2.5, 1.0]));
     yourRoom(g, t, { you: false });
-    phoneInHand(g, t, paintScreen({ img: AMO.kitchen, rings: [[490, 1080, 150, 150, t < tapT ? (t - messT) / 0.3 : 0, GOLD]], tap: { x: 490, y: 1080, u: (t - tapT) / 0.4 },
-      fly: { sx: 490, sy: 1080, tx: 450, ty: 205, r: 64, u: (t - flyT) / (landT - flyT), fill: '#E4C597' }, count: { x: 450, y: 288, text: '1/6', u: (t - landT) / 0.3 } }), [4.1, 2.0, 1.0], { rx: -0.06, ry: 0.02 });
+    phoneInHand(g, t, paintScreen({ img: closetAt(Math.min(10.55, tapSrc(t))), rings: [[540, 1250, 800, 740, t < tapT ? (t - messT) / 0.3 : 0, GOLD]] }), [4.1, 2.0, 1.0], { rx: -0.06, ry: 0.02 }, { keep: KEEP_BOXES });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => adHud(g, t) });
-  cue(tapT, 'clack', 0.45); cue(flyT, 'whoosh_soft', 0.25); cue(landT, 'success', 0.4); cue(landT + 0.02, 'sparkle_pop', 0.3);
-  // "Think one move ahead, or the slots fill up.": closer on the top of the screen: the two baskets (gold, "ahead"), then
-  // the game's row of spare slots (red); the five empty ones light up red one by one on "fill up" (Google Play: "Items
-  // without a matching box wait in limited temporary slots"). The plate stays in its basket: 1/6, as in the shot before.
-  if (T.by.slots) {
-    const slA = s('slots') - 0.05, aheadT = w('slots', 3), slotsT = w('slots', 6), fillT = w('slots', 7);
-    shot(slA, (g, lt, t, sh) => {
-      cam(lt, t, sh, KE([4.3, 3.6, -2.9], [4.1, 3.1, 1.0]), KE([4.22, 3.56, -2.5], [4.12, 3.2, 1.0]));
-      yourRoom(g, t, { you: false });
-      phoneInHand(g, t, paintScreen({ img: AMO.kitchen,
-        fly: { sx: 490, sy: 1080, tx: 450, ty: 205, r: 64, u: 1, fill: '#E4C597' }, count: { x: 450, y: 288, text: '1/6', u: 1 },
-        rings: [[336, 240, 470, 190, t < slotsT - 0.05 ? (t - aheadT + 0.1) / 0.3 : 0, GOLD], [400, 390, 640, 128, (t - slotsT + 0.05) / 0.3, RED]],
-        slots: { xs: [145, 230, 315, 400, 486], y: 390, s: 78, u: (t - fillT + 0.02) / 0.55 } }), [4.1, 2.0, 1.0], { rx: -0.06, ry: 0.02 });
-    }, { kb: 0, grade: 'warm', hud: (g, lt, t) => adHud(g, t) });
-    cue(aheadT - 0.05, 'pluck', 0.35); cue(slotsT - 0.05, 'buzz', 0.3);
-    for (let i = 0; i < 5; i++) cue(fillT + 0.02 + i * 0.11, 'clack', 0.22 + i * 0.04);
-  }
-  // "Then the next room. And the next.": the rooms slide by
-  shot(roA, (g, lt, t, sh) => {
-    cam(lt, t, sh, KE([4.6, 3.2, -4.6], [4.1, 2.0, 1.0]), KE([4.3, 2.8, -3.6], [4.1, 2.0, 1.0]));
+  gameSnd(tpA, tapSrc(tpA), Math.min(10.55, tapSrc(slA)), 2.6);
+  // "Think one move ahead, or the slots fill up.": later in their video (2.4 times faster): the boxes (gold, "ahead"), the
+  // row of spare slots (red) filling up; on "fill" their own "Only 1 slot left!" (31.0 s of it) and the last slot goes red
+  const slSrc = t => 31.0 + (t - fillT) * 2.4;
+  shot(slA, (g, lt, t, sh) => {
+    cam(lt, t, sh, KE([4.3, 3.6, -3.0], [4.1, 3.1, 1.0]), KE([4.22, 3.56, -2.6], [4.12, 3.2, 1.0]));
     yourRoom(g, t, { you: false });
-    const u1 = clamp((t - next1T + 0.15) / 0.3), u2 = clamp((t - next2T + 0.15) / 0.3);
-    const done = { fly: { sx: 490, sy: 1080, tx: 450, ty: 205, r: 64, u: 1, fill: '#E4C597' }, count: { x: 450, y: 288, text: '1/6', u: 1 } };
-    const scr = u2 > 0 ? paintScreen({ img: AMO.sort, img2: AMO.rooms, swipe: u2 }) : paintScreen({ img: AMO.kitchen, img2: AMO.sort, swipe: u1, ...done });
-    phoneInHand(g, t, scr, [4.1, 2.0, 1.0], { rx: -0.07, ry: 0.05 });
+    phoneInHand(g, t, paintScreen({ img: closetAt(Math.min(33.0, slSrc(t))),
+      rings: [[...ROW, t < slotsT - 0.05 ? (t - aheadT + 0.1) / 0.3 : 0, GOLD], [...SLOTROW, (t - slotsT + 0.05) / 0.3, RED]] }), [4.1, 2.0, 1.0], { rx: -0.06, ry: 0.02 }, { keep: KEEP_BOXES });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => adHud(g, t) });
-  cue(next1T - 0.15, 'swipe_card', 0.35); cue(next2T - 0.15, 'swipe_card', 0.35);
-  // "It's free to play.": you, smiling at the phone; the game's icon and name; FREE TO PLAY at the bottom (not by AD)
+  gameSnd(slA, slSrc(slA), Math.min(33.0, slSrc(niA)), 2.4);
+  cue(aheadT - 0.05, 'pluck', 0.3); cue(slotsT - 0.05, 'buzz', 0.25);
+  // the beat after "fill up" (no voice, rule 9's breath): their video at its own speed from 33.2 s: the last handbag goes in,
+  // 4/4, the box closes, "Nice!", the next box comes; their own sounds
+  shot(niA, (g, lt, t, sh) => {
+    cam(lt, t, sh, KE([4.12, 3.75, -2.8], [4.06, 3.42, 1.0]), KE([4.1, 3.72, -2.5], [4.06, 3.45, 1.0]));
+    yourRoom(g, t, { you: false });
+    phoneInHand(g, t, paintScreen({ img: closetAt(Math.min(35.35, 33.2 + (t - niA))) }), [4.1, 2.0, 1.0], { rx: -0.06, ry: 0.02 }, { keep: KEEP_BOXES });
+  }, { kb: 0, grade: 'warm', hud: (g, lt, t) => adHud(g, t) });
+  gameSnd(niA, 33.2, Math.min(35.35, 33.2 + (t1A - niA)), 1, 0.8);
+  // "It hit #1 on Google Play's top free games.": their #1 picture on your phone (the U.S. chart, 20 Nov 2026), the camera
+  // goes in to its "REACHED #1" line; our badge says it in short
+  shot(t1A, (g, lt, t, sh) => {
+    cam(lt, t, sh, KE([4.4, 3.4, -7.0], [4.1, 2.1, 1.0]), KE([4.25, 2.7, -5.0], [4.1, 1.7, 1.0]));
+    yourRoom(g, t, { you: false });
+    phoneInHand(g, t, paintScreen({ img: AMO_TOP }), [4.1, 2.0, 1.0], { rx: -0.07, ry: 0.05 }, { keep: [[0.1, 0.02, 0.9, 0.3, 'text', 'their #1'], [0.1, 0.6, 0.9, 0.76, 'text', 'their #1 line']], thumbY: -2.15 });  // the thumb low, under their text and date
+  }, { kb: 0, grade: 'warm', hud: (g, lt, t) => {
+    adHud(g, t);
+    if (after(t, oneT - 0.05)) badge(g, '#1 ON GOOGLE PLAY', W / 2, 1600, { color: GOLD, size: 58, sub: 'TOP FREE GAMES · U.S.', ...popW(t, oneT - 0.05) });
+  } });
+  cue(t1A, 'swipe_card', 0.3); cue(oneT - 0.05, 'reveal_bell', 0.4); cue(topT, 'sparkle_pop', 0.3);
+  // "It's free to play. Try AMochiRoom.": you, smiling at the phone; their logo (the store icon) and name; FREE TO PLAY, then
+  // the brief's call to action TRY AMOCHIROOM over it
   shot(frA, (g, lt, t, sh) => {
     cam(lt, t, sh, KE([2.6, 4.6, -3.8], [4, 2.9, 8.8]), KE([3.0, 4.3, -2.6], [4, 3.0, 8.8]));
     yourRoom(g, t, { e: EX.happy });
   }, { kb: 0, grade: 'warm', hud: (g, lt, t) => {
     adHud(g, t);
     iconCard(g, W / 2, 420, t, frA + 0.05, { size: 260 });
-    if (after(t, freeT - 0.05)) plate(g, 'FREE TO PLAY', W / 2, 1580, { color: LIME, size: 70, rot: -0.02, ...popW(t, freeT - 0.05) });
+    if (after(t, tryT - 0.05)) plate(g, 'TRY AMOCHIROOM', W / 2, 1470, { color: GOLD, size: 76, rot: -0.02, ...popW(t, tryT - 0.05) });
+    if (after(t, freeT - 0.05)) plate(g, 'FREE TO PLAY', W / 2, 1600, { color: LIME, size: after(t, tryT - 0.05) ? 52 : 70, rot: -0.02, ...popW(t, freeT - 0.05) });
   } });
-  cue(frA + 0.05, 'reveal_bell', 0.35); cue(freeT - 0.05, 'success', 0.4);
+  cue(frA + 0.05, 'reveal_bell', 0.35); cue(freeT - 0.05, 'success', 0.4); cue(tryT - 0.05, 'sparkle_pop', 0.4);
 
   // ======================= THE QUESTION (rules 26, 39) AND THE LOOP (rule 10) =======================
   shot(qA, (g, lt, t, sh) => {
@@ -1135,6 +1165,6 @@ export async function build(T) {
     { t0: ADA, t1: AD_END, kind: 'lp', f: 2600 },  // softer under the ad; at 1200 a phone speaker plays no music at all (the mixer takes one cutoff for every 'lp')
   ];
   shots.sort((a, b) => a.a - b.a);
-  const capBreaks = { hook: [1, 4, 7], won: [3], q: [7], boxes: [1], slots: [6], held: [5], bugs: [2], tap: [2, 5, 7], you: [1], lead: [1, 4], turn: [1, 4] };
+  const capBreaks = { hook: [1, 4, 7], won: [3], q: [7], boxes: [4], slots: [6], held: [5], bugs: [2], tap: [2, 5, 7], you: [1], lead: [1, 4], turn: [1, 4], top: [3] };
   return { shots, cues, music, musicFx, tvOff, duration: T.duration, autoWhoosh: false, jumpCut: { every: 1.4, zooms: [1, 1.08, 1.03], shift: 26 }, capBreaks };
 }
