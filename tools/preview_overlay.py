@@ -7,10 +7,11 @@ Then, from episodes/<ep>/build (two passes; 720p keeps a 85-second video near 16
   ffmpeg -y -i final.mp4 -i overlay.png -filter_complex "[0:v][1:v]overlay=0:0,scale=720:1280:flags=lanczos" \\
     -c:v libx264 -preset slow -b:v 1350k -pass 2 -passlogfile /tmp/pv -c:a aac -b:a 128k -movflags +faststart <name>_PREVIEW.mp4
 """
+import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 W, H = 1080, 1920
-F = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'  # any bold sans will do
+F = next((f for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 'C:/Windows/Fonts/arialbd.ttf') if os.path.exists(f)), 'DejaVuSans-Bold.ttf')  # any bold sans will do
 big = ImageFont.truetype(F, 120)
 tile = Image.new('RGBA', (W * 3, H * 3), (0, 0, 0, 0))
 d = ImageDraw.Draw(tile)
