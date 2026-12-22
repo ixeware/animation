@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { Human, loadHuman, eul, weldNormals } from './human.js';
 import { cel, hull, hullMat, rgb, hexOf, mulc, LIGHT, SHADOW_LAYER, smoothNormals } from './cel.js';
 import { Surf, Layer } from './skin.js';
+import { Body } from './soft.js';
 import { garment, trim, cut, refine, boneWeight, handInk, fistInk, shut, armInk, limb, limbLine, roundSec, toeInk } from './body.js';
 import { taper, Strokes, inkMat } from './ink.js';
 import { FaceDecal, decalGeo } from '../faces.js';
@@ -31,6 +32,7 @@ export async function makeTheo(o = {}) {
   const nk = H('neck'), hd = H('head'), wHead = boneWeight(A, ['head']), yCut = lerp(nk.y, hd.y, 0.72), center = V(0, yCut + R * 0.93, lerp(nk.z, hd.z, 0.7) + 0.012); T.center = center.clone();
   { const X = A.meshes.skin.geometry.attributes.position.array, zc = lerp(nk.z, hd.z, 0.6); for (let v = 0; v < wHead.length; v++) { const w = smooth(wHead[v]); if (!w) continue; const j = v * 3; X[j] *= 1 - 0.42 * w; X[j + 1] += (0.03 * k + (center.y - X[j + 1]) * 0.35) * w; X[j + 2] = lerp(X[j + 2], zc, 0.55 * w); } P0.set(X); const g = A.meshes.skin.geometry, I = g.index.array; g.attributes.normal.array.set(weldNormals(X, I, 3)); g.attributes.aSN.array.set(weldNormals(X, I)); g.attributes.aR.array.set(X); }
   cut(A, (v, p) => p.distanceTo(center) < R * 0.86);
+  { const B = (A.body = new Body(A)), h = B.by.head; h.a.copy(center); h.r.set(R, R, R); }      // what a blanket lies on
 
   // ---- jacket ------------------------------------------------------------------------------------------------------------------------------
   const FN = [1, 2, 3, 4, 5].flatMap(f => [1, 2, 3].map(j => `f${f}${j}`)), wArm = boneWeight(A, ['ua', 'ua2', 'fa', 'fa2', 'hand', ...FN]), wFa = boneWeight(A, ['fa', 'fa2', 'hand']), wLeg = boneWeight(A, ['th', 'sh', 'foot', 'toe']), wNeck = boneWeight(A, ['neck', 'head']); const axis = S => { const a = H('ua' + S), e = H('fa' + S), w = H('hand' + S); return { a, e, w, L: a.distanceTo(e), u: e.clone().sub(a).normalize(), Lf: e.distanceTo(w), uf: w.clone().sub(e).normalize() }; }, AX = { L: axis('L'), R: axis('R') };
@@ -75,7 +77,7 @@ export async function makeTheo(o = {}) {
   // ---- pen: the strokes on arms, hands, neck, cloth ----------------------------------------------------------------------------------------
   refine(A, { name: 'arms', levels: o.fine ?? 1 });
   const sf = new Surf(A, 'arms'), L = new Layer(A, 'arms', { surf: sf, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } });
-  for (const S of ['L', 'R']) { handInk(L, sf, A, S, { ink: C.line, dark: C.night, w: 1.25 }); armInk(L, sf, A, S, { ink: C.line, dark: C.line, w: 1.15, veins: 0, sign: '#4A3B82' }); }
+  for (const S of ['L', 'R']) { handInk(L, sf, A, S, { ink: C.line, dark: C.night, w: 1.25 }); if (!o.kid) armInk(L, sf, A, S, { ink: C.line, dark: C.line, w: 1.15, veins: 0, sign: '#4A3B82' }); }
   for (const s of [-1, 1]) { const q = [], w = []; for (let i = 0; i <= 6; i++) { const u = i / 6; q.push(sf.front(s * lerp(0.012, 0.085, u) * k, cl + lerp(-0.006, 0.012, Math.sin(u * 1.9)) * k)); w.push(sf.front(s * lerp(0.006, 0.03, u) * k, lerp(cl + 0.004 * k, yCut - 0.02 * k, u))); } L.line(q, { w: 3, color: C.line, press: taper(0.35, 0.5, 0.1) }); L.line(w, { w: 2.4, color: C.line, press: taper(0.2, 0.7, 0.1) }); }
   if (pj) toeInk(A, L, sf, { ink: C.night, line: C.line });
   L.done(); T.lines = L; T.surf = sf;

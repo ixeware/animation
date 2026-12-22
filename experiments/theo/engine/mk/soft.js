@@ -23,6 +23,7 @@ export class Body {
       const w = W(set.map(x => x + S)), a = H(nm + S).clone(), b = T(nm + S).clone(), ax = b.clone().sub(a), L = ax.length(), B = [[], [], [], []]; ax.normalize(); for (let v = 0; v < n; v++) { if (w[v] < 0.6) continue; p.fromArray(P, v * 3).sub(a); const t = p.dot(ax) / L; if (t < 0.02 || t > 0.98) continue; B[Math.min(3, Math.floor(t * 4))].push(p.addScaledVector(ax, -t * L).length()); }
       const m = B.map(x => pct(x, 0.8) || 0.05 * k), r0 = Math.max(m[0], m[1]) * 1.02, r1 = (m[2] + m[3]) / 2; this.c.push({ n: nm + S, type: 0, i: r.i[nm + S], a, b, ra: r0, rb: r1, w: new Float64Array(20) });
     }
+    for (const S of ['L', 'R']) { const a = H('foot' + S), b = T('toe' + S); this.c.push({ n: 'foot' + S, type: 0, i: r.i['foot' + S], a: a.clone().add(V(0, -0.02 * k, 0)), b: b.clone().add(V(0, 0.012 * k, -0.01 * k)), ra: 0.05 * k, rb: 0.042 * k, w: new Float64Array(20) }); }
     const trunk = W(['hips', 'spine', 'spine1', 'chest']), legs = W(['thL', 'thR']), arm = W(['clavL', 'clavR', 'uaL', 'uaR', 'ua2L', 'ua2R']), sec = y => { const X = [], Z = []; for (let v = 0; v < n; v++) if (Math.abs(P[v * 3 + 1] - y) < 0.022 * k && trunk[v] + legs[v] > 0.55 && arm[v] < 0.42) { X.push(Math.abs(P[v * 3])); Z.push(P[v * 3 + 2]); } const z0 = pct(Z, 0.03), z1 = pct(Z, 0.97); return { rx: Math.max(0.05 * k, pct(X, 0.985)), rz: Math.max(0.05 * k, (z1 - z0) / 2), zc: (z0 + z1) / 2 }; }; this.sec = sec;
     const ys = [['hips', H('thL').y - 0.05 * k, H('spine').y], ['spine', H('spine').y, H('spine1').y], ['spine1', H('spine1').y, H('chest').y], ['chest', H('chest').y, H('uaL').y + 0.01 * k]];
     for (const [nm, y0, y1] of ys) { const s0 = sec(y0), s1 = sec(y1); this.c.push({ n: nm, type: 1, i: r.i[nm], a: V(0, y0, s0.zc), b: V(0, y1, s1.zc), s0, s1, w: new Float64Array(20) }); }
@@ -203,4 +204,11 @@ export class Rope extends Sim {
   // a, b: ends in the world (b null: hangs free)
   set(a, b = null) { const n = this.n, G = (this._goal ||= new Float64Array(n * 3)), B = b || [a[0], a[1] - this.len, a[2]]; for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) G[i * 3 + c] = lerp(a[c], B[c], i / (n - 1)); this.hold[0] = 1; this.hold[n - 1] = b ? 1 : 0; this.advance(); return this; }
   at(i, out = V()) { return out.fromArray(this.x, i * 3); }
+}
+
+// something that is no person but wears cloth (a bed, a counter): by: body parts of the people who may lie under it (their Body.by), k: scale of lines
+export function still({ k = 1, outline = { w: 0.0045, min: 1.4, max: 16 }, bodies = [] } = {}) {
+  const root = new THREE.Group(), by = {}; bodies.forEach((b, i) => { for (const [n, c] of Object.entries(b.by)) by[i + n] = c; });
+  const h = { k, root, outline, o: { outline }, rig: { i: { w: 0 }, H: [V()], R: [new THREE.Quaternion()], P: [V()] }, body: { by, s: 1, update() { for (const b of bodies) b.update(); this.s = root.matrixWorld.getMaxScaleOnAxis(); return this; } }, soft: [], parts: (names, i = 0) => names.map(n => i + n) };
+  h.apply = () => { root.updateMatrixWorld(true); for (const c of h.soft) c.update(); return h; }; return h;
 }

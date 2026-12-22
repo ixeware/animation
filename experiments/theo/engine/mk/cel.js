@@ -185,7 +185,7 @@ const FS = /* glsl */`
 // o: color, shade (a colour of its own for the shadow; null: colour x the light's violet tint), map (texture, display colours), mapT
 // [sx, sy, ox, oy], at (N.L where the shade begins), soft, shadow (0..1: how much of the cast shadow it takes), rim (0..1), rimAt
 // [facing, direction], dye (GLSL that paints cloth by the place on the body in the rest pose: base, own, dark (0..1 more shade, 2: no lamp either), R (m), F
-// (attribute aF); helpers pen(d, w), band(x, a, b); mask: a texture for mask(uv)), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), alpha, side
+// (attribute aF); helpers pen(d, w), band(x, a, b); mask: a texture for mask(uv)), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), key (its own direction of light), alpha, side
 export function cel(o = {}) {
   const defines = {};
   if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1; if (o.vown) defines.VOWN = 1; if (o.mask) defines.MASK = 1;
@@ -196,6 +196,7 @@ export function cel(o = {}) {
       uRimM: { value: new THREE.Vector4(o.rim ?? 1, r[0], r[1], o.rimMix ?? 0.35) }, uAlpha: { value: o.alpha ?? 1 }, uOver: { value: new THREE.Vector4(0, 0, 0, 0) }, uCav: { value: rgb(o.cav || '#43121A') },
       map: { value: o.map || null }, uMask: { value: o.mask || null }, uMapT: { value: new THREE.Vector4(...(o.mapT || [1, 1, 0, 0])) } },
   });
+  if (o.key) m.uniforms.uKey = { value: v3(...o.key).normalize() };      // a light of its own: folds of a white cloth are drawn the same way in every scene
   if (o.bias) { m.polygonOffset = true; m.polygonOffsetFactor = o.bias; m.polygonOffsetUnits = o.bias; }
   m.userData.cel = true; return m;
 }

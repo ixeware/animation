@@ -19,7 +19,7 @@ const SKIN = '#F7ECE4', CHAR = '#3A3C47', CHAR_D = '#272832', WHITE = '#F1EEE6',
 
 // ---- face -------------------------------------------------------------------------------------------------------------
 const BASE = { browIn: 0.30, browOut: 0.33, browY: 0, browL: 0, browR: 0, eye: 1, eyeS: 1, lid: 0, shut: 0, shutCurve: -0.6, lookX: 0, lookY: 0,
-  mouthW: 0.15, mouthC: 0, mouthO: 0, mouthY: 0, teeth: 0, tongue: 0, sweat: 0, blush: 0, tear: 0, bags: 0.5, gloom: 0, shine: 1, big: 0 };
+  mouthW: 0.15, mouthC: 0, mouthO: 0, mouthY: 0, teeth: 0, tongue: 0, sweat: 0, blush: 0, tear: 0, bags: 0.5, gloom: 0, shine: 1, big: 0, sleep: 0, drool: 0 };
 const F = o => ({ ...BASE, ...o });
 export const THEO = {
   neutral: F({ lid: 0.22 }),
@@ -31,6 +31,7 @@ export const THEO = {
   smirk: F({ lid: 0.3, browIn: 0.27, browOut: 0.33, mouthW: 0.13, mouthC: 0.04, bags: 0.5 }),
   dread: F({ eye: 1.1, eyeS: 0.74, browIn: 0.43, browOut: 0.36, mouthW: 0.09, mouthO: 0.03, sweat: 1, gloom: 0.8, shine: 0.7, bags: 0.9 }),
   resolve: F({ lid: 0.3, browIn: 0.15, browOut: 0.37, mouthW: 0.14, mouthC: -0.045, bags: 0.8 }),
+  asleep: F({ shut: 1, sleep: 1, browIn: 0.27, browOut: 0.31, mouthW: 0.12, mouthC: 0.06, bags: 0.4, drool: 1 }),
   scream: F({ eye: 0.9, eyeS: 0.86, lid: 0.12, browIn: 0.14, browOut: 0.41, mouthW: 0.3, mouthO: 0.3, mouthY: -0.1, teeth: 1, tongue: 1, sweat: 0.6, bags: 0.6 }),
 };
 export function drawTheoFace(g, E) {
@@ -66,7 +67,10 @@ export function drawTheoFace(g, E) {
         g.moveTo(ex - half, lidY - s * 0.004); g.lineTo(ex + half, lidY + s * 0.004); g.stroke();
       }
     }
-    if (shut > 0.02 || ry <= 0.006) {   // eyes squeezed shut: one thick arc
+    if (E.sleep > 0.01) {   // asleep: a swelling arc that hangs like a hammock, thin at both ends; flut lifts it a hair (a dream, the moment before he wakes)
+      const w = 0.155 * (E.sleepW ?? 1), d = 0.07 * E.sleep, th = 0.052, y0 = ey - 0.012 + 0.02 * (E.flut || 0); g.fillStyle = INK; g.beginPath(); g.moveTo(ex - w, y0 + 0.012); g.quadraticCurveTo(ex, y0 - d * 1.75 - th * 0.3, ex + w, y0 + 0.012); g.quadraticCurveTo(ex, y0 - d * 1.75 + th * 1.35, ex - w, y0 + 0.012); g.closePath(); g.fill();
+      g.strokeStyle = INK; g.lineWidth = 0.016; for (const q of E.lash ? [0.55, 0.85, 1.12] : []) { const a = s * q; g.beginPath(); g.moveTo(ex + a * w * 0.86, y0 - d * 0.8 * (1 - q * q * 0.6)); g.lineTo(ex + a * w * 1.12, y0 - d * 0.8 * (1 - q * q * 0.6) - 0.045); g.stroke(); }
+    } else if (shut > 0.02 || ry <= 0.006) {   // eyes squeezed shut: one thick arc
       g.strokeStyle = INK; g.lineWidth = 0.04; g.globalAlpha = Math.max(shut, ry <= 0.006 ? 1 : 0);
       const c = E.shutCurve * 0.06;
       g.beginPath(); g.moveTo(ex - 0.1, ey - 0.02 - c * 0.4); g.quadraticCurveTo(ex, ey - 0.02 + c * 1.6, ex + 0.1, ey - 0.02 - c * 0.4); g.stroke();
@@ -105,6 +109,9 @@ export function drawTheoFace(g, E) {
   g.restore();
   }
   if (E.blush > 0.01) { g.fillStyle = `rgba(240,120,130,${0.4 * E.blush})`; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 0.5, -0.17, 0.11, 0.06, 0, 0, TAU); g.fill(); } }
+  if (E.drool > 0.01) {   // a thread from the corner of the mouth, with a bead at its end
+    const x = w * 0.62, y0 = my + E.mouthC * 0.1 - 0.02, l = 0.15 * E.drool; g.fillStyle = '#CFE6FA'; g.strokeStyle = '#6E7FA8'; g.lineWidth = 0.009; g.beginPath(); g.moveTo(x - 0.016, y0); g.quadraticCurveTo(x - 0.012, y0 - l * 0.6, x - 0.021, y0 - l); g.bezierCurveTo(x - 0.03, y0 - l - 0.045, x + 0.03, y0 - l - 0.045, x + 0.021, y0 - l); g.quadraticCurveTo(x + 0.01, y0 - l * 0.6, x + 0.014, y0); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - 0.006, y0 - l - 0.006, 0.007, 0.011, 0, 0, TAU); g.fill();
+  }
   if (E.sweat > 0.01) drop(g, -0.62, 0.3 - E.sweat * 0.12, 0.07, E.sweat);
 }
 
