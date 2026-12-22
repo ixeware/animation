@@ -7,7 +7,7 @@ import { cel, hull, hullMat, rgb, SHADOW_LAYER } from './cel.js';
 import { Surf, Layer, curve2 } from './skin.js';
 import { Face } from './face.js';
 import { Hair } from './hair.js';
-import { garment, trim, cut, refine, boneWeight, handInk, armInk, limb, limbLine, roundSec } from './body.js';
+import { garment, trim, cut, refine, boneWeight, handInk, fistInk, shut, armInk, limb, limbLine, roundSec } from './body.js';
 import { sneakers } from './theo.js';
 import { taper } from './ink.js';
 import { lerp, clamp, smooth, DEG } from '../util.js';
@@ -30,7 +30,7 @@ export async function makeGoran(o = {}) {
   { const a = A.meshes.skin.geometry.attributes.aF.array; for (let i = 0; i < wArm.length; i++) a[i * 2] = wArm[i]; }
 
   // ---- the face -------------------------------------------------------------------------------------------------------------------------
-  const F = T.F = new Face(A, { ink: '#3B1812', dark: '#170C0F', iris: '#7A5230', ring: '#2A150D', brow: { h: 1.75, arch: 0.5, tail: 0.62, color: C.hair }, lines: { fold: 0.9, frown: 1, fore: 2, cheek: 0.5 }, lid: { w: 1.7, wing: 0.9, low: 1 }, bags: 0.5, eyeGrow: 0.95, nose: { side: 1, w: 1.15 }, ...(o.face || {}) });
+  const F = T.F = new Face(A, { ink: '#3B1812', dark: '#170C0F', iris: '#5E3A22', ring: '#1E0F0A', brow: { h: 2.35, arch: 0.8, tail: 0.55, y: 0.6, line: 1, color: C.hair }, lines: { fold: 0.9, frown: 1, fore: 2, cheek: 0.5 }, lid: { w: 2.1, wing: 1, low: 1.1, crease: 0 }, bags: 0.5, eyeGrow: 0.95, glint: 0.85, pupil: 1.25, nose: { side: 1, w: 1.25, shade: '#C48664' }, ...(o.face || {}) });
   const K = T.hair = new Hair(F, { color: C.hair, hi: '#6C6078', w: 0.0036 });
   K.stubble({ line: [[0, 47], [26, 46], [46, 35], [58, 16], [70, -2], [80, -6], [88, 4], [98, 13], [114, 6], [130, -13], [180, -25]], color: '#B07E66', shade: '#7B4C48', w: 1.1 });
   K.moustache({ w: 1.72, h: 12.5, t: 9, drop: 17, curl: 6, y: 4, ...(o.moustache || {}) }); K.done();
@@ -67,6 +67,7 @@ export async function makeGoran(o = {}) {
     for (let i = 0; i < 7; i++) { const a = [0.018 + (i % 3) * 0.02, 0.035 + Math.floor(i / 2) * 0.022]; fr([[x(a[0]), cl - a[1] * k - 0.03 * k], [x(a[0] + 0.006), cl - a[1] * k - 0.045 * k], [x(a[0] + 0.004), cl - a[1] * k - 0.058 * k]], 1.7, C.hair, taper(0.2, 0.7, 0.1)); } }
   Lb.done();
   const S2 = new Surf(A, 'fingers'), Lh = new Layer(A, 'fingers', { surf: S2, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }); for (const S of ['L', 'R']) handInk(Lh, S2, A, S, { ink: C.line, dark: C.ink, w: 1.3, tendon: 0, palm: 1, knuckle: 1 }); Lh.done();
+  const S3 = new Surf(A, 'wraps'); T.gap = {}; for (const S of ['L', 'R']) { const b = new Layer(A, 'wraps', { surf: S3, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }); fistInk(b, S3, A, S, { ink: '#3A2A3E', w: 1.25, side: 0 }).done(); T.gap[S] = b; }
   { const Pn = new Surf(A, 'pants'), Lp = new Layer(A, 'pants', { surf: Pn, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }), x = 0.001 * k, kn = H('shL').y, tx = H('thL').x, c1 = '#7F6F93', c2 = '#B7A9BC'; for (const s of [-1, 1]) for (const back of [false, true]) { const f = (pts, w, c = c1) => Lp.line(curve2(pts, 14).map(q => (back ? Pn.back(q[0], q[1]) : Pn.front(q[0], q[1]))), { w, color: c, press: taper(0.12, 0.7, 0.05), soft: 2 }), X = s * tx;
       f([[s * 8 * x, hip.y - 60 * x], [s * 46 * x, hip.y - 40 * x], [s * 104 * x, hip.y - 16 * x]], 8); f([[s * 12 * x, hip.y - 92 * x], [s * 54 * x, hip.y - 90 * x], [s * 96 * x, hip.y - 66 * x]], 6, c2); f([[X + s * 66 * x, kn + 34 * x], [X + s * 24 * x, kn + 12 * x], [X - s * 18 * x, kn + 14 * x]], 7); f([[X - s * 62 * x, kn - 10 * x], [X - s * 22 * x, kn - 28 * x], [X + s * 18 * x, kn - 22 * x]], 7); f([[X + s * 10 * x, kn + 180 * x], [X + s * 16 * x, kn + 100 * x], [X + s * 6 * x, kn + 40 * x]], 5, c2); f([[X + s * 56 * x, ank + 100 * x], [X + s * 18 * x, ank + 78 * x], [X - s * 20 * x, ank + 84 * x]], 7); f([[X - s * 50 * x, ank + 150 * x], [X - s * 14 * x, ank + 126 * x], [X + s * 16 * x, ank + 132 * x]], 5, c2); } Lp.done(); }
 
@@ -74,6 +75,6 @@ export async function makeGoran(o = {}) {
   const wide = { w: o.wide ?? 0.0095, min: 2.4, max: 36, color: C.ink, push: 0.3 }, wm = hullMat({ ...wide, smooth: true, wattr: true }), wp = hullMat(wide); T.wide = [wm, wp];
   for (const n of Object.keys(A.meshes)) { const m = A.meshes[n]; if (m.geometry.attributes.aSN) hull(m, { mat: wm }); }
   A.root.traverse(m => { if (m.isMesh && !m.userData.hull && m.layers.isEnabled(SHADOW_LAYER) && !Object.values(A.meshes).includes(m) && !m.geometry.attributes.aW) (T.extra ||= []).push(m); }); for (const m of T.extra || []) hull(m, { mat: wp });
-  Object.assign(T, { pose(P) { r.solve(P); return T; }, apply() { A.apply(); return T; }, at: (n, v) => A.at(n, v) });
+  Object.assign(T, { pose(P) { r.solve(P); for (const S of ['L', 'R']) T.gap[S].visible = shut(P['curl' + S]); return T; }, apply() { A.apply(); return T; }, at: (n, v) => A.at(n, v) });
   return T;
 }

@@ -100,7 +100,7 @@ export async function build(S, timing, q) {
   };
 
   sets.fx = async () => {      // effects at a few moments: k = what, dt = seconds since the burst
-    const scene = new THREE.Scene(), X = makeFx(), Cr = makeCrater({ r: 0.9 }); scene.add(X.group, Cr); scene.add(part(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), cel({ color: '#DDBE8E' })));
+    const scene = new THREE.Scene(), X = makeFx({ cam: S.camera }), Cr = makeCrater({ r: 0.9 }); scene.add(X.group, Cr); scene.add(part(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), cel({ color: '#DDBE8E' })));
     M.light({ key: vec('key', [-0.5, 0.75, 0.55]), shade: '#A492C6', fog: { color: '#F3E2BC', from: 9, len: 40, k: 0.55 }, bg: '#F3E2BC' }); M.sun({ center: [0, 0, 0], size: 5 });
     const cams = (q.get('cams') || '0;1.5;6;0;0.8;0;40').split('|').map(c => c.split(';').map(Number)), ks = (q.get('k') || 'taupe;cream;pieces;air').split(';'), dts = (q.get('dt') || '0.12;0.4;1').split(';').map(Number);
     return t => { const i = Math.floor(t), k = ks[Math.floor(i / dts.length) % ks.length], dt = dts[i % dts.length], c = cams[i % cams.length]; X.begin(); Cr.userData.set(k === 'pieces' ? clamp(dt * 6) : 0); LIGHT.uMode.value.x = k === 'manga' ? 1 : k === 'night' ? 2 : 0;

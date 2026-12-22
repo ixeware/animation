@@ -94,7 +94,7 @@ export function trim(human, mesh, loop, { name, sec, mat, outline = null, soft =
 // a rounded section: length l along the cloth (from a0), thickness t, rounding
 export function roundSec(a0, a1, t0, t1, n = 4) { const q = [], c = (x, y, r, a) => q.push([x + Math.cos(a) * r[0], y + Math.sin(a) * r[1]]), rx = Math.min(Math.abs(a1 - a0) / 2, (t1 - t0) / 2), ry = (t1 - t0) / 2, my = (t0 + t1) / 2; for (let i = 0; i <= n; i++) c(a1 - rx, my, [rx, ry], -Math.PI / 2 + i / n * Math.PI); for (let i = 0; i <= n; i++) c(a0 + rx, my, [rx, ry], Math.PI / 2 + i / n * Math.PI); return q; }
 
-// a point on a limb: along the bone (0 head .. 1 tail), round it (deg; 0 = the outer side of the bend, 90 = towards the front / the thumb)
+// a point on a limb: along the bone (0 head .. 1 tail), round it (deg, with the arms hanging: 0 = the back, 90 = the side of the body, 180 = the front, 270 = outside)
 export function limb(S, human, bone, t, deg, reach = 0.16) {
   const r = human.rig, i = r.i[bone], a = r.H[i], b = r.T[i], ax = b.clone().sub(a).normalize(), s = bone.endsWith('R') ? -1 : 1, ref = V(0, 0, -1); ref.addScaledVector(ax, -ref.dot(ax)).normalize(); const sd = V().crossVectors(ax, ref).multiplyScalar(-s), d = ref.multiplyScalar(Math.cos(deg * DEG)).addScaledVector(sd, Math.sin(deg * DEG)), c = a.clone().lerp(b, t);
   return S.ray(c.clone().addScaledVector(d, reach * human.k), d.clone().negate());
@@ -117,15 +117,33 @@ export function handInk(L, S, human, side, o = {}) {
     if (o.knuckle) { const q = []; for (const u of [-1, -0.5, 0, 0.5, 1]) q.push(drop(a.clone().addScaledVector(ax, (3.4 - 2.6 * u * u) * mm).addScaledVector(sd, u * 5.2 * mm), back)); L.line(q, { w: 1.25 * o.w * o.knuckle, color: o.ink, press: T(0.35, 0.35, 0.1) }); }
     if (o.nail) nail(e, c, ax, sd, back, f === 5 ? 3.3 : 4.0);
   }
-  if (o.nail) { const c = J('f13'), e = E('f13'), ax = e.clone().sub(c).normalize(), s = side === 'L' ? 1 : -1, up = V().crossVectors(ax, pn).multiplyScalar(s).addScaledVector(back, 0.55); up.addScaledVector(ax, -up.dot(ax)).normalize(); nail(e, c, ax, V().crossVectors(ax, up).normalize(), up, 5.0); }
+  if (o.nail) { const c = J('f13'), e = E('f13'), ax = e.clone().sub(c).normalize(), s = side === 'L' ? 1 : -1, up = V().crossVectors(ax, pn).multiplyScalar(-s).addScaledVector(back, 0.55); up.addScaledVector(ax, -up.dot(ax)).normalize(); nail(e, c, ax, V().crossVectors(ax, up).normalize(), up, 5.0); }
   if (o.palm) for (const [f0, f1, u0, u1, bend] of [[2, 5, 0.72, 0.8, 0.1], [2, 4, 0.55, 0.45, -0.1]]) { const A = J('hand').clone().lerp(J(`f${f0}1`), u0), B = J('hand').clone().lerp(J(`f${f1}1`), u1), q = []; for (let i = 0; i <= 6; i++) q.push(drop(A.clone().lerp(B, i / 6).addScaledVector(J('f31').clone().sub(J('hand')), bend * Math.sin(Math.PI * i / 6)), pn)); L.line(q, { w: 1.3 * o.w * o.palm, color: o.ink, press: T(0.25, 0.5, 0.08) }); }
+  return L;
+}
+
+// the lines between the fingers of a shut fist: over the valley between two knuckles, then down the side of the first two joints. They belong
+// on a layer of their own that is shown only while the hand is shut (on an open hand they would run along the edge of the finger).
+// o.back: how far behind the knuckles a stroke starts (share of the way to the wrist)
+// is this hand shut? c: curl of a pose, a number or one for each finger
+export const shut = c => (Array.isArray(c) ? (c[1] + c[2] + c[3]) / 3 : c ?? 0) > 0.62;
+export function fistInk(L, S, human, side, o = {}) {
+  o = { ink: '#3D2E66', w: 1, valley: 1, side: 1, from: 0.42, to: 1.9, back: 0.17, press: taper(0.55, 0.2, 0.05), ...o }; const r = human.rig, k = human.k, J = n => r.H[r.i[n + side]], pn = r.rest['pn' + side].clone(), back = pn.clone().negate(), wr = J('hand'), T = taper;
+  const drop = (p, d, h = 0.05) => S.ray(p.clone().addScaledVector(d, h * k), d.clone().negate());
+  for (let f = 2; f <= 4; f++) {
+    const a = J(`f${f}1`), b = J(`f${f}2`), c = J(`f${f}3`), A = J(`f${f + 1}1`), B = J(`f${f + 1}2`), C = J(`f${f + 1}3`), m0 = a.clone().add(A).multiplyScalar(0.5), m1 = b.clone().add(B).multiplyScalar(0.5);
+    if (o.valley) L.line([1, 0.6, 0.2].map(u => drop(m0.clone().lerp(wr, u * o.back), back)).concat([0.14, 0.28, o.from].map(u => drop(m0.clone().lerp(m1, u), back))), { w: 3.2 * o.w * o.valley, color: o.ink, press: o.press, soft: 1 });
+    if (o.side) for (const [p, q, e, s] of [[a, b, c, 1], [A, B, C, -1]]) { const H = []; for (let i = 0; i <= 8; i++) { const u = lerp(o.from, o.to, i / 8), x = u < 1 ? p.clone().lerp(q, u) : q.clone().lerp(e, u - 1), ax = (u < 1 ? q.clone().sub(p) : e.clone().sub(q)).normalize(), sd = A.clone().sub(a).multiplyScalar(s); sd.addScaledVector(ax, -sd.dot(ax)).normalize(); const up = back.clone().addScaledVector(ax, -back.dot(ax)).normalize(), d = sd.multiplyScalar(0.86).addScaledVector(up, 0.5).normalize(); H.push(S.ray(x.clone().addScaledVector(d, 0.02 * k), d.clone().negate())); } L.line(H, { w: 2.1 * o.w * o.side, color: o.ink, press: T(0.1, 0.3, 0.2), soft: 1 }); }
+  }
   return L;
 }
 
 // the pen on a forearm and an upper arm: long tapered strokes along the muscles, dark ones beside pale ones
 export function armInk(L, S, human, side, o = {}) {
-  o = { ink: '#A79CC8', dark: '#3D2E66', w: 1, fore: 1, upper: 0, veins: 1, to: 1, ...o }; const T = taper, run = (pts, w, color, press) => limbLine(L, S, human, side, pts, { w: w * o.w, color, ...(press ? { press } : {}) });
+  o = { ink: '#A79CC8', dark: '#3D2E66', w: 1, fore: 1, upper: 0, veins: 1, to: 1, sign: null, ...o }; const T = taper, run = (pts, w, color, press) => limbLine(L, S, human, side, pts, { w: w * o.w, color, ...(press ? { press } : {}) });
   if (o.fore) { run([['fa', 0.1, 55], ['fa', 0.34, 34], ['fa', 0.62, 22]], 3.2, o.ink); run([['fa', 0.05, 112], ['fa', 0.3, 96], ['fa', 0.6, 84]], 3.0, o.ink); run([['fa', 0.06, -40], ['fa', 0.32, -26], ['fa', 0.7, -10]], 2.6, o.dark); run([['fa', 0.12, 172], ['fa', 0.4, 160], ['fa', 0.66, 150]], 2.6, o.ink); if (o.veins) { run([['fa', 0.5, 128], ['fa', 0.7, 118], ['fa', 0.94, 128]], 1.6 * o.veins, o.ink, T(0.4, 0.5, 0.1)); run([['fa', 0.72, 120], ['fa', 0.82, 100], ['fa', 0.95, 92]], 1.3 * o.veins, o.ink, T(0.3, 0.6, 0.1)); } }
+  // the sign of a strained forearm: two long dark strokes joined by a slanting one, a pale one on each side of them
+  if (o.sign) { const p = T(0.4, 0.55, 0.03), q = T(0.06, 0.06, 0.8); run([['fa', 0.08, 240], ['fa', 0.28, 230], ['fa', 0.5, 222], ['fa', 0.72, 216]], 6.4, o.sign, p); run([['fa', 0.12, 204], ['fa', 0.32, 212], ['fa', 0.54, 226], ['fa', 0.8, 238]], 6.4, o.sign, p); run([['fa', 0.3, 196], ['fa', 0.5, 204], ['fa', 0.7, 206]], 4.4, o.sign, p); run([['fa', 0.42, 246], ['fa', 0.58, 248], ['fa', 0.74, 252]], 3.6, o.sign, p); run([['fa', 0.2, 270], ['fa', 0.42, 264], ['fa', 0.62, 268]], 4.6, o.ink, q); run([['fa', 0.56, 180], ['fa', 0.7, 184], ['fa', 0.86, 184]], 4.6, o.ink, q); }
   if (o.upper) { run([['ua', 0.3, 40], ['ua', 0.55, 50], ['ua', 0.8, 60]], 3.4, o.dark); run([['ua', 0.45, 140], ['ua', 0.7, 132], ['ua', 0.92, 120]], 3.4, o.ink); run([['ua', 0.12, 20], ['ua', 0.32, 30], ['ua', 0.46, 48]], 3.4, o.dark); run([['ua', 0.5, -30], ['ua', 0.72, -20], ['ua', 0.9, 0]], 3.0, o.ink); }
   return L;
 }

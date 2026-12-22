@@ -1,7 +1,7 @@
 // The frame of the drawn look: shadow map -> scene (MSAA, display colours) -> depth of field -> glow -> grade.
 //   const M = mkStage(S);  M.sun({ dir, center, size });  M.light({ key, lit, shade, rim, fog });  M.render(post) replaces S.render
 // scene.userData.cull(camera), if there is one, is called before each pass of that scene (a crowd shows only whom it sees)
-// post: { focus, blur (px at infinity), range, nearGain, glow: [strength, threshold], con, sat, vig: [amount, '#colour'], tint, lift,
+// post: { focus, blur (px at infinity), range, nearGain, glow: [strength, threshold, burn (0..1: whites may burn out)], con, sat, vig: [amount, '#colour'], tint, lift,
 //         flash: ['#colour', a], smear: [dx, dy] px, zoomBlur: [cx, cy, k], split (px), near }
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
@@ -55,13 +55,13 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
   const smearM = mat({ t: { value: null }, uV: { value: new THREE.Vector4() }, uZ: { value: new THREE.Vector4() } }, /* glsl */`uniform sampler2D t; uniform vec4 uV; uniform vec4 uZ; varying vec2 vUv;
     void main() { vec3 c = vec3( 0.0 ); float w = 0.0; vec2 dz = ( vUv - uZ.xy ) * uZ.z;
       for ( int i = 0; i < 24; i ++ ) { float f = ( float( i ) + 0.5 ) / 24.0 - 0.5; c += texture2D( t, vUv + uV.xy * f - dz * ( f + 0.5 ) ).rgb; w += 1.0; } gl_FragColor = vec4( c / w, 1.0 ); }`);
-  const outM = mat({ t: { value: null }, tG: { value: g1.texture }, uG: { value: 0 }, uGr: { value: new THREE.Vector4(1, 1, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uLift: { value: new THREE.Vector4(0, 0, 0, 0) }, uVig: { value: new THREE.Vector4(0.1, 0.05, 0.2, 0) },
+  const outM = mat({ t: { value: null }, tG: { value: g1.texture }, uG: { value: 0 }, uBurn: { value: 0 }, uGr: { value: new THREE.Vector4(1, 1, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uLift: { value: new THREE.Vector4(0, 0, 0, 0) }, uVig: { value: new THREE.Vector4(0.1, 0.05, 0.2, 0) },
     uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uSplit: { value: 0 }, uMono: { value: new THREE.Vector4(0, 0.5, 0, 0) }, uPx: { value: new THREE.Vector2(1 / W, 1 / H) } }, /* glsl */`
-    uniform sampler2D t; uniform sampler2D tG; uniform float uG; uniform vec4 uGr; uniform vec3 uTint; uniform vec4 uLift; uniform vec4 uVig; uniform vec4 uFlash; uniform float uSplit; uniform vec4 uMono; uniform vec2 uPx; varying vec2 vUv;
+    uniform sampler2D t; uniform sampler2D tG; uniform float uG; uniform float uBurn; uniform vec4 uGr; uniform vec3 uTint; uniform vec4 uLift; uniform vec4 uVig; uniform vec4 uFlash; uniform float uSplit; uniform vec4 uMono; uniform vec2 uPx; varying vec2 vUv;
     void main() {
       vec3 c = texture2D( t, vUv ).rgb;
       if ( uSplit > 0.01 ) { vec2 o = ( vUv - 0.5 ) * uSplit * uPx * 2.0; c.r = texture2D( t, vUv + o ).r; c.b = texture2D( t, vUv - o ).b; }
-      c += texture2D( tG, vUv ).rgb * uG;
+      c += texture2D( tG, vUv ).rgb * uG * mix( 1.0 - min( c, 1.0 ), vec3( 1.0 ), uBurn );      // white stays the drawn white, it burns out only where a shot asks for it
       c *= uTint; float l = dot( c, vec3( 0.299, 0.587, 0.114 ) ); c = mix( vec3( l ), c, uGr.y ); c = ( c - 0.5 ) * uGr.x + 0.5;
       c = mix( c, uLift.rgb, uLift.a * ( 1.0 - smoothstep( 0.0, 0.7, l ) ) );
       if ( uMono.x > 0.0 ) { float k = smoothstep( uMono.y - 0.02, uMono.y + 0.02, l ); c = mix( c, vec3( mix( k, 1.0 - k, uMono.z ) ), uMono.x ); }
@@ -76,7 +76,7 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
     sun({ dir, center, size } = {}) { if (dir) LIGHT.uKey.value.set(...dir).normalize(); if (center) M.sunCenter.set(...center); if (size) M.sunSize = size; return M; },
     light({ key, lit, shade, rim, fog, bg } = {}) {
       if (key) LIGHT.uKey.value.set(...key).normalize(); if (lit) rgb(lit, LIGHT.uLitTint.value); if (shade) rgb(shade, LIGHT.uShadeTint.value);
-      if (rim !== undefined) { if (rim) { LIGHT.uRimDir.value.set(...(rim.dir || [0, -1, 0])).normalize(); if (rim.pos) LIGHT.uRimP.value.set(...(rim.pos.isVector3 ? rim.pos.toArray() : rim.pos), rim.r ?? 2); else LIGHT.uRimP.value.w = 0; rgb(rim.color, LIGHT.uRimCol.value); LIGHT.uRimK.value = rim.k ?? 1; LIGHT.uRimAt.value.set(...(rim.at || [0.45, 0.2]), rim.mix ?? 0.35, 0); } else LIGHT.uRimK.value = 0; }
+      if (rim !== undefined) { if (rim) { LIGHT.uRimDir.value.set(...(rim.dir || [0, -1, 0])).normalize(); if (rim.pos) LIGHT.uRimP.value.set(...(rim.pos.isVector3 ? rim.pos.toArray() : rim.pos), rim.r ?? 2); else LIGHT.uRimP.value.w = 0; LIGHT.uRimS.value.set(...(rim.ball || [0, 0, 0, 0])); rgb(rim.color, LIGHT.uRimCol.value); LIGHT.uRimK.value = rim.k ?? 1; LIGHT.uRimAt.value.set(...(rim.at || [0.45, 0.2]), rim.mix ?? 0.35, 0); } else LIGHT.uRimK.value = 0; }
       if (fog) { rgb(fog.color, LIGHT.uFogCol.value); LIGHT.uFogD.value.set(fog.from ?? 10, fog.len ?? 60, fog.k ?? 0.8, 0); }
       if (bg) M.bg = bg; return M;
     },
@@ -113,8 +113,8 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
       const v = p.smear || [0, 0], z = p.zoomBlur || [0.5, 0.5, 0]; smearM.uniforms.uV.value.set(v[0] / W, v[1] / H, 0, 0); smearM.uniforms.uZ.value.set(z[0], z[1], z[2], 0); draw(smearM, cur, tmpRT); cur = tmpRT;
     }
     const gl = p.glow || [0, 0.92];
-    if (gl[0] > 0) { brightM.uniforms.uThr.value = gl[1]; draw(brightM, cur, g1); blurM.uniforms.uD.value.set(4.0 / W, 0); draw(blurM, g1, g2); blurM.uniforms.uD.value.set(0, 4.0 / H); draw(blurM, g2, g1); }
-    const u = outM.uniforms; u.uG.value = gl[0]; u.uGr.value.set(p.con ?? 1, p.sat ?? 1, 0, 0); rgb(p.tint || '#ffffff', u.uTint.value);
+    if (gl[0] > 0) { brightM.uniforms.uThr.value = gl[2] ? gl[1] : Math.max(gl[1], 0.976); draw(brightM, cur, g1); blurM.uniforms.uD.value.set(4.0 / W, 0); draw(blurM, g1, g2); blurM.uniforms.uD.value.set(0, 4.0 / H); draw(blurM, g2, g1); }
+    const u = outM.uniforms; u.uG.value = gl[0]; u.uBurn.value = gl[2] || 0; u.uGr.value.set(p.con ?? 1, p.sat ?? 1, 0, 0); rgb(p.tint || '#ffffff', u.uTint.value);
     const lf = p.lift ? rgb(p.lift[0]) : _x.set(0, 0, 0); u.uLift.value.set(lf.x, lf.y, lf.z, p.lift ? p.lift[1] : 0);
     const vg = p.vig || [0, '#1A1030'], vc = rgb(vg[1] || '#1A1030'); u.uVig.value.set(vc.x, vc.y, vc.z, vg[0]);
     const fl = p.flash || ['#ffffff', 0], fc = rgb(fl[0]); u.uFlash.value.set(fc.x, fc.y, fc.z, fl[1]); u.uSplit.value = p.split ?? 0;

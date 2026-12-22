@@ -41,7 +41,15 @@ export class Face {
     this.h = human; this.o = o = { ink: '#3A1A12', dark: '#1B1216', ...o }; human.face = this; this.w = {}; this.gaze = [0, 0];
     const A = human.asset, yN = human.rig.H[human.rig.i.head].y - 0.115 * human.k; this.k = human.k;
     this.S = new Surf(human, 'skin', (i, P) => P[i * 3 + 1] > yN); this.mm = Object.fromEntries(A.morphs.map(m => [m.n, m]));
-    this.eyes(); this.marks(); this.draw();
+    this.eyes(); this.marks(); this.draw(); this.egg(o.egg ?? 0.68);
+  }
+  // one clean edge of shade on a face: the normals that catch the light lean towards those of a plain egg, the drawn lines tell the rest
+  egg(q) {
+    if (!q) return; const g = this.h.meshes.skin.geometry, N = g.attributes.normal.array, P = this.S.pos, bi = g.attributes.skinIndex.array, bw = g.attributes.skinWeight.array, hd = this.h.rig.i.head, n = P.length / 3, W = new Float32Array(n), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], y0 = this.L.chin.p.y; this.S.nor = Float32Array.from(N);
+    for (let v = 0; v < n; v++) { for (let j = 0; j < 4; j++) if (bi[v * 4 + j] === hd) W[v] += bw[v * 4 + j] / 255; if (W[v] > 0.9 && P[v * 3 + 1] > y0) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], P[v * 3 + j]); hi[j] = Math.max(hi[j], P[v * 3 + j]); } }
+    const c = lo.map((x, j) => (x + hi[j]) / 2), r = lo.map((x, j) => (hi[j] - x) / 2), a = V(), b = V();
+    for (let v = 0; v < n; v++) { const w = q * clamp((W[v] - 0.5) * 2.2); if (w <= 0) continue; a.fromArray(N, v * 3); b.set((P[v * 3] - c[0]) / (r[0] * r[0]), (P[v * 3 + 1] - c[1]) / (r[1] * r[1]), (P[v * 3 + 2] - c[2]) / (r[2] * r[2])).normalize(); a.multiplyScalar(1 - w).addScaledVector(b, w).normalize().toArray(N, v * 3); }
+    g.attributes.normal.needsUpdate = true; for (const l of this.h.layers || []) if (l.part === 'skin') l.follow();
   }
   // how far a morph moves the point of a hit (metres)
   moved(name, h, ax = 1) { const m = this.mm[name]; if (!m) return 0; if (!m.map) { m.map = new Map(); m.i.forEach((v, j) => m.map.set(v, j)); } let s = 0; for (let q = 0; q < 3; q++) { const j = m.map.get(h.i[q]); if (j !== undefined) s += h.w[q] * m.d[j * 3 + ax]; } return s * this.k; }
@@ -103,7 +111,7 @@ export class Face {
       B.strip(a, b, { color: dark, rows: 1, lift: 0.0005 * k });
       B.line([...up.map(p => p.h)], { w: 1.1 * lid.w, color: dark, press: T(0.15, 0.1, 0.4), pull: 0.0006 * k });
       // the crease above it, the lower lid, the bag under the eye
-      if (lid.crease) B.line(up.slice(Math.floor(n * 0.1)).map((p, i, q) => { const u = i / (q.length - 1); return at(p.x + sgn * mm * (u - 0.45) * 1.6, p.y + th(0.1 + u * 0.9) + mm * lerp(1.7, 2.4, Math.sin(Math.PI * u)) * lid.crease); }), { w: 0.55, color: ink, press: T(0.35, 0.45, 0.1) });
+      if (lid.crease) B.line(up.slice(Math.floor(n * 0.1)).map((p, i, q) => { const u = i / (q.length - 1); return at(p.x + sgn * mm * (u - 0.45) * 1.6, p.y + th(0.1 + u * 0.9) + mm * lerp(1.7, 2.4, Math.sin(Math.PI * u)) * lid.crease); }), { w: 0.55 * (lid.creaseW ?? 1), color: ink, press: T(0.35, 0.45, 0.1), soft: 14 });
       B.line(lo.map(p => p.h), { w: 0.85 * lid.low * 1.3, color: dark, press: u => 0.25 + 0.9 * Math.pow(u, 1.2) * (u > 0.96 ? 0.6 : 1), pull: 0.0005 * k });
       if (o.bags) { const m = lo.length; B.line(lo.slice(Math.floor(m * 0.12), Math.floor(m * 0.78)).map((p, i, q) => { const u = i / (q.length - 1); return at(p.x - sgn * mm * 1.5, p.y - mm * (3.2 + 2.2 * Math.sin(Math.PI * u)) * o.bags); }), { w: 0.55 * o.bags, color: ink, press: T(0.5, 0.5, 0.05) }); }
       if (o.crow) for (let i = 0; i < 3; i++) B.line(Array.from({ length: 5 }, (_, j) => at(eO.x + sgn * mm * (4.2 + j * 1.6), eO.y + mm * ((1 - i) * 2.2 + (1 - i) * j * 0.7 - 0.4))), { w: 0.5 * o.crow, color: ink, press: T(0.3, 0.7, 0.05) });
@@ -111,16 +119,17 @@ export class Face {
       for (let i = 0; i < lid.lash; i++) { const u = 0.96 - i * 0.13, p = up[Math.min(n - 1, Math.round(u * (n - 1)))].h, l = mm * (4.6 - i * 0.9) * (lid.lashLen ?? 1), dir = [sgn * (0.95 - i * 0.12), 0.35 + i * 0.22, 0.35]; B.line([p, p, p, p], { w: 1.25, color: dark, press: q => 1 - q * 0.92, off: [0, 0.35, 0.7, 1].map(q => [dir[0] * l * q, (dir[1] * q + 0.45 * q * q) * l, dir[2] * l * (q - 0.5 * q * q)]), pull: 0.0006 * k }); }
 
       // the brow: a filled shape with its own outline
-      const br = { h: 1, in: 1, tail: 0.35, y: 0, tilt: 0, arch: 1, len: 1, start: 0, color: '#2B2526', line: 0.8, hair: 0, ...(o.brow || {}) }, K = L['brow' + S], x0 = K[0][0] + br.start * mm, x1 = lerp(K[0][0], K[K.length - 1][0], br.len), N = 16, top = [], bot = [];
+      const br = { h: 1, in: 1, tail: 0.35, y: 0, tilt: 0, arch: 1, len: 1, start: 0, color: '#2B2526', line: 0.8, hair: 0, ...(o.brow || {}) }, K = L['brow' + S], x0 = K[0][0] + br.start * mm, x1 = lerp(K[0][0], K[K.length - 1][0], br.len), N = 26, top = [], bot = [], cap = (d, r) => (d < r ? Math.pow(1 - (1 - d / r) ** 2, 0.5) : 1);
       const ky = x => { const u = clamp((x - K[0][0]) / (K[K.length - 1][0] - K[0][0])) * (K.length - 1), i = Math.min(K.length - 2, Math.floor(u)); return lerp(K[i][1], K[i + 1][1], u - i); }, y0 = ky(x0), ym = K.reduce((s, p) => s + p[1], 0) / K.length;
-      for (let i = 0; i <= N; i++) { const u = i / N, x = lerp(x0, x1, u), y = lerp(ym, ky(x), 0.6) + mm * (br.y + br.tilt * (u - 0.4) * 4 + br.arch * 2.2 * Math.sin(Math.PI * Math.pow(u, 1.25)) - 2.2 * Math.max(0, u - 0.7) * 4 * br.arch), hh = mm * 3.1 * br.h * (u < 0.12 ? lerp(0.62 * br.in, br.in, u / 0.12) : lerp(br.in, br.tail, Math.pow((u - 0.12) / 0.88, 1.5))) * (u > 0.97 ? 0.45 : 1); top.push(at(sgn * x, y + hh)); bot.push(at(sgn * x, y - hh * 0.85)); }
+      for (let i = 0; i <= N; i++) { const u = 0.5 - 0.5 * Math.cos(Math.PI * i / N), x = lerp(x0, x1, u), y = lerp(ym, ky(x), 0.6) + mm * (br.y + br.tilt * (u - 0.4) * 4 + br.arch * 2.2 * Math.sin(Math.PI * Math.pow(u, 1.25)) - 2.2 * Math.max(0, u - 0.7) * 4 * br.arch), hh = mm * (0.12 + 3.1 * br.h * lerp(br.in, br.tail, Math.pow(clamp((u - 0.12) / 0.88), 1.5)) * cap(u, 0.17) * cap(1 - u, 0.1)); top.push(at(sgn * x, y + hh)); bot.push(at(sgn * x, y - hh * 0.85)); }
       B.strip(top, bot, { color: br.color, rows: 3, lift: 0.0011 * k });
-      if (br.line) { B.line(top, { w: br.line, color: dark, pull: 0.0012 * k }); B.line(bot, { w: br.line, color: dark, pull: 0.0012 * k }); B.line([top[0], bot[0]], { w: br.line, color: dark, pull: 0.0012 * k }); }
+      if (br.line) { B.line(top, { w: br.line, color: dark, pull: 0.0012 * k, soft: 2 }); B.line(bot, { w: br.line, color: dark, pull: 0.0012 * k, soft: 2 }); }
       this['browPts' + S] = [top, bot];
     }
     // the nose: one side is drawn from the brow to the tip, the wings, the shadow under it
     const no = { side: -1, w: 1, wings: 1, under: 1, bridge: 1, ...(o.nose || {}) }, tp = L.tip.p, wy = L.wy;
     if (no.side) { const s = no.side, ptsN = curve2([[s * mm * 9.5, L.ey + 9 * mm], [s * mm * 7.4, L.ey + 1 * mm], [s * mm * 6.8, lerp(L.ey, tp.y, 0.45)], [s * mm * 8.6, lerp(L.ey, tp.y, 0.82)], [s * mm * 9.2, tp.y - 1.5 * mm]], 16); this.noseLine = ptsN.map(p => at(...p)); B.line(this.noseLine, { w: 1.5 * no.w, color: ink, press: u => (0.16 + 0.84 * Math.sin(Math.PI * Math.pow(u, 0.8))) , tag: 'nose' }); }
+    if (no.shade && no.side) { const s = no.side, y0 = L.ey + 7 * mm, y1 = tp.y - 1 * mm, A = [], C = []; for (let i = 0; i <= 14; i++) { const u = i / 14, y = lerp(y0, y1, u), q = this.noseLine[Math.round(u * 16)]; A.push(q); C.push(at(q.p.x - s * mm * lerp(0.8, 5.2, Math.pow(u, 1.6)), y)); } B.strip(A, C, { color: no.shade, rows: 2, lift: 0.0004 * k }); const wx = Math.min(L.wing[1], L.wing[-1]), yb = L.nbase.p.y, P = [], Q = []; for (let i = 0; i <= 14; i++) { const u = i / 14 * 2 - 1; P.push(at(u * wx * 0.94, yb + mm * (2.4 + 2.2 * u * u))); Q.push(at(u * wx * 0.8, yb - mm * 1.2 * (1 - u * u))); } B.strip(P, Q, { color: no.shade, rows: 2, lift: 0.0004 * k }); }
     if (no.wings) for (const s of [-1, 1]) { const wx = L.wing[s], w = curve2([[s * (wx - 1.8 * mm), wy + 5.4 * mm], [s * (wx + 0.3 * mm), wy + 2.6 * mm], [s * (wx + 0.2 * mm), wy - 1.2 * mm], [s * (wx - 3.4 * mm), wy - 3.4 * mm]], 10); B.line(w.map(p => at(...p)), { w: 1.2 * no.wings, color: ink, press: T(0.45, 0.3, 0.12) }); }
     if (no.under) { const y = L.nbase.p.y + 0.5 * mm, wx = Math.min(L.wing[1], L.wing[-1]) * 0.72; B.line(curve2([[-wx, y + 1.8 * mm], [-wx * 0.5, y + 0.2 * mm], [0, y + 0.4 * mm], [wx * 0.5, y + 0.2 * mm], [wx, y + 1.8 * mm]], 12).map(p => at(...p)), { w: 1.0 * no.under, color: ink, press: T(0.3, 0.3, 0.2) }); }
     // the lips: the line between them (two lines on one another until the mouth opens), a stroke under the lower lip
@@ -142,7 +151,7 @@ export class Face {
     B.done(); if (this.ticks) this.ticks.done();
     // forehead lines appear with raised brows
     this.fore = new Layer(h, 'skin', { surf: F, ink: { w: 0.001 * k, min: 0.55, max: 60, fade: 0.8 } }); const yf = L.ey + 27 * mm, nf = Math.round(ln.fore || 2);
-    for (let i = 0; i < nf; i++) this.fore.line(curve2([[-(27 - i * 3) * mm, yf + i * 6.2 * mm - 1.6 * mm], [-(12) * mm, yf + i * 6.2 * mm + 0.5 * mm], [0, yf + i * 6.2 * mm - 0.4 * mm], [12 * mm, yf + i * 6.2 * mm + 0.5 * mm], [(25 - i * 2) * mm, yf + i * 6.2 * mm - 1.4 * mm]], 18).map(p => at(...p)), { w: 1.05, color: ink, press: T(0.3, 0.3, 0.05) });
+    for (let i = 0; i < nf; i++) this.fore.line(curve2([[-(27 - i * 3) * mm, yf + i * 6.2 * mm - 1.6 * mm], [-(12) * mm, yf + i * 6.2 * mm + 0.5 * mm], [0, yf + i * 6.2 * mm - 0.4 * mm], [12 * mm, yf + i * 6.2 * mm + 0.5 * mm], [(25 - i * 2) * mm, yf + i * 6.2 * mm - 1.4 * mm]], 18).map(p => at(...p)), { w: 1.05 * (ln.foreW ?? 1), color: ink, press: T(0.3, 0.3, 0.05), soft: 26 });
     this.fore.done(); this.fore.visible = !!ln.fore;
     this.mouthParts();
   }
@@ -177,7 +186,7 @@ export class Face {
     const w = {}; for (const [n, v] of Object.entries(e)) { if (typeof v !== 'number') continue; if (PAIRS.includes(n)) { w[n + 'L'] = (w[n + 'L'] || 0) + v; w[n + 'R'] = (w[n + 'R'] || 0) + v; } else if (this.mm[n]) w[n] = (w[n] || 0) + v; }
     if (e.blink) { w.closeL = Math.max(w.closeL || 0, e.blink); w.closeR = Math.max(w.closeR || 0, e.blink); }
     this.w = w; this.h.morph(w); const g = e.gaze || [0, 0], gz = V(Math.sin(g[0] * DEG) * Math.cos(g[1] * DEG), Math.sin(g[1] * DEG), Math.cos(g[0] * DEG) * Math.cos(g[1] * DEG));
-    for (const S of ['L', 'R']) { const u = this.eye[S].m.material.uniforms; u.uGaze.value.copy(gz); if (e.shade !== undefined) u.uF.value.x = e.shade; const sz = (this.o.irisSize ?? 1) * (e.iris ?? 1); u.uE.value.x = 0.6 * sz; u.uE.value.y = 0.27 * sz * (this.o.pupil ?? 1) * (e.pupil ?? 1); if (e.glow) { const c = rgb(e.glow[0]); u.uGlow.value.set(c.x, c.y, c.z, e.glow[1]); } }
+    for (const S of ['L', 'R']) { const u = this.eye[S].m.material.uniforms; u.uGaze.value.copy(gz); if (e.shade !== undefined) u.uF.value.x = e.shade; const sz = (this.o.irisSize ?? 1) * (e.iris ?? 1); u.uE.value.x = 0.6 * sz; u.uE.value.y = 0.27 * sz * (this.o.pupil ?? 1) * (e.pupil ?? 1); u.uE.value.z = 0.14 * (this.o.glint ?? 1) * Math.pow(sz, 0.8); if (e.glow) { const c = rgb(e.glow[0]); u.uGlow.value.set(c.x, c.y, c.z, e.glow[1]); } }
     this.fore.visible = !!(this.o.lines || {}).fore || (w.browUpL || 0) + (w.browUpR || 0) + (w.browInL || 0) > 0.7;
     // the jaw takes the lower teeth and the tongue along
     const dn = this.L.lips[this.L.lips.length >> 1][2]; let dy = 0, dz = 0, uy = 0; const upH = this.L.lips[this.L.lips.length >> 1][1]; for (const [n, v] of Object.entries(w)) { dy += this.moved(n, dn, 1) * v; dz += this.moved(n, dn, 2) * v; uy += this.moved(n, upH, 1) * v; } const gap = uy - dy;

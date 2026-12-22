@@ -20,6 +20,7 @@ const film = await (await import(`../episodes/${ep}/film.js`)).build(S, timing, 
 if (film.prepare) await film.prepare((fr, w, h, crop = [0, 0, W, H]) => {
   S.render(fr.post); const cv = document.createElement('canvas'), k = S.glc.width / W; cv.width = w; cv.height = h; cv.getContext('2d').drawImage(S.glc, ...crop.map(x => x * k), 0, 0, w, h); return cv;
 });
+globalThis.gc?.();      // what the building left behind (render.mjs opens the page with this door)
 
 function renderFrame(t, f) {
   const fr = film.frame(t, f ?? Math.round(t * FPS));

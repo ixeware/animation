@@ -58,8 +58,9 @@ export class Rig {
     for (const S of ['L', 'R']) {
       const s = S === 'L' ? 1 : -1, u = h('faL' && 'fa' + S).clone().sub(h('ua' + S)), f = h('hand' + S).clone().sub(h('fa' + S)), n = V().crossVectors(u, f).normalize();
       this.rest['ua' + S] = basisQ(u, n).invert(); this.rest['fa' + S] = basisQ(f, n).invert(); this.rest['uaDir' + S] = u.clone().normalize();
-      const fd = h('f31' + S).clone().sub(h('hand' + S)), sp = h('f21' + S).clone().sub(h('f51' + S)), pn = V().crossVectors(fd, sp).multiplyScalar(-s).normalize();      // out of the palm
+      const fd = h('f31' + S).clone().sub(h('hand' + S)), sp = h('f21' + S).clone().sub(h('f51' + S)), pn = V().crossVectors(fd, sp).multiplyScalar(s).normalize();      // out of the palm: the side to which the fingers bend and on which the thumb lies
       this.rest['hand' + S] = basisQ(fd, pn).invert(); this.rest['fd' + S] = fd.normalize(); this.rest['pn' + S] = pn;
+      this.rest['sp' + S] = sp.clone().addScaledVector(this.rest['fd' + S], -sp.dot(this.rest['fd' + S])).normalize();      // across the palm, towards the thumb
       const th = h('sh' + S).clone().sub(h('th' + S)), sh = h('foot' + S).clone().sub(h('sh' + S)); this.rest['th' + S] = basisQ(th, V(1, 0, 0)).invert(); this.rest['sh' + S] = basisQ(sh, V(1, 0, 0)).invert();
       for (const f5 of '12345') for (const j of '123') { const a = h(`f${f5}${j}${S}`), b = this.T[this.i[`f${f5}${j}${S}`]]; this.rest[`f${f5}${j}${S}`] = V().crossVectors(b.clone().sub(a).normalize(), pn).normalize(); }      // bends towards the palm
     }
@@ -106,21 +107,22 @@ export class Rig {
     }
     return this.fk();
   }
-  // c: 0 open .. 1 fist, or [thumb, index, middle, ring, little]; th: [bend across the palm, down, tip] deg
+  // c: 0 open .. 1 fist, or [thumb, index, middle, ring, little]; th: where the three bones of the thumb point, each [along the fingers, across the palm to the thumb's side, out of the palm]
   fingers(S, c, th = null, spread = 0, qh = this.R[this.i['hand' + S]]) {
     if (!Array.isArray(c)) c = [c, c, c, c, c]; const { i, R, rest } = this, s = S === 'L' ? 1 : -1, q = new Q(), pn = rest['pn' + S];
     // the fingers fan out at rest: they come together as they close
     const own = this.fan ||= {}, mid = rest['fd' + S], F0 = own[S] ||= [0, 0, 2, 3, 4, 5].map((f, i) => { if (i < 2) return 0; const d = this.T[i_(this, `f${f}2${S}`)].clone().sub(this.H[i_(this, `f${f}1${S}`)]); d.addScaledVector(pn, -d.dot(pn)).normalize(); return Math.atan2(V().crossVectors(mid, d).dot(pn), mid.dot(d)) / DEG; });
     const fan = [0, 0, 6, 1, -5, -12];
+    // at rest the joints are bent a little already (15, 27, 33 deg from the line of the hand): the numbers stretch that out and end in a shut fist
     for (let f = 2; f <= 5; f++) {
-      const v = c[f - 1], a = [lerp(-14, 88, v), lerp(-12, 108, v), lerp(-6, 72, v)]; let acc = qh.clone().multiply(q.setFromAxisAngle(pn, (-s * fan[f] * spread - F0[f] * clamp(v * 1.2) * (f === 2 ? 1.25 : 0.95)) * DEG));
+      const v = c[f - 1], a = [lerp(-14, 74, v), lerp(-12, 80, v), lerp(-6, 50, v)]; let acc = qh.clone().multiply(q.setFromAxisAngle(pn, (s * fan[f] * spread - F0[f] * clamp(v * 1.2) * (f === 2 ? 1.5 : 0.95)) * DEG));
       for (let j = 0; j < 3; j++) { acc = acc.multiply(q.setFromAxisAngle(rest[`f${f}${j + 1}${S}`], a[j] * DEG)); R[i[`f${f}${j + 1}${S}`]].copy(acc); }
     }
-    const t = c[0], T = th || [lerp(-12, -64, t), lerp(-8, 26, t), lerp(-8, 52, t)], ax = rest['fd' + S];
-    let acc = qh.clone().multiply(q.setFromAxisAngle(ax, s * T[0] * DEG)).multiply(q.setFromAxisAngle(rest['f11' + S], T[1] * DEG)); R[i['f11' + S]].copy(acc);
-    acc = acc.multiply(q.setFromAxisAngle(rest['f12' + S], T[2] * DEG)); R[i['f12' + S]].copy(acc); acc = acc.multiply(q.setFromAxisAngle(rest['f13' + S], T[2] * 0.8 * DEG)); R[i['f13' + S]].copy(acc);
+    // the thumb closes last and lies across the middle joints of the first two fingers
+    const t = Math.pow(clamp(c[0]), 1.5), sp = rest['sp' + S], D = th || THUMB; for (let j = 0; j < 3; j++) { const n = `f1${j + 1}${S}`, d0 = _t0.copy(this.T[i[n]]).sub(this.H[i[n]]).normalize(), d1 = V().addScaledVector(mid, D[j][0]).addScaledVector(sp, D[j][1]).addScaledVector(pn, D[j][2]).normalize(); R[i[n]].copy(qh).multiply(_t1.identity().slerp(swing(d0, d1, q), th ? 1 : t)); }
   }
 }
+const THUMB = [[0.44, 0.54, 0.72], [0.8, -0.29, 0.53], [0.24, -0.95, 0.12]], _t0 = V(), _t1 = new Q();
 const i_ = (r, n) => r.i[n];
 const _tg = { L: V(), R: V() }, _q2 = new Q();
 function ik(S, T, a, b, pole, E, W) {

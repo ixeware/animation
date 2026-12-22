@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Human, loadHuman, eul, weldNormals } from './human.js';
 import { cel, hull, hullMat, rgb, hexOf, mulc, LIGHT, SHADOW_LAYER, smoothNormals } from './cel.js';
 import { Surf, Layer } from './skin.js';
-import { garment, trim, cut, refine, boneWeight, handInk, armInk, limb, limbLine, roundSec } from './body.js';
+import { garment, trim, cut, refine, boneWeight, handInk, fistInk, shut, armInk, limb, limbLine, roundSec } from './body.js';
 import { taper, Strokes, inkMat } from './ink.js';
 import { FaceDecal, decalGeo } from '../faces.js';
 import { drawTheoFace, THEO } from '../../world/theo.js';
@@ -65,23 +65,24 @@ export async function makeTheo(o = {}) {
   // ---- pen: the strokes on arms, hands, neck, cloth ----------------------------------------------------------------------------------------
   refine(A, { name: 'arms', levels: o.fine ?? 1 });
   const sf = new Surf(A, 'arms'), L = new Layer(A, 'arms', { surf: sf, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } });
-  for (const S of ['L', 'R']) { handInk(L, sf, A, S, { ink: C.line, dark: C.night, w: 1.25 }); armInk(L, sf, A, S, { ink: C.line, dark: C.line, w: 1.15 }); }
+  for (const S of ['L', 'R']) { handInk(L, sf, A, S, { ink: C.line, dark: C.night, w: 1.25 }); armInk(L, sf, A, S, { ink: C.line, dark: C.line, w: 1.15, veins: 0, sign: '#4A3B82' }); }
   for (const s of [-1, 1]) { const q = [], w = []; for (let i = 0; i <= 6; i++) { const u = i / 6; q.push(sf.front(s * lerp(0.012, 0.085, u) * k, cl + lerp(-0.006, 0.012, Math.sin(u * 1.9)) * k)); w.push(sf.front(s * lerp(0.006, 0.03, u) * k, lerp(cl + 0.004 * k, yCut - 0.02 * k, u))); } L.line(q, { w: 3, color: C.line, press: taper(0.35, 0.5, 0.1) }); L.line(w, { w: 2.4, color: C.line, press: taper(0.2, 0.7, 0.1) }); }
   L.done(); T.lines = L; T.surf = sf;
+  T.gap = {}; for (const S of ['L', 'R']) { const g = T.gap[S] = new Layer(A, 'arms', { surf: sf, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }); fistInk(g, sf, A, S, { ink: C.night, w: 1.7, back: 0.33, from: 0.3, press: taper(0.1, 0.05, 0.55), side: 0 }).done(); }
   folds(A, C, k, { AX, hem, hipY, shY, st });
 
   // ---- head ---------------------------------------------------------------------------------------------------------------------------------
   const head = new THREE.Group(); head.position.copy(center).sub(hd); const skull = new THREE.Group(); skull.scale.setScalar(R); head.add(skull); A.attach('head', head); T.skull = skull; T.headG = head;
-  const headGeo = new THREE.SphereGeometry(1, 96, 72), hm = cel({ color: C.white, shade: C.shade, at: -0.34, shadow: 0 }); T.headMat = hm; const ball = new THREE.Mesh(headGeo, hm); ball.layers.enable(SHADOW_LAYER); ball.frustumCulled = false; skull.add(ball); T.ball = ball;
+  const headGeo = new THREE.SphereGeometry(1, 96, 72), hm = cel({ color: C.white, shade: C.shade, at: -0.34, shadow: 0, shadeAttr: true }); headGeo.setAttribute('aShade', new THREE.BufferAttribute(new Float32Array(headGeo.attributes.position.count), 1)); T.headMat = hm; const ball = new THREE.Mesh(headGeo, hm); ball.layers.enable(SHADOW_LAYER); ball.frustumCulled = false; skull.add(ball); T.ball = ball;
   // hull widths are metres in view space, so the scale of the skull does not matter
   const outer = (m, w = 0.0085) => hull(m, { w, min: 2.2, max: 34, color: C.ink }); outer(ball, 0.0072);
   const face = new FaceDecal(decalGeo(headGeo, { zMin: 0.12, push: 0.004, ext: 1.08 }), drawTheoFace, { size: o.faceSize ?? 2048, ext: 1.08 }); face.tex.colorSpace = THREE.NoColorSpace; T.decal = face;
   face.mesh.material.dispose(); face.mat = face.mesh.material = new THREE.MeshBasicMaterial({ map: face.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, toneMapped: false }); face.mat.onBeforeCompile = s => { s.uniforms.uMode = LIGHT.uMode; s.fragmentShader = 'uniform vec4 uMode;\n' + s.fragmentShader.replace('#include <colorspace_fragment>', 'if ( uMode.x > 1.5 ) gl_FragColor.rgb = 1.0 - gl_FragColor.rgb * 0.4;'); }; face.mesh.renderOrder = 3; face.mesh.frustumCulled = false; skull.add(face.mesh);
   T.spikes = hairOf(skull, { C, R });
-  // a blow: the ball gives way where something hits it. dir: from the middle of the head to the place (in the head's frame), depth and size in radii
-  { const Gs = [headGeo, face.mesh.geometry].map(g => ({ g, P: g.attributes.position.array.slice(), N: g.attributes.normal ? g.attributes.normal.array.slice() : null })), p = V(), d = V(), q = V(); let was = '';
-    T.dent = (dir = null, depth = 0, size = 0.9, flat = 0.12) => { const key = depth < 0.001 ? '' : [...dir, depth, size, flat].map(x => x.toFixed(3)).join(); if (key === was) return T; was = key; if (!key) { for (const { g, P, N } of Gs) { g.attributes.position.array.set(P); g.attributes.position.needsUpdate = true; if (N) { g.attributes.normal.array.set(N); g.attributes.normal.needsUpdate = true; } } return T; }
-      d.set(...dir).normalize(); const c0 = Math.cos(size); for (const { g, P, N } of Gs) { const X = g.attributes.position.array; for (let i = 0; i < X.length; i += 3) { p.fromArray(P, i); const L = p.length() || 1, a = p.dot(d) / L, w = smooth(clamp((a - c0) / (1 - c0))), an = Math.acos(clamp(a, -1, 1)), rim = Math.exp(-Math.pow((an - size * 1.02) / 0.34, 2)); q.copy(p).addScaledVector(d, -p.dot(d) * flat * depth); q.addScaledVector(p, 0.1 * flat * 4 * depth * (1 - a * a)); q.addScaledVector(d, -depth * 0.62 * w).addScaledVector(p, 0.13 * depth * rim); q.toArray(X, i); } g.attributes.position.needsUpdate = true; if (N) { const n = weldNormals(X, g.index.array); g.attributes.normal.array.set(n); g.attributes.normal.needsUpdate = true; } } return T; }; }
+  // a blow: the ball gives way where something hits it (the cap of hair with it), and the hollow lies in one clean shade. dir: from the middle of the head to the place (in the head's frame), depth and size in radii
+  { const Gs = [headGeo, face.mesh.geometry, T.spikes.cap].map(g => ({ g, P: g.attributes.position.array.slice(), N: g.attributes.normal ? g.attributes.normal.array.slice() : null })), p = V(), d = V(), q = V(), sh = headGeo.attributes.aShade; let was = '';
+    T.dent = (dir = null, depth = 0, size = 0.9, flat = 0.12) => { const key = depth < 0.001 ? '' : [...dir, depth, size, flat].map(x => x.toFixed(3)).join(); if (key === was) return T; was = key; sh.needsUpdate = true; if (!key) { sh.array.fill(0); for (const { g, P, N } of Gs) { g.attributes.position.array.set(P); g.attributes.position.needsUpdate = true; if (N) { g.attributes.normal.array.set(N); g.attributes.normal.needsUpdate = true; } } return T; }
+      d.set(...dir).normalize(); const c0 = Math.cos(size); for (const { g, P, N } of Gs) { const X = g.attributes.position.array; for (let i = 0; i < X.length; i += 3) { p.fromArray(P, i); const L = p.length() || 1, a = p.dot(d) / L, w = smooth(clamp((a - c0) / (1 - c0))), an = Math.acos(clamp(a, -1, 1)); if (g === headGeo) sh.array[i / 3] = clamp((w - 0.16) / 0.28) * clamp(depth * 8 - 0.6); const rim = Math.exp(-Math.pow((an - size * 1.02) / 0.34, 2)); q.copy(p).addScaledVector(d, -p.dot(d) * flat * depth); q.addScaledVector(p, 0.1 * flat * 4 * depth * (1 - a * a)); q.addScaledVector(d, -depth * 0.62 * w).addScaledVector(p, 0.13 * depth * rim); if (g === T.spikes.cap) q.addScaledVector(p, 0.08 * depth * Math.max(w, rim)); q.toArray(X, i); } g.attributes.position.needsUpdate = true; if (N) { const n = weldNormals(X, g.index.array); g.attributes.normal.array.set(n); g.attributes.normal.needsUpdate = true; } } return T; }; }
 
   // the outer line: a second, wider hull far behind everything, so that only the silhouette of the whole figure gets the thick line
   const wide = { w: o.wide ?? 0.0105, min: 2.6, max: 40, color: C.ink, push: 0.22 }, wm = hullMat({ ...wide, smooth: true, wattr: true }), wp = hullMat(wide); T.wide = [wm, wp];
@@ -90,11 +91,13 @@ export async function makeTheo(o = {}) {
   let E = { ...THEO.neutral };
   Object.assign(T, {
     face(e) { E = e; return T; }, E: () => E,
-    pose(P) { r.solve(P); return T; },
+    pose(P) { r.solve(P); for (const S of ['L', 'R']) T.gap[S].visible = shut(P['curl' + S]); return T; },
     apply(t = 0, { wind = 0, windDir = [0, 0, -1], blink = 0 } = {}) {
       T.spikes.forEach(({ m, ph, len }) => { const q = len * (0.04 + wind * 0.5), a = noise1(t * (2.2 + wind * 9) + ph, 3) * q, b = noise1(t * (2.6 + wind * 9) + ph * 2, 5) * q; m.rotation.set(windDir[2] * wind * 0.8 * len + a, b * 0.6, -windDir[0] * wind * 0.8 * len + b); });
       face.update({ ...E, blink: Math.max(blink, E.blink || 0) }); T.shrink(); A.apply(); return T;
     },
+    // where the shade begins on the ball (N.L); less light on it draws the clean edge of the shade across the face
+    tone(at = -0.34) { hm.uniforms.uTone.value.x = at; return T; },
     at: (n, v) => A.at(n, v), headAt: (v = V()) => { head.updateWorldMatrix(true, false); return v.setFromMatrixPosition(head.matrixWorld); },
   });
   return T;
@@ -106,17 +109,20 @@ function hairOf(skull, { C, R }) {
   const ext = ph => { const a = Math.abs(ph), base = a < 60 ? lerp(48, 57, a / 60) : a < 110 ? lerp(57, 96, (a - 60) / 50) : lerp(96, 116, (a - 110) / 70); return base + (a < 70 ? 15 : 8) * (tooth(ph + 11, a < 70 ? 32 : 26) - 0.5) * 2 * (a < 70 ? 1 : 0.7); };
   const NR = 30, NS = 168, pos = [], idx = []; for (let i = 0; i <= NR; i++) for (let j = 0; j < NS; j++) { const u = i / NR, ph = j / NS * 360 - 180, pol = u * ext(ph) * DEG, r = lerp(1.085, 1.02, smooth(clamp((u - 0.5) / 0.5))), a = ph * DEG; pos.push(r * Math.sin(pol) * Math.sin(a), r * Math.cos(pol), r * Math.sin(pol) * Math.cos(a)); }
   for (let i = 0; i < NR; i++) for (let j = 0; j < NS; j++) { const a = i * NS + j, b = i * NS + (j + 1) % NS, c = a + NS, d = b + NS; idx.push(a, c, b, b, c, d); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); const g0 = g;
   const add = (geo, w = 0.0068) => { const m = new THREE.Mesh(geo, mat); m.layers.enable(SHADOW_LAYER); m.frustumCulled = false; hull(m, { w, min: 1.8, max: 30, color: C.ink }); G.add(m); return m; }; add(g, 0.004);
   const defs = [[[0.05, 1, 0.12], [0.2, 1, 0.06], 0.62, 0.33], [[0.4, 0.86, 0.34], [0.78, 0.75, 0.62], 0.54, 0.3], [[-0.36, 0.88, 0.34], [-0.72, 0.78, 0.62], 0.52, 0.3], [[0.78, 0.6, -0.05], [1, 0.42, 0.02], 0.5, 0.3], [[-0.76, 0.62, -0.08], [-1, 0.42, 0.0], 0.48, 0.29], [[0.24, 0.86, -0.4], [0.4, 0.85, -0.72], 0.56, 0.31],
     [[-0.3, 0.84, -0.42], [-0.55, 0.78, -0.76], 0.52, 0.3], [[0.02, 0.58, -0.82], [0, 0.32, -1], 0.48, 0.3], [[0.64, 0.36, -0.68], [0.92, 0.12, -0.76], 0.42, 0.27], [[-0.66, 0.34, -0.68], [-0.94, 0.08, -0.74], 0.42, 0.27], [[0.02, 0.9, 0.44], [0.1, 0.72, 0.95], 0.4, 0.26]];
-  return defs.map(([b, td, len, r0], i) => {
-    const B = V(...b).normalize().multiplyScalar(0.88), tip = V(...td).normalize().multiplyScalar(len + 0.12), ct = V(...b).normalize().multiplyScalar(len * 0.6), m = add(tube(bez(V(), ct, tip, 9), u => r0 * Math.pow(1 - u, 0.72) + 0.012, { seg: 12, cap: [false, true], capSteps: 3 })); m.position.copy(B);
+  const L = defs.map(([b, td, len, r0], i) => {
+    const B = V(...b).normalize().multiplyScalar(0.88), tip = V(...td).normalize().multiplyScalar(len + 0.12), ct = V(...b).normalize().multiplyScalar(len * 0.6), g = tube(bez(V(), ct, tip, 9), u => r0 * Math.pow(1 - u, 0.72) + 0.012, { seg: 12, cap: [false, true], capSteps: 3 }), A = g.attributes.position;
+    // its root lies deep in the skull (a dented cheek must not lay it bare), and what of it would show on the skin below the rim of the cap sinks there too
+    for (let j = 0; j < A.count; j++) { const P = V().fromBufferAttribute(A, j).add(B), R = P.length(), k = Math.max(smooth(clamp((0.99 - R) / 0.05)), smooth(clamp((1.2 - R) / 0.14)) * smooth(clamp((Math.acos(P.y / R) / DEG - ext(Math.atan2(P.x, P.z) / DEG) + 3) / 4))); if (k > 0) { P.setLength(lerp(R, 0.6, k)).sub(B); A.setXYZ(j, P.x, P.y, P.z); } }
+    const m = add(g); m.position.copy(B);
     // a pale rim along the lit side of each spike
     const S = new Strokes(), q = [], side = V(-0.6, 0.6, 0.5).normalize(); for (let j = 1; j <= 7; j++) { const u = 0.22 + 0.62 * j / 7, c = bez(V(), ct, tip, 9)[Math.min(8, Math.round(u * 8))], dd = side.clone().addScaledVector(tip.clone().normalize(), -side.dot(tip.clone().normalize())).normalize(); q.push(c.clone().addScaledVector(dd, r0 * Math.pow(1 - u, 0.72) * 0.93 + 0.02)); }
     S.add(q, { w: 1, press: taper(0.3, 0.5, 0.05), color: C.hairHi }); const l = S.mesh({ w: 0.0042, min: 0.8, max: 12, fade: 0.8 }); m.add(l);
     return { m, ph: i * 1.7, len };
-  });
+  }); L.cap = g0; return L;
 }
 
 // a sneaker: a drawn block with a toe cap, laces, an orange sole; rigid on the foot, the toe part on the toe

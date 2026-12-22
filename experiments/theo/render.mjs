@@ -41,9 +41,9 @@ const extra = (typeof opt('q') === 'string' ? opt('q') : '').split(',').filter(B
 // --gpu: the machine's graphics card (Windows: Direct3D through ANGLE) instead of SwiftShader on the CPU; --channel msedge|chrome:
 // an installed browser instead of Playwright's own; --headed if a headless browser gets no GPU. The first page prints [gl] renderer.
 const LAUNCH = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
-  '--disable-gpu-vsync', '--force-color-profile=srgb', '--disable-web-security'] };
+  '--disable-gpu-vsync', '--force-color-profile=srgb', '--disable-web-security', '--js-flags=--expose-gc'] };
 if (opt('gpu')) LAUNCH.args = ['--ignore-gpu-blocklist', '--enable-gpu', '--use-gl=angle', `--use-angle=${process.platform === 'win32' ? 'd3d11' : 'default'}`,
-  '--disable-gpu-vsync', '--force-color-profile=srgb', '--disable-web-security'];
+  '--disable-gpu-vsync', '--force-color-profile=srgb', '--disable-web-security', '--js-flags=--expose-gc'];
 if (typeof opt('channel') === 'string') LAUNCH.channel = opt('channel');
 if (opt('headed')) LAUNCH.headless = false;
 // one browser per worker: pages of one browser share a single GPU process, so they would render one at a time

@@ -45,6 +45,7 @@ export function pose(rig, name, r = 0.5) {
     mouth: { hip: [0, d.stand - 0.02, 0], chest: [6, 8, 0], head: [-4, 0, 6], handL: [0.02, d.shoulderY + 0.07, 0.19], handR: [-0.2, d.shoulderY - 0.34, 0.2], elbowL: [0.8, -1, 0], elbowR: [-0.8, -0.6, 0], palmL: [-0.2, 0.1, -1], palmR: [1, 0, 0], fingersL: [-0.75, 0.6, 0], fingersR: [0.5, 0.6, 0.5], curlL: 0.2, curlR: 0.7, ...up },
     cheer: { hip: [0, d.stand, 0], chest: [-8, q(-10, 10), 0], head: [-8, 0, 0], handL: [0.3, d.shoulderY + 0.5, 0.12], handR: [-0.26, d.shoulderY + 0.52, 0.1], elbowL: [1, 0, 0.3], elbowR: [-1, 0, 0.3], palmL: [-1, 0, 0.3], palmR: [1, 0, 0.3], fingersL: [0, 1, 0], fingersR: [0, 1, 0], curlL: 1, curlR: 1, ...up },
     duck: { hip: [0, seat + 0.05, -0.06], hipRot: [20, 0, 0], chest: [46, 14, 0], head: [10, 0, 0], handL: [0.1, seat + 0.62, 0.36], handR: [-0.1, seat + 0.66, 0.34], elbowL: [1, 0, 0.5], elbowR: [-1, 0, 0.5], palmL: [-0.2, -1, -0.2], palmR: [0.2, -1, -0.2], fingersL: [-0.6, 0.2, -0.7], fingersR: [0.6, 0.2, -0.7], curlL: 0.2, curlR: 0.2, ...ft },
+    shield: { hip: [0, seat + 0.04, -0.04], hipRot: [-10, 0, 0], chest: [4, q(-14, 14), 0], head: [12, q(-12, 12), 0], handL: [-0.07, seat + sh + 0.2, 0.3], handR: [0.09, seat + sh + 0.1, 0.32], elbowL: [0.9, -0.6, 0.3], elbowR: [-0.9, -0.6, 0.3], palmL: [0.3, 0.1, 1], palmR: [-0.3, 0.1, 1], fingersL: [-0.7, 0.7, 0], fingersR: [0.7, 0.7, 0], curlL: 0.15, curlR: 0.15, ...ft },
     stand: { hip: [0, d.stand, 0], chest: [0, q(-6, 6), 0], head: [0, q(-10, 10), 0], handL: [0.3, d.stand - 0.1, 0.06], handR: [-0.3, d.stand - 0.1, 0.06], curlL: 0.35, curlR: 0.35, ...up },
   };
   return P[name];
@@ -52,6 +53,11 @@ export function pose(rig, name, r = 0.5) {
 
 // ---- a posed person as plain numbers ------------------------------------------------------------------------------------------------
 const TINT = '#9F8FC4';
+// hundreds of these people are in the memory at once: directions in 16 bits, colours in 8, and no copy stays in the page once the card has them
+// (these helpers live out here: made inside freeze() they would keep its long lists alive with them)
+function once() { this.array = null; }
+const full = (g, n, x, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(x, k).onUpload(once)), tri = (g, x) => { g.setIndex(x); g.index.onUpload(once); };
+const pack = (g, n, x, A, m) => { const c = x.length / 3, q = new A(c * 4); for (let i = 0; i < c; i++) for (let j = 0; j < 3; j++) q[i * 4 + j] = Math.round(x[i * 3 + j] * m); g.setAttribute(n, new THREE.BufferAttribute(q, 4, true).onUpload(once)); };
 export function freeze(human, { shade = TINT } = {}) {
   human.root.updateMatrixWorld(true); const M = human.skeleton.boneMatrices, F = { p: [], n: [], s: [], w: [], c: [], o: [], i: [] }, L = { p: [], d: [], s: [], c: [], i: [] }, _n = new THREE.Matrix3(), a = V(), b = V(), tn = rgb(shade);
   const skin = (g, i, arr, at, out, w) => { const bi = g.attributes.skinIndex, bw = g.attributes.skinWeight; const x = arr[at], y = arr[at + 1], z = arr[at + 2]; out.set(0, 0, 0); for (let k = 0; k < 4; k++) { const W = bw.getComponent(i, k); if (!W) continue; const m = bi.getComponent(i, k) * 16; out.x += W * (M[m] * x + M[m + 4] * y + M[m + 8] * z + w * M[m + 12]); out.y += W * (M[m + 1] * x + M[m + 5] * y + M[m + 9] * z + w * M[m + 13]); out.z += W * (M[m + 2] * x + M[m + 6] * y + M[m + 10] * z + w * M[m + 14]); } return out; };
@@ -78,8 +84,8 @@ export function freeze(human, { shade = TINT } = {}) {
       add(new THREE.SphereGeometry(1, 16, 12), u.uWhite.value, v => v); const ir = Math.sin(u.uE.value.x), pu = Math.sin(u.uE.value.y); for (const [geo, f, c] of [[...disc(ir, 1.012), u.uRing.value], [...disc(ir * 0.84, 1.02), u.uIris.value], [...disc(pu, 1.028), u.uPupil.value], [...disc(u.uE.value.z * 1.15, 1.036, -0.36 * u.uE.value.x, 0.42 * u.uE.value.x), rgb('#ffffff')]]) add(geo, c, f);
     }
   });
-  const G = new THREE.BufferGeometry(), f = (g, n, x, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(x, k)); f(G, 'position', F.p, 3); f(G, 'normal', F.n, 3); f(G, 'aSN', F.s, 3); f(G, 'aW', F.w, 1); f(G, 'aCol', F.c, 3); f(G, 'aOwn', F.o, 3); f(G, 'uv', new Float32Array(F.p.length / 3 * 2), 2); G.setIndex(F.i);
-  const K = new THREE.BufferGeometry(); f(K, 'position', L.p, 3); f(K, 'aDir', L.d, 3); f(K, 'aS', L.s, 4); f(K, 'aCol', L.c, 3); K.setIndex(L.i); return { fill: G, ink: K };
+  const G = new THREE.BufferGeometry(); full(G, 'position', F.p, 3); pack(G, 'normal', F.n, Int16Array, 32767); pack(G, 'aSN', F.s, Int16Array, 32767); full(G, 'aW', F.w, 1); pack(G, 'aCol', F.c, Uint8Array, 255); pack(G, 'aOwn', F.o, Uint8Array, 255); tri(G, F.i);
+  const K = new THREE.BufferGeometry(); full(K, 'position', L.p, 3); pack(K, 'aDir', L.d, Int16Array, 32767); full(K, 'aS', L.s, 4); pack(K, 'aCol', L.c, Uint8Array, 255); tri(K, L.i); for (const g of [G, K]) { g.computeBoundingBox(); g.computeBoundingSphere(); } return { fill: G, ink: K };
 }
 
 // ---- a crowd ----------------------------------------------------------------------------------------------------------------------------
@@ -90,7 +96,7 @@ export async function makeCrowd({ who = Object.keys(FOLK), kinds = [['sit', 'cal
   // seats: { x, y, z, yaw (deg), who, pose, feel, r, s }; name: a set that can be shown or hidden as one
   C.seat = (name, seats) => { const by = new Map(); for (const s of seats) { const k = [s.who % people.length, s.pose, s.feel, (s.r ?? 0.5).toFixed(2)].join(); if (!by.has(k)) by.set(k, []); by.get(k).push(s); } const g = new THREE.Group(), q = new THREE.Object3D(); g.name = name; g.userData.items = [];
     for (const L of by.values()) { const s0 = L[0], m = C.model(s0.who % people.length, s0.pose, s0.feel, s0.r ?? 0.5, s0.gaze), a = new THREE.InstancedMesh(m.fill, mat, L.length), h = new THREE.InstancedMesh(m.fill, hm, L.length); a.layers.enable(SHADOW_LAYER); const all = [a, h]; if (ink) { const l = new THREE.InstancedMesh(m.ink, im, L.length); l.renderOrder = 2; all.push(l); } L.forEach((s, i) => { q.position.set(s.x, s.y, s.z); q.rotation.set(0, (s.yaw || 0) * DEG, 0); q.scale.setScalar(s.s ?? 1); q.updateMatrix(); a.setMatrixAt(i, q.matrix); }); for (const o of all) { o.instanceMatrix = a.instanceMatrix; o.frustumCulled = false; g.add(o); } g.userData.items.push({ seats: L, mesh: a, all, at: a.instanceMatrix.array.slice() }); }
-    G.add(g); sets[name] = g; return g; };
+    G.add(g); sets[name] = g; globalThis.gc?.(); return g; };      // render.mjs lets the page sweep: a set leaves half a gigabyte of plain numbers behind
   C.show = name => { for (const [n, g] of Object.entries(sets)) { g.visible = Array.isArray(name) ? name.includes(n) : n === name; if (g.visible && g.userData.bob) { C.bob(n, () => 0); g.userData.bob = false; } } return C; };
   // a jolt that runs through the rows (metres up), f(seat) -> dy; it lasts until the set is shown again
   C.bob = (name, f) => { sets[name].userData.bob = true; for (const it of sets[name].userData.items) it.seats.forEach((s, i) => { it.at[i * 16 + 13] = s.y + f(s, i); }); };
