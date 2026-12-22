@@ -9,7 +9,7 @@ Each job tries its models in order and, when the API refuses a parameter, retrie
 A take that already exists is not requested again (no credits spent twice). The key is read from the environment
 only and is never written or printed. Standard library only.
 """
-import json, os, sys, threading, time, urllib.request, urllib.error, zipfile
+import json, os, sys, threading, time, urllib.parse, urllib.request, urllib.error, zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 API = 'https://api.elevenlabs.io'
@@ -34,6 +34,12 @@ def err_text(d):
     det = d.get('detail') if isinstance(d, dict) else None
     if isinstance(det, dict): return '%s / %s / %s' % (det.get('status') or det.get('code'), det.get('type'), str(det.get('message'))[:300])
     return json.dumps(d)[:400]
+
+
+def owner(job):
+    """the owner id of a library voice, looked up by its name"""
+    st, d = call('GET', '/v1/shared-voices?page_size=30&search=' + urllib.parse.quote(job.get('voice_name') or ''))
+    return next((v.get('public_owner_id') for v in d.get('voices', []) if v.get('voice_id') == job['voice_id']), None) if st == 200 else None
 
 
 def main():
@@ -79,6 +85,7 @@ def main():
                 if st == 401 and 'missing' in msg and 'permission' in msg: stop = True; break
                 if 'quota' in msg or st == 402: stop = True; break
                 # a library voice that is not in "My Voices" yet: add it once, then repeat the same request
+                if not tried_add and not job.get('public_owner_id') and 'voice' in msg: job['public_owner_id'] = owner(job)
                 if not tried_add and job.get('public_owner_id') and ('voice' in msg and ('not found' in msg or 'not_found' in msg or 'does not exist' in msg or 'add' in msg or 'library' in msg)):
                     tried_add = True
                     sa, da = call('POST', '/v1/voices/add/%s/%s' % (job['public_owner_id'], job['voice_id']), {'new_name': job.get('voice_name') or job['voice_id']})

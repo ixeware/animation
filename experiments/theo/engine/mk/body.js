@@ -23,7 +23,7 @@ export function boneWeight(human, names, part = 'skin') {
 }
 export function cut(human, gone, part = 'skin') { const g = human.meshes[part].geometry, P = restOf(g), I = (triOf(g), g.index.array), T = [], p = V(), G = new Uint8Array(P.length / 3); for (let v = 0; v < G.length; v++) G[v] = gone(v, p.fromArray(P, v * 3)) ? 1 : 0; for (let t = 0; t < I.length; t += 3) if (!(G[I[t]] && G[I[t + 1]] && G[I[t + 2]])) T.push(I[t], I[t + 1], I[t + 2]); g.setIndex(T); return G; }
 
-function skinned(human, name, { pos, F, S, mat, outline, soften = 2, field = null, bi: BI, bw: BW, rest = pos, smoothN = null }) {
+export function skinned(human, name, { pos, F, S, mat, outline, soften = 2, field = null, bi: BI, bw: BW, rest = pos, smoothN = null }) {
   const nv = S.length, G = new THREE.BufferGeometry(), bi = new Uint8Array(nv * 4), bw = new Uint8Array(nv * 4); for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) { bi[i * 4 + k] = BI[S[i] * 4 + k]; bw[i * 4 + k] = BW[S[i] * 4 + k]; }
   const n1 = weldNormals(pos, F), at = (n, a, k) => G.setAttribute(n, new THREE.BufferAttribute(a, k)); at('position', pos, 3); at('aSN', smoothN ? weldNormals(pos, F, smoothN) : n1, 3); at('normal', soften ? weldNormals(pos, F, soften) : n1, 3); at('uv', new Float32Array(nv * 2), 2); at('aW', new Float32Array(nv).fill(1), 1); at('aR', Float32Array.from(rest), 3); at('aF', field || new Float32Array(nv * 2), 2);
   G.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(bi, 4)); G.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(bw, 4, true)); G.setIndex(F);

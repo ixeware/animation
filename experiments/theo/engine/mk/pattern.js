@@ -14,10 +14,12 @@ export function maskTex(w, h, draws, { blur = 3, wrap = true } = {}) {
   const T = new THREE.DataTexture(D, w, h, THREE.RGBAFormat); T.flipY = false; T.wrapS = T.wrapT = THREE.RepeatWrapping; T.minFilter = THREE.LinearMipmapLinearFilter; T.magFilter = THREE.LinearFilter; T.generateMipmaps = true; T.anisotropy = 4; T.needsUpdate = true; return T;
 }
 const leaf = (g, x, y, a, l, w) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(l * 0.3, -w, l * 0.75, -w * 0.8, l, 0); g.bezierCurveTo(l * 0.75, w * 0.8, l * 0.3, w, 0, 0); g.fill(); g.restore(); };
-// a laurel branch along y: one pair of leaves per tile. R: the leaves, G: their middle ribs (cut out)
-export const laurel = () => maskTex(256, 256, [
-  (g, w, h) => { g.lineWidth = 9; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); for (const s of [-1, 1]) { const y = h * (s > 0 ? 0.62 : 0.62); leaf(g, w / 2 + s * 6, y + 20, s > 0 ? -0.95 : Math.PI + 0.95, w * 0.5, 40); } },
-  (g, w, h) => { g.lineWidth = 6; for (const s of [-1, 1]) { const a = s > 0 ? -0.95 : Math.PI + 0.95, x = w / 2 + s * 6, y = h * 0.62 + 20; g.beginPath(); g.moveTo(x + Math.cos(a) * w * 0.1, y + Math.sin(a) * w * 0.1); g.lineTo(x + Math.cos(a) * w * 0.4, y + Math.sin(a) * w * 0.4); g.stroke(); } }], { blur: 3 });
+// a laurel branch along y: one pair of leaves per tile, a tile is as long as `pitch` of its width. R: the leaves, G: their ribs and the gaps between them (cut out)
+export const laurel = ({ pitch = 0.5, len = 0.5, fat = 0.13, lean = 0.95 } = {}) => {
+  const all = (g, w, h, f) => { g.save(); g.scale(1, h / (w * pitch)); for (let j = -3; j <= 3; j++) for (const s of [-1, 1]) { g.save(); g.translate(w / 2 + s * w * 0.02, w * pitch * (0.5 - j + (s > 0 ? 0.12 : -0.12))); g.rotate(s > 0 ? -lean : Math.PI + lean); f(g, w); g.restore(); } g.restore(); };
+  return maskTex(256, 256, [(g, w, h) => { g.lineWidth = w * 0.04; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); all(g, w, h, (q, W) => leaf(q, 0, 0, 0, W * len, W * fat)); },
+    (g, w, h) => { g.lineWidth = w * 0.022; all(g, w, h, (q, W) => { q.beginPath(); q.moveTo(W * len * 0.16, 0); q.lineTo(W * len * 0.82, 0); q.stroke(); }); }], { blur: 2.4 });
+};
 // a scroll: spirals growing out of a wavy stem, along x. n: turns of the wave
 export const scroll = ({ w = 512, h = 256, n = 2, lw = 15, seed = 3, curls = 2 } = {}) => maskTex(w, h, [(g) => {
   const sp = (x, y, r, a0, dir, turns = 1.35, t0 = lw) => { let px = null; for (let i = 0; i <= 60; i++) { const u = i / 60, a = a0 + dir * u * turns * Math.PI * 2, q = r * (1 - u * 0.86), X = x + Math.cos(a) * q, Y = y + Math.sin(a) * q; if (px) { g.lineWidth = lerp(t0, t0 * 0.55, u); g.beginPath(); g.moveTo(...px); g.lineTo(X, Y); g.stroke(); } px = [X, Y]; } g.beginPath(); g.arc(px[0], px[1], t0 * 0.62, 0, 7); g.fill(); };
