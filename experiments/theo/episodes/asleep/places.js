@@ -5,10 +5,13 @@ import { makeBed, TS } from '../../engine/mk/bed.js';
 import { makeFx } from '../../engine/mk/fx.js';
 import { SIM } from '../../engine/mk/soft.js';
 import { THEO } from '../../engine/mk/theo.js';
+import { EX, fit } from '../../engine/mk/moves.js';
 import { noonLight } from '../../engine/mk/sets.js';
 import { makeLaundry } from '../../engine/mk/laundry.js';
 import { makeStreet, SZ } from '../../engine/mk/street.js';
 import { builder, mat, canvasTex } from '../../engine/mk/build.js';
+import { makeRoom } from '../../engine/mk/room.js';
+import { makeRoofs } from '../../engine/mk/roofs.js';
 
 export const PLACES = {
   // nothing but paper: figures drawn on an empty page (K.worlds.void.on(who))
@@ -52,5 +55,18 @@ export const PLACES = {
     P.light = (m = 'night', o = {}) => { const d = m === 'dark' ? 'night' : m; if (ST.modeName !== d) ST.mode(d); if (m === 'dark') ST.lamps(0).neon(0).spill(0); const n = o.near ? P.lampAt(...o.near) : null, { near, ...q } = o, lamp = n && n.k > 0.05 ? { pos: [n.x, n.y, n.z], r: 7.5, color: '#D8A878', at: [-1, 0.16], mix: 0.15, k: n.k } : 0;
       K.M.light(m === 'day' ? { key: [0.35, 0.85, 0.45], lit: '#FFFAEA', shade: '#9C8CC4', rim: 0, fog: { color: '#CFE4F6', from: 24, len: 130, k: 0.6 }, bg: '#CBE6FA', ...q } : m === 'dawn' ? { key: [0.85, 0.5, 0.3], lit: '#FFE0B4', shade: '#9480C0', rim: 0, fog: { color: '#F2B8A0', from: 18, len: 110, k: 0.62 }, bg: '#F2B8A0', ...q } : { key: [0.45, 0.8, -0.42], lit: m === 'dark' ? '#8E94DC' : '#A6A4E6', shade: m === 'dark' ? '#4A4694' : '#5C509C', rim: lamp, fog: { color: '#3A3478', from: 16, len: 100, k: 0.62 }, bg: '#2A2A66', ...q }); };
     K.world('street', { scene: sc, post: { focus: 8, blur: 0, range: 0.2, glow: [0.36, 0.92], vig: [0.24, '#1E1030'] }, reset(c) { ST.group.visible = true; L.group.visible = true; L.outside.visible = false; L.reset(); ST.reset(); P.light(); P.sun(0, 1, 10, 12); for (const g of here) { g.visible = false; if (g.userData.cheat) { g.scale.setScalar(1); g.userData.cheat = 0; } } X.begin(); }, end(c) { L.update(c.t); ST.update(c.t); if (!SIM.dry) X.end(); } }); return P;
+  },
+  // the mother's bedroom upstairs (P.R) and the old quarter outside it (P.T), one scene. P.view('in' | 'out'): the room, or the front of her house from the street
+  // P.light('night' | 'morning' | 'day' inside; 'roofs' | 'dawn' | 'noon' | 'dusk' outside). The bed P.B is hers: P.bed(c, pose, face)
+  async home(K) {
+    const sc = new THREE.Scene(), M = await K.cast('mother'), R = makeRoom(), TN = makeRoofs(), B = makeBed({ sleeper: M, seed: 6 }), X = makeFx({ puffs: 900, shards: 420, rings: 8, cam: K.cam }), here = new Set(), P = { sc, R, T: TN, B, X, M, Y0: TN.y0, sun: (x, y, z, s) => K.M.sun({ center: [x, y, z], size: s }) }; sc.add(R.group, TN.group, B.group, X.group);
+    P.on = (...Q) => { for (const p of Q) for (const g of [p.root || p.group || p, p.extra3d]) { if (!g) continue; if (g.parent !== sc) sc.add(g); g.visible = true; here.add(g); } return Q[0]; };
+    P.view = v => { const o = v === 'out'; R.group.visible = !o; TN.front.visible = o; B.group.visible = !o; return P; };
+    P.bed = (c, pose = TS.back, face = {}, o = {}) => { P.on(M); const b = Math.sin(c.t * 1.9), q = { ...pose, chest: [(pose.chest?.[0] || 0) + 0.8 * b * (o.breath ?? 1), pose.chest?.[1] || 0, pose.chest?.[2] || 0] }; B.lie(M, fit(M)(q), o.at); M.F.set({ gaze: [0, 0], ...EX.asleep, ...face }); M.apply(c.t, { wind: o.wind || 0, windDir: o.windDir || [1, 0, 0] }); B.apply(); return M; };
+    const LT = { night: { key: [0.22, 0.94, 0.3], lit: '#A6A4E6', shade: '#5C509C', rim: 0, fog: 0, bg: '#1B1736' }, morning: { key: [-0.12, 0.6, -0.8], lit: '#FFE9CC', shade: '#9C88C0', rim: 0, fog: 0, bg: '#E79A8E' }, day: { key: [0.2, 0.7, -0.7], lit: '#FFFAEA', shade: '#A594C6', rim: 0, fog: 0, bg: '#CBE6FA' },
+        roofs: { key: [0.4, 0.8, -0.45], lit: '#A6A4E6', shade: '#5C509C', rim: 0, fog: { color: '#3A3478', from: 20, len: 110, k: 0.6 }, bg: '#2A2A66' }, dawn: { key: [0.62, 0.5, -0.6], lit: '#FFE0B4', shade: '#9480C0', rim: 0, fog: { color: '#F2B8A0', from: 22, len: 120, k: 0.6 }, bg: '#F2B8A0' }, noon: { key: [0.3, 0.85, -0.42], lit: '#FFFAEA', shade: '#9C8CC4', rim: 0, fog: { color: '#CFE4F6', from: 26, len: 140, k: 0.55 }, bg: '#CBE6FA' }, dusk: { key: [-0.7, 0.42, -0.55], lit: '#FFC79A', shade: '#7A5CA4', rim: 0, fog: { color: '#D9607A', from: 22, len: 120, k: 0.45 }, bg: '#D9607A' } };
+    P.light = (m = 'night', o = {}) => { const out = m === 'roofs' || m === 'dawn' || m === 'noon' || m === 'dusk', sky = m === 'night' || m === 'roofs' ? 'night' : m === 'morning' || m === 'dawn' ? 'dawn' : m === 'dusk' ? 'dusk' : 'day'; if (TN.modeName !== sky) TN.mode(sky); const im = sky === 'night' ? 'night' : 'day'; if (!out && R.modeName !== im) R.mode(im);
+      K.M.light({ ...LT[m], ...o }); };
+    K.world('home', { scene: sc, post: { focus: 4, blur: 0, range: 0.12, glow: [0.34, 0.93], vig: [0.24, '#1E1030'] }, reset(c) { R.reset(); TN.reset(); P.view('in'); P.light(); P.sun(0, 1.2, 0, 3.4); for (const g of here) { g.visible = false; if (g.userData.cheat) { g.scale.setScalar(1); g.userData.cheat = 0; } } B.group.position.set(0, 0, 0); B.group.rotation.set(0, 0, 0); B.group.visible = true; B.hem(0); X.begin(); }, end(c) { TN.update(c.t); if (!SIM.dry) X.end(); } }); return P;
   },
 };

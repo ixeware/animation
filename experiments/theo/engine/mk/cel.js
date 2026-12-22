@@ -167,6 +167,9 @@ const FS = /* glsl */`
       vec3 sh = mix( base * uShadeTint, own, uShade.a );
     #endif
     vec3 c = mix( sh, base * uLitTint, lit );
+    #ifdef GLOW      // a light of its own: windows at night, a lit hall
+      c = base;
+    #endif
     #ifndef FLAT
       vec3 v = normalize( cameraPosition - vW );
       float rim = 0.0; if ( uRimK > 0.0 ) { vec3 rd = uRimP.xyz - vW; float rl = length( rd ); vec3 rn = uRimP.w > 0.0 ? rd / max( rl, 1e-4 ) : uRimDir;      // a lamp at a place (uRimP.w: how far it reaches) or a direction
@@ -188,7 +191,7 @@ const FS = /* glsl */`
 // (attribute aF); helpers pen(d, w), band(x, a, b); mask: a texture for mask(uv)), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), key (its own direction of light), alpha, side
 export function cel(o = {}) {
   const defines = {};
-  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1; if (o.vown) defines.VOWN = 1; if (o.mask) defines.MASK = 1;
+  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1; if (o.vown) defines.VOWN = 1; if (o.glow) defines.GLOW = 1; if (o.mask) defines.MASK = 1;
   const s = o.shade ? rgb(o.shade) : v3(), r = o.rimAt || [0.45, 0.2];
   const m = new THREE.ShaderMaterial({
     defines, vertexShader: VS, fragmentShader: o.dye ? FS.replace('//DYE', `void dye( inout vec3 base, inout vec3 own, inout float dark, vec3 R, vec2 F ) { ${o.dye} }`) : FS, side: o.side ?? THREE.FrontSide, transparent: (o.alpha ?? 1) < 1 || !!o.transparent, depthWrite: o.depthWrite ?? true,
