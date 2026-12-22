@@ -10,6 +10,8 @@ import { W, H, FPS, clamp, lerp, smooth as smooth0, DEG, srand, noise1, overshoo
 
 export const smooth = x => smooth0(clamp(x)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export { THREE, D, put, act, aim, num, plus, mixP, ring, decay, ez, alive, MV, EX, fit, lay, mir, THEO, SIM, W, H, FPS, clamp, lerp, DEG, srand, noise1, overshoot };
+// a smooth line through all points (for the pen)
+export const spl = (P, n = 7, closed = false) => { const at = i => (closed ? P[(i + P.length) % P.length] : P[clamp(i, 0, P.length - 1)]), out = [], m = closed ? P.length : P.length - 1; for (let i = 0; i < m; i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2); for (let j = 0; j < n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t; out.push([0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3))); } } out.push(closed ? out[0].slice() : P[P.length - 1].slice()); return out; };
 export const dirOf = yaw => [Math.sin(yaw * DEG), Math.cos(yaw * DEG)];
 
 export function actors(K, P) {
@@ -32,7 +34,11 @@ export function actors(K, P) {
   A.air = (c, T, at, pose, face = {}, o = {}) => { P.on(T); const Q = fit(T)(pose), hy = (Q.hip ? Q.hip[1] : (T.h || T).rig.dim.stand) * T.root.scale.y, q = new THREE.Quaternion().setFromEuler(new THREE.Euler((at.pitch || 0) * DEG, (at.yaw || 0) * DEG, (at.roll || 0) * DEG, 'YXZ')), d = V(0, hy, 0).applyQuaternion(q); put(T, { ...at, x: at.x - d.x, y: at.y - d.y, z: at.z - d.z }, Q); return A.dress(c, T, face, o); };
   // a place on a bone, given at rest, where it is now; the tip of the nose; how the head is turned (a quaternion)
   A.rest = (T, bone, p) => { const r = (T.h || T).rig, i = r.i[bone]; return p.clone().sub(r.H[i]).applyQuaternion(r.R[i]).add(r.P[i]).applyMatrix4(T.root.matrixWorld); };
-  A.nose = T => { if (!T.noseAt) for (let e = -34; e < 14; e += 3) { const h = T.hair.hit(0, e); if (h && (!T.noseAt || h.p.z > T.noseAt.z)) T.noseAt = h.p.clone(); } return A.rest(T, 'head', T.noseAt); };
+  A.nose = T => { if (T.skull && !T.hair) { T.skull.updateWorldMatrix(true, false); return V(0, -0.1, 1).applyMatrix4(T.skull.matrixWorld); } if (!T.noseAt) for (let e = -34; e < 14; e += 3) { const h = T.hair.hit(0, e); if (h && (!T.noseAt || h.p.z > T.noseAt.z)) T.noseAt = h.p.clone(); } return A.rest(T, 'head', T.noseAt); };
+  // hands that really touch: jobs [{ S: 'R', bone: 'f13R', to: T => place }]; the wrists are moved until the bones lie there. Gives the pose for show()
+  A.reach = (T, at, pose, jobs, n = 3) => { const q = { ...pose }, h = {}; for (let i = 0; i < n; i++) { put(T, at, fit(T)(q)); for (const j of jobs) { const w = h[j.S] || (h[j.S] = T.at('hand' + j.S).clone()); w.add(j.to(T).sub(T.at(j.bone))); q['hand' + j.S + 'w'] = w.toArray(); } } return q; };
+  // a finger on the lips, two hands over the mouth: places in front of the face (up, out in metres from the tip of the nose)
+  A.face = (T, up = 0, out = 0, side = 0) => A.nose(T).add(V(side, up, out).applyQuaternion(A.turned(T)));
   A.turned = (T, bone = 'head') => { const r = (T.h || T).rig; return T.root.quaternion.clone().multiply(r.R[r.i[bone]]); };
   // Noon: the light falls on him from straight above, by day and by night, and there is no shadow under him; k: as big as the one who looks is afraid
   A.noon = (c, N, at, pose, face = EX.kind, { k = 1, from = [0.05, 1, 0.22], lit = '#FFFFFF', shade = null, shadow = false, ...o } = {}) => { P.on(N); N.root.scale.setScalar(k); N.root.userData.cheat = 1; N.lightFrom(from, { lit, shade }); N.shadow(shadow); put(N, at, fit(N)(pose)); N.F.set({ gaze: [0, 0], ...face }); N.apply(c.t, o); return N; };
