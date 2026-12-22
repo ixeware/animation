@@ -45,7 +45,7 @@ export function truck(g, c) {
   for (let i = 0; i < 5; i++) { const r = srand(i + 9), u = clamp(c.lt * 2.2 - 0.1 * i), px = 800 + 60 * i - 40 * u, py = 420 - 150 * u - 34 * i, s = (34 + 26 * r()) * u; if (s > 2) { g.fillStyle = '#FFFDF4'; g.beginPath(); g.arc(px, py, s, 0, TAU); g.fill(); D.pen(g, D.arc(px, py, s, s, r() * 6, r() * 6 + 5.2, 20), { w: 6, seed: i + b }); } }
   // the fist and the arm, from the picture of Goran's own
   if (K_.fist) { const f = K_.fist, s = 1.02, dx = -240 * q; g.drawImage(f, dx + FX[0], FX[1], f.width * s, f.height * s); }
-  g.restore(); D.measure(g, [860, 950], [1800, 950], '8 TONS', { k: clamp(c.lt / 0.3 + 0.2), color: '#2B2036', back: 'rgba(255,255,255,0)', size: 96, off: 70, side: 1 });
+  g.restore(); D.measure(g, [860, 950], [1800, 950], '8 TONS', { k: clamp(c.lt / 0.3 + 0.2), color: '#2B2036', back: 'rgba(255,255,255,0)', size: 104, w: 9, off: 74, side: 1, line: '#FFF8E6', lw: 0.1 });
 }
 
 

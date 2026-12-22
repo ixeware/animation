@@ -6,11 +6,11 @@ export const C2 = { ink: '#17101F', paper: '#F6ECD6', cream: '#FFFBF0', orange: 
 export const boil = (f, k = 3) => Math.floor(f / k) % 997;
 
 // a pen line through points, swelling and thinning, a little unsure of itself
-export function pen(g, pts, { w = 6, color = C2.ink, seed = 1, wob = 1.6, a = 0.15, b = 0.3, lo = 0.25, upto = 1 } = {}) {
+export function pen(g, pts, { w = 6, color = C2.ink, seed = 1, wob = 1.6, a = 0.15, b = 0.3, lo = 0.25, upto = 1, rough = 1 } = {}) {
   const r = srand(seed), P = []; let L = 0; const D = [0]; for (let i = 1; i < pts.length; i++) { L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); D.push(L); }
   const n = Math.max(6, Math.min(90, Math.round(L / 14))), at = s => { let i = 1; while (i < D.length - 1 && D[i] < s) i++; const u = clamp((s - D[i - 1]) / (D[i] - D[i - 1] || 1)); return [lerp(pts[i - 1][0], pts[i][0], u), lerp(pts[i - 1][1], pts[i][1], u)]; };
   const ph = r() * 9, f1 = 0.012 + 0.01 * r(); for (let i = 0; i <= n * upto; i++) { const s = i / n * L, q = at(s); P.push([q[0] + Math.sin(s * f1 + ph) * wob, q[1] + Math.cos(s * f1 * 1.3 + ph * 2) * wob, i / n]); } if (P.length < 2) return;
-  const l = [], m = []; for (let i = 0; i < P.length; i++) { const p = P[Math.max(0, i - 1)], q = P[Math.min(P.length - 1, i + 1)], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1, u = P[i][2] / upto, k = w / 2 * Math.max(lo, Math.min(1, a ? u / a : 1, b ? (1 - u) / b : 1)) * (0.92 + 0.08 * Math.sin(i * 0.9 + ph) + 0.05 * Math.sin(i * 2.3 + ph * 3)); l.push([P[i][0] - dy / d * k, P[i][1] + dx / d * k]); m.push([P[i][0] + dy / d * k, P[i][1] - dx / d * k]); }
+  const l = [], m = []; for (let i = 0; i < P.length; i++) { const p = P[Math.max(0, i - 1)], q = P[Math.min(P.length - 1, i + 1)], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1, u = P[i][2] / upto, k = w / 2 * Math.max(lo, Math.min(1, a ? u / a : 1, b ? (1 - u) / b : 1)) * (0.92 + rough * (0.08 * Math.sin(i * 0.9 + ph) + 0.05 * Math.sin(i * 2.3 + ph * 3))); l.push([P[i][0] - dy / d * k, P[i][1] + dx / d * k]); m.push([P[i][0] + dy / d * k, P[i][1] - dx / d * k]); }
   g.fillStyle = color; g.beginPath(); l.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); m.reverse().forEach(p => g.lineTo(...p)); g.closePath(); g.fill();
 }
 export const arc = (cx, cy, rx, ry, a0, a1, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(a0, a1, i / n); return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
@@ -57,9 +57,9 @@ export function card(g, { name, sub, x = 96, y = 842, k = 1, out = 0, color = '#
   g.fillStyle = color; g.fillRect(16, 20, 13, ch - 40); g.fillStyle = C2.ink; g.textBaseline = 'middle'; g.font = '78px Marker'; g.fillText(name, 52, sub ? 58 : ch / 2 + 2); if (sub) { g.font = '700 46px Caveat'; g.fillStyle = '#5B4348'; g.fillText(sub, 54, 126); } g.restore();
 }
 // a hand-drawn measure: two ticks, a line, a word
-export function measure(g, a, b, text, { k = 1, color = '#FFFFFF', size = 58, w = 6, seed = 1, off = 46, side = 1, back = 'rgba(20,12,30,0.55)' } = {}) {
+export function measure(g, a, b, text, { k = 1, color = '#FFFFFF', size = 58, w = 6, seed = 1, off = 46, side = 1, back = 'rgba(20,12,30,0.55)', line = C2.ink, lw = 0.16 } = {}) {
   const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * side, ny = dx / l * side, u = smooth(clamp(k * 1.6)), e = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; for (const [c, o, z] of [[back, 4, w + 5], [color, 0, w]]) { pen(g, [[a[0] + o, a[1] + o], [e[0] + o, e[1] + o]], { w: z, color: c, seed, a: 0.02, b: 0.02 }); for (const p of [a, ...(u > 0.98 ? [b] : [])]) pen(g, [[p[0] - nx * 20 + o, p[1] - ny * 20 + o], [p[0] + nx * 20 + o, p[1] + ny * 20 + o]], { w: z, color: c, seed: seed + 3, a: 0.05, b: 0.05 }); }
-  const t = clamp((k - 0.45) / 0.3); if (t > 0) brushText(g, text, (a[0] + b[0]) / 2 + nx * off, (a[1] + b[1]) / 2 + ny * off, size, { font: 'Marker', fill: color, line: C2.ink, lw: 0.16, dry: 0, scale: overshoot(t, 1.2), rot: Math.abs(dx) > Math.abs(dy) ? Math.atan2(dy, dx) * (dx < 0 ? -1 : 1) : 0 });
+  const t = clamp((k - 0.45) / 0.3); if (t > 0) brushText(g, text, (a[0] + b[0]) / 2 + nx * off, (a[1] + b[1]) / 2 + ny * off, size, { font: 'Marker', fill: color, line, lw, dry: 0, scale: overshoot(t, 1.2), rot: Math.abs(dx) > Math.abs(dy) ? Math.atan2(dy, dx) * (dx < 0 ? -1 : 1) : 0 });
 }
 // the paper the diagrams are drawn on
 let PB = null;
@@ -84,8 +84,10 @@ export function eyeMacro(g, f, { open = 1, ring = 0, refl = null, look = [0, 0],
   g.fillStyle = '#FFFFFF'; g.beginPath(); g.ellipse(x - rx * 0.46, y - ry * 0.34, 46 * s * hi, 56 * s * hi, 0.3, 0, TAU); g.fill(); g.beginPath(); g.ellipse(x + rx * 0.5, y + ry * 0.44, 22 * s * hi, 26 * s * hi, 0, 0, TAU); g.fill(); g.restore();
   // the lid: a heavy bar with two lashes, its shade on the eye, a crease above
   if (open < 1) { g.save(); g.beginPath(); g.ellipse(x, y, rx * 0.97, ry * 0.97, 0, 0, TAU); g.clip(); g.fillStyle = 'rgba(60,44,96,0.45)'; g.fillRect(x - rx, top, rx * 2, 46 * s); g.restore(); }
-  const lx = rx * (open < 1 ? Math.sqrt(Math.max(0.05, 1 - Math.pow((top - y) / ry, 2))) : 0.7) + 60 * s, ly = top; pen(g, [[x - lx, ly + 26 * s], [x - lx * 0.4, ly - 4 * s], [x + lx * 0.4, ly - 6 * s], [x + lx + 26 * s, ly + 14 * s]], { w: 40 * s, seed: b, wob: 1.2, a: 0.12, b: 0.16 }); pen(g, [[x + lx * 0.9, ly + 4 * s], [x + lx + 66 * s, ly - 34 * s]], { w: 22 * s, seed: b + 1, a: 0.01, b: 0.9 }); pen(g, [[x + lx * 0.72, ly - 4 * s], [x + lx + 14 * s, ly - 62 * s]], { w: 18 * s, seed: b + 2, a: 0.01, b: 0.9 });
-  pen(g, arc(x, ly - 24 * s, lx * 0.9, 74 * s, Math.PI * 1.14, Math.PI * 1.8), { w: 10 * s, color: '#8F88B4', seed: b + 3 });
+  const lx = rx * (open < 1 ? Math.sqrt(Math.max(0.05, 1 - Math.pow((top - y) / ry, 2))) : 0.7) + 60 * s, ly = top, bow = (x0, y0, x1, y1, h) => Array.from({ length: 25 }, (_, i) => { const u = i / 24; return [lerp(x0, x1, u), lerp(y0, y1, u) - 4 * h * u * (1 - u)]; }), sm = { rough: 0.25, wob: 0.8 };
+  pen(g, bow(x - lx, ly + 24 * s, x + lx + 30 * s, ly + 10 * s, 24 * s), { w: 42 * s, seed: b, a: 0.2, b: 0.2, lo: 0.12, ...sm }); pen(g, bow(x + lx * 0.86, ly + 2 * s, x + lx + 78 * s, ly - 40 * s, -12 * s), { w: 24 * s, seed: b + 1, a: 0.01, b: 0.95, lo: 0.08, ...sm }); pen(g, bow(x + lx * 0.68, ly - 4 * s, x + lx + 20 * s, ly - 70 * s, -12 * s), { w: 20 * s, seed: b + 2, a: 0.01, b: 0.95, lo: 0.08, ...sm });
+  pen(g, bow(x - lx * 0.8, ly - 58 * s, x + lx * 0.86, ly - 66 * s, 30 * s), { w: 10 * s, color: '#8F88B4', seed: b + 3, ...sm });
   if (bags) for (const [o, w] of [[70, 9], [112, 6]]) pen(g, arc(x, y + ry * 0.8, rx * 0.9, o * s + ry * 0.16, Math.PI * 0.2, Math.PI * 0.74), { w: w * s, color: '#A79FC6', seed: b + o });
-  if (brow !== null) { const by = 92 * s + brow * 40 * s; g.save(); g.translate(x, by); g.rotate(brow * 0.05); pen(g, [[-330 * s, 26 * s], [-120 * s, -14 * s], [120 * s, -20 * s], [330 * s, 14 * s]], { w: 74 * s, seed: b + 7, a: 0.08, b: 0.12, lo: 0.6 }); g.restore(); }
+  // the brow: one even bar with round ends, as on his head; it leaves the frame as the eye comes nearer
+  if (brow !== null) { const by = y - (470 - 40 * brow) * s, r = srand(b + 7), j = () => (r() - 0.5) * 3 * s; g.save(); g.translate(x, by); g.rotate(brow * 0.05); g.strokeStyle = C2.ink; g.lineWidth = 62 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(-286 * s + j(), 24 * s + j()); g.quadraticCurveTo(j(), -52 * s + j(), 286 * s + j(), 12 * s + j()); g.stroke(); g.restore(); }
 }

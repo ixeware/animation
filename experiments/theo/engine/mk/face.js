@@ -172,7 +172,7 @@ export class Face {
   // the bag of the mouth is drawn in from the cheeks: no jaw can push it through them
   squeeze(P) { const k = this.k, yM = this.L.my, zc = this.zl - 7 * 0.001 * k; for (let v = 0; v < this.cav.length; v++) if (this.cav[v] && this.S.pos[v * 3 + 2] < zc) { P[v * 3] *= 0.66; P[v * 3 + 1] = yM + (P[v * 3 + 1] - yM) * 0.86; } }
 
-  // units 0..1 (a name without L/R sets both sides); gaze [yaw, pitch] deg; blink 0..1; show 0..1: the upper row of teeth comes down
+  // units 0..1 (a name without L/R sets both sides); gaze [yaw, pitch] deg; blink 0..1; show 0..1: the upper row of teeth comes down; clench 0..1: the two rows meet in the middle of the mouth
   set(e = {}) {
     const w = {}; for (const [n, v] of Object.entries(e)) { if (typeof v !== 'number') continue; if (PAIRS.includes(n)) { w[n + 'L'] = (w[n + 'L'] || 0) + v; w[n + 'R'] = (w[n + 'R'] || 0) + v; } else if (this.mm[n]) w[n] = (w[n] || 0) + v; }
     if (e.blink) { w.closeL = Math.max(w.closeL || 0, e.blink); w.closeR = Math.max(w.closeR || 0, e.blink); }
@@ -181,6 +181,7 @@ export class Face {
     this.fore.visible = !!(this.o.lines || {}).fore || (w.browUpL || 0) + (w.browUpR || 0) + (w.browInL || 0) > 0.7;
     // the jaw takes the lower teeth and the tongue along
     const dn = this.L.lips[this.L.lips.length >> 1][2]; let dy = 0, dz = 0, uy = 0; const upH = this.L.lips[this.L.lips.length >> 1][1]; for (const [n, v] of Object.entries(w)) { dy += this.moved(n, dn, 1) * v; dz += this.moved(n, dn, 2) * v; uy += this.moved(n, upH, 1) * v; } const gap = uy - dy;
-    this.mouthG.visible = gap > 0.0012 * this.k; const mm = 0.001 * this.k; this.teethD.position.set(0, dy + Math.min(gap * 0.16, 2.6 * mm), dz * 0.9 - 1.5 * mm); this.teethU.position.set(0, uy - Math.min(gap * 0.36, 4.6 * mm) - (e.show || 0) * Math.min(gap * 0.5, 6 * mm), (e.show || 0) * 1.2 * mm); this.tongue.position.set(0, this.L.my + dy - 1.5 * mm + Math.min(gap * 0.12, 3 * mm), this.zl - 27 * mm + dz); this.tongue.visible = gap > 9 * mm; if (this.ticks) this.ticks.visible = gap < 4 * mm; return this;
+    this.mouthG.visible = gap > 0.0012 * this.k; const mm = 0.001 * this.k; this.teethD.position.set(0, dy + Math.min(gap * 0.16, 2.6 * mm), dz * 0.9 - 1.5 * mm); this.teethU.position.set(0, uy - Math.min(gap * 0.36, 4.6 * mm) - (e.show || 0) * Math.min(gap * 0.5, 6 * mm), (e.show || 0) * 1.2 * mm); const cl = e.clench || 0; this.teethU.scale.y = this.teethD.scale.y = 1; if (cl) { const m = (uy + dy) / 2; const sc = 1 + 0.5 * cl, off = this.L.my * (1 - sc); this.teethU.position.y = lerp(this.teethU.position.y, m, cl) + off; this.teethD.position.y = lerp(this.teethD.position.y, m, cl) + off; this.teethU.scale.y = this.teethD.scale.y = sc; this.teethU.position.z = this.teethD.position.z = lerp(this.teethD.position.z, 0.8 * mm, cl); }
+    this.tongue.position.set(0, this.L.my + dy - 1.5 * mm + Math.min(gap * 0.12, 3 * mm), this.zl - 27 * mm + dz); this.tongue.visible = gap > 9 * mm && cl < 0.5; if (this.ticks) this.ticks.visible = gap < 4 * mm; return this;
   }
 }

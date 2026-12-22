@@ -55,6 +55,7 @@ const KINDS = {
   rock: { geo: [1, 2, 3].map(s => () => rockGeo(s)), color: ['#B39C80', '#6E5A50'], cols: ['#ffffff', '#EAD9C4', '#C9B6A8'], hull: 0.03, ink: '#2A1A20' },
   board: { geo: [1, 2, 3].map(s => () => boardGeo(s)), color: ['#E3C391', '#8E6A62'], cols: ['#ffffff', '#F3D9B4', '#D3AE84'], hull: 0.02, ink: '#3A2028' },
   timber: { geo: [4, 5, 6].map(s => () => boardGeo(s, { len: 1, w: 0.2, t: 0.12 })), color: ['#96623F', '#55323A'], cols: ['#ffffff', '#E8C9AE', '#C79C80'], hull: 0.02, ink: '#2A1620' },
+  tile: { geo: [7, 8, 9].map(s => () => boardGeo(s, { len: 0.72, w: 0.5, t: 0.09 })), color: ['#D8653F', '#8E3A42'], cols: ['#ffffff', '#F0C0A4', '#D99A84'], hull: 0.02, ink: '#3A1620' },
   splinter: { geo: [1, 2, 3].map(s => () => splinterGeo(s)), color: ['#F0D6A6', '#A47C66'], cols: ['#ffffff', '#D9B48A', '#FFF0CE'], hull: 0.012, ink: '#3A2028' },
   paper: { geo: [1, 2].map(s => () => paperGeo(s)), color: ['#FFFBEF', '#CFC6DC'], cols: ['#ffffff', '#FFF3DC'], ink: '#4A3A4E', side: THREE.DoubleSide },
   glass: { geo: [1, 2, 3].map(s => () => glassGeo(s)), color: ['#F4FBFF', '#A9BEDC'], cols: ['#ffffff', '#E4F1FA'], hull: 0.012, ink: '#46517A' },

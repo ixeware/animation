@@ -21,7 +21,7 @@ import { scenes4 } from './scenes4.js';
 import { truck, pictures, piles, K_ } from './inserts.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-export const EX = { calm: {}, rage: { browDn: 1, slit: 0.35, sneer: 0.8, teeth: 0.8, grim: 0.4, flare: 1 }, shock: { browUp: 1, wide: 1, open: 0.9 }, shout: { browDn: 0.8, open: 1, sneer: 0.5, wide: 0.3 }, fear: { browIn: 1, wide: 0.8, open: 0.35, grim: 0.4 }, grin: { smile: 1.4, open: 0.6, browUpL: 1.2, browDnR: 1, slit: 0.3, show: 1.1 }, fury: { browDn: 2, browOut: 0.7, slit: 0.15, sneer: 1, teeth: 1, grim: 0.7, flare: 1.2 }, roar: { browDn: 2.2, browOut: 0.8, wide: 0.6, open: 1.1, sneer: 1, flare: 1.4, show: 0.5 }, stun: { browUp: 1.8, browIn: 0.6, wide: 1.5, open: 0.55, iris: 0.62, pupil: 0.8 }, smug: { browUpL: 1.2, browDnR: 1, slit: 0.3, smile: 0.7 }, dread: { browIn: 1.8, browUp: 0.5, wide: 1.4, open: 0.35, grim: 0.8, iris: 0.55, pupil: 0.7 }, uneasy: { browIn: 1.1, browUp: 0.3, wide: 0.5, grim: 0.5, iris: 0.8 }, winded: { browUp: 1.4, browIn: 1.2, wide: 1.6, open: 1.15, iris: 0.5, pupil: 0.6 } };
+export const EX = { calm: {}, rage: { browDn: 1, slit: 0.35, sneer: 0.8, teeth: 0.8, grim: 0.4, flare: 1 }, shock: { browUp: 1, wide: 1, open: 0.9 }, shout: { browDn: 0.8, open: 1, sneer: 0.5, wide: 0.3 }, fear: { browIn: 1, wide: 0.8, open: 0.35, grim: 0.4 }, grin: { smile: 1.4, open: 0.6, browUpL: 1.2, browDnR: 1, slit: 0.3, show: 1.1 }, fury: { browDn: 2.2, browOut: 0.7, slit: 0.2, sneer: 1.1, teeth: 1, grim: 0.8, open: 0.3, flare: 1.2, clench: 1 }, roar: { browDn: 2.2, browOut: 0.8, wide: 0.6, open: 1.1, sneer: 1, flare: 1.4, show: 0.5 }, stun: { browUp: 1.8, browIn: 0.6, wide: 1.5, open: 0.55, iris: 0.62, pupil: 0.8 }, smug: { browUpL: 1.2, browDnR: 1, slit: 0.3, smile: 0.7 }, dread: { browIn: 1.8, browUp: 0.5, wide: 1.4, open: 0.35, grim: 0.8, iris: 0.55, pupil: 0.7 }, uneasy: { browIn: 1.1, browUp: 0.3, wide: 0.5, grim: 0.5, iris: 0.8 }, winded: { browUp: 1.4, browIn: 1.2, wide: 1.6, open: 1.15, iris: 0.5, pupil: 0.6 } };
 
 export async function build(S, timing, q) {
   const M = mkStage(S, { shadow: 3072 }), cam = S.camera, only = q.get('part');
@@ -32,7 +32,7 @@ export async function build(S, timing, q) {
   const crowd = name => { if (!C.sets[name]) C.seat(name, all(3, CR[name])); C.show(name); };
   const E = await makeExtra('c6'); hall.add(E.root); E.root.visible = false;
   const crater = makeCrater({ r: 0.9, seed: 4 }), wake = makeFurrow({ len: 3.2, w: 0.62, seed: 7, n: 34, spread: 2.1 }), step = makeCrater({ r: 0.62, seed: 9, n: 11 }), sweat = makeSweat(G), rail = makeRail(); hall.add(crater, wake, step, rail);
-  const hole = makeBreach({ r: 1.5, seed: 8, inside: '#BFE0F8', out: 1 }); hole.position.set(H.W - 0.1, 3.7, 0); hole.rotation.y = -Math.PI / 2; hall.add(hole);
+  const hole = makeBreach({ r: 1.5, seed: 8, inside: '#7DBBEE', out: 1 }); hole.position.set(H.W - 0.1, 3.7, 0); hole.rotation.y = -Math.PI / 2; hall.add(hole);
   let town = null; const K = { T, G, E, FEEL, CR, all, H, X, C, S, M, cam, hall, crowd, crater, wake, step, sweat, rail, hole, V, q, get town() { if (!town) { town = new THREE.Scene(); K.TW = makeTown(); town.add(K.TW.group); K.X2 = makeFx({ puffs: 700, shards: 260, rings: 10 }); town.add(K.X2.group); } return town; } };
 
   // ---- the state every frame starts from ----------------------------------------------------------------------------------------------------------

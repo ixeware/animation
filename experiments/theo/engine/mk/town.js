@@ -60,8 +60,11 @@ export function makeTown({ seed = 5, clouds = true, near = true } = {}) {
 
   // clouds: a deck of heaps; open pushes them away from a point
   const X = clouds ? makeFx({ puffs: 1500, shards: 2, rings: 2 }) : null; if (X) G.add(X.group); const deck = []; { const q = srand(seed + 9); for (let i = 0; i < 150; i++) { const a = q() * 6.283, d = 14 + Math.sqrt(q()) * 190; deck.push({ x: Math.cos(a) * d, z: Math.sin(a) * d, y: 78 + (q() - 0.5) * 14, r: lerp(7, 17, q()), yaw: q() * 6.28 }); } }
-  T.center = V(0, 0, 60); T.update = (t, { open = 0, ring = 60, breach = 0, far = [0, 0, 0] } = {}) => {
-    T.breach.userData.set(breach); if (!X) return T; X.begin(); for (const c of deck) { const dx = c.x, dz = c.z, d = Math.hypot(dx, dz), k = open * ring * Math.exp(-Math.pow(Math.max(0, d - 8) / (ring * 1.1), 2)), m = d + k, u = m / d, sq = 1 + 0.5 * open * Math.exp(-Math.pow((m - ring) / 26, 2)); X.cloud(T.center.x + dx * u + t * 0.6, c.y + (sq - 1) * 7, T.center.z + dz * u, c.r * sq, 'cloud', c.yaw, 1, 7, 0.1); } X.end(); return T; };
+  T.center = V(0, 0, 60); T.update = (t, { open = 0, ring = 60, breach = 0, rim = 0 } = {}) => {
+    T.breach.userData.set(breach); if (!X) return T; X.begin(); for (const c of deck) { const dx = c.x, dz = c.z, d = Math.hypot(dx, dz), k = open * ring * Math.exp(-Math.pow(Math.max(0, d - 8) / (ring * 1.1), 2)), m = d + k, u = m / d, sq = 1 + 0.5 * open * Math.exp(-Math.pow((m - ring) / 26, 2)); const tame = rim ? lerp(1, Math.min(1, 0.3 + Math.max(0, m - ring * open) / 46), rim) : 1; X.cloud(T.center.x + dx * u + t * 0.6 * (1 - rim), c.y + (sq - 1) * 7 * tame, T.center.z + dz * u, c.r * sq * tame, 'cloud', c.yaw, 1, 7, 0.1); }
+    // the rim of the hole: a roll of cloud all the way round
+    if (rim) { const q = srand(seed + 31), R = ring * open; for (let i = 0; i < 58; i++) { const a = (i + 0.7 * q()) / 58 * 6.283 + t * 0.012, e = lerp(-1, 1, q()), z = lerp(5.4, 9.2, q()) * rim; X.cloud(T.center.x + Math.cos(a) * (R + 5 + e * 2.4), 72 + e * 1.6 + 2 * Math.sin(a * 5 + t), T.center.z + Math.sin(a) * (R + 5 + e * 2.4), z, 'cloud', a * 3, 0.9, 7, 0.1); } }
+    X.end(); return T; };
   return T.update(0);
 }
 
