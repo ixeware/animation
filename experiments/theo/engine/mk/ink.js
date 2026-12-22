@@ -3,6 +3,7 @@
 // drawn on. Many strokes are merged into one mesh (Strokes). edges(): the edges of hard geometry as strokes.
 import * as THREE from 'three';
 import { LIGHT, VERT_WORLD, MODE, rgb } from './cel.js';
+import { WARP_GLSL } from './warp.js';
 
 const VS = /* glsl */`
   attribute vec3 aDir; attribute vec4 aS; attribute vec3 aCol;      // aS: side (-1, 1), width factor, along (0..1), pull (m)
@@ -10,7 +11,7 @@ const VS = /* glsl */`
   #ifdef USE_SKINNING
     #include <skinning_pars_vertex>
   #endif
-  uniform vec4 uBias;
+  uniform vec4 uBias; ${WARP_GLSL}
   void main() {
     vec4 p = vec4( position, 1.0 ); vec3 d = aDir;
     #ifdef USE_SKINNING
@@ -21,7 +22,11 @@ const VS = /* glsl */`
     #ifdef USE_INSTANCING
       p = instanceMatrix * p; d = mat3( instanceMatrix ) * d;
     #endif
-    vec4 mv = modelViewMatrix * p; vec3 dv = normalize( mat3( modelViewMatrix ) * d );
+    #ifdef WARP
+      vec3 w0 = ( modelMatrix * p ).xyz, w1 = w0 + normalize( mat3( modelMatrix ) * d ) * 0.004, n0 = vec3( 0.0, 1.0, 0.0 ), n1 = n0; warp( w0, n0 ); warp( w1, n1 ); vec4 mv = viewMatrix * vec4( w0, 1.0 ); vec3 dv = normalize( mat3( viewMatrix ) * ( w1 - w0 ) );
+    #else
+      vec4 mv = modelViewMatrix * p; vec3 dv = normalize( mat3( modelViewMatrix ) * d );
+    #endif
     float z = max( -mv.z, 0.01 ), px = uPx * z;
     float w = clamp( uW.x * aS.y, uW.y * px * min( 1.0, aS.y + 0.25 ), uW.z * px );      // the taper also thins the least width
     float fade = clamp( uW.x * aS.y / ( uW.y * px ), 0.0, 1.0 );

@@ -5,6 +5,7 @@
 //   F.set({ browDn: 1, open: 0.6, gaze: [yaw, pitch] })       expression units 0..1; L/R variants: browUpL ...
 import * as THREE from 'three';
 import { cel, rgb, LIGHT, SHADOW_LAYER } from './cel.js';
+import { WARP, WARP_GLSL } from './warp.js';
 import { Surf, Layer, curve2 } from './skin.js';
 import { weldNormals } from './human.js';
 import { taper } from './ink.js';
@@ -15,8 +16,12 @@ const o_dbg = false;
 const PAIRS = ['browUp', 'browDn', 'browIn', 'browOut', 'close', 'wide', 'slit', 'nose', 'flare'];
 
 // ---- eyes: a ball painted by the angle from the gaze -------------------------------------------------------------------------------
-const EVS = /* glsl */`uniform vec3 uR; varying vec3 vP; varying vec3 vN; varying vec3 vW; varying float vD;
-  void main() { vP = position; vec4 wp = modelMatrix * vec4( position * uR, 1.0 ); vN = normalize( mat3( modelMatrix ) * ( position / uR ) ); vW = wp.xyz; vec4 mv = viewMatrix * wp; vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+const EVS = /* glsl */`uniform vec3 uR; varying vec3 vP; varying vec3 vN; varying vec3 vW; varying float vD; ${WARP_GLSL}
+  void main() { vP = position; vec4 wp = modelMatrix * vec4( position * uR, 1.0 ); vN = normalize( mat3( modelMatrix ) * ( position / uR ) );
+    #ifdef WARP
+      vec3 n0 = vN; warp( wp.xyz, n0 );
+    #endif
+    vW = wp.xyz; vec4 mv = viewMatrix * wp; vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
 const EFS = /* glsl */`uniform vec3 uGaze; uniform vec3 uIris; uniform vec3 uRing; uniform vec3 uPupil; uniform vec3 uWhite; uniform vec3 uShadeC; uniform vec4 uE; uniform vec4 uF; uniform vec4 uGlow; uniform vec4 uOver; uniform vec3 uUp; varying vec3 vP; varying vec3 vN; varying vec3 vW; varying float vD;
   float aa( float e, float x ) { float w = fwidth( x ) * 0.75 + 1e-5; return smoothstep( e - w, e + w, x ); }
   void main() {      // uE: iris, pupil (radians), highlight size, lid shadow height; uF: shade 0..1, ring width, second highlight, -
@@ -32,7 +37,7 @@ const EFS = /* glsl */`uniform vec3 uGaze; uniform vec3 uIris; uniform vec3 uRin
     gl_FragColor = vec4( mix( c, uOver.rgb, uOver.a ), 1.0 );
   }`;
 function eyeMat(o) {
-  return new THREE.ShaderMaterial({ vertexShader: EVS, fragmentShader: EFS, uniforms: { uR: { value: V(1, 1, 1) }, uGaze: { value: V(0, 0, 1) }, uUp: { value: V(0, 1, 0) }, uIris: { value: rgb(o.iris || '#5A3A26') }, uRing: { value: rgb(o.ring || '#24150F') }, uPupil: { value: rgb('#0E090A') }, uWhite: { value: rgb(o.white || '#FBF6F0') }, uShadeC: { value: rgb(o.whiteShade || '#C2BCD0') },
+  return new THREE.ShaderMaterial({ vertexShader: EVS, fragmentShader: EFS, uniforms: { ...WARP, uR: { value: V(1, 1, 1) }, uGaze: { value: V(0, 0, 1) }, uUp: { value: V(0, 1, 0) }, uIris: { value: rgb(o.iris || '#5A3A26') }, uRing: { value: rgb(o.ring || '#24150F') }, uPupil: { value: rgb('#0E090A') }, uWhite: { value: rgb(o.white || '#FBF6F0') }, uShadeC: { value: rgb(o.whiteShade || '#C2BCD0') },
     uE: { value: new THREE.Vector4(0.62, 0.28, 0.13, 0.62) }, uF: { value: new THREE.Vector4(0, 0.09, 1, 0) }, uGlow: { value: new THREE.Vector4(0.2, 0.9, 0.85, 0) }, uOver: { value: new THREE.Vector4(0, 0, 0, 0) } } });
 }
 

@@ -7,6 +7,7 @@
 //   hull()  the outline of a closed form: its back faces pushed out along the normal; width in metres, clamped in pixels
 // Works on plain, instanced and skinned meshes. The shadow map is rendered by engine/mk/stage.js from meshes on SHADOW_LAYER.
 import * as THREE from 'three';
+import { WARP, WARP_GLSL } from './warp.js';
 
 export const SHADOW_LAYER = 3;
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -27,6 +28,7 @@ export const LIGHT = {
   uRimDir: { value: v3(-0.8, 0.3, 0.2).normalize() }, uRimCol: { value: v3(1, 0.62, 0.3) }, uRimK: { value: 0 }, uRimAt: { value: new THREE.Vector4(0.45, 0.2, 0.35, 0) }, uRimP: { value: new THREE.Vector4(0, 0, 0, 0) }, uRimS: { value: new THREE.Vector4(0, 0, 0, 0) },      // uRimAt: how far round the edge, how far from the lamp, how much of the lamp's own colour; uRimS: a ball (centre, share) that stands in for a head, so the lamp paints one patch on a face instead of a map of its dents
   uFogCol: { value: v3(0.8, 0.8, 0.9) }, uFogD: { value: new THREE.Vector4(1e6, 1, 0, 0) },      // starts at (m), length (m), most, -
   uShMap: { value: null }, uShMat: { value: new THREE.Matrix4() }, uShP: { value: new THREE.Vector4(0, 1 / 2048, 0.02, 0.0006) },      // on, texel, normal bias (m), depth bias
+  ...WARP,
   uPx: { value: 1 / 1080 }, uTime: { value: 0 }, uMode: { value: new THREE.Vector4(0, 0.8, 0.16, 0) },      // uPx: (2 tan(fov / 2)) / H: metres per pixel at 1 m
 };
 
@@ -54,6 +56,7 @@ export const MODE = /* glsl */`uniform vec4 uMode;
 // world position and normal of the vertex, for plain, instanced and skinned meshes
 export const VERT_WORLD = /* glsl */`
   #include <skinning_pars_vertex>
+  ${WARP_GLSL}
   void worldVert( in vec3 pos, in vec3 nor, out vec4 wp, out vec3 wn ) {
     vec4 p = vec4( pos, 1.0 ); vec3 n = nor;
     #ifdef USE_SKINNING
@@ -65,6 +68,9 @@ export const VERT_WORLD = /* glsl */`
       p = instanceMatrix * p; n = mat3( instanceMatrix ) * n;
     #endif
     wp = modelMatrix * p; wn = mat3( modelMatrix ) * n;
+    #ifdef WARP
+      warp( wp.xyz, wn );
+    #endif
   }`;
 
 const VS = /* glsl */`
