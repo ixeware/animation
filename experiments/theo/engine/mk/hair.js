@@ -36,7 +36,7 @@ export class Hair {
   }
 
   // a cap of hair. line: the hairline (az, el), mirrored; t: thickness (m) or (az, el, v) => m; top: { y } cuts it flat; jag: teeth along the hairline
-  cap({ line, t = 0.012, crown = null, n = 72, rows = 13, jag = 0, jagN = 26, shape = null, lift = 0.7, ticks = 26, tickC = null, tickW = 0.9, outlineW = 1.4 } = {}) {
+  cap({ line, t = 0.012, crown = null, n = 72, rows = 13, jag = 0, jagN = 26, shape = null, lift = 0.7, ticks = 26, tickC = null, tickW = 0.9, outlineW = 0, mat = this.mat, outline = true } = {}) {
     const k = this.k, R = [], tk = typeof t === 'function' ? t : () => t; const el0 = az => { const a = Math.abs(((az + 540) % 360) - 180); return knots(line, a) + (jag ? jag * (Math.abs(((az / 360 * jagN) % 1 + 1) % 1 - 0.5) * 2 - 0.5) : 0); };
     for (let r = -1; r <= rows; r++) {
       const v = Math.max(0, r) / rows, row = []; for (let c = 0; c < n; c++) {
@@ -45,21 +45,22 @@ export class Hair {
       }
       R.push(row);
     }
-    this.shell(R, { loop: true });
+    this.shell(R, { loop: true, mat, outline });
     // the hairline once more as a pen line, ticks that grow from it
     if (outlineW) { const e = []; for (let c = 0; c <= n; c++) e.push(R[1][c % n]); this.pen(e.map(q => q), { w: outlineW }); }
     for (let i = 0; i < ticks; i++) { const c = Math.floor(this.r() * n), r0 = 1 + Math.floor(this.r() * (rows * 0.55)), l = 2 + Math.floor(this.r() * 3), q = []; for (let j = 0; j <= l; j++) q.push(R[Math.min(rows, r0 + j)][c]); this.pen(q, { w: tickW * (0.6 + 0.8 * this.r()), color: tickC || (i % 3 ? this.o.ink : this.o.hi || this.o.ink), press: taper(0.4, 0.6, 0.05) }); }
     return (this.last = R);
   }
+  // a shaved side: the scalp in another tone up to a clean line with a thin border
+  stubble({ line, color = '#7A5A58', shade = null, w = 1.2, ticks = 0, tickC = null } = {}) { const mat = cel({ color, shade: shade || hexOf(mulc(color, '#A08CB8')), at: this.o.at, side: THREE.DoubleSide, bias: -1 }); return this.cap({ line, t: 0.0011, lift: 1, mat, outline: false, outlineW: w, ticks, tickC }); }
   // a stroke over points of a shell
   pen(q, { w = 1, color = this.o.ink, press = null, lift = 0.0006 } = {}) { const H = q.map(x => x.h), off = q.map(x => { const o = x.p.clone().sub(x.h.p); o.addScaledVector(o.clone().normalize(), lift * this.k); return o.toArray(); }); this.L.line(H, { w, color, press, off }); return this; }
   // flat on top, square sides (a block of hair), its upper edge cut in notches
-  flatTop({ line, h = 0.045, side = 0.007, notch = 0.004, front = 0.012, ...o } = {}) {
-    const k = this.k, top = this.top + h * k, L = this.f.S.box, C = this.C; const sx = L[1] * 0.86 + side * k;
-    this.cap({ line, rows: 15, ...o, t: (az, el, v) => (v < 0.12 ? lerp(0.004, side, v / 0.12) : side + 0.09 * clamp((v - 0.18) / 0.5)), shape: (p, d, az, el, v) => {
-      const q = p.clone(), nt = notch * k * (Math.abs(((az / 11) % 1 + 1) % 1 - 0.5) * 2 - 0.5), T = top + nt - (Math.abs(az) < 60 ? 0 : 0.004 * k); const lim = (val, max, ax) => { if (Math.abs(val) > max) { const s = max / Math.abs(val); q.sub(C).multiplyScalar(1).add(C); q[ax] = Math.sign(val) * max; } };
-      if (q.y > T) { const s = (T - C.y) / (q.y - C.y); q.sub(C).multiplyScalar(s).add(C); }
-      lim(q.x, sx, 'x'); const zf = this.f.L.tip.p.z - 0.018 * k + front * k, zr = this.zb - side * k - 0.002 * k; if (q.z > zf) q.z = zf; if (q.z < zr) q.z = zr; return q; } }); return this;
+  flatTop({ line, h = 0.03, side = 0.007, notch = 0.003, front = 0.004, ...o } = {}) {
+    const k = this.k, T0 = this.top + h * k, C = this.C, B = this.f.S.box, zF = this.hit(0, 62), zf = (zF ? zF.p.z : B[5]) + front * k, zr = this.zb - side * k; let sx = 0; for (let y = 20; y < 50; y += 6) { const q = this.hit(90, y); if (q) sx = Math.max(sx, Math.abs(q.p.x)); } sx += side * k * 0.6;
+    this.cap({ line, rows: 17, ...o, t: (az, el, v) => (v < 0.14 ? lerp(0.003, side, v / 0.14) : lerp(side, 0.075, clamp((v - 0.2) / 0.45))), shape: (p, d, az, el, v) => {
+      const q = p.clone(), nt = notch * k * (Math.abs(((az / 13) % 1 + 1) % 1 - 0.5) * 2 - 0.5), T = T0 + nt - 0.12 * Math.max(0, C.z - q.z) * 0.5; const box = (ax, lo, hi) => { const x = q[ax]; if (x > hi || x < lo) { const w = x > hi ? hi : lo, s = (w - C[ax]) / (x - C[ax]); q.sub(C).multiplyScalar(s).add(C); } };
+      box('y', -1e9, T); box('x', -sx, sx); box('z', zr, zf); return q; } }); return this;
   }
   // loose lumps: { at: [az, el] | p: [x, y, z], r: [rx, ry, rz], rot: [x, y, z] deg, color }
   petals(list) {

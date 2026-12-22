@@ -8,7 +8,7 @@ result is one small binary per person: positions, skin weights on a 60-bone rig,
 positions, morphs for the face (engine/mk/human.js reads it). Only numbers from the packs are used, no code of the package.
 Units: metres, Y up, the figure faces +Z, its left hand at +X, soles at y = 0.
 """
-import argparse, gzip, json, os, struct, sys
+import argparse, glob, gzip, json, os, struct, sys
 import numpy as np
 
 T = {'Uint32Array': np.uint32, 'Uint16Array': np.uint16, 'Uint8Array': np.uint8, 'Int16Array': np.int16, 'Float32Array': np.float32}
@@ -187,6 +187,52 @@ class Part:      # triangles of one material: positions, weights, optional uv, o
         self.name, self.P, self.W, self.tri, self.uv, self.src = name, P, W, tri, uv, src
 
 
+def flat_colours(root, file, tri, UV, k=5, seed=3):
+    """A garment's texture as a few flat colours: one per triangle, islands smoothed away. Returns ids and a palette (hex), most area first."""
+    from PIL import Image
+    f = [x for n in (file, file.replace('shoes_', 'outfit_')) for e in ('jpg', 'png') for x in glob.glob(os.path.join(root, 'textures', n + '.' + e))]
+    if not f: return None
+    im = np.asarray(Image.open(f[0]).convert('RGB').resize((256, 256), Image.BOX), np.float32); c = UV[tri].mean(1)      # the middle of each triangle on the map
+    smp = lambda q: im[np.clip(((1 - q[:, 1]) % 1 * 255).astype(int), 0, 255), np.clip((q[:, 0] % 1 * 255).astype(int), 0, 255)]
+    X = sum(smp(c * (1 - t) + UV[tri[:, j]] * t) for j in range(3) for t in (0.0, 0.5)) / 6; e = UV[tri]; u, w = e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]; ar = np.abs(u[:, 0] * w[:, 1] - u[:, 1] * w[:, 0]) + 1e-9
+    rng = np.random.default_rng(seed); C = X[rng.choice(len(X), k, replace=False, p=ar / ar.sum())]
+    for _ in range(30):
+        d = ((X[:, None] - C[None]) ** 2).sum(-1); a = d.argmin(1); C = np.array([np.average(X[a == i], 0, ar[a == i]) if (a == i).any() else C[i] for i in range(k)])
+    # two colours that nobody tells apart become one
+    for i in range(k):
+        for j in range(i):
+            if np.abs(C[i] - C[j]).max() < 26: a[a == i] = j
+    return a, C, ar
+
+
+def islands(tri, nv):
+    """Pieces of cloth that hang together: an id per triangle."""
+    par = np.arange(nv)
+    def root(x):
+        while par[x] != x: par[x] = par[par[x]]; x = par[x]
+        return x
+    for x, y, z in tri:
+        a, b, c = root(x), root(y), root(z); par[b] = a; par[root(c)] = a
+    r = np.array([root(t[0]) for t in tri]); return np.unique(r, return_inverse=True)[1]
+
+
+def smooth_ids(a, tri, nv, rounds=4):
+    E = {}
+    for t, (x, y, z) in enumerate(tri):
+        for u, v in ((x, y), (y, z), (z, x)): E.setdefault((min(u, v), max(u, v)), []).append(t)
+    nb = [[] for _ in tri]
+    for q in E.values():
+        if len(q) == 2: nb[q[0]].append(q[1]); nb[q[1]].append(q[0])
+    for _ in range(rounds):
+        b = a.copy()
+        for t, q in enumerate(nb):
+            v = [a[x] for x in q]
+            if len(v) >= 2 and v.count(a[t]) == 0: b[t] = max(set(v), key=v.count)
+            elif len(v) == 3 and v.count(a[t]) == 1 and len(set(v)) == 2: b[t] = max(set(v), key=v.count)
+        a = b
+    return a
+
+
 def compact(P, W, tri, extra=()):
     used = np.unique(tri); m = -np.ones(len(P), np.int64); m[used] = np.arange(len(used))
     return P[used], W[used], m[tri], [e[used] if e is not None else None for e in extra], used
@@ -202,7 +248,7 @@ def bake(D, s, RW):
         hide[a['deleteVerts']] = True
         qs = polys(a['faceSizes'], a['faceVerts'].astype(np.int64)); uq = polys(a['faceSizes'], a['faceUVs'].astype(np.int64)); uv = a['uvs'].reshape(-1, 2)
         Wv = (RW[r] * w[..., None]).sum(1); Wv = np.clip(Wv, 0, None); Wv /= np.maximum(Wv.sum(1, keepdims=True), 1e-6)
-        cloth.append((o.get('name', meta['kind']), V, Wv, qs, uq, uv, o))
+        cloth.append((o.get('name', meta['kind']), V, Wv, qs, uq, uv, {**o, 'file': f}))
         if meta['kind'] == 'shoes': floor = min(floor, V[:, 1].min())
     for k in s.get('hideRegions', []): hide |= reg == k
     # the body: faces with any visible vertex
@@ -210,7 +256,7 @@ def bake(D, s, RW):
     fv = fv[keep]
     parts.append(Part('skin', P, RW, tris(fv)))
     for name, V, Wv, qs, uq, uv, o in cloth:
-        parts.append(Part(name, V, Wv, tris(qs), src=(qs, uq, uv)))
+        parts.append(Part(name, V, Wv, tris(qs), src=(qs, uq, uv, o)))
     return P, H, TL, parts, floor, reg
 
 
@@ -229,7 +275,7 @@ def write(path, D, s, RW, morphs):
     for pt in parts:
         uvv = None
         if pt.src:      # split the vertices at the uv seams
-            qs, uq, uv = pt.src; key = {}; V2, U2, idx = [], [], []
+            qs, uq, uv, oo = pt.src; key = {}; V2, U2, idx = [], [], []
             for q, u in zip(qs, uq):
                 t = []
                 for a, b in zip(q, u):
@@ -241,7 +287,15 @@ def write(path, D, s, RW, morphs):
         else:
             Pp, Wp, tri, _, base = compact(pt.P, pt.W, pt.tri)
         bi, bw = top4(Wp); e = {'name': pt.name, 'nv': len(Pp), 'pos': put(U(Pp).astype(np.float32)), 'bi': put(bi), 'bw': put(bw), 'tri': put(tri.astype(np.uint16 if len(Pp) < 65536 else np.uint32).reshape(-1)), 'src': put(base.astype(np.uint16))}
-        if uvv is not None: e['uv'] = put(uvv.astype(np.float32))
+        if uvv is not None:
+            e['uv'] = put(uvv.astype(np.float32)); fc = flat_colours(D.root, oo['file'], tri, uvv, oo.get('k', 5)) if s.get('flat') else None
+            if fc:
+                a, C, ar = fc; a = smooth_ids(a, base[tri], len(P)); isl = islands(base[tri], len(pt.P))
+                if oo.get('by', 'piece') == 'piece':      # one colour per piece of the garment
+                    X3 = U(Pp)[tri]; ar3 = np.linalg.norm(np.cross(X3[:, 1] - X3[:, 0], X3[:, 2] - X3[:, 0]), axis=1); big = sorted(range(isl.max() + 1), key=lambda i: -ar3[isl == i].sum()); C = np.array([np.average(C[a[isl == i]], 0, ar3[isl == i] + 1e-12) for i in big]); a = np.array([{x: i for i, x in enumerate(big)}[x] for x in isl]); lim = oo.get('pieces', 7); a = np.minimum(a, lim); C = C[:lim + 1]
+                    if s.get('say'): print(s['name'], oo['file'], [(i, round(float(ar3[a == i].sum()), 3), [round(float(x), 2) for x in (X3[a == i][..., 1].min(), X3[a == i][..., 1].max())], '#%02x%02x%02x' % tuple(int(v) for v in C[i])) for i in range(len(C))])
+                o2 = sorted(range(len(C)), key=lambda i: -ar[a == i].sum()); m = {x: i for i, x in enumerate(o2)}
+                e['cid'] = put(np.array([m[x] for x in a], np.uint8)); e['pal'] = ['#%02x%02x%02x' % tuple(int(v) for v in C[i]) for i in o2]
         if pt.name == 'skin':
             e['reg'] = put(reg[base].astype(np.uint8))
             for mname, comb in morphs.items():      # expression units on the skin (metres)
@@ -257,12 +311,12 @@ def write(path, D, s, RW, morphs):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--data', required=True); ap.add_argument('--spec', required=True); ap.add_argument('--out', required=True); ap.add_argument('--only')
+    ap = argparse.ArgumentParser(); ap.add_argument('--data', required=True); ap.add_argument('--spec', required=True); ap.add_argument('--out', required=True); ap.add_argument('--only'); ap.add_argument('--say', action='store_true')
     o = ap.parse_args(); spec = json.load(open(o.spec)); D = Data(o.data); RW = rig_weights(D); os.makedirs(o.out, exist_ok=True)
     base = spec.get('base', {})
     for s in spec['people']:
         if o.only and s['name'] not in o.only.split(','): continue
-        s = {**base, **s}; ex = s.get('exprRace', 'caucasian'); morphs = {k: {n.replace('RACE', ex): w for n, w in v.items()} for k, v in spec.get('morphs', {}).items()} if s.get('face', True) else {}
+        s = {**base, **s, **({'say': 1} if o.say else {})}; ex = s.get('exprRace', 'caucasian'); morphs = {k: {n.replace('RACE', ex): w for n, w in v.items()} for k, v in spec.get('morphs', {}).items()} if s.get('face', True) else {}
         nv, size = write(os.path.join(o.out, s['name'] + '.bin'), D, s, RW, morphs); print(f"{s['name']}: {nv} vertices, {size // 1024} KB")
 
 

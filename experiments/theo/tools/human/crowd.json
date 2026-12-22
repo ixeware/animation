@@ -1,0 +1,295 @@
+{
+ "base": {
+  "male": 1,
+  "age": 28,
+  "muscle": 0.6,
+  "weight": 0.5,
+  "height": 0.5,
+  "face": true,
+  "flat": true
+ },
+ "morphs": {
+  "browUpL": {
+   "expression/units/RACE/eyebrows-left-up": 1
+  },
+  "browUpR": {
+   "expression/units/RACE/eyebrows-right-up": 1
+  },
+  "browDnL": {
+   "expression/units/RACE/eyebrows-left-down": 1
+  },
+  "browDnR": {
+   "expression/units/RACE/eyebrows-right-down": 1
+  },
+  "browInL": {
+   "expression/units/RACE/eyebrows-left-inner-up": 1
+  },
+  "browInR": {
+   "expression/units/RACE/eyebrows-right-inner-up": 1
+  },
+  "browOutL": {
+   "expression/units/RACE/eyebrows-left-extern-up": 1
+  },
+  "browOutR": {
+   "expression/units/RACE/eyebrows-right-extern-up": 1
+  },
+  "closeL": {
+   "expression/units/RACE/eye-left-closure": 1
+  },
+  "closeR": {
+   "expression/units/RACE/eye-right-closure": 1
+  },
+  "wideL": {
+   "expression/units/RACE/eye-left-opened-up": 1
+  },
+  "wideR": {
+   "expression/units/RACE/eye-right-opened-up": 1
+  },
+  "slitL": {
+   "expression/units/RACE/eye-left-slit": 1
+  },
+  "slitR": {
+   "expression/units/RACE/eye-right-slit": 1
+  },
+  "open": {
+   "expression/units/RACE/mouth-open": 1
+  },
+  "smile": {
+   "expression/units/RACE/mouth-corner-puller": 1
+  },
+  "sad": {
+   "expression/units/RACE/mouth-depression": 1
+  },
+  "grim": {
+   "expression/units/RACE/mouth-depression-retraction": 1
+  },
+  "elev": {
+   "expression/units/RACE/mouth-elevation": 1
+  },
+  "evert": {
+   "expression/units/RACE/mouth-eversion": 1
+  },
+  "press": {
+   "expression/units/RACE/mouth-compression": 1
+  },
+  "teeth": {
+   "expression/units/RACE/mouth-parling": 1
+  },
+  "part": {
+   "expression/units/RACE/mouth-part-later": 1
+  },
+  "pout": {
+   "expression/units/RACE/mouth-protusion": 1
+  },
+  "purse": {
+   "expression/units/RACE/mouth-pursing": 1
+  },
+  "retr": {
+   "expression/units/RACE/mouth-retraction": 1
+  },
+  "sneer": {
+   "expression/units/RACE/mouth-upward-retraction": 1
+  },
+  "neck": {
+   "expression/units/RACE/neck-platysma": 1
+  },
+  "noseL": {
+   "expression/units/RACE/nose-left-elevation": 1
+  },
+  "noseR": {
+   "expression/units/RACE/nose-right-elevation": 1
+  },
+  "flareL": {
+   "expression/units/RACE/nose-left-dilatation": 1
+  },
+  "flareR": {
+   "expression/units/RACE/nose-right-dilatation": 1
+  }
+ },
+ "people": [
+  {
+   "name": "c1",
+   "age": 36,
+   "muscle": 0.7,
+   "weight": 0.55,
+   "wear": [
+    "outfit_male_casualsuit01",
+    "shoes_shoes01"
+   ],
+   "targets": {
+    "head/head-square": 0.5,
+    "chin/chin-width": 0.4,
+    "nose/nose-hump": 0.4,
+    "eyes/eye-scale": 0.4,
+    "eyes/eye-height2": 0.5
+   }
+  },
+  {
+   "name": "c2",
+   "age": 52,
+   "muscle": 0.5,
+   "weight": 0.9,
+   "wear": [
+    "outfit_male_worksuit01",
+    "shoes_shoes02"
+   ],
+   "targets": {
+    "head/head-round": 0.8,
+    "head/head-fat": 0.7,
+    "neck/neck-double": 0.6,
+    "nose/nose-scale-horiz": 0.5,
+    "nose/nose-point-width": 0.6,
+    "eyes/eye-scale": 0.2,
+    "eyes/eye-height2": 0.4
+   }
+  },
+  {
+   "name": "c3",
+   "age": 72,
+   "muscle": 0.35,
+   "weight": 0.45,
+   "wear": [
+    {
+     "file": "outfit_male_elegantsuit01",
+     "by": "colour"
+    },
+    "shoes_shoes01"
+   ],
+   "targets": {
+    "head/head-rectangular": 0.6,
+    "nose/nose-scale-vert": 0.4,
+    "nose/nose-hump": 0.7,
+    "eyes/eye-scale": 0.4,
+    "ears/ear-scale": 0.5,
+    "cheek/cheek-volume": -0.4
+   }
+  },
+  {
+   "name": "c4",
+   "age": 20,
+   "muscle": 0.6,
+   "weight": 0.4,
+   "race": {
+    "african": 0.7,
+    "caucasian": 0.3
+   },
+   "wear": [
+    "outfit_male_casualsuit04",
+    "shoes_shoes04"
+   ],
+   "targets": {
+    "head/head-oval": 0.6,
+    "eyes/eye-scale": 0.6,
+    "eyes/eye-height2": 0.6
+   }
+  },
+  {
+   "name": "c5",
+   "age": 17,
+   "muscle": 0.45,
+   "weight": 0.4,
+   "height": 0.45,
+   "wear": [
+    "outfit_male_casualsuit06",
+    "shoes_shoes05"
+   ],
+   "targets": {
+    "head/head-round": 0.4,
+    "eyes/eye-scale": 0.7,
+    "eyes/eye-height2": 0.7,
+    "nose/nose-point-up": 0.4
+   }
+  },
+  {
+   "name": "c6",
+   "male": 0,
+   "age": 28,
+   "muscle": 0.5,
+   "weight": 0.42,
+   "wear": [
+    "outfit_toigo_female_suit",
+    "shoes_shoes05"
+   ],
+   "targets": {
+    "head/head-oval": 0.5,
+    "eyes/eye-scale": 0.8,
+    "eyes/eye-height2": 0.6
+   }
+  },
+  {
+   "name": "c7",
+   "male": 0,
+   "age": 46,
+   "muscle": 0.45,
+   "weight": 0.65,
+   "wear": [
+    "outfit_female_elegantsuit01",
+    "shoes_shoes05"
+   ],
+   "targets": {
+    "head/head-round": 0.4,
+    "eyes/eye-scale": 0.5,
+    "eyes/eye-height2": 0.5,
+    "nose/nose-hump": 0.3
+   }
+  },
+  {
+   "name": "c8",
+   "age": 42,
+   "muscle": 0.8,
+   "weight": 0.7,
+   "wear": [
+    "outfit_male_casualsuit03",
+    "shoes_shoes03"
+   ],
+   "targets": {
+    "head/head-square": 0.7,
+    "chin/chin-width": 0.6,
+    "nose/nose-scale-horiz": 0.4,
+    "eyes/eye-scale": 0.3,
+    "eyes/eye-height2": 0.4,
+    "neck/neck-scale-horiz": 0.5
+   }
+  },
+  {
+   "name": "c9",
+   "age": 38,
+   "muscle": 0.5,
+   "weight": 0.4,
+   "height": 0.6,
+   "wear": [
+    "outfit_toigo_suit_with_jacket_and_bowtie",
+    "shoes_shoes01"
+   ],
+   "targets": {
+    "head/head-rectangular": 0.6,
+    "chin/chin-height": 0.4,
+    "nose/nose-scale-vert": 0.3,
+    "nose/nose-point-up": 0.3,
+    "eyes/eye-scale": 0.4,
+    "eyes/eye-height2": 0.5
+   }
+  },
+  {
+   "name": "c10",
+   "male": 0,
+   "age": 22,
+   "muscle": 0.5,
+   "weight": 0.4,
+   "race": {
+    "asian": 0.8,
+    "caucasian": 0.2
+   },
+   "exprRace": "asian",
+   "wear": [
+    "outfit_female_casualsuit01",
+    "shoes_shoes04"
+   ],
+   "targets": {
+    "head/head-oval": 0.5,
+    "eyes/eye-scale": 0.8,
+    "eyes/eye-height2": 0.6
+   }
+  }
+ ]
+}

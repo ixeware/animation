@@ -17,7 +17,7 @@ export async function loadHuman(name, base = 'assets/mk/') {
   const b = await (await fetch(`${base}${name}.bin`, { cache: 'no-store' })).arrayBuffer(), dv = new DataView(b), n = dv.getUint32(4, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), o0 = 8 + n;
   const arr = ([o, len, t]) => { const A = AT[t], s = b.slice(o0 + o, o0 + o + len * A.BYTES_PER_ELEMENT); return new A(s); };
-  const A = { name, spec: head.spec, bones: head.bones.map(x => ({ n: x.n, p: x.p, h: V(...x.h), t: V(...x.t) })), parts: head.parts.map(p => { const e = { name: p.name, nv: p.nv }; for (const k of ['pos', 'bi', 'bw', 'tri', 'src', 'uv', 'reg']) if (p[k]) e[k] = arr(p[k]); return e; }), morphs: head.morphs.map(m => ({ n: m.n, i: arr(m.i), d: arr(m.d) })) };
+  const A = { name, spec: head.spec, bones: head.bones.map(x => ({ n: x.n, p: x.p, h: V(...x.h), t: V(...x.t) })), parts: head.parts.map(p => { const e = { name: p.name, nv: p.nv, pal: p.pal }; for (const k of ['pos', 'bi', 'bw', 'tri', 'src', 'uv', 'reg', 'cid']) if (p[k]) e[k] = arr(p[k]); return e; }), morphs: head.morphs.map(m => ({ n: m.n, i: arr(m.i), d: arr(m.d) })) };
   A.eyes = head.eyes || null; A.byName = Object.fromEntries(A.bones.map((x, i) => [x.n, i])); cache.set(name, A); return A;
 }
 
@@ -139,12 +139,24 @@ export class Human {
     this.bones = asset.bones.map(b => { const n = new THREE.Bone(); n.name = b.n; n.matrixAutoUpdate = false; n.matrixWorldAutoUpdate = false; return n; });
     this.skeleton = new THREE.Skeleton(this.bones, this.rig.H.map(h => new THREE.Matrix4().makeTranslation(-h.x, -h.y, -h.z)));
     this.outline = o.outline === false ? null : hullMat({ w: 0.0075, min: 1.4, max: 14, color: '#14101C', ...(o.outline || {}), wattr: true, smooth: true });
-    for (const p of asset.parts) { if ((o.hide || []).includes(p.name)) continue; this.addPart(p, (o.mats || {})[p.name] || { color: '#c0a0a0' }, { soften: (o.soften || {})[p.name] ?? 0, outline: (o.outlines || {})[p.name] }); }
+    for (const p of asset.parts) {
+      if ((o.hide || []).includes(p.name)) continue; const q = p.cid && (o.pal || {})[p.name] !== null ? this.coloured(p, (o.pal || {})[p.name] || p.pal) : p, mt = (o.mats || {})[p.name] || { color: q.col ? '#ffffff' : '#c0a0a0' };
+      const me = this.addPart(q, q.col && !mt.isMaterial ? { ...mt, vcol: true } : mt, { soften: (o.soften || {})[p.name] ?? 0, outline: (o.outlines || {})[p.name] }); if (!q.col) continue; me.geometry.setAttribute('aCol', new THREE.BufferAttribute(q.col, 3));
+      const S = new Strokes(), v = i => V(p.pos[i * 3], p.pos[i * 3 + 1], p.pos[i * 3 + 2]).multiplyScalar(this.k), b = i => ({ i: Array.from(p.bi.slice(i * 4, i * 4 + 4)), w: Array.from(p.bw.slice(i * 4, i * 4 + 4), x => x / 255) }); for (const [a, c] of q.edges) S.add([v(a), v(c)], { bone: [b(a), b(c)], color: (o.outline || {}).color || '#14101C' }); if (!S.empty) this.strokes(S, { w: 0.0022 * this.k, min: 0.7, max: 8, fade: 0.8 });
+    }
   }
   geometry(p, { soften = 0, pos = null, tri = null } = {}) {
     const g = new THREE.BufferGeometry(), P = pos || Float32Array.from(p.pos, x => x * this.k), T = tri || p.tri; g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const N = weldNormals(P, T);
     g.setAttribute('aSN', new THREE.BufferAttribute(N, 3)); g.setAttribute('normal', new THREE.BufferAttribute(soften ? weldNormals(P, T, soften) : N, 3)); if (p.uv) g.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2)); else g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.nv * 2), 2));
     g.setAttribute('aW', new THREE.BufferAttribute(new Float32Array(p.nv).fill(1), 1)); g.setAttribute('aR', new THREE.BufferAttribute(Float32Array.from(P), 3)); g.setAttribute('aF', new THREE.BufferAttribute(new Float32Array(p.nv * 2), 2)); g.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(p.bi, 4)); g.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(p.bw, 4, true)); g.setIndex(new THREE.BufferAttribute(T, 1)); return g;
+  }
+  // a garment in flat colours: a vertex on the border of two colours is there twice; the borders come back as strokes
+  coloured(p, pal) {
+    const T = p.tri, key = new Map(), out = [], tri = new Uint32Array(T.length), nt = T.length / 3, P = p.pos, at = v => Math.round(P[v * 3] * 2e4) + '_' + Math.round(P[v * 3 + 1] * 2e4) + '_' + Math.round(P[v * 3 + 2] * 2e4), E = new Map();
+    for (let t = 0; t < nt; t++) for (let q = 0; q < 3; q++) { const v = T[t * 3 + q], c = p.cid[t], k = v * 16 + c; let j = key.get(k); if (j === undefined) { j = out.length; key.set(k, j); out.push([v, c]); } tri[t * 3 + q] = j; const a = at(v), b = at(T[t * 3 + (q + 1) % 3]), e = a < b ? a + b : b + a, x = E.get(e); if (x) x.c.push(c); else E.set(e, { a: v, b: T[t * 3 + (q + 1) % 3], c: [c] }); }
+    const n = out.length, r = { name: p.name, nv: n, pos: new Float32Array(n * 3), bi: new Uint8Array(n * 4), bw: new Uint8Array(n * 4), uv: new Float32Array(n * 2), tri, col: new Float32Array(n * 3) }; const C = pal.map(c => rgb(c));
+    out.forEach(([v, c], i) => { for (let k = 0; k < 3; k++) r.pos[i * 3 + k] = P[v * 3 + k]; for (let k = 0; k < 4; k++) { r.bi[i * 4 + k] = p.bi[v * 4 + k]; r.bw[i * 4 + k] = p.bw[v * 4 + k]; } const q = C[c % C.length]; r.col[i * 3] = q.x; r.col[i * 3 + 1] = q.y; r.col[i * 3 + 2] = q.z; });
+    r.edges = [...E.values()].filter(e => e.c.length === 2 && e.c[0] !== e.c[1] && C[e.c[0] % C.length].distanceTo(C[e.c[1] % C.length]) > 0.02).map(e => [e.a, e.b]); return r;
   }
   addPart(p, mat, { soften = 0, outline, geo = null, name = p.name, shadow = true } = {}) {
     const g = geo || this.geometry(p, { soften }), m = mat.isMaterial ? mat : cel(mat), me = new THREE.SkinnedMesh(g, m); me.bind(this.skeleton, new THREE.Matrix4()); me.frustumCulled = false; if (shadow) me.layers.enable(SHADOW_LAYER);

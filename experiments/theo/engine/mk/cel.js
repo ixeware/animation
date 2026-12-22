@@ -65,6 +65,9 @@ const VS = /* glsl */`
   #ifdef VCOL
     attribute vec3 aCol;
   #endif
+  #ifdef VOWN
+    attribute vec3 aOwn; varying vec3 vO;
+  #endif
   #ifdef SHADE_ATTR
     attribute float aShade; varying float vShade;
   #endif
@@ -80,6 +83,9 @@ const VS = /* glsl */`
     vN = wn; vW = wp.xyz; vUv = uv; vC = vec3( 1.0 );
     #ifdef VCOL
       vC = aCol;
+    #endif
+    #ifdef VOWN
+      vO = aOwn;
     #endif
     #ifdef SHADE_ATTR
       vShade = aShade;
@@ -98,6 +104,9 @@ const FS = /* glsl */`
   #endif
   #ifdef SHADE_ATTR
     varying float vShade;
+  #endif
+  #ifdef VOWN
+    varying vec3 vO;
   #endif
   ${SHADOW}
   ${FOG}
@@ -138,7 +147,11 @@ const FS = /* glsl */`
       #endif
       lit *= 1.0 - dark;
     #endif
-    vec3 sh = mix( base * uShadeTint, own, uShade.a );
+    #ifdef VOWN      // the shade colour of every vertex
+      vec3 sh = mix( base * uShadeTint, vO, 0.75 );
+    #else
+      vec3 sh = mix( base * uShadeTint, own, uShade.a );
+    #endif
     vec3 c = mix( sh, base * uLitTint, lit );
     #ifndef FLAT
       vec3 v = normalize( cameraPosition - vW );
@@ -158,7 +171,7 @@ const FS = /* glsl */`
 // (attribute aF); helpers pen(d, w), band(x, a, b)), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), alpha, side
 export function cel(o = {}) {
   const defines = {};
-  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1;
+  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1; if (o.vown) defines.VOWN = 1;
   const s = o.shade ? rgb(o.shade) : v3(), r = o.rimAt || [0.45, 0.2];
   const m = new THREE.ShaderMaterial({
     defines, vertexShader: VS, fragmentShader: o.dye ? FS.replace('//DYE', `void dye( inout vec3 base, inout vec3 own, inout float dark, vec3 R, vec2 F ) { ${o.dye} }`) : FS, side: o.side ?? THREE.FrontSide, transparent: (o.alpha ?? 1) < 1 || !!o.transparent, depthWrite: o.depthWrite ?? true,

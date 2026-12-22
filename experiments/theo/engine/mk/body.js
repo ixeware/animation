@@ -32,7 +32,7 @@ function skinned(human, name, { pos, F, S, mat, outline, soften = 2, field = nul
 }
 
 // keep(v, p): is this vertex under the cloth; off(v, p): how far the cloth stands off (m); hem: 0 leaves the edge open
-export function garment(human, { name, keep, off = () => 0.012, smooth = 6, mat, outline = null, hem = 1, inset = 0.02, hide = true, field = null, soften = 2, bulge = null, stiff = 0.55, from = 'skin' } = {}) {
+export function garment(human, { name, keep, off = () => 0.012, smooth = 6, mat, outline = null, hem = 1, inset = 0.02, hide = true, field = null, soften = 2, bulge = null, stiff = 0.55, edge = 0, from = 'skin' } = {}) {
   const g0 = human.meshes[from].geometry, P0 = restOf(g0), I0 = triOf(g0), n0 = P0.length / 3, K = new Uint8Array(n0), p = V(), offA = typeof off === 'function' ? off : () => off;
   for (let v = 0; v < n0; v++) K[v] = keep(v, p.fromArray(P0, v * 3)) ? 1 : 0;
   const T = []; for (let t = 0; t < I0.length; t += 3) if (K[I0[t]] && K[I0[t + 1]] && K[I0[t + 2]]) T.push(I0[t], I0[t + 1], I0[t + 2]);
@@ -43,6 +43,7 @@ export function garment(human, { name, keep, off = () => 0.012, smooth = 6, mat,
   const open = [...E.values()].filter(e => e.n === 1), on = new Uint8Array(m); for (const e of open) on[e.a] = on[e.b] = 1;
   const N0 = weldNormals(X, tri), Y = Float32Array.from(X), O = new Float32Array(m); for (let i = 0; i < m; i++) { O[i] = offA(src[i], p.fromArray(X, i * 3)); for (let k = 0; k < 3; k++) Y[i * 3 + k] += N0[i * 3 + k] * O[i]; }
   for (let r = 0; r < smooth; r++) { const Z = Float32Array.from(Y); for (let i = 0; i < m; i++) { let x = 0, y = 0, z = 0, c = 0; for (const j of nb[i]) { if (on[i] && !on[j]) continue; x += Z[j * 3]; y += Z[j * 3 + 1]; z += Z[j * 3 + 2]; c++; } if (!c) continue; const w = 0.55; Y[i * 3] += (x / c - Z[i * 3]) * w; Y[i * 3 + 1] += (y / c - Z[i * 3 + 1]) * w; Y[i * 3 + 2] += (z / c - Z[i * 3 + 2]) * w; } }
+  for (let r = 0; r < edge; r++) { const Z = Float32Array.from(Y); for (let i = 0; i < m; i++) { if (!on[i]) continue; let x = 0, y = 0, z = 0, c = 0; for (const j of nb[i]) if (on[j]) { x += Z[j * 3]; y += Z[j * 3 + 1]; z += Z[j * 3 + 2]; c++; } if (c) { Y[i * 3] = (Z[i * 3] + x / c) / 2; Y[i * 3 + 1] = (Z[i * 3 + 1] + y / c) / 2; Y[i * 3 + 2] = (Z[i * 3 + 2] + z / c) / 2; } } }
   // smoothing shrinks: no point may come closer to the skin than a share of its distance
   for (let i = 0; i < m; i++) { const o = O[i] * stiff, d = (Y[i * 3] - X[i * 3]) * N0[i * 3] + (Y[i * 3 + 1] - X[i * 3 + 1]) * N0[i * 3 + 1] + (Y[i * 3 + 2] - X[i * 3 + 2]) * N0[i * 3 + 2]; if (d < o) for (let k = 0; k < 3; k++) Y[i * 3 + k] += N0[i * 3 + k] * (o - d); }
   if (bulge) { const q = V(), nn = V(); for (let i = 0; i < m; i++) { q.fromArray(Y, i * 3); nn.fromArray(N0, i * 3); bulge(q, nn, src[i]); q.toArray(Y, i * 3); } }
@@ -62,19 +63,19 @@ export function garment(human, { name, keep, off = () => 0.012, smooth = 6, mat,
 
 // finer skin where the camera comes close: the triangles picked by keep(v, p) (null: all that are left) are taken out of a part and
 // come back as a part of their own, each cut into four and rounded (Loop's rule; edges of the piece stay where they are)
-export function refine(human, { from = 'skin', name = 'fine', keep = null, levels = 1, soften = 3, outline = null } = {}) {
+export function refine(human, { from = 'skin', name = 'fine', keep = null, levels = 1, soften = 3, outline = null, mat = null } = {}) {
   const g0 = human.meshes[from].geometry, P0 = restOf(g0); triOf(g0); const I0 = g0.index.array, BI = g0.attributes.skinIndex.array, BW = g0.attributes.skinWeight.array, p = V(), n0 = P0.length / 3, K = new Uint8Array(n0); for (let v = 0; v < n0; v++) K[v] = !keep || keep(v, p.fromArray(P0, v * 3)) ? 1 : 0;
   const rest = [], T0 = []; for (let t = 0; t < I0.length; t += 3) (K[I0[t]] && K[I0[t + 1]] && K[I0[t + 2]] ? T0 : rest).push(I0[t], I0[t + 1], I0[t + 2]);
-  const key = new Map(), id = new Map(); let X = [], W = [], tri = []; for (const v of T0) { if (!id.has(v)) { const k = Math.round(P0[v * 3] * 5e4) + '_' + Math.round(P0[v * 3 + 1] * 5e4) + '_' + Math.round(P0[v * 3 + 2] * 5e4); let j = key.get(k); if (j === undefined) { j = X.length; key.set(k, j); X.push([P0[v * 3], P0[v * 3 + 1], P0[v * 3 + 2]]); const w = new Map(); for (let q = 0; q < 4; q++) if (BW[v * 4 + q]) w.set(BI[v * 4 + q], (w.get(BI[v * 4 + q]) || 0) + BW[v * 4 + q]); W.push(w); } id.set(v, j); } tri.push(id.get(v)); }
+  const AF = g0.attributes.aF?.array, key = new Map(), id = new Map(); let X = [], W = [], tri = [], Fd = []; for (const v of T0) { if (!id.has(v)) { const k = Math.round(P0[v * 3] * 5e4) + '_' + Math.round(P0[v * 3 + 1] * 5e4) + '_' + Math.round(P0[v * 3 + 2] * 5e4); let j = key.get(k); if (j === undefined) { j = X.length; key.set(k, j); X.push([P0[v * 3], P0[v * 3 + 1], P0[v * 3 + 2]]); Fd.push(AF ? [AF[v * 2], AF[v * 2 + 1]] : [0, 0]); const w = new Map(); for (let q = 0; q < 4; q++) if (BW[v * 4 + q]) w.set(BI[v * 4 + q], (w.get(BI[v * 4 + q]) || 0) + BW[v * 4 + q]); W.push(w); } id.set(v, j); } tri.push(id.get(v)); }
   for (let l = 0; l < levels; l++) {
     const m = X.length, E = new Map(), nb = Array.from({ length: m }, () => new Set()), bd = new Uint8Array(m), ek = (a, b) => (a < b ? a * 1e6 + b : b * 1e6 + a); for (let t = 0; t < tri.length; t += 3) for (let q = 0; q < 3; q++) { const a = tri[t + q], b = tri[t + (q + 1) % 3], c = tri[t + (q + 2) % 3], k = ek(a, b); nb[a].add(b); nb[b].add(a); const e = E.get(k); if (e) e.o.push(c); else E.set(k, { a, b, o: [c] }); }
     for (const e of E.values()) if (e.o.length !== 2) bd[e.a] = bd[e.b] = 1; const Y = [], Z = []; for (let v = 0; v < m; v++) { if (bd[v]) { Y.push(X[v].slice()); Z.push(W[v]); continue; } const n = nb[v].size, be = n === 3 ? 3 / 16 : 3 / (8 * n), q = X[v].map(x => x * (1 - n * be)); for (const j of nb[v]) for (let k = 0; k < 3; k++) q[k] += X[j][k] * be; Y.push(q); Z.push(W[v]); }
-    for (const e of E.values()) { e.i = Y.length; const A = X[e.a], B = X[e.b]; Y.push(e.o.length === 2 ? [0, 1, 2].map(k => (A[k] + B[k]) * 0.375 + (X[e.o[0]][k] + X[e.o[1]][k]) * 0.125) : [0, 1, 2].map(k => (A[k] + B[k]) / 2)); const w = new Map(); for (const S of [W[e.a], W[e.b]]) for (const [b, x] of S) w.set(b, (w.get(b) || 0) + x / 2); Z.push(w); }
+    for (const e of E.values()) { e.i = Y.length; const A = X[e.a], B = X[e.b]; Y.push(e.o.length === 2 ? [0, 1, 2].map(k => (A[k] + B[k]) * 0.375 + (X[e.o[0]][k] + X[e.o[1]][k]) * 0.125) : [0, 1, 2].map(k => (A[k] + B[k]) / 2)); const w = new Map(); for (const S of [W[e.a], W[e.b]]) for (const [b, x] of S) w.set(b, (w.get(b) || 0) + x / 2); Z.push(w); Fd.push([(Fd[e.a][0] + Fd[e.b][0]) / 2, (Fd[e.a][1] + Fd[e.b][1]) / 2]); }
     const N = []; for (let t = 0; t < tri.length; t += 3) { const [a, b, c] = [tri[t], tri[t + 1], tri[t + 2]], x = E.get(ek(a, b)).i, y = E.get(ek(b, c)).i, z = E.get(ek(c, a)).i; N.push(a, x, z, b, y, x, c, z, y, x, y, z); } X = Y; W = Z; tri = N;
   }
   const n = X.length, bi = new Uint8Array(n * 4), bw = new Uint8Array(n * 4); W.forEach((w, i) => { const e = [...w].sort((a, b) => b[1] - a[1]).slice(0, 4), s = e.reduce((a, x) => a + x[1], 0) || 1; e.forEach(([b, x], q) => { bi[i * 4 + q] = b; bw[i * 4 + q] = Math.round(x / s * 255); }); });
   if (rest.length) g0.setIndex(rest); else { const me = human.meshes[from]; human.root.remove(me); delete human.meshes[from]; delete human.hulls[from]; }
-  return skinned(human, name, { pos: Float32Array.from(X.flat()), F: tri, S: Array.from({ length: n }, (_, i) => i), mat: human.meshes[from]?.material || g0.userData.mat, outline, soften, bi, bw });
+  return skinned(human, name, { pos: Float32Array.from(X.flat()), F: tri, S: Array.from({ length: n }, (_, i) => i), mat: mat || human.meshes[from]?.material || g0.userData.mat, outline, soften, bi, bw, field: Float32Array.from(Fd.flat()) });
 }
 
 // a band along an open edge. loop: one of mesh.userData.loops (or a function that finds it: c => score); sec: its section, [along the cloth beyond the edge, out of it] (m), closed

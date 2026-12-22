@@ -7,6 +7,8 @@ import { Human, loadHuman } from '../../engine/mk/human.js';
 import { Face } from '../../engine/mk/face.js';
 import { Hair } from '../../engine/mk/hair.js';
 import { makeTheo, THEO } from '../../engine/mk/theo.js';
+import { makeGoran } from '../../engine/mk/goran.js';
+import { makeCrowd, makeExtra, FOLK, FEEL, pose as seatPose } from '../../engine/mk/crowd.js';
 import { look, project } from '../../engine/stage.js';
 import { W, H } from '../../engine/util.js';
 
@@ -35,7 +37,7 @@ export async function build(S, timing, q) {
   };
 
   // faces close up: people x views, expression by --q e=name
-  const EX = { calm: {}, rage: { browDn: 1, slit: 0.35, sneer: 0.8, teeth: 0.8, grim: 0.4, flare: 1 }, shock: { browUp: 1, wide: 1, open: 0.9 }, smile: { smile: 0.8, slit: 0.2, browUp: 0.2 }, shout: { browDn: 0.8, open: 1, sneer: 0.5, wide: 0.3 }, fear: { browIn: 1, wide: 0.8, open: 0.35, grim: 0.4 }, grin: { smile: 1, teeth: 0.7, browDn: 0.5, slit: 0.3 }, shut: { blink: 1 } };
+  const EX = { calm: {}, rage: { browDn: 1, slit: 0.35, sneer: 0.8, teeth: 0.8, grim: 0.4, flare: 1 }, shock: { browUp: 1, wide: 1, open: 0.9 }, smile: { smile: 0.8, slit: 0.2, browUp: 0.2 }, shout: { browDn: 0.8, open: 1, sneer: 0.5, wide: 0.3 }, fear: { browIn: 1, wide: 0.8, open: 0.35, grim: 0.4 }, grin: { smile: 1, teeth: 0.7, browDn: 0.5, slit: 0.3 }, shut: { blink: 1 }, fury: { browDn: 2, browOut: 0.7, slit: 0.15, sneer: 1, teeth: 1, grim: 0.7, flare: 1.2 }, roar: { browDn: 2.2, browOut: 0.8, wide: 0.6, open: 1.1, sneer: 1, flare: 1.4 }, stun: { browUp: 1.8, browIn: 0.6, wide: 1.5, open: 0.55, iris: 0.62, pupil: 0.8 }, smug: { browUpL: 1.2, browDnR: 1, slit: 0.3, smile: 0.7 }, dread: { browIn: 1.8, browUp: 0.5, wide: 1.4, open: 0.35, grim: 0.8, iris: 0.55, pupil: 0.7 } };
   const HL = [[0, 33], [34, 32], [50, 24], [58, 8], [72, 2], [80, -14], [88, -12], [92, 12], [112, 14], [128, -14], [180, -30]];
   const HAIR = {
     face_a: F => new Hair(F, { color: '#33303C', hi: '#5A566A' }).flatTop({ line: HL, h: 0.03 }),
@@ -64,6 +66,24 @@ export async function build(S, timing, q) {
       back: { hip: [0, d.stand, 0], handL: [0.12, 1.3, 0.46], handR: [-0.3, 0.8, 0.05], elbowL: [0.7, -1, 0], palmL: [0, -0.1, -1], fingersL: [-0.1, 1, 0.1], curlL: [0, 0.05, 0, 0.05, 0.1], spreadL: 0.4, footL: [0.1, d.ankle, 0.02], footR: [-0.1, d.ankle, 0] } };
     const cams = (q.get('cams') || '0;1.15;5;0;0.92;0;24').split('|').map(c => c.split(';').map(Number)), yaws = (q.get('yaws') || '20').split(';').map(Number), ps = (q.get('p') || 'stand').split(';'), es = (q.get('e') || 'neutral').split(';');
     return t => { const i = Math.floor(t), c = cams[i % cams.length], yw = yaws[Math.floor(i / cams.length) % yaws.length], pn = ps[Math.floor(i / cams.length / yaws.length) % ps.length]; T.root.rotation.y = yw * Math.PI / 180; const P = POSES[pn], th = q.has('ths') ? q.get('ths').split('|').map(x => x.split(';').map(Number)) : null; if (P) T.pose(th ? { ...P, thumbL: th[Math.floor(i / cams.length) % th.length] } : P); else T.rig.rest0().fk(); T.face(THEO[es[i % es.length]]).apply(t); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.05 }; };
+  };
+
+  sets.goran = async () => {
+    const scene = new THREE.Scene(), T = await makeGoran(); scene.add(T.root); scene.add(part(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), cel({ color: '#D8C3A0' })));
+    M.light({ key: vec('key', [0.45, 0.75, 0.6]), shade: '#9F8FC4', fog: { color: '#E9DCC4', from: 20, len: 60, k: 0.8 }, bg: q.has('bg') ? '#' + q.get('bg') : '#E9DCC4' }); M.sun({ center: [0, 1.2, 0], size: num('sun', 2.5) });
+    const d = T.rig.dim, POSES = {
+      stand: { hip: [0, d.stand, 0], handL: [0.46, 0.92, 0.08], handR: [-0.46, 0.92, 0.08], footL: [0.18, d.ankle, 0.02], footR: [-0.18, d.ankle, 0], footRotL: [0, 18, 0], footRotR: [0, -18, 0], curlL: 0.6, curlR: 0.6 },
+      fist: { hip: [0, d.stand, 0], handL: [0.14, 1.62, 0.62], handR: [-0.46, 0.92, 0.08], elbowL: [0.7, -1, 0], palmL: [0, -1, -0.1], fingersL: [0, 0.05, 1], curlL: 1, curlR: 1, footL: [0.18, d.ankle, 0.02], footR: [-0.18, d.ankle, 0] },
+      cross: { hip: [0, d.stand, 0], handL: [-0.17, 1.42, 0.3], handR: [0.17, 1.36, 0.33], elbowL: [0.9, -0.5, 0.2], elbowR: [-0.9, -0.5, 0.2], palmL: [0, 0.2, -1], palmR: [0, 0.2, -1], fingersL: [-1, 0.2, 0], fingersR: [1, 0.2, 0], curlL: 0.3, curlR: 0.3, footL: [0.22, d.ankle, 0.02], footR: [-0.22, d.ankle, 0], footRotL: [0, 20, 0], footRotR: [0, -20, 0] } };
+    const cams = (q.get('cams') || '0;1.3;5.6;0;1.05;0;24').split('|').map(c => c.split(';').map(Number)), yaws = (q.get('yaws') || '20').split(';').map(Number), ps = (q.get('p') || 'stand').split(';'), es = (q.get('e') || 'calm').split(';');
+    return t => { const i = Math.floor(t), c = cams[i % cams.length], yw = yaws[Math.floor(i / cams.length) % yaws.length], pn = ps[Math.floor(i / cams.length / yaws.length) % ps.length]; T.root.rotation.y = yw * Math.PI / 180; T.pose(POSES[pn]); T.F.set({ ...EX[es[i % es.length]], gaze: vec('gaze', [0, 0]) }); T.apply(); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.05 }; };
+  };
+
+  sets.crowd = async () => {      // everybody in a row, frozen; p, e: pose and face
+    const scene = new THREE.Scene(), C = await makeCrowd({ who: (q.get('names') || Object.keys(FOLK).join(';')).split(';') }); scene.add(C.group); scene.add(part(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), cel({ color: '#D8C3A0' })));
+    const ps = (q.get('p') || 'sit').split(';'), es = (q.get('e') || 'calm').split(';'), n = C.who.length, rows = num('rows', 1); ps.forEach((p, i) => C.seat(p + i, Array.from({ length: n * rows }, (_, j) => ({ x: ((j % n) - (n - 1) / 2) * 0.62, y: Math.floor(j / n) * 0.4, z: -Math.floor(j / n) * 0.9, yaw: num('yaw', 0), who: j + Math.floor(j / n) * 3, pose: p, feel: es[i % es.length], r: ((j * 7) % 5) / 4 }))));
+    M.light({ key: vec('key', [0.45, 0.75, 0.6]), shade: '#9F8FC4', fog: { color: '#E9DCC4', from: 20, len: 60, k: 0.8 }, bg: '#E9DCC4' }); M.sun({ center: [0, 0.8, -1], size: 4 });
+    const c = vec('cam', [0, 1.3, 7.5, 0, 0.85, 0, 26]); return t => { const i = Math.floor(t) % ps.length; C.show(ps[i] + i); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.05 }; };
   };
 
   if (q.get('dbg')) globalThis.o_dbg = true;
