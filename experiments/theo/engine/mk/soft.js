@@ -38,15 +38,14 @@ export class Body {
     for (const c of this.c) {
       const H = r.H[c.i], R = r.R[c.i], O = r.P[c.i], w = c.w, pt = (p, out) => out.copy(p).sub(H).applyQuaternion(R).add(O).applyMatrix4(M); pt(c.a, a);
       if (c.type < 2) { pt(c.b, b); b.sub(a); w[0] = a.x; w[1] = a.y; w[2] = a.z; w[3] = b.x; w[4] = b.y; w[5] = b.z; w[6] = Math.max(1e-9, b.lengthSq()); }
-      if (c.type === 0) { w[7] = c.ra * s; w[8] = c.rb * s; continue; }
-      q.setFromRotationMatrix(_m.extractRotation(M)).multiply(R); x.set(1, 0, 0).applyQuaternion(q); y.set(0, 1, 0).applyQuaternion(q); z.set(0, 0, 1).applyQuaternion(q);
+      q.setFromRotationMatrix(_m.extractRotation(M)).multiply(R); if (c.type === 0) { w[7] = c.ra * s; w[8] = c.rb * s; const e = _n.makeRotationFromQuaternion(q).elements; for (let i = 0; i < 9; i++) w[9 + i] = e[(i / 3 | 0) * 4 + i % 3]; continue; } x.set(1, 0, 0).applyQuaternion(q); y.set(0, 1, 0).applyQuaternion(q); z.set(0, 0, 1).applyQuaternion(q);
       if (c.type === 1) { w[7] = x.x; w[8] = x.y; w[9] = x.z; w[10] = z.x; w[11] = z.y; w[12] = z.z; w[13] = c.s0.rx * s; w[14] = c.s0.rz * s; w[15] = c.s1.rx * s; w[16] = c.s1.rz * s; }
       else { w[0] = a.x; w[1] = a.y; w[2] = a.z; w[3] = x.x; w[4] = x.y; w[5] = x.z; w[6] = y.x; w[7] = y.y; w[8] = y.z; w[9] = z.x; w[10] = z.y; w[11] = z.z; w[12] = c.r.x * s; w[13] = c.r.y * s; w[14] = c.r.z * s; }
     }
     return this;
   }
 }
-const _m = new THREE.Matrix4();
+const _m = new THREE.Matrix4(), _n = new THREE.Matrix4();
 // X: places, V0: velocities, j: node; pushes it out of one body part grown by m; true when it touched
 function push(X, j, c, m) {
   const w = c.w, x = X[j], y = X[j + 1], z = X[j + 2];
@@ -63,6 +62,20 @@ function push(X, j, c, m) {
   if (x > w[0] - m && x < w[1] + m && z > w[3] - m && z < w[4] + m && y < w[2] + m && y > w[2] - w[5]) { const up = w[2] + m - y, sx = Math.min(x - w[0] + m, w[1] + m - x), sz = Math.min(z - w[3] + m, w[4] + m - z); if (up <= sx && up <= sz) X[j + 1] = w[2] + m; else if (sx < sz) X[j] = x - w[0] < w[1] - x ? w[0] - m : w[1] + m; else X[j + 2] = z - w[3] < w[4] - z ? w[3] - m : w[4] + m; return true; }
   return false;
 }
+// A garment that goes round a limb must stay on its side of it, however fast the limb moves: D holds for every node and every limb the direction from the limb to the node in the rest pose,
+// it turns with the limb, and a node that stands in the shadow of the limb along this direction is lifted onto its surface.
+function wrapDirs(P, n, caps, k) {
+  const D = new Float32Array(n * caps.length * 3), p = V(), e = V(), q = V(), o = V(); for (let i = 0; i < n; i++) caps.forEach((c, l) => {
+    p.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); e.copy(c.b).sub(c.a).normalize(); q.copy(p).sub(c.a); q.addScaledVector(e, -q.dot(e)); const d = q.length(), f = clamp(1 - d / (0.05 * k)); if (f > 0) { o.set(p.x, 0, p.z).normalize(); o.addScaledVector(e, -o.dot(e)).normalize(); q.normalize().lerp(o, f); } q.normalize().toArray(D, (i * caps.length + l) * 3); }); return D;
+}
+function wrapPush(X, n, D, caps, m, hit, hold) {
+  const C = caps.length; for (let l = 0; l < C; l++) {
+    const w = caps[l].w, ax = w[0], ay = w[1], az = w[2], ex = w[3], ey = w[4], ez = w[5], il = 1 / w[6], ra = w[7] + m, dr = w[8] - w[7], rm = Math.max(w[7], w[8]) + m, r2 = rm * rm; for (let i = 0; i < n; i++) {
+      if (hold && hold[i] >= 1) continue; const j = i * 3, x = X[j] - ax, y = X[j + 1] - ay, z = X[j + 2] - az; let t = (x * ex + y * ey + z * ez) * il; if (t < -0.3 || t > 1.3) continue; t = t < 0 ? 0 : t > 1 ? 1 : t; const px = x - ex * t, py = y - ey * t, pz = z - ez * t, g = (i * C + l) * 3, a = D[g], b = D[g + 1], c = D[g + 2], dx = w[9] * a + w[12] * b + w[15] * c, dy = w[10] * a + w[13] * b + w[16] * c, dz = w[11] * a + w[14] * b + w[17] * c, h = px * dx + py * dy + pz * dz, o2 = px * px + py * py + pz * pz - h * h; if (o2 >= r2) continue;
+      const r = ra + dr * t, q = r * r - o2; if (q <= 0) continue; const up = Math.sqrt(q) - h; if (up <= 0) continue; X[j] += dx * up; X[j + 1] += dy * up; X[j + 2] += dz * up; if (hit) hit[i] = 1;
+    }
+  }
+}
 // solids for SIM.solids: a block (the top of a bed), a ball
 export const block = (x0, x1, top, z0, z1, depth = 0.4) => ({ n: 'block', type: 3, w: new Float64Array([x0, x1, top, z0, z1, depth]) });
 export const ball = (p, r) => ({ n: 'ball', type: 0, w: new Float64Array([p[0], p[1], p[2], 0, 1e-6, 0, 1e-9, r, r]) });
@@ -72,8 +85,10 @@ class Sim {
   // rest: [x, y, z]*N in the figure's rest pose (metres); bind: per node [[bone, weight], ...]; hold: per node 1 pinned .. 0 free (pull to its bound place); on: names of body parts that push it
   init(human, { rest, bind, hold, links, on = [], margin = 0.012, drag = 2.2, reach = null, iter = 7, sub = 3, weight = 1, wind = 1, free = false }) {
     const N = rest.length / 3; Object.assign(this, { h: human, N, rest: Float64Array.from(rest), hold, links, margin, drag, reach, iter, sub, weight, wk: wind, free, x: new Float64Array(N * 3), v: new Float64Array(N * 3), g0: new Float64Array(N * 3), g1: new Float64Array(N * 3), _x: new Float64Array(N * 3), _v: new Float64Array(N * 3), _g: new Float64Array(N * 3), old: new Float64Array(N * 3), key: null, f: -9 });
-    this.on = on; const r = human && human.rig; this.bb = human ? bind.map(b => b.map(([n, w]) => [r.i[n], w])) : null; if (human) human.body ||= new Body(human); return this;
+    this.on = on; this.wr = null; const r = human && human.rig; this.bb = human ? bind.map(b => b.map(([n, w]) => [r.i[n], w])) : null; if (human) human.body ||= new Body(human); return this;
   }
+  // names: limbs this garment goes round (see wrapDirs)
+  wrapOn(names, m) { const B = this.h.body.by, c = names.map(n => B[n]); this.wr = { c, m: m * this.h.k, D: wrapDirs(this.rest, this.N, c, this.h.k), hit: new Uint8Array(this.N) }; this.on = this.on.filter(n => !names.includes(n)); }
   goals(out) {
     const { h, rest: R, bb, N } = this, r = h.rig, M = h.root.matrixWorld.elements, q = V();
     for (let i = 0; i < N; i++) { let x = 0, y = 0, z = 0; for (const [b, w] of bb[i]) { q.set(R[i * 3], R[i * 3 + 1], R[i * 3 + 2]).sub(r.H[b]).applyQuaternion(r.R[b]).add(r.P[b]); x += q.x * w; y += q.y * w; z += q.z * w; } out[i * 3] = M[0] * x + M[4] * y + M[8] * z + M[12]; out[i * 3 + 1] = M[1] * x + M[5] * y + M[9] * z + M[13]; out[i * 3 + 2] = M[2] * x + M[6] * y + M[10] * z + M[14]; } return out;
@@ -102,7 +117,7 @@ class Sim {
         const i = a[q] * 3, j = b[q] * 3, dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9, w0 = hold[a[q]] >= 1 ? 0 : 1, w1 = hold[b[q]] >= 1 ? 0 : 1, w = w0 + w1; if (!w) continue; const len = l[q] * sc; let k = s[q]; if (k < 0) { if (d <= len) continue; k = -k; }      // a negative stiffness only keeps it from stretching
         const e = (d - len) / d * k / w; x[i] += dx * e * w0; x[i + 1] += dy * e * w0; x[i + 2] += dz * e * w0; x[j] -= dx * e * w1; x[j + 1] -= dy * e * w1; x[j + 2] -= dz * e * w1;
       }
-      if (it % 2 === 0 || it === this.iter - 1) for (let i = 0; i < N; i++) { if (hold[i] >= 1) continue; const j = i * 3; let hit = false; if (B) for (const c of cs) if (push(x, j, B[c], mg * sc)) hit = true; for (const c of S.solids) if (push(x, j, c, mg)) hit = true; if (x[j + 1] < fl) { x[j + 1] = fl; hit = true; } if (hit) { o[j] += (x[j] - o[j]) * 0.35; o[j + 1] += (x[j + 1] - o[j + 1]) * 0.35; o[j + 2] += (x[j + 2] - o[j + 2]) * 0.35; } }
+      if (it % 2 === 0 || it === this.iter - 1) { const W = this.wr; if (W) { W.hit.fill(0); wrapPush(x, N, W.D, W.c, W.m * sc, W.hit, hold); } for (let i = 0; i < N; i++) { if (hold[i] >= 1) continue; const j = i * 3; let hit = W ? W.hit[i] === 1 : false; if (B) for (const c of cs) if (push(x, j, B[c], mg * sc)) hit = true; for (const c of S.solids) if (push(x, j, c, mg)) hit = true; if (x[j + 1] < fl) { x[j + 1] = fl; hit = true; } if (hit) { o[j] += (x[j] - o[j]) * 0.35; o[j + 1] += (x[j + 1] - o[j + 1]) * 0.35; o[j + 2] += (x[j + 2] - o[j + 2]) * 0.35; } } }
     }
     const q = 1 / h; for (let j = 0; j < N * 3; j++) { let w = (x[j] - o[j]) * q; if (w > 40) w = 40; else if (w < -40) w = -40; v[j] = w; }
   }
@@ -119,19 +134,19 @@ export const teeth = (n, depth = 0.2, { seed = 1, sharp = 1, floor = 0.15 } = {}
 export class Cloth extends Sim {
   // o: nu, nv (nodes), closed (a tube), at(u, v), bind(u, v, p), hold(v, u) 1 pinned .. 0 free, on: body parts, mu, mv (finer grid for the drawing), fold(u, v) m along the normal (pleats), thick (m),
   //    mat (cel options or a material), lining: [colour, shade], stretch: how stiff across (0..1), shear, bend, reach(v, u) m, outline: hullMat options, wide: hull material of the whole figure
-  //    cut(u): how much of the length is left at u (a torn hem, tufts of fur), see teeth()
+  //    cut(u): how much of the length is left at u (a torn hem, tufts of fur), see teeth();   wrap: limbs the cloth goes round and may never pass, ['thL', 'thR', 'shL', 'shR'], wrapM: how far off them (m)
   constructor(human, o) {
     super(); this.o = o; const { nu, nv, closed = false } = o, k = human.k, rest = [], bind = [], hold = [], reach = o.reach ? [] : null, C = closed ? nu : nu - 1;
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const u = i / C, v = j / (nv - 1), p = o.at(u, v); rest.push(...p); bind.push(o.bind(u, v, p)); hold.push(o.hold(v, u)); if (reach) reach.push(o.reach(v, u)); }
     const L = linkSet(), id = (i, j) => j * nu + (closed ? (i + nu) % nu : i), D = (a, b) => Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1], rest[a * 3 + 2] - rest[b * 3 + 2]), add = (i, j, e, f, s) => { if (j < 0 || f < 0 || j >= nv || f >= nv || (!closed && (i < 0 || e < 0 || i >= nu || e >= nu))) return; const a = id(i, j), b = id(e, f); if (a !== b) L.add(a, b, D(a, b), s); };
     const sx = o.stretch ?? 0.7, sh = o.shear ?? 0.25, be = o.bend ?? 0.12; for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { add(i, j, i, j + 1, 1); add(i, j, i + 1, j, sx); add(i, j, i + 1, j + 1, sh); add(i + 1, j, i, j + 1, sh); add(i, j, i, j + 2, be); if (nu > 6) add(i, j, i + 2, j, be * 0.6); }
-    this.init(human, { rest, bind, hold, reach, links: L.done(), on: o.on || [], margin: (o.margin ?? 0.012) * k, drag: o.drag ?? 2.2, iter: o.iter ?? 7, sub: o.sub ?? 3, weight: o.weight ?? 1, wind: o.wind ?? 1 }); this.nu = nu; this.nv = nv; this.closed = closed; this.build(); (human.soft ||= []).push(this);
+    this.init(human, { rest, bind, hold, reach, links: L.done(), on: o.on || [], margin: (o.margin ?? 0.012) * k, drag: o.drag ?? 2.2, iter: o.iter ?? 7, sub: o.sub ?? 3, weight: o.weight ?? 1, wind: o.wind ?? 1 }); this.nu = nu; this.nv = nv; this.closed = closed; if (o.wrap) this.wrapOn(o.wrap, o.wrapM ?? 0.022); this.build(); (human.soft ||= []).push(this);
   }
   build() {
     const { nu, nv, closed, o, h } = this, mu = (this.mu = o.mu ?? (closed ? nu * 6 : (nu - 1) * 6)), mv = (this.mv = o.mv ?? (nv - 1) * 4), cols = (this.cols = closed ? mu : mu + 1), rows = (this.rows = mv + 1), M = (this.M = cols * rows), ID = new Int32Array(M * 16), WT = new Float32Array(M * 16), th = (this.th = (o.thick ?? 0.006) * h.k);
     const ax = (t, n, cl) => { const s = t * (cl ? n : n - 1), i = cl ? Math.floor(s) : Math.min(n - 2, Math.floor(s)), w = cr(s - i), r = []; for (let q = 0; q < 4; q++) { let j = i + q - 1; if (cl) r.push([(j + n) % n, w[q]]); else if (j < 0) { r.push([0, 2 * w[q]]); r.push([1, -w[q]]); } else if (j >= n) { r.push([n - 1, 2 * w[q]]); r.push([n - 2, -w[q]]); } else r.push([j, w[q]]); } const m = new Map(); for (const [j, x] of r) m.set(j, (m.get(j) || 0) + x); return [...m].filter(e => Math.abs(e[1]) > 1e-9); };
     this.uv = new Float32Array(M * 2); this.fd = new Float32Array(M); this.cutAt = o.cut ? Float32Array.from({ length: cols }, (_, i) => o.cut(i / mu)) : null; for (let j = 0; j < rows; j++) { const v0 = j / mv, B0 = o.cut ? null : ax(v0, nv, false); for (let i = 0; i < cols; i++) { const u = i / mu, v = o.cut ? v0 * this.cutAt[i] : v0, B = B0 || ax(v, nv, false), A = ax(u, nu, closed), m = j * cols + i; let q = 0; for (const [a, wa] of A) for (const [b, wb] of B) { if (q >= 16) break; ID[m * 16 + q] = b * nu + a; WT[m * 16 + q++] = wa * wb; } this.uv[m * 2] = u; this.uv[m * 2 + 1] = v; this.fd[m] = o.fold ? o.fold(u, v) * h.k : 0; } }
-    Object.assign(this, { ID, WT, p: new Float32Array(M * 3), nn: new Float32Array(M * 3) });
+    Object.assign(this, { ID, WT, p: new Float32Array(M * 3), nn: new Float32Array(M * 3) }); if (this.wr) { const R = new Float32Array(M * 3); for (let m = 0; m < M; m++) R.set(o.at(this.uv[m * 2], this.uv[m * 2 + 1]), m * 3); this.wf = wrapDirs(R, M, this.wr.c, h.k); }
     const G = new THREE.BufferGeometry(), at = (n, a, s) => G.setAttribute(n, new THREE.BufferAttribute(a, s)), pos = (this.pos = new Float32Array(M * 6)), nor = (this.nor = new Float32Array(M * 6)), sn = (this.sn = new Float32Array(M * 6)), F = new Float32Array(M * 4), R = new Float32Array(M * 6), UV = new Float32Array(M * 4), I = [];
     for (let m = 0; m < M; m++) { const u = this.uv[m * 2], v = this.uv[m * 2 + 1], p = o.at(u, v); for (const [e, d] of [[m, 0], [m + M, 2]]) { F[e * 2] = u + d; F[e * 2 + 1] = v; UV[e * 2] = u; UV[e * 2 + 1] = v; R.set(p, e * 3); } }
     const ci = i => (closed ? i % cols : i), qd = (a, b, c, d) => I.push(a, c, b, b, c, d), nc = closed ? cols : cols - 1, f = o.flip ? 1 : 0; for (let j = 0; j < rows - 1; j++) for (let i = 0; i < nc; i++) { const a = j * cols + i, b = j * cols + ci(i + 1), c = a + cols, d = b + cols; if (f) { qd(b, a, d, c); qd(a + M, b + M, c + M, d + M); } else { qd(a, b, c, d); qd(b + M, a + M, d + M, c + M); } }
@@ -152,7 +167,7 @@ export class Cloth extends Sim {
   }
   update() {
     this.advance(); const { ID, WT, M, x, p, nn, pos, nor, sn, th, cols, rows, closed } = this, sc = this.h.body.s; for (let m = 0; m < M; m++) { let a = 0, b = 0, c = 0; for (let q = m * 16, e = q + 16; q < e; q++) { const w = WT[q]; if (w === 0) continue; const j = ID[q] * 3; a += x[j] * w; b += x[j + 1] * w; c += x[j + 2] * w; } p[m * 3] = a; p[m * 3 + 1] = b; p[m * 3 + 2] = c; }
-    this.normals(); if (this.o.fold) { const f = this.fd; for (let m = 0; m < M; m++) { const e = f[m] * sc, j = m * 3; p[j] += nn[j] * e; p[j + 1] += nn[j + 1] * e; p[j + 2] += nn[j + 2] * e; } this.normals(); }
+    this.normals(); if (this.o.fold) { const f = this.fd; for (let m = 0; m < M; m++) { const e = f[m] * sc, j = m * 3; p[j] += nn[j] * e; p[j + 1] += nn[j + 1] * e; p[j + 2] += nn[j + 2] * e; } if (!this.wr) this.normals(); } if (this.wr) { wrapPush(p, M, this.wf, this.wr.c, this.wr.m * 0.8 * sc, null, null); this.normals(); }
     const t = th * sc, M3 = M * 3; for (let j = 0; j < M3; j++) { pos[j] = p[j]; pos[j + M3] = p[j] - nn[j] * t; nor[j] = nn[j]; nor[j + M3] = -nn[j]; sn[j] = nn[j]; sn[j + M3] = -nn[j]; }
     // the outline runs round the edges: their normals lean outwards
     const lean = (m, q) => { const a = m * 3, b = q * 3, dx = p[a] - p[b], dy = p[a + 1] - p[b + 1], dz = p[a + 2] - p[b + 2], l = 1.1 / (Math.sqrt(dx * dx + dy * dy + dz * dz) || 1); for (const o of [a, a + M3]) { let X = sn[o] * 0.6 + dx * l, Y = sn[o + 1] * 0.6 + dy * l, Z = sn[o + 2] * 0.6 + dz * l; const e = 1 / Math.sqrt(X * X + Y * Y + Z * Z); sn[o] = X * e; sn[o + 1] = Y * e; sn[o + 2] = Z * e; } };
