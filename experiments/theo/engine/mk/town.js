@@ -17,14 +17,14 @@ export function skyDome({ top = TC.top, mid = TC.mid, low = TC.low, r = 320, h0 
 }
 
 // merges boxes and prisms with a colour of their own into one mesh
-class Heap {
+export class Heap {
   constructor() { this.p = []; this.c = []; this.i = []; this.s = new Strokes(); }
   add(g, m, color, w = 1, line = TC.line, deg = 24) { const a = V(), P = g.attributes.position, b = this.p.length / 3, c = rgb(color), I = g.index; for (let i = 0; i < P.count; i++) { a.fromBufferAttribute(P, i).applyMatrix4(m); this.p.push(a.x, a.y, a.z); this.c.push(c.x, c.y, c.z); } if (I) for (let i = 0; i < I.count; i++) this.i.push(b + I.getX(i)); else for (let i = 0; i < P.count; i++) this.i.push(b + i); if (w) edges(this.s, g, { m, w, color: line, deg, seed: this.p.length * 0.001, over: 0.03 }); return this; }
   mesh(o = {}) { let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); g = g.toNonIndexed(); g.computeVertexNormals(); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); const G = new THREE.Group(), m = new THREE.Mesh(g, cel({ color: '#ffffff', vcol: true, at: 0.05, ...o })); m.frustumCulled = false; m.layers.enable(SHADOW_LAYER); G.add(m); G.add(this.s.mesh({ w: o.lw ?? 0.045, min: 0.7, max: 7, fade: 0.9 })); return G; }
 }
-const M4 = (x, y, z, ry = 0, s = [1, 1, 1], rx = 0) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')), V(...s));
-const BOX = new THREE.BoxGeometry(1, 1, 1);
-const PRISM = (() => { const g = new THREE.BufferGeometry(), a = [-0.5, 0, 0.5], P = [[-0.5, 0, 0.5], [0.5, 0, 0.5], [0, 1, 0.5], [-0.5, 0, -0.5], [0.5, 0, -0.5], [0, 1, -0.5]], T = [[0, 1, 2], [4, 3, 5], [0, 2, 5], [0, 5, 3], [1, 4, 5], [1, 5, 2], [0, 3, 4], [0, 4, 1]]; g.setAttribute('position', new THREE.Float32BufferAttribute(T.flatMap(t => t.flatMap(i => P[i])), 3)); return g; })();
+export const M4 = (x, y, z, ry = 0, s = [1, 1, 1], rx = 0) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')), V(...s));
+export const BOX = new THREE.BoxGeometry(1, 1, 1);
+export const PRISM = (() => { const g = new THREE.BufferGeometry(), a = [-0.5, 0, 0.5], P = [[-0.5, 0, 0.5], [0.5, 0, 0.5], [0, 1, 0.5], [-0.5, 0, -0.5], [0.5, 0, -0.5], [0, 1, -0.5]], T = [[0, 1, 2], [4, 3, 5], [0, 2, 5], [0, 5, 3], [1, 4, 5], [1, 5, 2], [0, 3, 4], [0, 4, 1]]; g.setAttribute('position', new THREE.Float32BufferAttribute(T.flatMap(t => t.flatMap(i => P[i])), 3)); return g; })();
 
 function cobble() { return canvasTex(512, 512, (g, w, h) => { const r = srand(6); g.fillStyle = '#8E7770'; g.fillRect(0, 0, w, h); const n = 10, bh = h / n; for (let j = 0; j < n; j++) for (let i = -1; i < 7; i++) { const bw = w / 6, x = i * bw + (j % 2) * bw / 2, y = j * bh; g.fillStyle = tint('#CDB698', 0.9 + 0.2 * r()); g.beginPath(); g.roundRect(x + 3, y + 3, bw - 6, bh - 6, 12); g.fill(); g.fillStyle = tint('#E2CDAC', 1); g.globalAlpha = 0.5; g.beginPath(); g.roundRect(x + 8, y + 6, (bw - 16) * (0.3 + 0.5 * r()), 7, 4); g.fill(); g.globalAlpha = 1; } }, { aniso: 8 }); }
 

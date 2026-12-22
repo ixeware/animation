@@ -147,3 +147,14 @@ export function armInk(L, S, human, side, o = {}) {
   if (o.upper) { run([['ua', 0.3, 40], ['ua', 0.55, 50], ['ua', 0.8, 60]], 3.4, o.dark); run([['ua', 0.45, 140], ['ua', 0.7, 132], ['ua', 0.92, 120]], 3.4, o.ink); run([['ua', 0.12, 20], ['ua', 0.32, 30], ['ua', 0.46, 48]], 3.4, o.dark); run([['ua', 0.5, -30], ['ua', 0.72, -20], ['ua', 0.9, 0]], 3.0, o.ink); }
   return L;
 }
+
+// bare feet: a line between the toes, their nails, the ankle bones. L, Sf: the layer and the surface of the part that holds the feet
+export function toeInk(human, L, Sf, { ink = '#3D2E66', line = '#9C93C0', part = null } = {}) {
+  const r = human.rig, k = human.k, H = n => r.H[r.i[n]], P = (part ? human.meshes[part] : human.meshes.skin || human.meshes.arms).geometry, X = P.userData.rest || P.attributes.position.array, dn = V(0, -1, 0), ay = H('footL').y;
+  for (const S of ['L', 'R']) {
+    const s = S === 'L' ? 1 : -1, F = H('foot' + S), To = H('toe' + S); let tip = 0, x0 = 1e9, x1 = -1e9; for (let i = 0; i < X.length; i += 3) if (X[i] * s > 0 && X[i + 1] < ay * 0.7) { tip = Math.max(tip, X[i + 2]); if (X[i + 2] > To.z) { x0 = Math.min(x0, X[i] * s); x1 = Math.max(x1, X[i] * s); } } const dr = (x, z) => Sf.ray(V(s * x, 0.16 * k, z), dn), W = x1 - x0;
+    for (const [u, a, b, w] of [[0.3, 0.45, 0.06, 1.7], [0.5, 0.5, 0.09, 1.4], [0.68, 0.5, 0.13, 1.3], [0.84, 0.5, 0.2, 1.2]]) { const q = []; for (let i = 0; i <= 6; i++) q.push(dr(x0 + W * u, lerp(lerp(To.z, tip, a), tip - b * 0.08 * k, i / 6))); L.line(q, { w, color: ink, press: taper(0.5, 0.15, 0.1) }); }
+    for (const [u, w] of [[0.15, 7], [0.4, 4], [0.59, 3.6], [0.76, 3.4], [0.92, 3.2]]) { const q = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8; q.push(dr(x0 + W * u + Math.cos(a) * w * 0.001 * k, tip - (u * u * 34 + 9) * 0.001 * k - Math.sin(a) * w * 0.0012 * k)); } L.line(q, { w: 0.9, color: ink, press: taper(0.2, 0.2, 0.3) }); }
+    for (const sd of [-1, 1]) { const q = []; for (let i = 0; i <= 6; i++) { const t = i / 6; q.push(Sf.ray(V(F.x + sd * 0.2 * k, F.y + lerp(0.012, -0.014, t) * k, F.z + lerp(-0.02, 0.016, t) * k), V(-sd, 0, 0))); } L.line(q, { w: 2, color: line, press: taper(0.4, 0.4, 0.1) }); }
+  }
+}

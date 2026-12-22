@@ -10,7 +10,7 @@ import { cel, hull, hullMat, rgb, hexOf, mulc, SHADOW_LAYER } from './cel.js';
 import { Surf, Layer, curve2 } from './skin.js';
 import { Face } from './face.js';
 import { Hair } from './hair.js';
-import { garment, trim, skinned, cut, refine, boneWeight, handInk, fistInk, shut, armInk, limb, limbLine, roundSec } from './body.js';
+import { garment, trim, skinned, cut, refine, boneWeight, handInk, fistInk, shut, armInk, limb, limbLine, roundSec, toeInk } from './body.js';
 import { sneakers } from './theo.js';
 import { Cloth, Locks } from './soft.js';
 import { taper, Strokes } from './ink.js';
@@ -84,12 +84,7 @@ export function boots(T, { top: h = null, color = '#3A2E34', shade = null, sole 
   if (h && lace) { const Sf = new Surf(A, name), L = new Layer(A, name, { surf: Sf, ink: { w: 0.001 * k, min: 0.9, max: 60, fade: 0.8 } }), n = Math.max(3, Math.round((h - y.ank) / (0.034 * k))); for (const S of ['L', 'R']) for (let i = 0; i < n; i++) { const t0 = lerp(0.96, clamp((y.knee - h) / (y.knee - y.ank)) + 0.04, i / n), t1 = lerp(0.96, clamp((y.knee - h) / (y.knee - y.ank)) + 0.04, (i + 1) / n); limbLine(L, Sf, A, S, [['sh', t0, 180 - 24], ['sh', t1, 180 + 24]], { w: 2.6, color: lace, press: () => 1 }); limbLine(L, Sf, A, S, [['sh', t0, 180 + 24], ['sh', t1, 180 - 24]], { w: 2.6, color: lace, press: () => 1 }); } L.done(); }
 }
 // bare feet: the toes get nails and a line between them
-export function barefoot(T, { color = null } = {}) {
-  const { h: A, k, C, J } = T, Sf = new Surf(A, 'skin', (i, P) => P[i * 3 + 1] < T.y.ank * 1.25), L = new Layer(A, 'skin', { surf: Sf, ink: { w: 0.001 * k, min: 0.7, max: 40, fade: 0.8 } }), P = A.meshes.skin.geometry.userData.rest, dn = V(0, -1, 0); for (const S of ['L', 'R']) { const s = S === 'L' ? 1 : -1, F = J('foot' + S), To = J('toe' + S); let tip = 0, x0 = 1e9, x1 = -1e9; for (let i = 0; i < P.length; i += 3) if (P[i] * s > 0 && P[i + 1] < T.y.ank * 0.7) { tip = Math.max(tip, P[i + 2]); if (P[i + 2] > To.z) { x0 = Math.min(x0, P[i] * s); x1 = Math.max(x1, P[i] * s); } } const dr = (x, z) => Sf.ray(V(s * x, 0.16 * k, z), dn), W = x1 - x0;
-    for (const [u, a, b, w] of [[0.3, 0.45, 0.06, 1.7], [0.5, 0.5, 0.09, 1.4], [0.68, 0.5, 0.13, 1.3], [0.84, 0.5, 0.2, 1.2]]) { const q = []; for (let i = 0; i <= 6; i++) q.push(dr(x0 + W * u, lerp(lerp(To.z, tip, a), tip - b * 0.08 * k, i / 6))); L.line(q, { w, color: color || C.dark, press: taper(0.5, 0.15, 0.1) }); }
-    for (const [u, w] of [[0.15, 7], [0.4, 4], [0.59, 3.6], [0.76, 3.4], [0.92, 3.2]]) { const q = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8; q.push(dr(x0 + W * u + Math.cos(a) * w * 0.001 * k, tip - (u * u * 34 + 9) * 0.001 * k - Math.sin(a) * w * 0.0012 * k)); } L.line(q, { w: 0.9, color: color || C.dark, press: taper(0.2, 0.2, 0.3) }); }
-    for (const sd of [-1, 1]) { const q = []; for (let i = 0; i <= 6; i++) { const t = i / 6; q.push(Sf.ray(V(F.x + sd * 0.2 * k, F.y + lerp(0.012, -0.014, t) * k, F.z + lerp(-0.02, 0.016, t) * k), V(-sd, 0, 0))); } L.line(q, { w: 2, color: C.line, press: taper(0.4, 0.4, 0.1) }); } } L.done();
-}
+export function barefoot(T, { color = null } = {}) { const { h: A, k, C } = T, Sf = new Surf(A, 'skin', (i, P) => P[i * 3 + 1] < T.y.ank * 1.25), L = new Layer(A, 'skin', { surf: Sf, ink: { w: 0.001 * k, min: 0.7, max: 40, fade: 0.8 } }); toeInk(A, L, Sf, { ink: color || C.dark, line: C.line }); L.done(); }
 // bandages: arms: [from, to] along the arm, legs: [from, to] along the shin (0 knee .. 1 ankle); hand: over the palm too
 export function wraps(T, { arms = null, legs = null, hand = false, color = '#EFE8E2', shade = '#AFA3BC', pitch = 0.03, off = 0.0045 } = {}) {
   const { h: A, k, J } = T, dye = `float q = fract( F.x / ${f4(pitch)} + F.y / 6.28318 ), d = ( abs( q - 0.5 ) - 0.5 ) * ${f4(pitch)}, l = 1.0 - smoothstep( 0.0009, 0.0009 + fwidth( F.x ) * 1.1, abs( d ) ); base = mix( base, ${vec(dark(shade, '#8A7F98'))}, l * 0.85 ); own = mix( own, ${vec(dark(shade, '#6F6684'))}, l * 0.85 ); base = mix( base, base * vec3( 0.92, 0.89, 0.93 ), step( fract( F.x / ${f4(pitch)} + F.y / 6.28318 + 0.16 ), 0.16 ) );`;

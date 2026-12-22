@@ -878,6 +878,44 @@
     "mouth/mouth-scale-horiz": 0.8,
     "eyes/eye-scale": 0.8
    }
+  },
+  {
+   "name": "theo6",
+   "male": 1,
+   "age": 8.5,
+   "muscle": 0.45,
+   "weight": 0.42,
+   "height": 0.35,
+   "proportions": 0.6,
+   "targets": {
+    "armslegs/hand-scale": 0.5249999999999999,
+    "torso/torso-vshape": 0.385,
+    "neck/neck-scale-horiz": -0.385,
+    "neck/neck-scale-depth": -0.24499999999999997,
+    "armslegs/lowerarm-muscle": 0.42,
+    "torso/torso-scale-horiz": 0.175,
+    "armslegs/hand-fingers-diameter": 0.24499999999999997,
+    "armslegs/foot-scale": 0.24499999999999997
+   }
+  },
+  {
+   "name": "theo11",
+   "male": 1,
+   "age": 12.5,
+   "muscle": 0.6,
+   "weight": 0.38,
+   "height": 0.45,
+   "proportions": 0.6,
+   "targets": {
+    "armslegs/hand-scale": 0.5249999999999999,
+    "torso/torso-vshape": 0.385,
+    "neck/neck-scale-horiz": -0.385,
+    "neck/neck-scale-depth": -0.24499999999999997,
+    "armslegs/lowerarm-muscle": 0.42,
+    "torso/torso-scale-horiz": 0.175,
+    "armslegs/hand-fingers-diameter": 0.24499999999999997,
+    "armslegs/foot-scale": 0.24499999999999997
+   }
   }
  ]
 }
