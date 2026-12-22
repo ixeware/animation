@@ -9,7 +9,7 @@ import { Strokes, inkMat, taper } from './ink.js';
 import { clamp, lerp, srand, smooth, noise1, overshoot } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v = a => (a.isVector3 ? a.clone() : V(...a));
-export const DUST = { taupe: ['#B7A995', '#8E7D70', '#61524B', 0], cream: ['#F6EFE0', '#D8CDBB', '#A79A90', 1], white: ['#FFFDF6', '#E9E4EE', '#B9B1CE', 1], smoke: ['#6A5E70', '#463B52', '#2A2238', 0], cloud: ['#FFFFFF', '#E3E6F6', '#B4BCE2', 0], gold: ['#FFF3C4', '#F6C872', '#C98A4A', 0], plank: ['#F1DDB4', '#C9A97C', '#8D6A55', 1] };
+export const DUST = { taupe: ['#B7A995', '#8E7D70', '#61524B', 0], cream: ['#F6EFE0', '#D8CDBB', '#A79A90', 1], white: ['#FFFDF6', '#E9E4EE', '#B9B1CE', 1], smoke: ['#6A5E70', '#463B52', '#2A2238', 0], cloud: ['#FFFFFF', '#E3E6F6', '#B4BCE2', 0], gold: ['#FFF3C4', '#F6C872', '#C98A4A', 0], plank: ['#F1DDB4', '#C9A97C', '#8D6A55', 1], night: ['#A99FD6', '#7F74B2', '#54498A', 0] };
 const PALS = Object.keys(DUST);
 
 // ---- puffs -------------------------------------------------------------------------------------------------------------------------------
@@ -58,6 +58,7 @@ function featherGeo(seed) { const r = srand(seed), n = 9, P = [], bend = 0.16 + 
 const KINDS = {
   feather: { geo: [1, 2, 3].map(s => () => featherGeo(s)), color: ['#FFFFFF', '#B9B0D6'], cols: ['#ffffff', '#FFF8EA', '#F1ECFA'], ink: '#3A2E4E', side: THREE.DoubleSide, hull: 0.02 },
   rock: { geo: [1, 2, 3].map(s => () => rockGeo(s)), color: ['#B39C80', '#6E5A50'], cols: ['#ffffff', '#EAD9C4', '#C9B6A8'], hull: 0.03, ink: '#2A1A20' },
+  iron: { geo: [4, 5].map(s => () => rockGeo(s)), color: ['#6A6880', '#2E2A40'], cols: ['#ffffff', '#D4D0E2', '#A9A3BE'], hull: 0.03, ink: '#14101C' },
   board: { geo: [1, 2, 3].map(s => () => boardGeo(s)), color: ['#E3C391', '#8E6A62'], cols: ['#ffffff', '#F3D9B4', '#D3AE84'], hull: 0.02, ink: '#3A2028' },
   timber: { geo: [4, 5, 6].map(s => () => boardGeo(s, { len: 1, w: 0.2, t: 0.12 })), color: ['#96623F', '#55323A'], cols: ['#ffffff', '#E8C9AE', '#C79C80'], hull: 0.02, ink: '#2A1620' },
   tile: { geo: [7, 8, 9].map(s => () => boardGeo(s, { len: 0.72, w: 0.5, t: 0.09 })), color: ['#D8653F', '#8E3A42'], cols: ['#ffffff', '#F0C0A4', '#D99A84'], hull: 0.02, ink: '#3A1620' },

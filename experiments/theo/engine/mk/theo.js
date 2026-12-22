@@ -4,7 +4,7 @@
 //    T.pose({...});  T.face(THEO.smirk);  T.apply(t, { wind })
 import * as THREE from 'three';
 import { Human, loadHuman, eul, weldNormals } from './human.js';
-import { cel, hull, hullMat, rgb, hexOf, mulc, LIGHT, SHADOW_LAYER, smoothNormals } from './cel.js';
+import { cel, hull, hullMat, rgb, hexOf, mulc, LIGHT, SHADOW_LAYER, smoothNormals, ownLight } from './cel.js';
 import { Surf, Layer } from './skin.js';
 import { Body } from './soft.js';
 import { garment, trim, cut, refine, boneWeight, handInk, fistInk, shut, armInk, limb, limbLine, roundSec, toeInk } from './body.js';
@@ -113,6 +113,7 @@ export async function makeTheo(o = {}) {
     tone(at = -0.34) { hm.uniforms.uTone.value.x = at; return T; },
     at: (n, v) => A.at(n, v), headAt: (v = V()) => { head.updateWorldMatrix(true, false); return v.setFromMatrixPosition(head.matrixWorld); },
   });
+  ownLight(T, () => [A.root]);
   return T;
 }
 

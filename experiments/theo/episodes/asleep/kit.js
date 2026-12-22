@@ -48,6 +48,10 @@ export function actors(K, P) {
   A.pull = (T, q, p) => { T.root.position.add(p.clone().sub(q)); T.root.updateMatrixWorld(true); return T; };
   return A;
 }
+// the blow in the air, the fist on its way to a face: before (w) and on its way (p). The hook, her last fight in chapter I and the very end are the same picture
+export const FLY = { w: { ...MV.wind, hip: [0, 0.8, 0], hipRot: [18, -30, 0], chest: [22, -60, 0], footL: [0.1, 0.42, 0.22], footR: [-0.14, 0.3, -0.42], footRotL: [30, 8, 0], footRotR: [70, -10, 0], kneeL: [0.1, 0, 1], kneeR: [-0.2, 0, 1] }, p: { ...MV.cross, hip: [0, 0.8, 0.05], hipRot: [26, 34, 0], chest: [26, 74, 0], head: [-20, -64, 0], footL: [0.1, 0.5, 0.05], footR: [-0.12, 0.34, -0.62], footRotL: [40, 8, 0], footRotR: [84, -6, 0], kneeL: [0.1, 0, 1], kneeR: [-0.1, 0, 1], handL: [0.3, 1.0, -0.2] } };
+// Noon bends over a bed, politely, his hands behind him
+export const BOW = { ...MV.stand, hip: [0, 0.82, -0.08], hipRot: [18, 0, 0], chest: [34, 0, 0], head: [16, 0, 0], handL: [0.06, 0.92, -0.2], handR: [-0.06, 0.95, -0.22], elbowL: [1, 0.1, -0.6], elbowR: [-1, 0.1, -0.6], palmL: [0, 0.1, -1], palmR: [0, 0.1, -1], fingersL: [-1, -0.2, 0], fingersR: [1, -0.2, 0], curlL: 0.4, curlR: 0.4 };
 // a blade in the fist (foil): which way the hand has to look for the blade to point along B, its edge up U; world: keys that end in w
 export const blade = (B, U = [0, 1, 0], S = 'R', w = 'w') => { const b = V(...B).normalize(), u = V(...U).addScaledVector(b, -V(...U).dot(b)).normalize(), f = b.clone().multiplyScalar(0.766).addScaledVector(u, -0.643), s = b.clone().multiplyScalar(0.643).addScaledVector(u, 0.766), p = V().crossVectors(s, f); return { ['fingers' + S + w]: f.toArray(), ['palm' + S + w]: p.toArray() }; };
 export const tipOf = T => { const g = T.gear.foil.userData.grip.children[0]; g.updateWorldMatrix(true, false); return g.localToWorld(V(...(g.userData.tip || g.children[0].userData.tip))); };

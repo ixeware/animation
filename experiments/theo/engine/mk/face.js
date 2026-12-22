@@ -63,17 +63,19 @@ export class Face {
     }
   }
   // z of the eyeball's surface
-  ballZ(S, x, y) { const e = this.eye[S], u = (x - e.c.x) / e.r.x, v = (y - e.c.y) / e.r.y, q = 1 - u * u - v * v; return q <= 0 ? null : e.c.z + e.r.z * Math.sqrt(q); }
+  ballZ(S, x, y, k = 1) { const e = this.eye[S], u = (x - e.c.x) / e.r.x / k, v = (y - e.c.y) / e.r.y / k, q = 1 - u * u - v * v; return q <= 0 ? null : e.c.z + e.r.z * k * Math.sqrt(q); }
 
   marks() {
     const F = this.S, k = this.k, L = (this.L = {});
     // the lids: from the middle of the eye outwards, the first place where skin lies in front of the ball
-    for (const S of ['L', 'R']) {
-      const e = this.eye[S], sgn = S === 'L' ? 1 : -1, open = (x, y) => { const z = this.ballZ(S, x, y); if (z === null) return false; const h = F.front(x, y); return !h || h.p.z < z; };
+    // (a second time with the ball at its sculpted size where it is drawn larger: up0, the edge that really moves when the eye closes)
+    const own = (this.o.eyeGrow ?? 1) > 1.03; for (const [S, q] of own ? [['L', 1], ['R', 1], ['L', 0.955 / this.o.eyeGrow], ['R', 0.955 / this.o.eyeGrow]] : [['L', 1], ['R', 1]]) {
+      const e = this.eye[S], sgn = S === 'L' ? 1 : -1, open = (x, y) => { const z = this.ballZ(S, x, y, q); if (z === null) return false; const h = F.front(x, y); return !h || h.p.z < z; };
       const pt = th => { const cx = Math.cos(th) * sgn, cy = Math.sin(th); let r = 0; const st = 0.0004 * k; while (r < 0.03 * k && open(e.c.x + cx * r, e.c.y + cy * r)) r += st; let a = r - st, b = r; for (let j = 0; j < 6; j++) { const m = (a + b) / 2; if (open(e.c.x + cx * m, e.c.y + cy * m)) a = m; else b = m; } b += 0.00025 * k; return { x: e.c.x + cx * b, y: e.c.y + cy * b, h: F.front(e.c.x + cx * b, e.c.y + cy * b) }; };
       const ring = []; const n = 72; for (let i = 0; i < n; i++) ring.push(pt(i / n * Math.PI * 2)); const x = ring.map(p => p.x * sgn), out = x.indexOf(Math.max(...x)), inn = x.indexOf(Math.min(...x));      // corners: outer near angle 0, inner near pi
       const walk = (a, b, d) => { const r = []; let i = a; for (let g = 0; g < n + 1; g++) { r.push(ring[i]); if (i === b) break; i = (i + d + n) % n; } return r; };
       const smooth = q => q.map((p, i) => (i === 0 || i === q.length - 1 ? p : { ...p, h: p.h }));
+      if (q !== 1) { L['up0' + S] = walk(inn, out, -1).filter(p => p.h); continue; }
       L['up' + S] = smooth(walk(inn, out, -1)).filter(p => p.h); L['lo' + S] = smooth(walk(inn, out, 1)).filter(p => p.h);      // inner -> outer corner
       L['in' + S] = ring[inn]; L['out' + S] = ring[out]; L['hgt' + S] = Math.max(...ring.map(p => p.y)) - Math.min(...ring.map(p => p.y)); L['wid' + S] = Math.abs(ring[out].x - ring[inn].x);
     }
@@ -108,15 +110,18 @@ export class Face {
       const th = u => mm * lid.w * (0.35 + 2.5 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.1 + u * 0.8)), 1.25)), a = [], b = [];
       up.forEach((p, i) => { const u = i / (n - 1); a.push(at(p.x, p.y - 0.3 * mm)?.p.z > 0 ? p.h : p.h); b.push(at(p.x + sgn * mm * 0.5 * u, p.y + th(u))); });
       const eO = L['out' + S], tl = lid.wing * mm; const tail = [[1.6, -0.2, 1.1], [3.2, 0.5, 0.35]]; for (const [dx, dy, t] of tail) { a.push(at(eO.x + sgn * dx * tl, eO.y + dy * tl)); b.push(at(eO.x + sgn * dx * tl * 0.9, eO.y + dy * tl + t * mm)); }
-      B.strip(a, b, { color: dark, rows: 1, lift: 0.0005 * k });
-      B.line([...up.map(p => p.h)], { w: 1.1 * lid.w, color: dark, press: T(0.15, 0.1, 0.4), pull: 0.0006 * k });
+      // eyes drawn larger than the sculpted ones: their upper line lies above the moving edge of the lid and would stay there, so a closed eye has lines of its own
+      const own = !!L['up0' + S], U = own ? new Layer(h, 'skin', { surf: F, ink: { w: 0.001 * k, min: 0.55, max: 60, fade: 0.8 } }) : B;
+      U.strip(a, b, { color: dark, rows: 1, lift: 0.0005 * k });
+      U.line([...up.map(p => p.h)], { w: 1.1 * lid.w, color: dark, press: T(0.15, 0.1, 0.4), pull: 0.0006 * k });
       // the crease above it, the lower lid, the bag under the eye
       if (lid.crease) B.line(up.slice(Math.floor(n * 0.1)).map((p, i, q) => { const u = i / (q.length - 1); return at(p.x + sgn * mm * (u - 0.45) * 1.6, p.y + th(0.1 + u * 0.9) + mm * lerp(1.7, 2.4, Math.sin(Math.PI * u)) * lid.crease); }), { w: 0.55 * (lid.creaseW ?? 1), color: ink, press: T(0.35, 0.45, 0.1), soft: 14 });
-      B.line(lo.map(p => p.h), { w: 0.85 * lid.low * 1.3, color: dark, press: u => 0.25 + 0.9 * Math.pow(u, 1.2) * (u > 0.96 ? 0.6 : 1), pull: 0.0005 * k });
+      U.line(lo.map(p => p.h), { w: 0.85 * lid.low * 1.3, color: dark, press: u => 0.25 + 0.9 * Math.pow(u, 1.2) * (u > 0.96 ? 0.6 : 1), pull: 0.0005 * k });
       if (o.bags) { const m = lo.length; B.line(lo.slice(Math.floor(m * 0.12), Math.floor(m * 0.78)).map((p, i, q) => { const u = i / (q.length - 1); return at(p.x - sgn * mm * 1.5, p.y - mm * (3.2 + 2.2 * Math.sin(Math.PI * u)) * o.bags); }), { w: 0.55 * o.bags, color: ink, press: T(0.5, 0.5, 0.05) }); }
       if (o.crow) for (let i = 0; i < 3; i++) B.line(Array.from({ length: 5 }, (_, j) => at(eO.x + sgn * mm * (4.2 + j * 1.6), eO.y + mm * ((1 - i) * 2.2 + (1 - i) * j * 0.7 - 0.4))), { w: 0.5 * o.crow, color: ink, press: T(0.3, 0.7, 0.05) });
       // lashes leave the skin at the outer third
-      for (let i = 0; i < lid.lash; i++) { const u = 0.96 - i * 0.13, p = up[Math.min(n - 1, Math.round(u * (n - 1)))].h, l = mm * (4.6 - i * 0.9) * (lid.lashLen ?? 1), dir = [sgn * (0.95 - i * 0.12), 0.35 + i * 0.22, 0.35]; B.line([p, p, p, p], { w: 1.25, color: dark, press: q => 1 - q * 0.92, off: [0, 0.35, 0.7, 1].map(q => [dir[0] * l * q, (dir[1] * q + 0.45 * q * q) * l, dir[2] * l * (q - 0.5 * q * q)]), pull: 0.0006 * k }); }
+      for (let i = 0; i < lid.lash; i++) { const u = 0.96 - i * 0.13, p = up[Math.min(n - 1, Math.round(u * (n - 1)))].h, l = mm * (4.6 - i * 0.9) * (lid.lashLen ?? 1), dir = [sgn * (0.95 - i * 0.12), 0.35 + i * 0.22, 0.35]; U.line([p, p, p, p], { w: 1.25, color: dark, press: q => 1 - q * 0.92, off: [0, 0.35, 0.7, 1].map(q => [dir[0] * l * q, (dir[1] * q + 0.45 * q * q) * l, dir[2] * l * (q - 0.5 * q * q)]), pull: 0.0006 * k }); }
+      if (own) { U.done(); const C = new Layer(h, 'skin', { surf: F, ink: { w: 0.001 * k, min: 0.55, max: 60, fade: 0.8 } }), l0 = L['up0' + S], m = l0.length; C.line(l0.map(p => p.h), { w: 2.6 * lid.w, color: dark, press: u => 0.35 + 0.75 * Math.sin(Math.PI * clamp(0.12 + 0.7 * u)), pull: 0.0007 * k }); for (let i = 0; i < 3; i++) { const p = l0[Math.min(m - 1, Math.round((0.97 - i * 0.16) * (m - 1)))].h, l = mm * (4.4 - i * 0.7), d = [sgn * (0.9 - i * 0.2), -0.5 - i * 0.2, 0.3]; C.line([p, p, p, p], { w: 1.3, color: dark, press: q => 1 - q * 0.9, off: [0, 0.35, 0.7, 1].map(q => [d[0] * l * q, (d[1] * q + 0.2 * q * q) * l, d[2] * l * (q - 0.5 * q * q)]), pull: 0.0006 * k }); } C.done(); C.visible = false; (this.lids ||= {})[S] = [U, C]; }
 
       // the brow: a filled shape with its own outline
       const br = { h: 1, in: 1, tail: 0.35, y: 0, tilt: 0, arch: 1, len: 1, start: 0, color: '#2B2526', line: 0.8, hair: 0, ...(o.brow || {}) }, K = L['brow' + S], x0 = K[0][0] + br.start * mm, x1 = lerp(K[0][0], K[K.length - 1][0], br.len), N = 26, top = [], bot = [], cap = (d, r) => (d < r ? Math.pow(1 - (1 - d / r) ** 2, 0.5) : 1);
@@ -188,7 +193,9 @@ export class Face {
     const w = {}; for (const [n, v] of Object.entries(e)) { if (typeof v !== 'number') continue; if (PAIRS.includes(n)) { w[n + 'L'] = (w[n + 'L'] || 0) + v; w[n + 'R'] = (w[n + 'R'] || 0) + v; } else if (this.mm[n]) w[n] = (w[n] || 0) + v; }
     if (e.blink) { w.closeL = Math.max(w.closeL || 0, e.blink); w.closeR = Math.max(w.closeR || 0, e.blink); }
     this.w = w; this.h.morph(w); const g = e.gaze || [0, 0], gz = V(Math.sin(g[0] * DEG) * Math.cos(g[1] * DEG), Math.sin(g[1] * DEG), Math.cos(g[0] * DEG) * Math.cos(g[1] * DEG));
-    for (const S of ['L', 'R']) { const u = this.eye[S].m.material.uniforms; u.uGaze.value.copy(gz); if (e.shade !== undefined) u.uF.value.x = e.shade; const sz = (this.o.irisSize ?? 1) * (e.iris ?? 1); u.uE.value.x = 0.6 * sz; u.uE.value.y = 0.27 * sz * (this.o.pupil ?? 1) * (e.pupil ?? 1); u.uE.value.z = 0.14 * (this.o.glint ?? 1) * Math.pow(sz, 0.8); if (e.glow) { const c = rgb(e.glow[0]); u.uGlow.value.set(c.x, c.y, c.z, e.glow[1]); } }
+    const eb = lerp(1, 0.965 / Math.max(1, this.o.eyeGrow ?? 1), clamp(e.blink || 0));      // a closed eye sinks a little, or a ball drawn large would look out through the lids
+    for (const S of ['L', 'R']) { const u = this.eye[S].m.material.uniforms; this.eye[S].m.scale.setScalar(eb); u.uGaze.value.copy(gz); if (e.shade !== undefined) u.uF.value.x = e.shade; const sz = (this.o.irisSize ?? 1) * (e.iris ?? 1); u.uE.value.x = 0.6 * sz; u.uE.value.y = 0.27 * sz * (this.o.pupil ?? 1) * (e.pupil ?? 1); u.uE.value.z = 0.14 * (this.o.glint ?? 1) * Math.pow(sz, 0.8); if (e.glow) { const c = rgb(e.glow[0]); u.uGlow.value.set(c.x, c.y, c.z, e.glow[1]); } }
+    if (this.lids) for (const S of ['L', 'R']) { const c = (w['close' + S] || 0) > 0.8; this.lids[S][0].visible = !c; this.lids[S][1].visible = c; }
     this.fore.visible = !!(this.o.lines || {}).fore || (w.browUpL || 0) + (w.browUpR || 0) + (w.browInL || 0) > 0.7;
     // the jaw takes the lower teeth and the tongue along
     const dn = this.L.lips[this.L.lips.length >> 1][2]; let dy = 0, dz = 0, uy = 0; const upH = this.L.lips[this.L.lips.length >> 1][1]; for (const [n, v] of Object.entries(w)) { dy += this.moved(n, dn, 1) * v; dz += this.moved(n, dn, 2) * v; uy += this.moved(n, upH, 1) * v; } const gap = uy - dy;
