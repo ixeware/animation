@@ -1,0 +1,16 @@
+{
+ "voices": {
+  "june": "june_carol",
+  "noon": "noon_lance",
+  "theo": "theo_chris",
+  "theo6": "theo6_teddy"
+ },
+ "takes": {
+  "a076a": "a076a_june_carol_1",
+  "a197": "a197_theo_chris_2",
+  "a092a": "a092a_theo_chris_2"
+ },
+ "tempo": {
+  "nar": 1.1
+ }
+}
