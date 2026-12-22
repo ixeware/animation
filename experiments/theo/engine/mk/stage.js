@@ -54,7 +54,8 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
   // camera smear (a whip pan) and zoom blur, both along straight lines
   const smearM = mat({ t: { value: null }, uV: { value: new THREE.Vector4() }, uZ: { value: new THREE.Vector4() } }, /* glsl */`uniform sampler2D t; uniform vec4 uV; uniform vec4 uZ; varying vec2 vUv;
     void main() { vec3 c = vec3( 0.0 ); float w = 0.0; vec2 dz = ( vUv - uZ.xy ) * uZ.z;
-      for ( int i = 0; i < 24; i ++ ) { float f = ( float( i ) + 0.5 ) / 24.0 - 0.5; c += texture2D( t, vUv + uV.xy * f - dz * ( f + 0.5 ) ).rgb; w += 1.0; } gl_FragColor = vec4( c / w, 1.0 ); }`);
+      for ( int i = 0; i < 36; i ++ ) { float f = ( float( i ) + 0.5 ) / 36.0 - 0.5, k = 0.5 + 0.5 * cos( 6.2832 * f );      // soft ends: with equal weights a brow or an eye smears into a hard-edged tile
+        c += k * texture2D( t, vUv + uV.xy * 1.6 * f - dz * 1.3 * ( f + 0.5 ) ).rgb; w += k; } gl_FragColor = vec4( c / w, 1.0 ); }`);
   const outM = mat({ t: { value: null }, tG: { value: g1.texture }, uG: { value: 0 }, uBurn: { value: 0 }, uGr: { value: new THREE.Vector4(1, 1, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uLift: { value: new THREE.Vector4(0, 0, 0, 0) }, uVig: { value: new THREE.Vector4(0.1, 0.05, 0.2, 0) },
     uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uSplit: { value: 0 }, uMono: { value: new THREE.Vector4(0, 0.5, 0, 0) }, uPx: { value: new THREE.Vector2(1 / W, 1 / H) } }, /* glsl */`
     uniform sampler2D t; uniform sampler2D tG; uniform float uG; uniform float uBurn; uniform vec4 uGr; uniform vec3 uTint; uniform vec4 uLift; uniform vec4 uVig; uniform vec4 uFlash; uniform float uSplit; uniform vec4 uMono; uniform vec2 uPx; varying vec2 vUv;
