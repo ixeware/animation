@@ -27,7 +27,7 @@ const stripes = (a, b) => canvasTex(256, 32, g => { for (let i = 0; i < 8; i++) 
 export function makeStreet({ seed = 6 } = {}) {
   const G = new THREE.Group(), ST = { group: G, roofs: [], front: {} }, H = new Heap(), glass = [[], []], r = srand(seed), side = { S: M4(0, 0, SZ.south, 0), N: M4(0, 0, SZ.north, Math.PI) };
   // ---- one house. x0, x1 seen in the world; everything is built in the frame of its front: u to the right of somebody who looks at it from the street, z out into the street -----------------------------
-  const paneG = new THREE.PlaneGeometry(1, 1), put = (m, lit) => glass[lit ? 1 : 0].push(paneG.clone().applyMatrix4(m)), shops = [];
+  const paneG = new THREE.PlaneGeometry(1, 1), put = (m, lit) => { (ST.panes ||= []).push({ m: m.clone(), lit: !!lit }); glass[lit ? 1 : 0].push(paneG.clone().applyMatrix4(m)); }, shops = [];   // ST.panes: every window of the upper floors, for somebody who wakes up behind it
   const build = (sd, x0, x1, h, o = {}) => {
     const base = side[sd].clone(), w = x1 - x0, cx = (x0 + x1) / 2 * (sd === 'S' ? 1 : -1), D = o.d || 10, wall = o.wall || WALLS[Math.floor(r() * WALLS.length)], trim = o.trim || TRIM[Math.floor(r() * TRIM.length)], at = m => base.clone().multiply(M4(cx, 0, 0)).multiply(m), G0 = o.ground ?? 3.7, add = (a, b, c, x, y, z, col, e = 1) => H.add(BOX, at(M4(x, y, z, 0, [a, b, c])), col, e, LN);
     // the body: with a hole where a real room stands behind it (June's), else one box

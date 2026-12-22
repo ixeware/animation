@@ -36,7 +36,7 @@ export function actors(K, P) {
   A.rest = (T, bone, p) => { const r = (T.h || T).rig, i = r.i[bone]; return p.clone().sub(r.H[i]).applyQuaternion(r.R[i]).add(r.P[i]).applyMatrix4(T.root.matrixWorld); };
   A.nose = T => { if (T.skull && !T.hair) { T.skull.updateWorldMatrix(true, false); return V(0, -0.1, 1).applyMatrix4(T.skull.matrixWorld); } if (!T.noseAt) for (let e = -34; e < 14; e += 3) { const h = T.hair.hit(0, e); if (h && (!T.noseAt || h.p.z > T.noseAt.z)) T.noseAt = h.p.clone(); } return A.rest(T, 'head', T.noseAt); };
   // hands that really touch: jobs [{ S: 'R', bone: 'f13R', to: T => place }]; the wrists are moved until the bones lie there. Gives the pose for show()
-  A.reach = (T, at, pose, jobs, n = 3) => { const q = { ...pose }, h = {}; for (let i = 0; i < n; i++) { put(T, at, fit(T)(q)); for (const j of jobs) { const w = h[j.S] || (h[j.S] = T.at('hand' + j.S).clone()); w.add(j.to(T).sub(T.at(j.bone))); q['hand' + j.S + 'w'] = w.toArray(); } } return q; };
+  A.reach = (T, at, pose, jobs, n = 3) => { const q = { ...pose }, h = {}; for (let i = 0; i < n; i++) { put(T, at, fit(T)(q)); for (const j of jobs) { const w = h[j.S] || (h[j.S] = T.at('hand' + j.S).clone()); w.add(j.to(T).clone().sub(T.at(j.bone))); q['hand' + j.S + 'w'] = w.toArray(); } } return q; };
   // a finger on the lips, two hands over the mouth: places in front of the face (up, out in metres from the tip of the nose)
   A.face = (T, up = 0, out = 0, side = 0) => A.nose(T).add(V(side, up, out).applyQuaternion(A.turned(T)));
   A.turned = (T, bone = 'head') => { const r = (T.h || T).rig; return T.root.quaternion.clone().multiply(r.R[r.i[bone]]); };

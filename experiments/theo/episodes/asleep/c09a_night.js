@@ -1,6 +1,6 @@
 // IX · Two a.m., first part: the lock opens by itself, a cot stands in the middle of the room like a piece of cheese, and a quarter flies across it.
 import { actors, page, doodle, pinch, smooth, V, D, THREE, put, aim, num, mixP, decay, ez, alive, MV, EX, THEO, SIM, W, H, clamp, lerp, DEG, srand, overshoot, noise1, fit, BOW } from './kit.js';
-import { makePost, makePit, makeTank, makeSheet, makeJet, makeMoon, makeRidge, makeSuburb, makeCat, makeDolly, makeCord, makePantry, makeDays, makeCut, makeMask, makeLock, makeQuarter } from '../../engine/mk/night.js';
+import { makePost, makePit, makeTank, makeSheet, makeJet, makeMoon, makeRidge, makeSuburb, makeCat, makeDolly, makeCord, makePantry, makeDays, makeCut, makeMask, makeLock, makeQuarter, makeLadder, makeSocket } from '../../engine/mk/night.js';
 import { makeCoin, makeSock } from '../../engine/mk/wash.js';
 import { SHIFT } from './c05a_shift.js';
 
@@ -12,7 +12,7 @@ export const lazy = f => { let q; return () => (q ||= f()); };
 // what every shot of this night shares: the places, the three of them, the light at two o'clock
 export const nightOf = K => (K.nightKit ||= (async () => {
   const VO = await K.place('void'), P = await K.place('laundry'), PS = await K.place('street'), PN = await K.place('night'), { L, X } = P, ST = PS.ST, Q = { VO, P, PS, PN, L, X, ST, XS: PS.X, XN: PN.X, cam: K.cam, A: actors(K, P), AS: actors(K, PS), AN: actors(K, PN), AV: actors(K, VO), T: await K.cast('theo'), J: await K.cast('june'), N: await K.cast('noon'), X7: L.dryer(7).at.x };
-  Object.assign(Q, { post: lazy(makePost), post2: lazy(makePost), pit: lazy(makePit), tank: lazy(makeTank), sheet: lazy(() => makeSheet({})), sheet2: lazy(() => makeSheet({})), moon: lazy(makeMoon), ridge: lazy(makeRidge), suburb: lazy(makeSuburb), cat: lazy(makeCat), dolly: lazy(makeDolly), cord: lazy(makeCord), pantry: lazy(makePantry), days: lazy(makeDays), cut: lazy(makeCut), mask: lazy(makeMask), coin: lazy(makeCoin), sock: lazy(() => makeSock({ k: 1.25 })), jets: Array.from({ length: 6 }, makeJet) });
+  Object.assign(Q, { post: lazy(makePost), post2: lazy(makePost), pit: lazy(makePit), tank: lazy(makeTank), sheet: lazy(() => makeSheet({})), sheet2: lazy(() => makeSheet({})), moon: lazy(makeMoon), ridge: lazy(makeRidge), suburb: lazy(makeSuburb), cat: lazy(makeCat), dolly: lazy(makeDolly), cord: lazy(makeCord), cord2: lazy(() => makeCord({ n: 220 })), socket: lazy(makeSocket), ladder: lazy(() => makeLadder({ n: 4 })), suburb2: lazy(() => makeSuburb({ z0: -420, z1: 14, rows: 3, seed: 31 })), pantry: lazy(makePantry), days: lazy(makeDays), cut: lazy(makeCut), mask: lazy(makeMask), coin: lazy(makeCoin), sock: lazy(() => makeSock({ k: 1.25 })), jets: Array.from({ length: 6 }, makeJet) });
   // the room at two: the moon comes through the shop window; k: how much number seven gives
   Q.room = (k = 0, o = {}) => { Q.key = o.key || [0.3, 0.6, 0.74]; P.light('dark', { key: Q.key, lit: '#A9A2E2', shade: '#5A509E', rim: k > 0 ? { pos: [Q.X7, 1.05, -3.3], r: 6.0, color: '#C08650', at: [-1, 0.06], mix: 0.12, k: 0.85 * k } : 0, ...o }); L.lamps(0); L.clock(2, 0); L.dryer(7).set({ on: k }); L.dryer(7).left = k > 0 ? 1 : 0; L.table.visible = L.piles.visible = L.board.visible = L.bin.group.visible = false; for (const g of L.carts) g.visible = false; };
   // the lamps burn by day and by night; key: from the side of the lamps
@@ -30,6 +30,18 @@ export const nightOf = K => (K.nightKit ||= (async () => {
   Q.IDLE = (t, o = {}) => ({ ...MV.sleep, ...POCKET, chest: [10 + Math.sin(t * 1.9), 0, 2], head: [22 + 1.2 * Math.sin(t * 1.9), 0, 7], ...o });
   // the note everything hangs on: rings round a place; n of them, k how strong
   Q.hum = (X0, p, t, k = 1, { r = 1.2, n = 3, normal = [0, 0, 1], color = '#FFE2A8', w = 0.02 } = {}) => { for (let i = 0; i < n; i++) { const u = (t * 1.1 + i / n) % 1; X0.ring(0.02 + 0.5 * u, { at: p, normal, r0: 0.25 * r, r1: r, time: 0.54, width: w, tear: 0, lines: 0, color, color2: color, alpha: 0.75 * k * Math.sin(Math.PI * Math.min(1, u * 1.15)), seed: 4 + i }); } };
+  // a ribbon of water along a curve: w its half width at both ends, tw how it turns round itself (deg), wob how restless its edges are
+  Q.ribbon = (S, pts, { w = [0.16, 0.1], tw = [0, 160], wob = 0.05, t = 0, seed = 1, foam = 1, ink = 0.022, len = 5 } = {}) => {
+    const cv = new THREE.CatmullRomCurve3(pts.map(p => (p.isVector3 ? p : V(...p))), false, 'centripetal'), a = V(), b = V(), d = V(), n = V(), m = V(), up = V(0, 1, 0), q = srand(seed), f0 = q() * 6; let last = -1;
+    return S.set((u, v) => { if (u !== last) { last = u; cv.getPoint(u, a); cv.getTangent(u, d); n.crossVectors(d, up).normalize(); m.crossVectors(n, d).normalize(); const g = lerp(tw[0], tw[1], u) * DEG; b.copy(m).multiplyScalar(Math.cos(g)).addScaledVector(n, Math.sin(g)); n.crossVectors(d, b).normalize(); } const y = v * 2 - 1, e = Math.sin(Math.PI * Math.min(1, u * 1.02)) ** 0.45, wd = lerp(w[0], w[1], u) * (0.12 + 0.88 * e) * (1 + 0.28 * Math.sin(u * 17 + f0 + t * 3) + 0.16 * Math.sin(u * 37 + 2 * f0 - t * 4)), o = wob * (Math.sin(u * 21 + v * 4 + t * 5 + f0) + 0.6 * Math.sin(u * 43 - v * 7 + f0)) * e, bow = 0.35 * wd * (1 - y * y); return [a.x + b.x * y * wd + n.x * (o + bow), a.y + b.y * y * wd + n.y * (o + bow), a.z + b.z * y * wd + n.z * (o + bow)]; }, { w: len, h: 0.8, flow: t * 0.5, foam, ink }); };
+  // the laundromat seen from the street: number seven burns, the rest is out of the way. WIN, BWIN: the middle of June's window and of the baker's; burst: a window goes
+  Q.glow = () => { L.lamps(0); L.dryer(7).set({ on: 1 }); L.table.visible = L.piles.visible = L.board.visible = L.bin.group.visible = L.signs.visible = L.cot.visible = false; for (const g of L.carts) g.visible = false; for (const g of L.washers) g.group.visible = false; }; Q.WIN = [-1.6, 1.7, 4.66]; Q.BWIN = [1.45, 1.8, 16.33];
+  Q.burst = (s, at, n, dir, seed, o = {}) => PS.X.shards(s, { kind: 'glass', at, n, size: [0.04, 0.32], dir, speed: [1.5, 8], up: [-0.4, 3.2], box: [6, 1.9, 0.05], floor: 0.16, spin: 7, seed, ...o });
+  // the street lamps: 0..9 on June's side, 10..17 opposite. burn(list): only these still burn, k how bright; humAt: the note round them; nightOut: the street in the middle of the fight
+  { const SX = [-56, -44, -32, -20, -8.6, 8.6, 20, 32, 44, 56], NXS = [-50, -38, -26, -12, 12, 26, 38, 50]; Q.BULB = [...SX.map(x => V(x, 5.03, 7.97)), ...NXS.map(x => V(x, 5.03, 13.23))]; Q.ALL = Q.BULB.map((_, i) => i); }
+  Q.burn = (list, k = 1) => ST.lamps((q, i) => (list.includes(i) ? k : 0));
+  Q.humAt = (list, t, k, o = {}) => list.forEach(i => Q.hum(PS.X, Q.BULB[i].toArray(), t + i * 0.13, k, { r: 1.9, n: 3, normal: [1, 0.1, 0.3], w: 0.05, ...o }));
+  Q.nightOut = (list, o = {}) => { Q.street({ near: [8.6, 7.9], key: [-0.35, 0.8, 0.5], lit: '#B9B2EA', shade: '#4C438E', ...o }); Q.burn(list, o.k ?? 1); ST.bakery.broken(true); Q.glow(); L.glass.visible = false; };
   return Q;
 })());
 
