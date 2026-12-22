@@ -10,6 +10,8 @@ the account first (the script prints the call), premade ones work as they are.
 """
 import json
 import os
+# Another ElevenLabs host (e.g. https://api.us.elevenlabs.io) if the default one is unreachable or proxied with a stale key.
+EL_BASE = os.environ.get('ELEVENLABS_BASE', 'https://api.elevenlabs.io')
 import subprocess
 import sys
 from pathlib import Path
@@ -17,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import requests
 
-API = 'https://api.elevenlabs.io/v1'
+API = f'{EL_BASE}/v1'
 
 
 def get(path, **params):

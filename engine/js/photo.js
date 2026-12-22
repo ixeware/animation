@@ -4,7 +4,12 @@ import { W, H, C, clamp, lerp, ease, rgba } from './core.js';
 export async function loadImage(src) {
   const img = new Image();
   img.src = src;
-  await img.decode();
+  // Chromium on Windows refuses to decode hundreds of recording frames at once; a frame that has loaded is good anyway:
+  // drawImage decodes it when it is drawn (a broken file has no width and still throws)
+  await img.decode().catch(async e => {
+    if (!img.complete) await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(e); });
+    if (!img.naturalWidth) throw e;
+  });
   return img;
 }
 
