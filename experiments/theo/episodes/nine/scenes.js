@@ -55,8 +55,9 @@ export function scenes(K, { EX, THEO }) {
   // ---- 6. Hands in his pockets ------------------------------------------------------------------------------------------------------------------------------
   shot('pocket', 0.95, c => {
     crowd('shock'); struck(c, { dep: 0.55, wind: 0.3, face: THEO.deadpan }); const n = Math.sin(c.lt * 9) * 0.5 + 0.5; T.pocket(0.9 + 0.1 * n); T.apply(c.t, { wind: 0.3 }); X.dust(c.lt + 0.7, { at: [-2.3, 0.1, -0.9], n: 14, r: 0.4, speed: 2, pal: 'cream', lobes: 7, life: 3, seed: 3 }); X.streaks({ at: [-0.6, 0.85, 0.1], dir: [-1, 0.05, 0], n: 10, t: c.lt, speed: 6, r: [0.25, 0.7], len: [0.2, 0.9], w: [0.0015, 0.005], alpha: 1 - c.u * 0.6 });
-    aim(cam, [0.24, 0.46, 0.66, -0.5, 0.86, 0, 40, 9], [0.12, 0.7, 0.5, -0.48, 0.85, 0.02, 34, -3], c.u, { t: c.t, ease: 'out' }); sun(-0.5, 0.9, 0, 0.7);
-    return { near: 0.05, focus: 0.86, blur: 11, range: 0.2 };
+    // from the pocket up to the fist that is still on his cheek
+    const v = num(c.lt, [[0, 0], [0.34, 0.1, 'lin'], [0.62, 0.92, 'io'], [0.95, 1, 'out']]); aim(cam, [-0.16, 0.9, 0.86, -0.5, 0.85, 0.13, 31, -5], [-0.05, 0.5, 0.62, -0.5, 1.075, 0.08, 58, 10], v, { t: c.t, ease: 'lin' }); sun(-0.5, lerp(0.9, 1.2, v), 0, lerp(0.7, 1.05, v));
+    return { near: 0.05, focus: lerp(0.8, 0.95, v), blur: lerp(11, 5, v), range: 0.24 };
   }).say('n03', 0.06);
   shot('bored', dur('n03') + 0.12 - 0.95 + 0.06, c => {
     crowd('shock'); const lk = num(c.lt, [[0, 0.9], [0.35, 0.9], [0.55, 0.15, 'out']]), bl = clamp(1 - Math.abs(c.lt - 0.45) / 0.07); const { h } = struck(c, { dep: 0.52 - 0.05 * c.u, k: 0.9, wind: 0.12, face: { ...THEO.deadpan, lid: 0.44, lookX: lk, blink: bl, browL: 0.02 * smooth(c.lt * 2 - 1) }, gf: 'fury' }); X.motes({ at: [0, 1.6, 0.5], box: [2.2, 1, 1.4], n: 36, t: c.t, size: 0.007 });
