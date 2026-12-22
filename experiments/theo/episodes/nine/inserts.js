@@ -25,6 +25,17 @@ export function pictures(K, snap, { EX, THEO }) {
   K.reset(); K.mode(1); K.light({ key: [0.3, 0.55, 0.8], bg: '#FBF8F0', fog: { color: '#FBF8F0', from: 90, len: 10, k: 0 } }); K.empty.add(T.root); put(T, { yaw: 0 }, TP.pocket); T.face({ ...THEO.deadpan }).apply(1, {}); M.sun({ center: [0, 0.9, 0], size: 1.3 }); aim(S.camera, [0, 1.0, 6, 0, 0.93, 0, 19.5, 0], undefined, 0, { sway: 0 }); K_.theo = crop(cutout(snap(at(K.empty, { bg: '#FBF8F0' }), W, H)), 600, 0, 720, H); LIGHT.uMode.value.z = 0; K_.light = crop(cutout(snap(at(K.empty, { bg: '#FBF8F0' }), W, H)), 600, 0, 720, H); K.empty.remove(T.root);
   // Goran as he stands in Theo's eye
   K.reset(); T.root.visible = false; K.crowd('shock'); put(G, { x: 1.15, yaw: -90 }, { ...GP.guard, handL: [0.3, 1.62, 0.72], handR: [-0.24, 1.5, 0.5], head: [2, -20, 0] }); G.F.set(EX.roar); G.apply(); M.sun({ center: [0.6, 1.7, 0], size: 1.3 }); aim(S.camera, [-0.55, 1.72, 0.1, 1, 1.98, 0.02, 42, 0], undefined, 0, { sway: 0 }); K_.refl = snap(at(K.hall, { focus: 1.6, blur: 6, range: 0.3, tint: '#D9B6E8', con: 1.15 }), 900, H, [510, 0, 900, H]);
+  // the blows his eye keeps: what it saw at the moment each of them landed, a star on the knuckles
+  const ey = [-0.5, 1.6, 0.06], lk = (x, z) => ({ fingersLw: [x, -0.06, z], fingersRw: [x, -0.06, z] }), SEEN = [
+    [{ ...GP.hitL, handLw: [0.0, 1.62, 0.12], ...lk(-1, -0.04), palmLw: [0.1, -1, 0.15] }, 'L', [1, 1.78, 0.02, 60, -8]],
+    [{ ...GP.hitR, handRw: [0.0, 1.55, -0.06], ...lk(-1, 0.06), palmRw: [0.1, -1, -0.15] }, 'R', [1, 1.75, 0.02, 60, 9]],
+    [{ ...GP.gutR, hip: [0, 0.98, 0.1], handRw: [-0.04, 1.42, 0.02], fingersRw: [-0.6, 1, 0], palmRw: [-1, -0.4, 0] }, 'R', [1, 1.62, 0.05, 62, -5]],
+    [{ ...GP.hitL, chest: [30, -40, 0], handLw: [0.02, 1.86, 0.1], fingersLw: [-0.7, -0.8, 0], palmLw: [-0.7, 0.6, 0] }, 'L', [1, 2.0, 0.05, 64, 7]],
+    [{ ...GP.guard, hip: [0, 1.28, 0.12], hipRot: [-24, 10, 0], chest: [-16, 10, 0], head: [16, -8, 0], footRw: [0.14, 1.52, 0.02], footRotR: [-88, 0, 0], kneeR: [0, 1, 0.3], handL: [0.44, 1.5, 0.2], handR: [-0.5, 1.4, 0] }, 'F', [1, 1.7, 0.03, 60, -10]]];
+  K_.hits = SEEN.map(([P, S_, C1], i) => {
+    K.reset(); T.root.visible = false; K.crowd('shock'); put(G, { x: S_ === 'F' ? 1.02 : 0.9, yaw: -90 }, P); G.F.set(i % 2 ? EX.roar : EX.fury); G.apply(); M.sun({ center: [0.4, 1.7, 0], size: 1.3 }); aim(S.camera, [...ey, ...C1], undefined, 0, { sway: 0 });
+    const cv = snap(at(K.hall, { near: 0.03, focus: 0.7, blur: 6, range: 0.4, tint: '#D9B6E8', con: 1.15 }), 900, H, [510, 0, 900, H]), q = K.px(G.at(S_ === 'F' ? 'footR' : 'hand' + S_)); D.star(cv.getContext('2d'), q[0] - 510, q[1], 250, { fill: '#FFFBEA', lw: 20, seed: 20 + i, points: 12 }); return cv;
+  });
   K.mode(0);
 }
 const FX = [-905, 26];

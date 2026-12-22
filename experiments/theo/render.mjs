@@ -230,27 +230,30 @@ try {
         '  (--unchecked renders a draft anyway; tools/finish.py will not make a final file from it)');
       process.exit(2);
     }
-    const f0 = Math.round(from * FPS), f1 = Math.round(to * FPS), per = Math.ceil((f1 - f0) / N);
-    const t0 = Date.now(); let done = 0;
-    const parts = await Promise.all([...Array(N)].map(async (_, w) => {
-      const a = f0 + w * per, b = Math.min(f1, a + per), out = path.join(BUILD, `part${w}.mp4`);
-      if (a >= b) { if (w === 0) await first.browser.close(); return null; }
+    // shots differ a lot in weight, so the range is cut into pieces of about two seconds and every worker takes the next free one
+    const f0 = Math.round(from * FPS), f1 = Math.round(to * FPS), pieces = Math.max(1, Math.min(N * 8, Math.ceil((f1 - f0) / 45))), per = Math.ceil((f1 - f0) / pieces);
+    const t0 = Date.now(), parts = []; let done = 0, next = 0;
+    await Promise.all([...Array(Math.min(N, pieces))].map(async (_, w) => {
       let { browser, page } = w === 0 ? first : await openPage();
-      const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
-        '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
-      for (let f = a; f < b; f++) {
-        let buf;
-        // a crashed page is replaced and the frame rendered again: every frame is drawn from its time alone (the check's O probe)
-        for (let attempt = 0; ; attempt++) {
-          try { buf = await shot(page, f / FPS, f, 97); break; }
-          catch (e) { if (attempt >= 2) throw e; console.error(`[render] frame ${f}: ${String(e.message).split('\n')[0]} -> new page, again`); try { await browser.close(); } catch {} ({ browser, page } = await openPage()); }
+      for (;;) {
+        const i = next++, a = f0 + i * per, b = Math.min(f1, a + per), out = path.join(BUILD, `part${String(i).padStart(2, '0')}.mp4`);
+        if (a >= b) break;
+        const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
+          '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+        for (let f = a; f < b; f++) {
+          let buf;
+          // a crashed page is replaced and the frame rendered again: every frame is drawn from its time alone (the check's O probe)
+          for (let attempt = 0; ; attempt++) {
+            try { buf = await shot(page, f / FPS, f, 97); break; }
+            catch (e) { if (attempt >= 2) throw e; console.error(`[render] frame ${f}: ${String(e.message).split('\n')[0]} -> new page, again`); try { await browser.close(); } catch {} ({ browser, page } = await openPage()); }
+          }
+          if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+          if (++done % 60 === 0) console.log(`${done}/${f1 - f0} frames, ${((Date.now() - t0) / done).toFixed(0)} ms/frame`);
         }
-        if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
-        if (++done % 60 === 0) console.log(`${done}/${f1 - f0} frames, ${((Date.now() - t0) / done).toFixed(0)} ms/frame`);
+        ff.stdin.end(); await new Promise(r => ff.on('close', r));
+        parts[i] = out;
       }
-      ff.stdin.end(); await new Promise(r => ff.on('close', r));
       await browser.close();
-      return out;
     }));
     const list = path.join(BUILD, 'parts.txt');
     fs.writeFileSync(list, parts.filter(Boolean).map(p => `file '${p.split(path.sep).join('/')}'`).join('\n'));

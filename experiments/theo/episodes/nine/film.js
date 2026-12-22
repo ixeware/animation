@@ -54,7 +54,7 @@ export async function build(S, timing, q) {
   cues.sort((a, b) => a.t - b.t);
   const POST = { near: 0.08, focus: 3, blur: 0, range: 0.08, glow: [0.35, 0.9], vig: [0.22, '#3A1E30'] };
   const frame = (t, f) => { const fr = Math.max(0, Math.min(n - 1, f ?? Math.round(t * FPS))); let s = shots.find(x => fr / FPS >= x.t0 - 1e-6 && fr / FPS < x.t1 - 1e-6) || shots[shots.length - 1]; const lt = fr / FPS - s.t0, c = { t: fr / FPS, f: fr, lt, i: Math.round(lt * FPS), dur: s.dur, u: clamp(lt / s.dur), left: s.dur - lt, s };
-    K.t = c.t; K.reset(); const r = s.fn(c) || {}; X.end(); if (K.X2) { if (r.scene === town) K.X2.end(); } if (r.blank) return r; M.use(r.scene || hall); const m = LIGHT.uMode.value.x; return { post: { ...POST, ...(m ? { glow: null, vig: null, bg: m === 1 ? '#FBF8F0' : '#0E0A16' } : {}), scene: r.scene || hall, time: c.t, ...r }, overlay: r.overlay }; };
+    K.t = c.t; K.reset(); const r = s.fn(c) || {}; /*DBG*/ if (q.get('cams')) { const L = q.get('cams').split('~'); aim(cam, L[fr % L.length].split(':').map(Number), undefined, 0, { sway: 0 }); } /*DBG*/ X.end(); if (K.X2) { if (r.scene === town) K.X2.end(); } if (r.blank) return r; M.use(r.scene || hall); const m = LIGHT.uMode.value.x; return { post: { ...POST, ...(m ? { glow: null, vig: null, bg: m === 1 ? '#FBF8F0' : '#0E0A16' } : {}), scene: r.scene || hall, time: c.t, ...r }, overlay: r.overlay }; };
   globalThis.NINE = K;
   return { duration: n / FPS, shots, cues, frame, prepare: K.prepare ? snap => K.prepare(snap) : undefined };
 }

@@ -46,7 +46,7 @@ export function scenes(K, { EX, THEO }) {
   // ---- 5. It stopped on him; everything behind him did not ---------------------------------------------------------------------------------------------
   shot('wave', dur('n02') + 0.22, c => {
     const s = c.lt * 0.8 + 0.03, sp = ez('out', clamp(s / 0.7)); crowd('duck'); C.bob('duck', b => 0.05 * Math.sin(s * 20 - b.x) * decay(s - Math.abs(b.x + 0.5) * 0.05, 4)); H.update(c.t, { wind: 1.4 * decay(s, 1.2) });
-    const { h } = struck(c, { dep: 0.62, k: 1, wind: 1.1, tt: c.t, face: { ...THEO.deadpan, lookX: 0.6 } }); wake.position.set(TX - 0.34, 0, 0.02); wake.rotation.y = Math.PI; wake.userData.set(sp);
+    const { h } = struck(c, { dep: 0.62, k: 1, wind: 1.1, tt: c.t, face: { ...THEO.deadpan, lookX: 0.6 }, Q: { head: [-14, 76, -4] } }); wake.position.set(TX - 0.34, 0, 0.02); wake.rotation.y = Math.PI; wake.userData.set(sp);
     X.dust(s, { at: [TX - 0.9, 0.2, 0], n: 34, r: 0.52, dir: [-1, 0.12, 0], spread: 0.5, speed: [3, 15], pal: 'cream', lobes: 8, life: 1.7, drag: 2.2, flat: 0.75, stagger: 0.16, seed: 8 }).shards(s, { kind: 'board', at: [TX - 1.4, 0.1, 0], box: [1.6, 0, 0.7], n: 26, size: [0.2, 0.62], dir: [-1, 0, 0], spread: 0.6, speed: [2, 8], up: [2, 7], spin: 7, seed: 5, stagger: 0.12 }).shards(s, { kind: 'splinter', at: [TX - 1.2, 0.2, 0], box: [1.4, 0.2, 0.8], n: 60, size: [0.06, 0.3], dir: [-1, 0.1, 0], spread: 0.6, speed: [3, 13], up: [1, 7], seed: 9, stagger: 0.1 }).streaks({ at: [TX - 2.2, 1.1, 0], dir: [-1, 0.03, 0], n: 60, t: s, speed: 26, span: 7, r: [0.3, 1.15], len: [0.5, 2.6], w: [0.005, 0.02], alpha: clamp(1.3 - s) }).ring(s, { at: [TX - 0.3, 1.45, 0], normal: [1, 0, 0], r0: 0.3, r1: 2.1, time: 0.6, width: 0.13 });
     aim(cam, [1.15, 0.42, 3.55, -1.0, 1.12, 0, 50, -8], [0.55, 0.5, 2.7, -0.75, 1.14, 0, 46, -3], c.u, { t: c.t, shake: 0.3 * decay(c.lt, 2.6), ease: 'out' }); sun(-0.8, 0.8, 0, 3.4);
     return { focus: 3.2, blur: 6, range: 0.2 };
@@ -75,10 +75,11 @@ export function scenes(K, { EX, THEO }) {
   shot('near', 0.55, c => {
     crowd('shock'); const { h } = struck(c, { dep: 0.5, k: 0.9, wind: 0.08, face: { ...THEO.deadpan, lookX: 0.15 } }); aim(cam, ring([h.x + 0.03, 1.6, 0.02], 0.95, 20, 1.55, 23, 0), ring([h.x - 0.012, 1.612, 0.06], 0.62, 18, 1.585, 13, 0), c.u, { t: c.t, ease: 'in' }); sun(0, 1.55, 0, 0.5); return { near: 0.05, focus: 0.55, blur: 10, range: 0.3, glow: [0.2, 0.94] };
   }).say('n04', 0.05);
-  shot('eye', dur('n04') + 0.1 - 0.55 + 0.12, c => {
-    const tk = K.word('n04', 6, 1.9) + 0.05 - 0.55, rg = clamp((c.lt - tk + 0.12) / 0.22), z = num(c.lt, [[0, 1], [tk, 1.12, 'out'], [tk + 0.2, 1.3, 'back'], [c.dur, 2.6, 'in3']]), bl = clamp(1 - Math.abs(c.lt - 0.1) / 0.06);
-    return { scene: K.empty, overlay: g => { D.eyeMacro(g, c.f, { open: 0.74 * (1 - bl) + 0.12 * smooth(rg), ring: rg, glow: 0.8 * rg + 0.12 * Math.sin(c.lt * 30) * rg, refl: K.pic.refl, look: [0.1 * Math.sin(c.lt * 2), 0], s: z, x: W / 2 - 40 * c.lt, y: HH * 0.55, brow: 0.1 }); if (rg > 0 && rg < 1) { g.fillStyle = `rgba(255,214,150,${0.5 * (1 - rg)})`; g.fillRect(0, 0, W, HH); } } };
-  }).cue(K.word('n04', 6, 1.9) - 0.6, 'ignite');
+  const tKeep = K.word('n04', 6, 1.9) + 0.05 - 0.55, KEPT = [0.17, 0.4, 0.6, 0.77, 0.91, 1.03, 1.14, 1.24].filter(t => t < tKeep - 0.1);
+  const eye = shot('eye', dur('n04') + 0.1 - 0.55 + 0.12, c => {
+    const tk = tKeep, n = KEPT.filter(t => c.lt >= t - 1e-6).length, since = n ? c.lt - KEPT[n - 1] : 9, jolt = c.lt < tk - 0.08 ? decay(since, 13) : 0, seen = n && c.lt < tk - 0.08 ? K.pic.hits[(n - 1) % K.pic.hits.length] : K.pic.refl, rg = clamp((c.lt - tk + 0.12) / 0.22), z = num(c.lt, [[0, 1], [tk, 1.12, 'out'], [tk + 0.2, 1.3, 'back'], [c.dur, 2.6, 'in3']]), bl = clamp(1 - Math.abs(c.lt - 0.1) / 0.06);
+    return { scene: K.empty, overlay: g => { D.eyeMacro(g, c.f, { open: 0.74 * (1 - bl) + 0.12 * smooth(rg), ring: rg, glow: 0.8 * rg + 0.12 * Math.sin(c.lt * 30) * rg, refl: seen, look: [0.1 * Math.sin(c.lt * 2), 0], s: z * (1 + 0.05 * jolt), x: W / 2 - 40 * c.lt + (n % 2 ? 26 : -26) * jolt, y: HH * 0.55 + 10 * jolt, brow: 0.1 }); if (rg > 0 && rg < 1) { g.fillStyle = `rgba(255,214,150,${0.5 * (1 - rg)})`; g.fillRect(0, 0, W, HH); } } };
+  }); eye.cue(K.word('n04', 6, 1.9) - 0.6, 'ignite'); KEPT.forEach((t, i) => eye.cue(t, 'echo', { n: i }));
 
   // ---- 9. It piles up (a drawing) -----------------------------------------------------------------------------------------------------------------------------
   shot('piles', dur('n05') + 0.12, c => ({ scene: K.empty, overlay: g => K.piles(g, c, { t2: K.word('n05', 4, 1.8) + 0.05 }) })).say('n05', 0.05);
