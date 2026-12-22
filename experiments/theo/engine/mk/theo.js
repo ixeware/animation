@@ -18,7 +18,9 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), f4 = x => x.toFix
 export const COL = { white: '#F3F0F8', shade: '#A29FC2', ink: '#0F0C16', line: '#9C93C0', night: '#3D2E66', jacket: '#3E4054', jacketS: '#24243A', stripe: '#F28A1E', stripeS: '#A94F2C', trim: '#2A2B3A', trimS: '#1A1A28', pants: '#2C2E44', pantsS: '#1B1B2C', shoe: '#F1EFF6', sole: '#F28A1E', soleS: '#A94F2C', hair: '#26222F', hairS: '#17141F', hairHi: '#8E86A6' };
 
 export async function makeTheo(o = {}) {
-  const C = { ...COL, ...(o.colors || {}) }, k = o.k ?? 0.93, R = o.R ?? 0.176, A = new Human(await loadHuman('theo'), { k, mats: { skin: { color: C.white, shade: C.shade, at: 0.02 } }, soften: { skin: 3 }, outline: { w: 0.0042, min: 1.3, max: 14, color: C.ink } });
+  const C = { ...COL, ...(o.colors || {}) }, k = o.k ?? 0.93, R = o.R ?? 0.176, D0 = await loadHuman('theo'), yV = D0.bones[D0.byName.clavL].h.y * k - 0.15 * k,
+    // the neck under the ball is always in its shadow: a cast shadow is ragged there
+    A = new Human(D0, { k, mats: { skin: { color: C.white, shade: C.shade, at: 0.02, dye: `if ( abs( R.x ) < ${f4(0.1 * k)} && R.y > ${f4(yV)} ) dark = 1.0;` } }, soften: { skin: 3 }, outline: { w: 0.0042, min: 1.3, max: 14, color: C.ink } });
   const r = A.rig, H = n => r.H[r.i[n]], P0 = A.meshes.skin.geometry.attributes.position.array.slice(), T = { h: A, rig: r, root: A.root, k, R, C };
   A.meshes.skin.geometry.userData.rest = P0;
 
@@ -156,6 +158,6 @@ function folds(A, C, k, { AX, hem, hipY, shY, st }) {
     ln(Pn, Lp, q([[X + s * 52 * x, kn + 26 * x], [X + s * 20 * x, kn + 10 * x], [X - s * 14 * x, kn + 12 * x]]), 5, pk); ln(Pn, Lp, q([[X - s * 50 * x, kn - 8 * x], [X - s * 18 * x, kn - 22 * x], [X + s * 14 * x, kn - 18 * x]]), 5, pk);
     ln(Pn, Lp, q([[X + s * 44 * x, ay + 74 * x], [X + s * 14 * x, ay + 58 * x], [X - s * 18 * x, ay + 62 * x]]), 5, pk); ln(Pn, Lp, q([[X - s * 42 * x, ay + 112 * x], [X - s * 14 * x, ay + 94 * x], [X + s * 12 * x, ay + 98 * x]]), 4, pk);
   }
-  for (const s of [-1, 1]) { const q = []; for (let i = 0; i <= 8; i++) { const u = i / 8, a = lerp(38, 96, u) * DEG, y = lerp(hipY - 0.004 * k, hipY - 0.112 * k, Math.pow(u, 1.25)), d = V(s * Math.sin(a), 0, Math.cos(a)); q.push(Pn.ray(V(s * tx * 0.9, y, 0.004 * k).addScaledVector(d, 0.2 * k), d.negate())); } const ok = q.filter(Boolean); if (ok.length > 4) { Lp.line(ok, { w: 9, color: pk, press: taper(0.12, 0.18, 0.2), soft: 2 }); Lp.line(ok.map(e => ({ ...e })), { w: 2.2, color: '#5A5C7C', press: taper(0.2, 0.3, 0.1), pull: 0.004, soft: 2 }); } }
+  for (const s of [-1, 1]) { const q = []; for (let i = 0; i <= 8; i++) { const u = i / 8, a = lerp(26, 92, u) * DEG, y = lerp(hipY - 0.004 * k, hipY - 0.112 * k, Math.pow(u, 1.25)), d = V(s * Math.sin(a), 0, Math.cos(a)); q.push(Pn.ray(V(s * tx * 0.9, y, 0.004 * k).addScaledVector(d, 0.2 * k), d.negate())); } const ok = q.filter(Boolean); if (ok.length > 4) { Lp.line(ok, { w: 9, color: pk, press: taper(0.12, 0.18, 0.2), soft: 2 }); Lp.line(ok.map(e => ({ ...e })), { w: 3.2, color: '#8486AC', press: taper(0.2, 0.3, 0.1), pull: 0.004, soft: 2 }); } }
   Lp.done();
 }

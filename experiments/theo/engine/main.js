@@ -9,6 +9,7 @@ const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
 await document.fonts.ready;
 for (const f of ['40px Graduate', '700 40px Caveat', '40px Marker', '40px Bebas', '40px Elite', '40px Anton', '40px Pacifico', '40px Pixel']) await document.fonts.load(f);
 
+globalThis.DRAFT = Math.max(1, +q.get('draft') || 1);      // ?draft=2: the 3D picture at half the size (engine/mk only), to look at the motion soon
 const S = makeStage();
 if (q.has('near')) S.check.nearK = +q.get('near');      // ?near=1.37&quiet=1: what the frame check compares, for a look by eye
 if (q.has('quiet')) globalThis.QUIET = true;
@@ -17,7 +18,7 @@ const film = await (await import(`../episodes/${ep}/film.js`)).build(S, timing, 
 // a film may take pictures of its own frames before the first one (a photograph in a hand that is a frame of the film):
 // prepare(snap), snap(fr, w, h, crop = [x, y, w, h] of the frame) -> a canvas with the 3D picture of fr, no overlay
 if (film.prepare) await film.prepare((fr, w, h, crop = [0, 0, W, H]) => {
-  S.render(fr.post); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(S.glc, ...crop, 0, 0, w, h); return cv;
+  S.render(fr.post); const cv = document.createElement('canvas'), k = S.glc.width / W; cv.width = w; cv.height = h; cv.getContext('2d').drawImage(S.glc, ...crop.map(x => x * k), 0, 0, w, h); return cv;
 });
 
 function renderFrame(t, f) {
@@ -31,7 +32,7 @@ function renderFrame(t, f) {
     if (q.has('sat')) fr.post.sat = (fr.post.sat ?? 1) * +q.get('sat');
     if (q.has('con')) fr.post.contrast = (fr.post.contrast ?? 1) * +q.get('con');
     S.render(fr.post);
-    ctx.drawImage(S.glc, 0, 0);
+    ctx.drawImage(S.glc, 0, 0, W, H);
   }
   if (fr.overlay && !globalThis.QUIET) fr.overlay(ctx);
 }

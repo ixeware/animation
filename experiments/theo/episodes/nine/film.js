@@ -27,7 +27,7 @@ export async function build(S, timing, q) {
   const M = mkStage(S, { shadow: 3072 }), cam = S.camera, only = q.get('part');
   // ---- the hall and everybody in it -----------------------------------------------------------------------------------------------------------
   const hall = new THREE.Scene(), H = makeHall(); hall.add(H.group); const T = await makeTheo(), G = await makeGoran(); hall.add(T.root, G.root); const X = makeFx({ puffs: 900, shards: 220, rings: 10 }); hall.add(X.group);
-  const C = await makeCrowd({}); hall.add(C.group); const all = (sd, pose, names = ['back', 'left', 'right', 'front'], o = {}) => names.flatMap((n, i) => H.seats(n, { sd: sd + i * 3, pose, ...o })), pick = L => a => L[Math.floor(a * L.length * 0.9999)];
+  const C = await makeCrowd({}); hall.add(C.group); hall.userData.cull = C.cull; const all = (sd, pose, names = ['back', 'left', 'right', 'front'], o = {}) => names.flatMap((n, i) => H.seats(n, { sd: sd + i * 3, pose, ...o })), pick = L => a => L[Math.floor(a * L.length * 0.9999)];
   const CR = { calm: pick([['sit', 'calm'], ['sit', 'calm'], ['lean', 'amused'], ['arms', 'stern']]), wince: pick([['cheeks', 'wince'], ['head', 'wince'], ['sit', 'wince'], ['mouth', 'shock']]), shock: pick([['head', 'shock'], ['mouth', 'shock'], ['cheeks', 'fear'], ['stand', 'shock']]), awe: pick([['stand', 'awe'], ['stand', 'awe'], ['head', 'awe'], ['mouth', 'shock']]), duck: pick([['duck', 'wince'], ['duck', 'wince'], ['duck', 'fear']]), cheer: pick([['cheer', 'shout'], ['cheer', 'shout'], ['cheer', 'laugh'], ['head', 'shout']]) };
   const crowd = name => { if (!C.sets[name]) C.seat(name, all(3, CR[name])); C.show(name); };
   const E = await makeExtra('c6'); hall.add(E.root); E.root.visible = false;

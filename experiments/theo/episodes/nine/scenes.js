@@ -54,14 +54,14 @@ export function scenes(K, { EX, THEO }) {
 
   // ---- 6. Hands in his pockets ------------------------------------------------------------------------------------------------------------------------------
   shot('pocket', 0.95, c => {
-    crowd('shock'); struck(c, { dep: 0.55, wind: 0.3, face: THEO.deadpan }); const h = T.at('handR'), n = Math.sin(c.lt * 9) * 0.5 + 0.5; T.pocket(0.9 + 0.1 * n); T.apply(c.t, { wind: 0.3 }); X.dust(c.lt + 0.7, { at: [-2.3, 0.1, -0.9], n: 14, r: 0.4, speed: 2, pal: 'cream', lobes: 7, life: 3, seed: 3 }); X.streaks({ at: [-0.6, 0.85, 0.1], dir: [-1, 0.05, 0], n: 10, t: c.lt, speed: 6, r: [0.25, 0.7], len: [0.2, 0.9], w: [0.0015, 0.005], alpha: 1 - c.u * 0.6 });
-    aim(cam, [h.x - 0.02, 0.62, h.z + 0.86, h.x + 0.04, 0.74, h.z - 0.02, 27, -8], [h.x + 0.34, 0.92, h.z + 0.72, h.x + 0.05, 0.86, h.z - 0.03, 27, 3], c.u, { t: c.t, ease: 'out' }); sun(h.x, 0.9, h.z, 0.7);
-    return { near: 0.05, focus: 0.84, blur: 11, range: 0.16 };
+    crowd('shock'); struck(c, { dep: 0.55, wind: 0.3, face: THEO.deadpan }); const n = Math.sin(c.lt * 9) * 0.5 + 0.5; T.pocket(0.9 + 0.1 * n); T.apply(c.t, { wind: 0.3 }); X.dust(c.lt + 0.7, { at: [-2.3, 0.1, -0.9], n: 14, r: 0.4, speed: 2, pal: 'cream', lobes: 7, life: 3, seed: 3 }); X.streaks({ at: [-0.6, 0.85, 0.1], dir: [-1, 0.05, 0], n: 10, t: c.lt, speed: 6, r: [0.25, 0.7], len: [0.2, 0.9], w: [0.0015, 0.005], alpha: 1 - c.u * 0.6 });
+    aim(cam, [0.24, 0.46, 0.66, -0.5, 0.86, 0, 40, 9], [0.12, 0.7, 0.5, -0.48, 0.85, 0.02, 34, -3], c.u, { t: c.t, ease: 'out' }); sun(-0.5, 0.9, 0, 0.7);
+    return { near: 0.05, focus: 0.86, blur: 11, range: 0.2 };
   }).say('n03', 0.06);
   shot('bored', dur('n03') + 0.12 - 0.95 + 0.06, c => {
     crowd('shock'); const lk = num(c.lt, [[0, 0.9], [0.35, 0.9], [0.55, 0.15, 'out']]), bl = clamp(1 - Math.abs(c.lt - 0.45) / 0.07); const { h } = struck(c, { dep: 0.52 - 0.05 * c.u, k: 0.9, wind: 0.12, face: { ...THEO.deadpan, lid: 0.44, lookX: lk, blink: bl, browL: 0.02 * smooth(c.lt * 2 - 1) }, gf: 'fury' }); X.motes({ at: [0, 1.6, 0.5], box: [2.2, 1, 1.4], n: 36, t: c.t, size: 0.007 });
-    aim(cam, ring([h.x + 0.05, 1.56, 0], 1.32, 18, 1.44, 25, -4), ring([h.x + 0.04, 1.57, 0], 1.02, 26, 1.5, 24, 2), c.u, { t: c.t, ease: 'io' }); sun(0, 1.5, 0, 0.8);
-    return { focus: 1.05, blur: 11, range: 0.16, glow: [0.22, 0.94] };
+    aim(cam, [0.1, 1.4, 0.72, -0.46, 1.585, 0, 48, 7], [-0.05, 1.5, 0.5, -0.475, 1.585, 0, 50, -2], c.u, { t: c.t, ease: 'out' }); sun(0, 1.5, 0, 0.8);
+    return { near: 0.03, focus: 0.62, blur: 11, range: 0.24, nearGain: 0.8, glow: [0.22, 0.94] };
   });
 
   // ---- 7. Goran begins to understand ----------------------------------------------------------------------------------------------------------------------------
