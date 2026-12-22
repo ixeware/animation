@@ -37,7 +37,7 @@ export const PLACES = {
   },
   // June's laundromat. P.light('night' lamps on | 'dark' only the dryers | 'day' | 'dawn', more options); P.L: the set (engine/mk/laundry.js)
   async laundry(K) {
-    const sc = new THREE.Scene(), L = await makeLaundry(), X = makeFx({ puffs: 420, shards: 260, rings: 8, cam: K.cam }), here = new Set(), P = { sc, L, X, sun: (x, y, z, s) => K.M.sun({ center: [x, y, z], size: s }) }; sc.add(L.group, X.group);
+    const sc = new THREE.Scene(), L = await makeLaundry(), X = makeFx({ puffs: 420, shards: 260, rings: 8, cam: K.cam }), here = new Set(), P = { sc, L, X, here, sun: (x, y, z, s) => K.M.sun({ center: [x, y, z], size: s }) }; sc.add(L.group, X.group);
     P.on = (...Q) => { for (const p of Q) for (const g of [p.root || p.group || p, p.extra3d]) { if (!g) continue; if (g.parent !== sc) sc.add(g); g.visible = true; here.add(g); } return Q[0]; };
     P.light = (m = 'night', o = {}) => { const q = L.dryer(7).at, lamp = { pos: [q.x, q.y + 0.1, q.z + 1.1], r: 4.6, color: '#D8A070', at: [-1, 0.06], mix: 0.15, k: 1 }; L.lamps(m === 'night' ? 1 : m === 'dark' ? 0 : 0.25); if (m !== 'night' && m !== 'dark') L.view(m); else L.view('night');
       K.M.light(m === 'night' ? { key: [0.2, 0.92, 0.42], lit: '#FFF0D2', shade: '#8E7CB4', rim: 0, fog: { color: '#4A3A68', from: 11, len: 30, k: 0.25 }, bg: '#1B1736', ...o } : m === 'dark' ? { key: [0.45, 0.8, 0.5], lit: '#8C86C4', shade: '#4A4286', rim: lamp, fog: { color: '#241E48', from: 8, len: 26, k: 0.3 }, bg: '#14102C', ...o } : m === 'day' ? { key: [0.3, 0.75, 0.75], lit: '#FFFDF4', shade: '#A895C8', rim: 0, fog: { color: '#DCE6EE', from: 12, len: 40, k: 0.3 }, bg: '#CBE6FA', ...o } : { key: [0.35, 0.55, 0.85], lit: '#FFE3C0', shade: '#9A84BC', rim: 0, fog: { color: '#F0C8B0', from: 11, len: 40, k: 0.3 }, bg: '#F0C0A0', ...o }); };
@@ -45,7 +45,7 @@ export const PLACES = {
   },
   // Main Street, in the same scene as the laundromat (its room can be seen through the shop window). P.light('night' | 'dawn' | 'day' | 'dark': lamps out)
   async street(K) {
-    const PL = await K.place('laundry'), { sc, L } = PL, ST = makeStreet(), X = makeFx({ puffs: 900, shards: 420, rings: 10, cam: K.cam }), here = new Set(), P = { sc, L, ST, X, SZ, sun: (x, y, z, s) => K.M.sun({ center: [x, y, z], size: s }) }; PL.ST = ST; ST.group.visible = false; sc.add(ST.group, X.group);
+    const PL = await K.place('laundry'), { sc, L } = PL, ST = makeStreet(), X = makeFx({ puffs: 900, shards: 420, rings: 10, cam: K.cam }), here = PL.here, P = { sc, L, ST, X, SZ, sun: (x, y, z, s) => K.M.sun({ center: [x, y, z], size: s }) }; PL.ST = ST; ST.group.visible = false; sc.add(ST.group, X.group);
     P.on = (...Q) => { for (const p of Q) for (const g of [p.root || p.group || p, p.extra3d]) { if (!g) continue; if (g.parent !== sc) sc.add(g); g.visible = true; here.add(g); } return Q[0]; };
     // the lamp nearest to a place gives the warm edge there
     P.lampAt = (x, z) => ST.L.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));

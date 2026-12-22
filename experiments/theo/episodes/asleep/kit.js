@@ -28,8 +28,25 @@ export function actors(K, P) {
     return { at: { x: hx, y: lerp(hy, hi, 0.34), z: hz, yaw: y }, legs: { hip: [0, 0.8, 0], footLw: [F0.p.x + sx, F0.p.y + an, F0.p.z], footRw: [F1.p.x - sx, F1.p.y + an, F1.p.z], footRotL: [F0.r, 6, 0], footRotR: [F1.r, -6, 0] }, get pose() { return { ...MV.stand, ...this.legs, ...pose }; } }; };
   // a fist that closes exactly round a place in the world: the wrist is moved until the middle of the grip lies on p. palmRw and fingersRw must be in the pose
   A.grab = (T, at, pose, S, p, out = 0.024) => { const h = p.clone(), n = 'hand' + S + 'w', k = (T.h || T).k * T.root.scale.y, pn = V(...pose['palm' + S + 'w']).normalize(); for (let i = 0; i < 4; i++) { put(T, at, fit(T)({ ...pose, [n]: h.toArray() })); if (i === 3) break; const g = T.at('hand' + S).clone().lerp(T.at('f31' + S), 0.9).addScaledVector(pn, out * k); h.add(p.clone().sub(g)); } return T; };
+  // a body in the air: at is the place of its middle, it turns round it (yaw, pitch, roll)
+  A.air = (c, T, at, pose, face = {}, o = {}) => { P.on(T); const Q = fit(T)(pose), hy = (Q.hip ? Q.hip[1] : (T.h || T).rig.dim.stand) * T.root.scale.y, q = new THREE.Quaternion().setFromEuler(new THREE.Euler((at.pitch || 0) * DEG, (at.yaw || 0) * DEG, (at.roll || 0) * DEG, 'YXZ')), d = V(0, hy, 0).applyQuaternion(q); put(T, { ...at, x: at.x - d.x, y: at.y - d.y, z: at.z - d.z }, Q); return A.dress(c, T, face, o); };
+  // a place on a bone, given at rest, where it is now; the tip of the nose; how the head is turned (a quaternion)
+  A.rest = (T, bone, p) => { const r = (T.h || T).rig, i = r.i[bone]; return p.clone().sub(r.H[i]).applyQuaternion(r.R[i]).add(r.P[i]).applyMatrix4(T.root.matrixWorld); };
+  A.nose = T => { if (!T.noseAt) for (let e = -34; e < 14; e += 3) { const h = T.hair.hit(0, e); if (h && (!T.noseAt || h.p.z > T.noseAt.z)) T.noseAt = h.p.clone(); } return A.rest(T, 'head', T.noseAt); };
+  A.turned = (T, bone = 'head') => { const r = (T.h || T).rig; return T.root.quaternion.clone().multiply(r.R[r.i[bone]]); };
+  // the same boy a year younger or older: his size
+  A.size = (T, k) => { T.root.scale.setScalar(k); T.root.userData.cheat = 1; return T; };
+  // moves a figure so that a point of it (its place now) comes to p
+  A.pull = (T, q, p) => { T.root.position.add(p.clone().sub(q)); T.root.updateMatrixWorld(true); return T; };
   return A;
 }
+// a blade in the fist (foil): which way the hand has to look for the blade to point along B, its edge up U; world: keys that end in w
+export const blade = (B, U = [0, 1, 0], S = 'R', w = 'w') => { const b = V(...B).normalize(), u = V(...U).addScaledVector(b, -V(...U).dot(b)).normalize(), f = b.clone().multiplyScalar(0.766).addScaledVector(u, -0.643), s = b.clone().multiplyScalar(0.643).addScaledVector(u, 0.766), p = V().crossVectors(s, f); return { ['fingers' + S + w]: f.toArray(), ['palm' + S + w]: p.toArray() }; };
+export const tipOf = T => { const g = T.gear.foil.userData.grip.children[0]; g.updateWorldMatrix(true, false); return g.localToWorld(V(...(g.userData.tip || g.children[0].userData.tip))); };
+// notes of a song: kind 1 one, 2 two with a beam
+export const note = (g, x, y, s, rot = 0, kind = 1, col = '#FFF6DC', a = 1) => { g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.globalAlpha = a; g.lineJoin = 'round'; const P = () => { for (const q of kind === 2 ? [0, 84] : [0]) { g.beginPath(); g.ellipse(q, -q * 0.12, 27, 19, -0.45, 0, 7); g.fill(); if (g.st) g.stroke(); g.beginPath(); g.rect(q + 18, -118 - q * 0.12, 9, 114); g.fill(); if (g.st) g.stroke(); } g.beginPath(); if (kind === 2) { g.moveTo(18, -118); g.lineTo(111, -129); g.lineTo(111, -103); g.lineTo(18, -92); } else { g.moveTo(22, -118); g.quadraticCurveTo(34, -84, 62, -74); g.quadraticCurveTo(70, -56, 56, -34); g.quadraticCurveTo(58, -58, 26, -72); } g.closePath(); g.fill(); if (g.st) g.stroke(); }; g.st = true; g.lineWidth = 16; g.strokeStyle = '#1C1220'; g.fillStyle = '#1C1220'; P(); g.st = false; g.fillStyle = col; P(); g.restore(); };
+// a woven tag sewn into clothes, with a size on it
+export const tag = (g, x, y, text, k = 1, rot = 0, col = '#C8352E') => { if (k <= 0) return; g.save(); g.translate(x, y); g.rotate(rot); g.scale(k, k); g.fillStyle = 'rgba(20,12,30,0.45)'; g.fillRect(-122, -84, 260, 184); g.fillStyle = '#FFF8EA'; g.strokeStyle = '#1C1220'; g.lineWidth = 9; g.beginPath(); g.rect(-134, -96, 260, 184); g.fill(); g.stroke(); g.setLineDash([15, 11]); g.lineWidth = 5; g.strokeStyle = '#A89AB8'; g.strokeRect(-118, -80, 228, 152); g.setLineDash([]); g.font = '132px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(text, -4, 2); g.restore(); };
 // a hand and what it holds, close: fingers round a small flat thing between the thumb and the pointing finger. Returns the point between their tips
 export const pinch = (T, S = 'R') => T.at('f13' + S).clone().lerp(T.at('f23' + S), 0.25).lerp(T.at('f12' + S).clone(), 0.12);
 // a drawing that grows by strokes: [[start, length, points or fn(g, k), { w, color, ... }], ...]
