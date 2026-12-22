@@ -40,6 +40,19 @@ export async function makeJune(o = {}) {
   for (const s of [-1, 1]) { const e = K.hit(s * 84, -19); if (e) { const j = new THREE.Group(); piece(j, sph(0.0068, [0, 0, 0]), ['#F6F1F8', '#B9B0D0'], { w: 0.0014, max: 5 }); j.scale.setScalar(k); fix(T, 'head', j, e.p.clone().add(V(s * 0.012 * k, -0.02 * k, 0.012 * k))); } }
   sleepMask(T); return T.done();
 }
+// June at twenty-four, the champion of an old film: a white singlet, satin shorts with a stripe, wrapped fists, the same bun, dark
+export async function makeJune25(o = {}) {
+  const C = { skin: '#F4D3BA', shade: '#B98A80', ink: '#22181D', line: '#BE8878', dark: '#5E3638', ...(o.C || {}) }, k = o.k ?? 0.98, W = ['#F6F1EC', '#B4A6C0'], S = ['#3E5E9A', '#25305E'], H = ['#3A2A2E', '#1A1218'];
+  const T = await person('june25', { k, C, wide: o.wide ?? 0.0085, face: { rest: { smile: 0.2, slit: 0.1 }, ink: '#4A2A2C', dark: '#1D1316', iris: '#5F7886', ring: '#28333C', brow: { h: 0.95, in: 0.95, tail: 0.35, arch: 1.1, tilt: 0.2, color: '#2E2024', line: 0.8 }, lid: { w: 1.6, wing: 1.1, lash: 2, low: 0.7 }, nose: { side: 1, w: 0.8, shade: '#D6A794' }, mouth: { w: 0.95, lips: '#C07A74', full: 0.7 }, eyeGrow: 1.08, irisSize: 1.02, blush: '#EFB5A0', ...(o.face || {}) } });
+  const { y } = T, wst = y.waist; muscles(T, { chest: 0, abs: 0, obl: 0, back: 0.6, collar: 0.9, neck: 0.9, arms: 1.1, veins: 0, legs: 0.8, navel: 0 }).done(); hands(T, { w: 1 });
+  tank(T, { hem: wst - 0.02 * k, color: W[0], shade: W[1], dye: `float s = band( R.y, ${f5(y.cl - 0.24 * k)}, ${f5(y.cl - 0.18 * k)} ); ${tint('#C8453A', '#6E2030', 's')}` });
+  pants(T, { name: 'shorts', top: wst + 0.03 * k, low: y.knee + 0.14 * k, puff: [0.014, 0.04, 0.04], color: S[0], shade: S[1], folds: 1, dye: `float s = band( abs( R.x ) * 6.0 - abs( R.z - 0.0 ) * 3.0, ${f5(0.78 * k)}, ${f5(1.02 * k)} ) * step( R.y, ${f5(y.hip + 0.06 * k)} ); ${tint(W[0], W[1], 's')}` });
+  hoop(T, { name: 'belt', y: [wst - 0.02 * k, wst + 0.035 * k], off: 0.026, prof: v => 0.004 * Math.sin(Math.PI * v), mat: { color: W[0], shade: W[1], at: 0.1 } });
+  wraps(T, { arms: [1.45, 2.05], hand: true }); boots(T, { top: y.ank + 0.12 * k, color: '#3C3040', shade: '#1F1826', sole: '#171219', lace: '#F1E9E2', size: 0.94 });
+  const K = T.hair = new Hair(T.F, { color: H[0], shade: H[1], hi: '#8A6A62', ink: C.ink, w: 0.003 }), line = [[0, 46], [22, 44], [44, 36], [58, 21], [70, 6], [80, 3], [92, 13], [106, 7], [122, -5], [140, -17], [180, -26]]; K.cap({ line, t: 0.02, ticks: 50, tickC: '#6A4C4A', tickW: 1.2 }); K.done(); bun(T, H, K.hit(180, 74).p.clone().add(V(0, 0.026 * k, -0.012 * k)), { r: 0.046 });
+  T.locks1 = mane(T, K, { roots: [[62, 13, 0.11, [0.3, -1, 0.4], 0.7], [-62, 13, 0.11, [-0.3, -1, 0.4], 0.7], [70, 3, 0.08, [0.1, -1, 0.1], 0.6], [-70, 3, 0.08, [-0.1, -1, 0.1], 0.6], [12, 48, 0.07, [0.9, 0.2, 0.5], 0.6], [-16, 48, 0.07, [-0.9, 0.3, 0.5], 0.6]], w: 0.014, t: 0.007, wave: [0.006, 0.9], color: H[0], shade: H[1], seed: 3, n: 5, seg: 10, hold: [0.9, 0.45], comb: { out: 0.4, fall: 0.05, lift: 0.01 }, drag: 4, weight: 0.5, wide: false, outline: HO });
+  T.gear = {}; return T.done();
+}
 // a satin sleep mask with sewn lashes over the eyes
 function sleepMask(T, { color = '#6C5B9A', shade = '#41356A' } = {}) {
   const F = T.F, k = T.k, ey = F.L.ey, B = bodyOf(T).by.head, zc = B.a.z, ex = Math.abs(F.L.ex ?? 0.031 * k), m = shell(T, { name: 'mask', keep: (v, p) => T.w.neck[v] > 0.6 && (p.z > zc + 0.02 * k ? p.y > ey - (0.026 - 0.012 * Math.exp(-Math.pow(p.x / (0.012 * k), 2))) * k && p.y < ey + 0.027 * k : Math.abs(p.y - ey - 0.008 * k) < 0.011 * k), off: 0.0085, color, shade, smoothN: 9, edge: 10, stiff: 0.8, inset: 0.004, hide: false,

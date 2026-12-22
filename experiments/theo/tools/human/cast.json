@@ -977,6 +977,36 @@
     "torso/torso-vshape": 0.3,
     "armslegs/lowerarm-muscle": 0.5
    }
+  },
+  {
+   "name": "june25",
+   "face": true,
+   "male": 0,
+   "age": 24,
+   "muscle": 0.86,
+   "weight": 0.42,
+   "height": 0.34,
+   "proportions": 0.72,
+   "cup": 0.4,
+   "firm": 0.9,
+   "targets": {
+    "head/head-round": 0.4,
+    "cheek/cheek-bones": 0.5,
+    "cheek/cheek-volume": 0.1,
+    "chin/chin-width": 0.0,
+    "nose/nose-scale-horiz": 0.0,
+    "nose/nose-point-width": 0.3,
+    "eyes/eye-scale": 0.6,
+    "eyes/eye-height2": 0.3,
+    "head/head-scale-horiz": 0.2,
+    "head/head-scale-vert": 0.2,
+    "head/head-scale-depth": 0.2,
+    "armslegs/lowerarm-muscle": 1.0,
+    "armslegs/hand-scale": 0.5,
+    "armslegs/upperarm-muscle": 0.6,
+    "armslegs/upperarm-shoulder-muscle": 0.6,
+    "torso/torso-vshape": 0.3
+   }
   }
  ]
 }
