@@ -9,6 +9,7 @@ import { Hair } from '../../engine/mk/hair.js';
 import { makeTheo, THEO } from '../../engine/mk/theo.js';
 import { makeGoran } from '../../engine/mk/goran.js';
 import { makeCrowd, makeExtra, FOLK, FEEL, pose as seatPose } from '../../engine/mk/crowd.js';
+import { makeHall } from '../../engine/mk/hall.js';
 import { look, project } from '../../engine/stage.js';
 import { W, H } from '../../engine/util.js';
 
@@ -84,6 +85,15 @@ export async function build(S, timing, q) {
     const ps = (q.get('p') || 'sit').split(';'), es = (q.get('e') || 'calm').split(';'), n = C.who.length, rows = num('rows', 1); ps.forEach((p, i) => C.seat(p + i, Array.from({ length: n * rows }, (_, j) => ({ x: ((j % n) - (n - 1) / 2) * 0.62, y: Math.floor(j / n) * 0.4, z: -Math.floor(j / n) * 0.9, yaw: num('yaw', 0), who: j + Math.floor(j / n) * 3, pose: p, feel: es[i % es.length], r: ((j * 7) % 5) / 4 }))));
     M.light({ key: vec('key', [0.45, 0.75, 0.6]), shade: '#9F8FC4', fog: { color: '#E9DCC4', from: 20, len: 60, k: 0.8 }, bg: '#E9DCC4' }); M.sun({ center: [0, 0.8, -1], size: 4 });
     const c = vec('cam', [0, 1.3, 7.5, 0, 0.85, 0, 26]); return t => { const i = Math.floor(t) % ps.length; C.show(ps[i] + i); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.05 }; };
+  };
+
+  sets.hall = async () => {
+    const scene = new THREE.Scene(), H = makeHall(); scene.add(H.group); let T = null, G = null, C = null; if (q.get('people') !== '0') { T = await makeTheo(); G = await makeGoran(); scene.add(T.root, G.root); C = await makeCrowd({}); scene.add(C.group); C.seat('calm', [...H.seats('back', { sd: 3, pose: (a, k) => (a < 0.5 ? ['sit', 'calm'] : a < 0.8 ? ['arms', 'stern'] : ['lean', 'amused']) }), ...H.seats('left', { sd: 5, pose: a => (a < 0.6 ? ['sit', 'calm'] : ['arms', 'stern']) }), ...H.seats('right', { sd: 6, pose: a => (a < 0.6 ? ['sit', 'calm'] : ['arms', 'stern']) })]); }
+    M.light({ key: vec('key', [-0.5, 0.75, 0.55]), shade: '#A492C6', fog: { color: '#F3E2BC', from: 9, len: 40, k: 0.55 }, bg: '#F3E2BC' }); M.sun({ center: [0, 1, -2], size: 9 });
+    const cams = (q.get('cams') || '0;1.5;5.4;0;1.35;0;42').split('|').map(c => c.split(';').map(Number));
+    return t => { const i = Math.floor(t), c = cams[i % cams.length]; if (T) { const d = T.rig.dim, e = G.rig.dim; T.root.position.set(-1.1, 0, 0); T.root.rotation.y = 60 * Math.PI / 180; T.pose({ hip: [0, d.stand, 0], head: [0, 0, 0], handL: [0.3, 0.8, 0.05], handR: [-0.3, 0.8, 0.05], footL: [0.1, d.ankle, 0.02], footR: [-0.1, d.ankle, 0], footRotL: [0, 14, 0], footRotR: [0, -14, 0], curlL: 0.35, curlR: 0.35 }); T.face(THEO.deadpan).apply(t);
+        G.root.position.set(1.0, 0, 0.1); G.root.rotation.y = -65 * Math.PI / 180; G.pose({ hip: [0, e.stand - 0.1, 0], hipRot: [4, 20, 0], chest: [10, 16, 0], head: [-6, -14, 0], handL: [0.24, 1.62, 0.52], handR: [-0.2, 1.5, 0.36], elbowL: [0.6, -1, 0], elbowR: [-0.6, -1, 0], palmL: [-1, 0, -0.2], palmR: [1, 0, -0.2], fingersL: [-0.2, 0.3, 1], fingersR: [0.2, 0.3, 1], curlL: 1, curlR: 1, footL: [0.24, e.ankle, 0.36], footR: [-0.26, e.ankle, -0.3], footRotL: [0, 15, 0], footRotR: [0, -40, 0] }); G.F.set(EX.rage); G.apply(); C.show('calm'); }
+      H.update(t); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.1, focus: c[7] || 5, blur: c[8] ?? 0, range: 0.1, glow: [0.35, 0.9], vig: [0.22, '#3A1E30'] }; };
   };
 
   if (q.get('dbg')) globalThis.o_dbg = true;
