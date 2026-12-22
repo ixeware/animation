@@ -2,7 +2,7 @@
 // pixels, it swells and tapers like a pen's, it is pulled a hair towards the camera so that it lies on the surface it was
 // drawn on. Many strokes are merged into one mesh (Strokes). edges(): the edges of hard geometry as strokes.
 import * as THREE from 'three';
-import { LIGHT, VERT_WORLD, rgb } from './cel.js';
+import { LIGHT, VERT_WORLD, MODE, rgb } from './cel.js';
 
 const VS = /* glsl */`
   attribute vec3 aDir; attribute vec4 aS; attribute vec3 aCol;      // aS: side (-1, 1), width factor, along (0..1), pull (m)
@@ -32,11 +32,11 @@ const VS = /* glsl */`
     vC = aCol; vD = z; vS = aS.z; gl_Position = projectionMatrix * mv;
   }`;
 const FS = /* glsl */`
-  uniform vec3 uTint; uniform float uAlpha; uniform vec2 uGrow; varying vec3 vC; varying float vD; varying float vA; varying float vS; uniform vec3 uFogCol; uniform vec4 uFogD; uniform vec4 uOver;
+  uniform vec3 uTint; uniform float uAlpha; uniform vec2 uGrow; varying vec3 vC; varying float vD; varying float vA; varying float vS; uniform vec3 uFogCol; uniform vec4 uFogD; uniform vec4 uOver; ${MODE}
   void main() {
     if ( vS < uGrow.x || vS > uGrow.y ) discard;
     vec3 c = mix( vC * uTint, uFogCol, clamp( ( vD - uFogD.x ) / uFogD.y, 0.0, 1.0 ) * uFogD.z );
-    gl_FragColor = vec4( mix( c, uOver.rgb, uOver.a ), uAlpha * vA );
+    gl_FragColor = vec4( mix( mangaInk( c ), uOver.rgb, uOver.a ), uAlpha * vA );
   }`;
 // o: w (m at factor 1), min, max (px), fade (0..1: a line thinner than min px also pales), alpha, bias [share of depth, m]
 export function inkMat(o = {}) {

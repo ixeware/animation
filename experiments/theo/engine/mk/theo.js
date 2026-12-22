@@ -3,7 +3,7 @@
 //   const T = await makeTheo();  scene.add(T.root);  T.pose({...});  T.face(THEO.smirk);  T.apply(t, { wind })
 import * as THREE from 'three';
 import { Human, loadHuman, eul, weldNormals } from './human.js';
-import { cel, hull, hullMat, rgb, hexOf, mulc, SHADOW_LAYER, smoothNormals } from './cel.js';
+import { cel, hull, hullMat, rgb, hexOf, mulc, LIGHT, SHADOW_LAYER, smoothNormals } from './cel.js';
 import { Surf, Layer } from './skin.js';
 import { garment, trim, cut, refine, boneWeight, handInk, armInk, limb, limbLine, roundSec } from './body.js';
 import { taper, Strokes, inkMat } from './ink.js';
@@ -70,7 +70,7 @@ export async function makeTheo(o = {}) {
   // hull widths are metres in view space, so the scale of the skull does not matter
   const outer = (m, w = 0.0085) => hull(m, { w, min: 2.2, max: 34, color: C.ink }); outer(ball, 0.0072);
   const face = new FaceDecal(decalGeo(headGeo, { zMin: 0.12, push: 0.004, ext: 1.08 }), drawTheoFace, { size: o.faceSize ?? 2048, ext: 1.08 }); face.tex.colorSpace = THREE.NoColorSpace; T.decal = face;
-  face.mesh.material.dispose(); face.mat = face.mesh.material = new THREE.MeshBasicMaterial({ map: face.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, toneMapped: false }); face.mat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <colorspace_fragment>', ''); }; face.mesh.renderOrder = 3; face.mesh.frustumCulled = false; skull.add(face.mesh);
+  face.mesh.material.dispose(); face.mat = face.mesh.material = new THREE.MeshBasicMaterial({ map: face.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, toneMapped: false }); face.mat.onBeforeCompile = s => { s.uniforms.uMode = LIGHT.uMode; s.fragmentShader = 'uniform vec4 uMode;\n' + s.fragmentShader.replace('#include <colorspace_fragment>', 'if ( uMode.x > 1.5 ) gl_FragColor.rgb = 1.0 - gl_FragColor.rgb * 0.4;'); }; face.mesh.renderOrder = 3; face.mesh.frustumCulled = false; skull.add(face.mesh);
   T.spikes = hairOf(skull, { C, R });
 
   // the outer line: a second, wider hull far behind everything, so that only the silhouette of the whole figure gets the thick line

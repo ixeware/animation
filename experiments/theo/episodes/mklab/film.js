@@ -10,8 +10,9 @@ import { makeTheo, THEO } from '../../engine/mk/theo.js';
 import { makeGoran } from '../../engine/mk/goran.js';
 import { makeCrowd, makeExtra, FOLK, FEEL, pose as seatPose } from '../../engine/mk/crowd.js';
 import { makeHall } from '../../engine/mk/hall.js';
+import { makeFx, makeCrater } from '../../engine/mk/fx.js';
 import { look, project } from '../../engine/stage.js';
-import { W, H } from '../../engine/util.js';
+import { W, H, clamp } from '../../engine/util.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export async function build(S, timing, q) {
@@ -93,7 +94,19 @@ export async function build(S, timing, q) {
     const cams = (q.get('cams') || '0;1.5;5.4;0;1.35;0;42').split('|').map(c => c.split(';').map(Number));
     return t => { const i = Math.floor(t), c = cams[i % cams.length]; if (T) { const d = T.rig.dim, e = G.rig.dim; T.root.position.set(-1.1, 0, 0); T.root.rotation.y = 60 * Math.PI / 180; T.pose({ hip: [0, d.stand, 0], head: [0, 0, 0], handL: [0.3, 0.8, 0.05], handR: [-0.3, 0.8, 0.05], footL: [0.1, d.ankle, 0.02], footR: [-0.1, d.ankle, 0], footRotL: [0, 14, 0], footRotR: [0, -14, 0], curlL: 0.35, curlR: 0.35 }); T.face(THEO.deadpan).apply(t);
         G.root.position.set(1.0, 0, 0.1); G.root.rotation.y = -65 * Math.PI / 180; G.pose({ hip: [0, e.stand - 0.1, 0], hipRot: [4, 20, 0], chest: [10, 16, 0], head: [-6, -14, 0], handL: [0.24, 1.62, 0.52], handR: [-0.2, 1.5, 0.36], elbowL: [0.6, -1, 0], elbowR: [-0.6, -1, 0], palmL: [-1, 0, -0.2], palmR: [1, 0, -0.2], fingersL: [-0.2, 0.3, 1], fingersR: [0.2, 0.3, 1], curlL: 1, curlR: 1, footL: [0.24, e.ankle, 0.36], footR: [-0.26, e.ankle, -0.3], footRotL: [0, 15, 0], footRotR: [0, -40, 0] }); G.F.set(EX.rage); G.apply(); C.show('calm'); }
-      H.update(t); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.1, focus: c[7] || 5, blur: c[8] ?? 0, range: 0.1, glow: [0.35, 0.9], vig: [0.22, '#3A1E30'] }; };
+      const md = (q.get('mode') || '0').split(';').map(Number)[Math.floor(i / cams.length) % (q.get('mode') || '0').split(';').length]; LIGHT.uMode.value.x = md; H.update(t); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.1, focus: c[7] || 5, blur: c[8] ?? 0, range: 0.1, glow: md ? null : [0.35, 0.9], vig: md ? null : [0.22, '#3A1E30'], bg: md === 1 ? '#FBF8F0' : md === 2 ? '#0E0A16' : undefined }; };
+  };
+
+  sets.fx = async () => {      // effects at a few moments: k = what, dt = seconds since the burst
+    const scene = new THREE.Scene(), X = makeFx(), Cr = makeCrater({ r: 0.9 }); scene.add(X.group, Cr); scene.add(part(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), cel({ color: '#DDBE8E' })));
+    M.light({ key: vec('key', [-0.5, 0.75, 0.55]), shade: '#A492C6', fog: { color: '#F3E2BC', from: 9, len: 40, k: 0.55 }, bg: '#F3E2BC' }); M.sun({ center: [0, 0, 0], size: 5 });
+    const cams = (q.get('cams') || '0;1.5;6;0;0.8;0;40').split('|').map(c => c.split(';').map(Number)), ks = (q.get('k') || 'taupe;cream;pieces;air').split(';'), dts = (q.get('dt') || '0.12;0.4;1').split(';').map(Number);
+    return t => { const i = Math.floor(t), k = ks[Math.floor(i / dts.length) % ks.length], dt = dts[i % dts.length], c = cams[i % cams.length]; X.begin(); Cr.userData.set(k === 'pieces' ? clamp(dt * 6) : 0); LIGHT.uMode.value.x = k === 'manga' ? 1 : k === 'night' ? 2 : 0;
+      if (k === 'taupe') { X.dust(dt, { at: [0, 0.1, 0], n: 16, r: 0.42, speed: 5, pal: 'taupe', lobes: 8, life: 2.4, seed: 4, flat: 0.3, up: 0.5 }).shards(dt, { kind: 'rock', at: [0, 0.2, 0], n: 22, size: [0.05, 0.22], speed: [1, 5], up: [2, 6] }); }
+      if (k === 'cream' || k === 'manga' || k === 'night') { X.dust(dt, { at: [0, 0.15, 0], n: 20, r: 0.36, speed: 6, pal: 'cream', lobes: 8, life: 2.2, seed: 7, flat: 0.75 }).ring(dt, { at: [0, 0.06, 0], r1: 5, time: 0.9 }).shards(dt, { kind: 'splinter', n: 40, size: [0.08, 0.34], speed: [2, 8], up: [1, 6] }).shards(dt, { kind: 'board', n: 9, size: [0.3, 0.7], speed: [1, 4], up: [2, 6], spin: 5, seed: 5 }); }
+      if (k === 'pieces') { X.shards(dt, { kind: 'board', n: 8, size: [0.3, 0.7], speed: [1, 3], up: [2, 5], spin: 5 }).shards(dt, { kind: 'timber', at: [-2, 1, 0], n: 7, size: [0.3, 0.9], speed: [0.5, 2], up: [1, 4], spin: 5, seed: 2 }).shards(dt, { kind: 'glass', at: [2, 1.6, 0], n: 30, size: [0.06, 0.24], speed: [0.5, 3], up: [0, 3], seed: 8 }); }
+      if (k === 'air') { X.streaks({ at: [0, 1.2, 0], dir: [1, 0, -0.1], n: 60, t: dt, r: [0.2, 1.6], len: [0.8, 3.2], w: [0.006, 0.03] }).shards(dt + 0.2, { kind: 'paper', at: [-2, 1, 0], n: 16, size: [0.12, 0.26], dir: [1, 0.2, 0], speed: [2, 6], up: [1, 3], g: 2, floor: null, spin: 6 }).motes({ at: [0, 1, 0], box: [6, 2.4, 3], t: dt, n: 90, size: 0.02 }).ring(dt, { at: [0, 1.2, -0.5], normal: [0.2, 0, 1], r1: 1.8, time: 1.2, width: 0.2 }); }
+      X.end(); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.1, bg: k === 'manga' ? '#FBF8F0' : k === 'night' ? '#0E0A16' : undefined }; };
   };
 
   if (q.get('dbg')) globalThis.o_dbg = true;

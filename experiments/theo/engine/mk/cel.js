@@ -27,7 +27,7 @@ export const LIGHT = {
   uRimDir: { value: v3(-0.8, 0.3, 0.2).normalize() }, uRimCol: { value: v3(1, 0.62, 0.3) }, uRimK: { value: 0 },
   uFogCol: { value: v3(0.8, 0.8, 0.9) }, uFogD: { value: new THREE.Vector4(1e6, 1, 0, 0) },      // starts at (m), length (m), most, -
   uShMap: { value: null }, uShMat: { value: new THREE.Matrix4() }, uShP: { value: new THREE.Vector4(0, 1 / 2048, 0.02, 0.0006) },      // on, texel, normal bias (m), depth bias
-  uPx: { value: 1 / 1080 }, uTime: { value: 0 },      // uPx: (2 tan(fov / 2)) / H: metres per pixel at 1 m
+  uPx: { value: 1 / 1080 }, uTime: { value: 0 }, uMode: { value: new THREE.Vector4(0, 0.8, 0.16, 0) },      // uPx: (2 tan(fov / 2)) / H: metres per pixel at 1 m
 };
 
 const SHADOW = /* glsl */`
@@ -43,6 +43,13 @@ const SHADOW = /* glsl */`
     return smoothstep( 0.5 - w, 0.5 + w, s );
   }`;
 const FOG = /* glsl */`uniform vec3 uFogCol; uniform vec4 uFogD; vec3 air( vec3 c, float d ) { return mix( c, uFogCol, clamp( ( d - uFogD.x ) / uFogD.y, 0.0, 1.0 ) * uFogD.z ); }`;
+
+// a drawn frame at the moment of a hit. uMode.x: 1 ink on paper (shade: grey uMode.y; colours darker than uMode.z stay black), 2 white lines on night
+export const MODE = /* glsl */`uniform vec4 uMode;
+  vec3 manga( vec3 c, vec3 base, float lit ) { if ( uMode.x < 0.5 ) return c; float L = dot( base, vec3( 0.3, 0.59, 0.11 ) );
+    if ( uMode.x < 1.5 ) return L < uMode.z ? mix( vec3( 0.05, 0.04, 0.07 ), vec3( 0.2, 0.18, 0.24 ), lit * step( 0.08, L ) ) : mix( vec3( uMode.y ), vec3( 0.985, 0.975, 0.95 ), lit );
+    return mix( vec3( 0.06, 0.045, 0.11 ), vec3( 0.19, 0.145, 0.3 ), lit ) * ( 0.7 + 0.5 * L ); }
+  vec3 mangaInk( vec3 c ) { return uMode.x < 0.5 ? c : uMode.x < 1.5 ? vec3( 0.05, 0.04, 0.07 ) : vec3( 0.98, 0.96, 0.92 ); }`;
 
 // world position and normal of the vertex, for plain, instanced and skinned meshes
 export const VERT_WORLD = /* glsl */`
@@ -110,6 +117,7 @@ const FS = /* glsl */`
   #endif
   ${SHADOW}
   ${FOG}
+  ${MODE}
   float stepAA( float e, float x, float s ) { float w = max( fwidth( x ) * 0.75, s ); return smoothstep( e - w, e + w, x ); }
   #ifdef DYE
     varying vec3 vR; varying vec2 vF;
@@ -161,7 +169,7 @@ const FS = /* glsl */`
     #ifdef CAV
       c = mix( c, uCav, hole );
     #endif
-    c = air( c, vD ); c = mix( c, uOver.rgb, uOver.a );
+    c = air( c, vD ); c = mix( manga( c, base, lit ), uOver.rgb, uOver.a );
     gl_FragColor = vec4( c, a );
   }`;
 
@@ -211,7 +219,7 @@ const HVS = /* glsl */`
     mv.xyz += vn * w; mv.xyz += normalize( mv.xyz ) * uW.w;
     vD = -mv.z; gl_Position = projectionMatrix * mv;
   }`;
-const HFS = /* glsl */`uniform vec3 uColor; uniform vec4 uOver; varying float vD; ${FOG} void main() { vec3 c = air( uColor, vD ); gl_FragColor = vec4( mix( c, uOver.rgb, uOver.a ), 1.0 ); }`;
+const HFS = /* glsl */`uniform vec3 uColor; uniform vec4 uOver; varying float vD; ${FOG} ${MODE} void main() { vec3 c = mangaInk( air( uColor, vD ) ); gl_FragColor = vec4( mix( c, uOver.rgb, uOver.a ), 1.0 ); }`;
 // o: w (m), min, max (px), color, push (m: sinks the hull behind near neighbours, hides inner creases)
 export function hullMat(o = {}) {
   const m = new THREE.ShaderMaterial({ defines: { ...(o.smooth ? { SMOOTHN: 1 } : {}), ...(o.wattr ? { WATTR: 1 } : {}) }, vertexShader: HVS, fragmentShader: HFS, side: THREE.BackSide,
