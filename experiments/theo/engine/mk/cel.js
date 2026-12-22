@@ -24,7 +24,7 @@ export const mulc = (a, b) => rgb(a).multiply(rgb(b));
 export const LIGHT = {
   uKey: { value: v3(0.4, 0.8, 0.45).normalize() },
   uLitTint: { value: v3(1, 1, 1) }, uShadeTint: { value: v3(0.62, 0.55, 0.8) },
-  uRimDir: { value: v3(-0.8, 0.3, 0.2).normalize() }, uRimCol: { value: v3(1, 0.62, 0.3) }, uRimK: { value: 0 },
+  uRimDir: { value: v3(-0.8, 0.3, 0.2).normalize() }, uRimCol: { value: v3(1, 0.62, 0.3) }, uRimK: { value: 0 }, uRimAt: { value: new THREE.Vector4(0.45, 0.2, 0.35, 0) }, uRimP: { value: new THREE.Vector4(0, 0, 0, 0) },      // uRimAt: how far round the edge, how far from the lamp, how much of the lamp's own colour
   uFogCol: { value: v3(0.8, 0.8, 0.9) }, uFogD: { value: new THREE.Vector4(1e6, 1, 0, 0) },      // starts at (m), length (m), most, -
   uShMap: { value: null }, uShMat: { value: new THREE.Matrix4() }, uShP: { value: new THREE.Vector4(0, 1 / 2048, 0.02, 0.0006) },      // on, texel, normal bias (m), depth bias
   uPx: { value: 1 / 1080 }, uTime: { value: 0 }, uMode: { value: new THREE.Vector4(0, 0.8, 0.16, 0) },      // uPx: (2 tan(fov / 2)) / H: metres per pixel at 1 m
@@ -103,7 +103,7 @@ const VS = /* glsl */`
     vec4 mv = viewMatrix * wp; vD = -mv.z; gl_Position = projectionMatrix * mv;
   }`;
 const FS = /* glsl */`
-  uniform vec3 uKey; uniform vec3 uLitTint; uniform vec3 uShadeTint; uniform vec3 uRimDir; uniform vec3 uRimCol; uniform float uRimK;
+  uniform vec3 uKey; uniform vec3 uLitTint; uniform vec3 uShadeTint; uniform vec3 uRimDir; uniform vec3 uRimCol; uniform float uRimK; uniform vec4 uRimAt; uniform vec4 uRimP;
   uniform vec3 uColor; uniform vec4 uShade; uniform vec4 uTone; uniform vec4 uRimM; uniform float uAlpha; uniform vec4 uOver; uniform vec3 uCav;
   varying vec3 vN; varying vec3 vW; varying vec3 vC; varying vec2 vUv; varying float vD;
   #ifdef MAP
@@ -163,8 +163,9 @@ const FS = /* glsl */`
     vec3 c = mix( sh, base * uLitTint, lit );
     #ifndef FLAT
       vec3 v = normalize( cameraPosition - vW );
-      float rim = stepAA( uRimM.y, 1.0 - max( dot( n, v ), 0.0 ), 0.01 ) * stepAA( uRimM.z, dot( n, uRimDir ), 0.01 );
-      c = mix( c, mix( base * uRimCol * 1.5, uRimCol, uRimM.w ), rim * uRimK * uRimM.x );
+      float rim = 0.0; if ( uRimK > 0.0 ) { vec3 rd = uRimP.xyz - vW; float rl = length( rd ); vec3 rn = uRimP.w > 0.0 ? rd / max( rl, 1e-4 ) : uRimDir;      // a lamp at a place (uRimP.w: how far it reaches) or a direction
+        rim = stepAA( uRimAt.x, 1.0 - max( dot( n, v ), 0.0 ), 0.01 ) * stepAA( uRimAt.y, dot( n, rn ), 0.01 ) * ( uRimP.w > 0.0 ? 1.0 - smoothstep( uRimP.w * 0.86, uRimP.w, rl ) : 1.0 ); }
+      c = mix( c, mix( base * uRimCol * 1.5, uRimCol, uRimAt.z ), rim * uRimK * uRimM.x );
     #endif
     #ifdef CAV
       c = mix( c, uCav, hole );
@@ -184,7 +185,7 @@ export function cel(o = {}) {
   const m = new THREE.ShaderMaterial({
     defines, vertexShader: VS, fragmentShader: o.dye ? FS.replace('//DYE', `void dye( inout vec3 base, inout vec3 own, inout float dark, vec3 R, vec2 F ) { ${o.dye} }`) : FS, side: o.side ?? THREE.FrontSide, transparent: (o.alpha ?? 1) < 1 || !!o.transparent, depthWrite: o.depthWrite ?? true,
     uniforms: { ...LIGHT, uColor: { value: rgb(o.color || '#ffffff') }, uShade: { value: new THREE.Vector4(s.x, s.y, s.z, o.shade ? 1 : 0) }, uTone: { value: new THREE.Vector4(o.at ?? 0.1, o.soft ?? 0.002, o.shadow ?? 1, 0) },
-      uRimM: { value: new THREE.Vector4(o.rim ?? 0, r[0], r[1], o.rimMix ?? 0.35) }, uAlpha: { value: o.alpha ?? 1 }, uOver: { value: new THREE.Vector4(0, 0, 0, 0) }, uCav: { value: rgb(o.cav || '#43121A') },
+      uRimM: { value: new THREE.Vector4(o.rim ?? 1, r[0], r[1], o.rimMix ?? 0.35) }, uAlpha: { value: o.alpha ?? 1 }, uOver: { value: new THREE.Vector4(0, 0, 0, 0) }, uCav: { value: rgb(o.cav || '#43121A') },
       map: { value: o.map || null }, uMapT: { value: new THREE.Vector4(...(o.mapT || [1, 1, 0, 0])) } },
   });
   if (o.bias) { m.polygonOffset = true; m.polygonOffsetFactor = o.bias; m.polygonOffsetUnits = o.bias; }

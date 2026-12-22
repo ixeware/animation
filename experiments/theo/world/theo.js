@@ -57,7 +57,7 @@ export function drawTheoFace(g, E) {
         if (E.big > 0.3) { g.beginPath(); g.ellipse(ex + 0.03, ey - ry * 0.45, 0.012, 0.014, 0, 0, TAU); g.fill(); }
       }
       if (E.ring > 0.01) {   // a light that wakes in the eye: an orange ring
-        g.globalAlpha = E.ring; g.strokeStyle = '#FF9A2E'; g.lineWidth = 0.021 * k; g.beginPath(); g.ellipse(ex, ey, rx * 0.72, ry * 0.8, 0, 0, TAU); g.stroke(); g.strokeStyle = '#FFE3A8'; g.lineWidth = 0.007 * k; g.beginPath(); g.ellipse(ex, ey, rx * 0.72, ry * 0.8, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
+        g.globalAlpha = E.ring; g.strokeStyle = '#FF8A1E'; g.lineWidth = 0.03 * k; g.beginPath(); g.ellipse(ex, ey, rx * 0.72, ry * 0.8, 0, 0, TAU); g.stroke(); g.strokeStyle = '#FFE3A8'; g.lineWidth = 0.007 * k; g.beginPath(); g.ellipse(ex, ey, rx * 0.72, ry * 0.8, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
       }
       g.restore();
       if (E.lid > 0.02 || blink > 0.02) {   // flat upper lid

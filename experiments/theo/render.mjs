@@ -182,7 +182,7 @@ async function stills(list, tag) {
 try {
   const cols = +(opt('cols') || 4), cell = +(opt('cell') || 480);
   if (opt('stills')) {
-    const dir = path.join(BUILD, 'stills'); fs.mkdirSync(dir, { recursive: true });
+    const dir = path.join(BUILD, typeof opt('dir') === 'string' ? opt('dir') : 'stills'); fs.mkdirSync(dir, { recursive: true });   // --dir name: a folder of its own, so that two runs do not mix
     const list = String(opt('stills')).split(',').map(Number).map(t => ({ t, file: path.join(dir, `t${t.toFixed(2)}.jpg`), label: t.toFixed(2) }));
     await stills(list, 'stills');
     const out = path.join(dir, typeof opt('name') === 'string' ? opt('name') : 'sheet.jpg');

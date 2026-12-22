@@ -70,7 +70,7 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
     sun({ dir, center, size } = {}) { if (dir) LIGHT.uKey.value.set(...dir).normalize(); if (center) M.sunCenter.set(...center); if (size) M.sunSize = size; return M; },
     light({ key, lit, shade, rim, fog, bg } = {}) {
       if (key) LIGHT.uKey.value.set(...key).normalize(); if (lit) rgb(lit, LIGHT.uLitTint.value); if (shade) rgb(shade, LIGHT.uShadeTint.value);
-      if (rim !== undefined) { if (rim) { LIGHT.uRimDir.value.set(...rim.dir).normalize(); rgb(rim.color, LIGHT.uRimCol.value); LIGHT.uRimK.value = rim.k ?? 1; } else LIGHT.uRimK.value = 0; }
+      if (rim !== undefined) { if (rim) { LIGHT.uRimDir.value.set(...(rim.dir || [0, -1, 0])).normalize(); if (rim.pos) LIGHT.uRimP.value.set(...(rim.pos.isVector3 ? rim.pos.toArray() : rim.pos), rim.r ?? 2); else LIGHT.uRimP.value.w = 0; rgb(rim.color, LIGHT.uRimCol.value); LIGHT.uRimK.value = rim.k ?? 1; LIGHT.uRimAt.value.set(...(rim.at || [0.45, 0.2]), rim.mix ?? 0.35, 0); } else LIGHT.uRimK.value = 0; }
       if (fog) { rgb(fog.color, LIGHT.uFogCol.value); LIGHT.uFogD.value.set(fog.from ?? 10, fog.len ?? 60, fog.k ?? 0.8, 0); }
       if (bg) M.bg = bg; return M;
     },
