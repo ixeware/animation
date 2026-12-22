@@ -27,7 +27,7 @@ export const FOLK = {
 };
 
 export async function makeExtra(name, o = {}) {
-  const s = FOLK[name], A = new Human(await loadHuman(s.body || name), { k: o.k ?? 1, mats: { skin: { color: s.skin[0], shade: s.skin[1] } }, pal: { ...(s.pal || {}), ...(o.pal || {}) }, soften: { skin: 2, outfit: 1 }, outline: { w: 0.0045, min: 1.3, max: 14, color: '#20121A', ...(o.outline || {}) } });
+  const s = FOLK[name], A = new Human(await loadHuman(s.body || name), { k: o.k ?? 1, mats: { skin: { color: s.skin[0], shade: s.skin[1] }, ...(o.dye ? { outfit: { color: '#ffffff', dye: o.dye } } : {}) }, pal: { ...(s.pal || {}), ...(o.pal || {}) }, soften: { skin: 2, outfit: 1 }, outline: { w: 0.0045, min: 1.3, max: 14, color: '#20121A', ...(o.outline || {}) } });
   const F = new Face(A, s.face), K = new Hair(F, s.hair); s.do(K); K.done(); return { h: A, rig: A.rig, root: A.root, F, pose(P) { A.rig.solve(P); return this; }, apply() { A.apply(); return this; }, at: (n, v) => A.at(n, v) };
 }
 
