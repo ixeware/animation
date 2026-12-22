@@ -1,0 +1,983 @@
+{
+ "out": "tts_takes_nine",
+ "jobs": [
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n01_mike_1",
+   "text": "That punch can stop a truck.",
+   "previous_text": null,
+   "next_text": "It just stopped on you."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n01_mike_2",
+   "text": "That punch can stop a truck.",
+   "previous_text": null,
+   "next_text": "It just stopped on you."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n02_mike_1",
+   "text": "It just stopped on you.",
+   "previous_text": "That punch can stop a truck.",
+   "next_text": "You didn't even take your hands out of your pockets."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n02_mike_2",
+   "text": "It just stopped on you.",
+   "previous_text": "That punch can stop a truck.",
+   "next_text": "You didn't even take your hands out of your pockets."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n03_mike_1",
+   "text": "You didn't even take your hands out of your pockets.",
+   "previous_text": "It just stopped on you.",
+   "next_text": "Because every hit you take, you keep."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n03_mike_2",
+   "text": "You didn't even take your hands out of your pockets.",
+   "previous_text": "It just stopped on you.",
+   "next_text": "Because every hit you take, you keep."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n04_mike_1",
+   "text": "Because every hit you take, you keep.",
+   "previous_text": "You didn't even take your hands out of your pockets.",
+   "next_text": "The force never leaves. It just piles up."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n04_mike_2",
+   "text": "Because every hit you take, you keep.",
+   "previous_text": "You didn't even take your hands out of your pockets.",
+   "next_text": "The force never leaves. It just piles up."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n05_mike_1",
+   "text": "The force never leaves. It just piles up.",
+   "previous_text": "Because every hit you take, you keep.",
+   "next_text": "And this one makes nine thousand."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n05_mike_2",
+   "text": "The force never leaves. It just piles up.",
+   "previous_text": "Because every hit you take, you keep.",
+   "next_text": "And this one makes nine thousand."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n06_mike_1",
+   "text": "And this one makes nine thousand.",
+   "previous_text": "The force never leaves. It just piles up.",
+   "next_text": "This is Goran. He bends train rails for fun."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n06_mike_2",
+   "text": "And this one makes nine thousand.",
+   "previous_text": "The force never leaves. It just piles up.",
+   "next_text": "This is Goran. He bends train rails for fun."
+  },
+  {
+   "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+   "voice_name": "Harry",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "g01_harry_1",
+   "text": "[shouting] WHY WON'T YOU FALL?!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+   "voice_name": "Harry",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 2,
+   "id": "g01_harry_2",
+   "text": "[shouting] WHY WON'T YOU FALL?!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "nPczCjzI2devNBz1zQrb",
+   "voice_name": "Brian",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "g01_brian_1",
+   "text": "[shouting] WHY WON'T YOU FALL?!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "nPczCjzI2devNBz1zQrb",
+   "voice_name": "Brian",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 2,
+   "id": "g01_brian_2",
+   "text": "[shouting] WHY WON'T YOU FALL?!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "pNInz6obpgDQGcFmaJgB",
+   "voice_name": "Adam",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "g01_adam_1",
+   "text": "[shouting] WHY WON'T YOU FALL?!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "pNInz6obpgDQGcFmaJgB",
+   "voice_name": "Adam",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 2,
+   "id": "g01_adam_2",
+   "text": "[shouting] WHY WON'T YOU FALL?!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n07_mike_1",
+   "text": "This is Goran. He bends train rails for fun.",
+   "previous_text": "And this one makes nine thousand.",
+   "next_text": "He is not having fun."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n07_mike_2",
+   "text": "This is Goran. He bends train rails for fun.",
+   "previous_text": "And this one makes nine thousand.",
+   "next_text": "He is not having fun."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n08_mike_1",
+   "text": "He is not having fun.",
+   "previous_text": "This is Goran. He bends train rails for fun.",
+   "next_text": "Ribs."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n08_mike_2",
+   "text": "He is not having fun.",
+   "previous_text": "This is Goran. He bends train rails for fun.",
+   "next_text": "Ribs."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n09_mike_1",
+   "text": "Ribs.",
+   "previous_text": "He is not having fun.",
+   "next_text": "Jaw."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n09_mike_2",
+   "text": "Ribs.",
+   "previous_text": "He is not having fun.",
+   "next_text": "Jaw."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n10_mike_1",
+   "text": "Jaw.",
+   "previous_text": "Ribs.",
+   "next_text": "Temple."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n10_mike_2",
+   "text": "Jaw.",
+   "previous_text": "Ribs.",
+   "next_text": "Temple."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n11_mike_1",
+   "text": "Temple.",
+   "previous_text": "Jaw.",
+   "next_text": "You're not losing. You're saving."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n11_mike_2",
+   "text": "Temple.",
+   "previous_text": "Jaw.",
+   "next_text": "You're not losing. You're saving."
+  },
+  {
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "voice_name": "Jessica",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "c01_jessica_1",
+   "text": "[shouting] Somebody stop it! He's losing!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "voice_name": "Jessica",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 2,
+   "id": "c01_jessica_2",
+   "text": "[shouting] Somebody stop it! He's losing!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+   "voice_name": "Lily",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "c01_lily_1",
+   "text": "[shouting] Somebody stop it! He's losing!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n12_mike_1",
+   "text": "You're not losing. You're saving.",
+   "previous_text": "Temple.",
+   "next_text": "That is a withdrawal."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n12_mike_2",
+   "text": "You're not losing. You're saving.",
+   "previous_text": "Temple.",
+   "next_text": "That is a withdrawal."
+  },
+  {
+   "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+   "voice_name": "Harry",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "g02_harry_1",
+   "text": "[whispering, afraid] What... is that?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+   "voice_name": "Harry",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 2,
+   "id": "g02_harry_2",
+   "text": "[whispering, afraid] What... is that?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "nPczCjzI2devNBz1zQrb",
+   "voice_name": "Brian",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "g02_brian_1",
+   "text": "[whispering, afraid] What... is that?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "nPczCjzI2devNBz1zQrb",
+   "voice_name": "Brian",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 2,
+   "id": "g02_brian_2",
+   "text": "[whispering, afraid] What... is that?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "pNInz6obpgDQGcFmaJgB",
+   "voice_name": "Adam",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "g02_adam_1",
+   "text": "[whispering, afraid] What... is that?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "pNInz6obpgDQGcFmaJgB",
+   "voice_name": "Adam",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 2,
+   "id": "g02_adam_2",
+   "text": "[whispering, afraid] What... is that?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n13_mike_1",
+   "text": "That is a withdrawal.",
+   "previous_text": "You're not losing. You're saving.",
+   "next_text": "That was one."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n13_mike_2",
+   "text": "That is a withdrawal.",
+   "previous_text": "You're not losing. You're saving.",
+   "next_text": "That was one."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n14_mike_1",
+   "text": "That was one.",
+   "previous_text": "That is a withdrawal.",
+   "next_text": "Eight thousand, nine hundred, ninety-nine to go."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n14_mike_2",
+   "text": "That was one.",
+   "previous_text": "That is a withdrawal.",
+   "next_text": "Eight thousand, nine hundred, ninety-nine to go."
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 1,
+   "id": "n15_mike_1",
+   "text": "Eight thousand, nine hundred, ninety-nine to go.",
+   "previous_text": "That was one.",
+   "next_text": null
+  },
+  {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "seed": 2,
+   "id": "n15_mike_2",
+   "text": "Eight thousand, nine hundred, ninety-nine to go.",
+   "previous_text": "That was one.",
+   "next_text": null
+  },
+  {
+   "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+   "voice_name": "Harry",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "g03_harry_1",
+   "text": "[roaring, furious] RAAAAAAH!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "nPczCjzI2devNBz1zQrb",
+   "voice_name": "Brian",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "g03_brian_1",
+   "text": "[roaring, furious] RAAAAAAH!",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "pNInz6obpgDQGcFmaJgB",
+   "voice_name": "Adam",
+   "model_ids": [
+    "eleven_v4",
+    "eleven_v3",
+    "eleven_multilingual_v2"
+   ],
+   "voice_settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.5,
+    "use_speaker_boost": true
+   },
+   "public_owner_id": null,
+   "seed": 1,
+   "id": "g03_adam_1",
+   "text": "[roaring, furious] RAAAAAAH!",
+   "previous_text": null,
+   "next_text": null
+  }
+ ]
+}
