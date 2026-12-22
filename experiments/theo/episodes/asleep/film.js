@@ -6,7 +6,7 @@ import { makeReel } from '../../engine/mk/reel.js';
 import { CAST } from '../../engine/mk/cast/index.js';
 import { PLACES } from './places.js';
 
-export const CHAPTERS = [['hook', () => import('./c00_hook.js')]];
+export const CHAPTERS = [['hook', () => import('./c00_hook.js')], ['seven', () => import('./c02_seven.js')], ['iron', () => import('./c03_iron.js')]];
 // not in the film: --q part=look,place=laundry,cams=x;y;z;tx;ty;tz;fov|...   a place seen from one camera per second
 const LABS = [['look', () => import('./look.js')]];
 export async function build(S, timing, q) {

@@ -1,0 +1,38 @@
+// What all chapters of episode 3 share: figures in a place, stairs, somebody on somebody's arm, a count, small hands on small things.
+//   const { show, hug, stairs } = actors(K, P);   show(c, T, { x, z, yaw }, pose, face, { wind, tone })
+import * as THREE from 'three';
+import * as D from '../../engine/mk/draw2d.js';
+import { put, act, aim, num, plus, mixP, ring, decay, ez, alive } from '../../engine/mk/act.js';
+import { MV, EX, fit, lay, mir } from '../../engine/mk/moves.js';
+import { THEO } from '../../engine/mk/theo.js';
+import { SIM } from '../../engine/mk/soft.js';
+import { W, H, FPS, clamp, lerp, smooth as smooth0, DEG, srand, noise1, overshoot } from '../../engine/util.js';
+
+export const smooth = x => smooth0(clamp(x)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export { THREE, D, put, act, aim, num, plus, mixP, ring, decay, ez, alive, MV, EX, fit, lay, mir, THEO, SIM, W, H, FPS, clamp, lerp, DEG, srand, noise1, overshoot };
+export const dirOf = yaw => [Math.sin(yaw * DEG), Math.cos(yaw * DEG)];
+
+export function actors(K, P) {
+  const A = {};
+  // a figure: where it stands, its pose (in Theo's measures), its face. Theo sleeps unless told otherwise
+  A.dress = (c, T, face = {}, o = {}) => { if (T.isTheo) { T.tone(o.tone ?? -0.34); T.face({ ...THEO.asleep, drool: 0, ...face }).apply(c.t, o); } else { T.F?.set({ gaze: [0, 0], ...face }); T.apply(c.t, o); } return T; };
+  A.show = (c, T, at, pose, face = {}, o = {}) => { P.on(T); put(T, at, fit(T)(pose)); return A.dress(c, T, face, o); };
+  A.flat = (c, T, at, pose = MV.lieB, face = {}, o = {}) => { P.on(T); lay(T, at, pose); return A.dress(c, T, face, o); };
+  // a child on somebody's arm, chest to chest, its head on the left shoulder (from the back one sees its face): at = where the grown-up stands
+  A.hug = (c, J, B, at, { up = 0.2, legs = {}, sway = 0, face = {}, kid = {}, look = 0, o = {}, turn = 58, kidPose = {}, pose = {} } = {}) => {
+    const [fx, fz] = dirOf(at.yaw || 0), y = at.y || 0, s = Math.sin(c.t * 1.7) * sway, j = { ...MV.stand, hipRot: [-4, 0, 2 * s], chest: [-9, 0, 2 * s], head: [6, look, 8], handL: [0.1, 0.8, 0.33], handR: [-0.05, 1.12, 0.36], elbowL: [1, -0.5, -0.2], elbowR: [-1, -0.5, -0.1], palmL: [0, 1, -0.4], palmR: [0.1, 0, -1], fingersL: [-1, 0.1, 0.3], fingersR: [0.9, 0.5, 0.1], curlL: 0.35, curlR: 0.2, ...legs, ...pose };
+    A.show(c, J, at, j, face, o); P.on(B); put(B, { x: at.x + fx * 0.165, y: y + up, z: at.z + fz * 0.165, yaw: (at.yaw || 0) + 180, roll: 2 * s }, fit(B)({ ...MV.stand, hip: [0, 0.833, 0], hipRot: [16, 0, 0], chest: [16, 0, 0], head: [16, turn, 14], handL: [0.12, 1.3, 0.34], handR: [-0.12, 1.32, 0.34], elbowL: [1, -0.2, 0], elbowR: [-1, -0.2, 0], palmL: [-0.4, -1, 0], palmR: [0.4, -1, 0], fingersL: [-0.8, 0, 0.6], fingersR: [0.8, 0, 0.6], curlL: 0.4, curlR: 0.4, footL: [0.21, 0.5, 0.12], footR: [-0.21, 0.5, 0.12], kneeL: [0.8, 0.1, 1], kneeR: [-0.8, 0.1, 1], footRotL: [40, 10, 0], footRotR: [40, -10, 0], ...kidPose })); A.dress(c, B, kid, o); return j; };
+  // walking on stairs: L.stair(i) gives the treads (0 the lowest), s runs from step to step (falling: down). Feet on treads in turn, hips over them
+  A.stairs = (L, T, s, { down = true, pose = {}, lift = 0.09, yaw = null } = {}) => {
+    const q = down ? -s : s, foot = p => { const f = (q - p) / 2, n = Math.floor(f), u = f - n, i0 = n * 2 + p, i1 = i0 + 2, a = L.stair(clamp(down ? -i0 : i0, 0, 16)), b = L.stair(clamp(down ? -i1 : i1, 0, 16)), k = smooth((u - 0.45) / 0.55), P0 = V(...(a.toArray ? a.toArray() : a)).lerp(V(...(b.toArray ? b.toArray() : b)), k); P0.y += lift * Math.sin(k * Math.PI); return { p: P0, r: k > 0 && k < 1 ? (down ? 18 : 8) : 0 }; }, F0 = foot(0), F1 = foot(1), a = L.stair(0), b = L.stair(16), dz = (b.z ?? b[2]) - (a.z ?? a[2]), y = yaw ?? ((dz < 0) === down ? 0 : 180), hx = (F0.p.x + F1.p.x) / 2, hz = (F0.p.z + F1.p.z) / 2, hy = Math.min(F0.p.y, F1.p.y), hi = Math.max(F0.p.y, F1.p.y), an = (T.h || T).rig.dim.ankle, sx = Math.cos(y * DEG) * 0.07;
+    return { at: { x: hx, y: lerp(hy, hi, 0.34), z: hz, yaw: y }, legs: { hip: [0, 0.8, 0], footLw: [F0.p.x + sx, F0.p.y + an, F0.p.z], footRw: [F1.p.x - sx, F1.p.y + an, F1.p.z], footRotL: [F0.r, 6, 0], footRotR: [F1.r, -6, 0] }, get pose() { return { ...MV.stand, ...this.legs, ...pose }; } }; };
+  // a fist that closes exactly round a place in the world: the wrist is moved until the middle of the grip lies on p. palmRw and fingersRw must be in the pose
+  A.grab = (T, at, pose, S, p, out = 0.024) => { const h = p.clone(), n = 'hand' + S + 'w', k = (T.h || T).k * T.root.scale.y, pn = V(...pose['palm' + S + 'w']).normalize(); for (let i = 0; i < 4; i++) { put(T, at, fit(T)({ ...pose, [n]: h.toArray() })); if (i === 3) break; const g = T.at('hand' + S).clone().lerp(T.at('f31' + S), 0.9).addScaledVector(pn, out * k); h.add(p.clone().sub(g)); } return T; };
+  return A;
+}
+// a hand and what it holds, close: fingers round a small flat thing between the thumb and the pointing finger. Returns the point between their tips
+export const pinch = (T, S = 'R') => T.at('f13' + S).clone().lerp(T.at('f23' + S), 0.25).lerp(T.at('f12' + S).clone(), 0.12);
+// a drawing that grows by strokes: [[start, length, points or fn(g, k), { w, color, ... }], ...]
+export const sketch = (g, t, L) => { L.forEach(([t0, d, p, o], i) => { const k = clamp((t - t0) / d); if (k <= 0) return; if (typeof p === 'function') p(g, k); else D.pen(g, p, { w: 11, color: '#2A1E3A', a: 0.06, b: 0.12, wob: 2.2, seed: i + 1, ...o, upto: k }); }); };
+// the page of a notebook, drifting a little under the lens
+export const page = (g, c, fn, { z0 = 1, z1 = 1.06, r0 = -0.8, r1 = 0.4, x = 0, y = 0 } = {}) => { const u = c.u, z = lerp(z0, z1, u); g.save(); g.translate(W / 2, H / 2); g.scale(z * 1.03, z * 1.03); g.rotate(lerp(r0, r1, u) * DEG); g.translate(-W / 2 - x * u, -H / 2 - y * u); D.paperBg(g, {}); fn(g); g.restore(); };
