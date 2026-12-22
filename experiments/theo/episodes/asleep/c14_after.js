@@ -131,6 +131,7 @@ export default async K => {
       const wo = word('a202', 'one'); after(c.t, { feel: 'cheer', key: S8.key(-0.35, 0.8, 0.6) }); LIST.forEach(([n, x, z, yaw], i) => { const k = ez('back', clamp((c.lt - 0.12 - 0.1 * i) / 0.18)), F0 = CH[n]; E.champ(c, n, S8.at(x, 0, z, yaw), fit(F0)(mixP({ ...MV.stand }, { ...MV.stand, chest: [-3, 0, 0], ...one(i % 2 ? 'L' : 'R') }, k)), { ...EX.smile, open: 0.2 * k, browUp: 0.5 }, { arm: false }); }); void wo;
       E.theo(c, S8.at(0.1, 0, 2.1, 0), alive({ ...MV.stand, head: [-2, 0, 4] }, c.t), { hurt: 2, lid: 0.16, browIn: 0.42, browOut: 0.37, mouthW: 0.08, mouthC: 0.04 }, { wind: 0.2 }); aim(cam, S8.cam([-1.7, 1.2, 5.4, -0.3, 1.45, 0], 46, -5), S8.cam([0.35, 1.3, 4.6, 0.1, 1.5, 0], 42, 0), ez('io', c.u), { t: c.t }); P.sun(...S8.p(0, 1, 0.8), 3.4); return { focus: 3.4, blur: 2.4, range: 0.9 };
     }).say('a202', 0.05).cue(0.1, 'crowd_cheer'); }
+  await (await import('./c14b_after.js')).default(K, Z);
 };
 const P_sun = (P, x, y, z, s) => P.sun(x, y, z, s), mixC = (a, b, k) => '#' + new THREE.Color(a).convertLinearToSRGB().lerp(new THREE.Color(b).convertLinearToSRGB(), k).convertSRGBToLinear().getHexString();
 // a drop on a temple
