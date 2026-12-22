@@ -50,7 +50,7 @@ export function scenes(K, { EX, THEO }) {
     X.dust(s, { at: [TX - 0.9, 0.2, 0], n: 34, r: 0.52, dir: [-1, 0.12, 0], spread: 0.5, speed: [3, 15], pal: 'cream', lobes: 8, life: 1.7, drag: 2.2, flat: 0.75, stagger: 0.16, seed: 8 }).shards(s, { kind: 'board', at: [TX - 1.4, 0.1, 0], box: [1.6, 0, 0.7], n: 26, size: [0.2, 0.62], dir: [-1, 0, 0], spread: 0.6, speed: [2, 8], up: [2, 7], spin: 7, seed: 5, stagger: 0.12 }).shards(s, { kind: 'splinter', at: [TX - 1.2, 0.2, 0], box: [1.4, 0.2, 0.8], n: 60, size: [0.06, 0.3], dir: [-1, 0.1, 0], spread: 0.6, speed: [3, 13], up: [1, 7], seed: 9, stagger: 0.1 }).streaks({ at: [TX - 2.2, 1.1, 0], dir: [-1, 0.03, 0], n: 60, t: s, speed: 26, span: 7, r: [0.3, 1.15], len: [0.5, 2.6], w: [0.005, 0.02], alpha: clamp(1.3 - s) }).ring(s, { at: [TX - 0.3, 1.45, 0], normal: [1, 0, 0], r0: 0.3, r1: 2.1, time: 0.6, width: 0.13 });
     aim(cam, [1.15, 0.42, 3.55, -1.0, 1.12, 0, 50, -8], [0.55, 0.5, 2.7, -0.75, 1.14, 0, 46, -3], c.u, { t: c.t, shake: 0.3 * decay(c.lt, 2.6), ease: 'out' }); sun(-0.8, 0.8, 0, 3.4);
     return { focus: 3.2, blur: 6, range: 0.2 };
-  }).say('n02', 0.08);
+  }).say('n02', 0.17);
 
   // ---- 6. Hands in his pockets ------------------------------------------------------------------------------------------------------------------------------
   shot('pocket', 0.95, c => {
