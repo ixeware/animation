@@ -7,9 +7,11 @@ import { CAST } from '../../engine/mk/cast/index.js';
 import { PLACES } from './places.js';
 
 export const CHAPTERS = [['hook', () => import('./c00_hook.js')]];
+// not in the film: --q part=look,place=laundry,cams=x;y;z;tx;ty;tz;fov|...   a place seen from one camera per second
+const LABS = [['look', () => import('./look.js')]];
 export async function build(S, timing, q) {
   const M = mkStage(S, { shadow: 3072 }), script = await (await fetch(new URL('./script.json', import.meta.url).href)).json(), K = makeReel({ S, M, timing, script }), who = {}, where = {}, want = q.get('part') ? q.get('part').split('.') : null;
   K.q = q; K.cast = async (name, o = {}, key = name) => (who[key] ||= await CAST[name](o)); K.place = async (name, ...a) => (where[name] ||= await PLACES[name](K, ...a)); K.who = who;
-  for (const [name, load] of CHAPTERS) if (!want || want.includes(name)) { K.part(name); await (await load()).default(K); }
+  for (const [name, load] of [...CHAPTERS, ...LABS]) if (want ? want.includes(name) : !LABS.some(l => l[0] === name)) { K.part(name); await (await load()).default(K); }
   return K.done();
 }
