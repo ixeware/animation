@@ -21,12 +21,15 @@ export async function pocketOf(K) {
   // the bedroom: two in the morning, ten years ago
   Q.night = (o = {}) => { PH.light('night', o); R.clock(2, 0); return Q; };
   Q.noon = (c, at, pose, face, k = 1.6, o = {}) => Q.AH.noon(c, N, at, pose, face, { k, ...o });
+  // her side of the bed may be moved for one shot
+  { const W = K.worlds.home, r0 = W.reset, b0 = R.bedside.position.clone(); W.reset = c => { r0(c); R.bedside.position.copy(b0); }; }
   // how he looks out of a drum: the room behind the glass, the back of the drum away
   Q.inDrum = (o = {}) => { P.light('day', { key: [-0.2, 0.35, -0.9], lit: '#FFF6E8', shade: '#8E82BE', rim: 0, ...o }); L.clock(9, 0); L.walls.back.visible = false; Q.clear(); for (const q of Object.values(L.dryers)) q.group.visible = false; WD.see(0); WD.back.visible = false; };
   Q.AWAKE = { ...AWAKE, hurt: 1, browIn: 0.27, browOut: 0.31, lid: 0.42, mouthC: -0.02, mouthW: 0.11 };
   Q.head = F => (F.skull ? V(0, 0, 0).applyMatrix4(F.skull.matrixWorld) : F.at('head'));
   // the kind smile of a very large man who bends down to a child
   Q.KIND = { ...EX.kind, smile: 1.1, open: 0.25, gaze: [0, 4] };
+  Q.watchOn = stopwatch;
   Q.props = { slip: () => (Q._slip ||= makeSlip({ lines: LAST })), paj: () => (Q._paj ||= makePajama()), pen: () => (Q._pen ||= makePen()), notes: () => (Q._notes ||= makeNotes({ n: 320 })), watch: () => (Q._watch ||= makeStopwatch()), tumbler: () => (Q._tum ||= makeTumbler()), wad: i => ((Q._wads ||= {})[i] ||= makeWad({ seed: i + 1 })), ticket: no => ((Q._tick ||= {})[no] ||= makeTicket({ no })), sock: () => (Q._sock ||= makeSock({ k: 1.25 })), note: i => ((Q._note ||= {})[i] ||= makeSlip({ note: NOTES[i], seed: i + 3 })) };
   return (K.pocketKit = Q);
 }
