@@ -12,6 +12,7 @@ import { makeStreet, SZ } from '../../engine/mk/street.js';
 import { builder, mat, canvasTex } from '../../engine/mk/build.js';
 import { makeRoom } from '../../engine/mk/room.js';
 import { makeRoofs } from '../../engine/mk/roofs.js';
+import { nightSky } from '../../engine/mk/night.js';
 
 export const PLACES = {
   // nothing but paper: figures drawn on an empty page (K.worlds.void.on(who))
@@ -55,6 +56,14 @@ export const PLACES = {
     P.light = (m = 'night', o = {}) => { const d = m === 'dark' ? 'night' : m; if (ST.modeName !== d) ST.mode(d); if (m === 'dark') ST.lamps(0).neon(0).spill(0); const n = o.near ? P.lampAt(...o.near) : null, { near, ...q } = o, lamp = n && n.k > 0.05 ? { pos: [n.x, n.y, n.z], r: 7.5, color: '#D8A878', at: [-1, 0.16], mix: 0.15, k: n.k } : 0;
       K.M.light(m === 'day' ? { key: [0.35, 0.85, 0.45], lit: '#FFFAEA', shade: '#9C8CC4', rim: 0, fog: { color: '#CFE4F6', from: 24, len: 130, k: 0.6 }, bg: '#CBE6FA', ...q } : m === 'dawn' ? { key: [0.85, 0.5, 0.3], lit: '#FFE0B4', shade: '#9480C0', rim: 0, fog: { color: '#F2B8A0', from: 18, len: 110, k: 0.62 }, bg: '#F2B8A0', ...q } : { key: [0.45, 0.8, -0.42], lit: m === 'dark' ? '#8E94DC' : '#A6A4E6', shade: m === 'dark' ? '#4A4694' : '#5C509C', rim: lamp, fog: { color: '#3A3478', from: 16, len: 100, k: 0.62 }, bg: '#2A2A66', ...q }); };
     K.world('street', { scene: sc, post: { focus: 8, blur: 0, range: 0.2, glow: [0.36, 0.92], vig: [0.24, '#1E1030'] }, reset(c) { ST.group.visible = true; L.group.visible = true; L.outside.visible = false; L.reset(); ST.reset(); P.light(); P.sun(0, 1, 10, 12); for (const g of here) { g.visible = false; if (g.userData.cheat) { g.scale.setScalar(1); g.userData.cheat = 0; } } X.begin(); }, end(c) { L.update(c.t); ST.update(c.t); if (!SIM.dry) X.end(); } }); return P;
+  },
+  // an empty stage for one thing at a time: a ridge under the moon, three houses cut open, the inside of a water tower, flour in the air. P.light('moon' | 'rooms' | 'water' | 'flour', more)
+  async night(K) {
+    const sc = new THREE.Scene(), X = makeFx({ puffs: 1100, shards: 420, rings: 10, cam: K.cam }), here = new Set(), NS = nightSky(), P = { sc, X, NS, sun: (x, y, z, s) => K.M.sun({ center: [x, y, z], size: s }) }; sc.add(NS.group, X.group); NS.moonAt(0, 60, 260);
+    P.on = (...Q) => { for (const p of Q) for (const g of [p.root || p.group || p, p.extra3d]) { if (!g) continue; if (g.parent !== sc) sc.add(g); g.visible = true; here.add(g); } return Q[0]; };
+    const LT = { moon: { key: [0.3, 0.72, -0.62], lit: '#A6A4E6', shade: '#4E469A', rim: 0, fog: { color: '#3A3478', from: 18, len: 120, k: 0.66 }, bg: '#2A2A66' }, rooms: { key: [0.15, 0.86, 0.5], lit: '#FFF0D2', shade: '#8E7CB4', rim: 0, fog: 0, bg: '#1B1736' }, water: { key: [0.1, 0.96, 0.25], lit: '#A8DCF4', shade: '#3E62A8', rim: 0, fog: { color: '#2F5FA4', from: 2.5, len: 9, k: 0.7 }, bg: '#2F5FA4' }, flour: { key: [0.2, 0.9, 0.4], lit: '#5E4A6E', shade: '#33244A', rim: 0, fog: { color: '#F6E8CE', from: 2.6, len: 8, k: 0.96 }, bg: '#F6E8CE' } };
+    P.light = (m = 'moon', o = {}) => { NS.group.visible = m === 'moon' || m === 'rooms'; K.M.light({ ...LT[m], ...o }); return P; };
+    K.world('night', { scene: sc, post: { focus: 6, blur: 0, range: 0.14, glow: [0.36, 0.92], vig: [0.24, '#1E1030'] }, reset() { P.light(); P.sun(0, 1, 0, 9); for (const g of here) { g.visible = false; if (g.userData.cheat) { g.scale.setScalar(1); g.userData.cheat = 0; } } X.begin(); }, end() { if (!SIM.dry) X.end(); } }); return P;
   },
   // the mother's bedroom upstairs (P.R) and the old quarter outside it (P.T), one scene. P.view('in' | 'out'): the room, or the front of her house from the street
   // P.light('night' | 'morning' | 'day' inside; 'roofs' | 'dawn' | 'noon' | 'dusk' outside). The bed P.B is hers: P.bed(c, pose, face)
