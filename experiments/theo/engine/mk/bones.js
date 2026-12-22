@@ -116,8 +116,8 @@ export function splinters({ n = 26, seed = 5 } = {}) {
 }
 
 // ---- the glass they are painted on ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-let GL = null;
+let GL = null; const LENS = new THREE.PerspectiveCamera();      // lens { at, to, k }: the point `at` of the picture (pixels) appears at `to`, k times as big, with sharp lines
 export function glass() {
   const dr = globalThis.DRAFT || 1; if (!GL) { GL = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); GL.setPixelRatio(1); GL.setSize(Math.round(W / dr), Math.round(H / dr), false); GL.setClearColor(0, 0); GL.autoClear = false; }
-  return { gl: GL, draw(g, cam, list, { far = [1e3, 2e3], key = [-0.45, 0.72, 0.56], alpha = 1, x = 0, y = 0 } = {}) { COMMON.uFar.value.set(...far); COMMON.uKey.value.set(...key).normalize(); COMMON.uRes.value.set(W, H); GL.clear(); for (const s of list) { s.update(); GL.render(s.scene, cam); } g.save(); g.globalAlpha = alpha; g.drawImage(GL.domElement, x, y, W, H); g.restore(); } };
+  return { gl: GL, draw(g, cam0, list, { far = [1e3, 2e3], key = [-0.45, 0.72, 0.56], alpha = 1, x = 0, y = 0, lens = null } = {}) { let cam = cam0; if (lens) { cam = LENS.copy(cam0); cam.matrixAutoUpdate = false; cam.matrixWorldAutoUpdate = false; cam.matrixWorld.copy(cam0.matrixWorld); cam.matrixWorldInverse.copy(cam0.matrixWorldInverse); cam.setViewOffset(W, H, lens.at[0] - lens.to[0] / lens.k, lens.at[1] - lens.to[1] / lens.k, W / lens.k, H / lens.k); } COMMON.uFar.value.set(...far); COMMON.uKey.value.set(...key).normalize(); COMMON.uRes.value.set(W, H); GL.clear(); for (const s of list) { s.update(); GL.render(s.scene, cam); } g.save(); g.globalAlpha = alpha; g.drawImage(GL.domElement, x, y, W, H); g.restore(); } };
 }
