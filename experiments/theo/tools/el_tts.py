@@ -3,7 +3,7 @@
 
   set ELEVENLABS_API_KEY in the environment, then:   python el_tts.py jobs.json
   or keep one or more keys in a text file on this computer, one per line:   python el_tts.py jobs.json --keys keys.txt
-  (when the credits of one key are used up, the next one goes on from the same take)
+  (when the credits of one key are used up, the next one goes on from the same take; --plan only tells what is left)
 
 jobs.json: { "out": "tts_takes", "jobs": [ { "id", "voice_id", "voice_name", "public_owner_id", "model_ids": [...],
              "text", "voice_settings", "seed", "previous_text", "next_text" } ], "parallel": 1 }
@@ -11,12 +11,21 @@ Each job tries its models in order and, when the API refuses a parameter, retrie
 A take that already exists is not requested again (no credits spent twice). A key is never written anywhere or
 printed: messages name it by its number in the list. Standard library only.
 """
-import json, os, sys, threading, time, urllib.parse, urllib.request, urllib.error, zipfile
+import json, os, re, sys, threading, time, urllib.parse, urllib.request, urllib.error, zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 API = 'https://api.elevenlabs.io'
 KEYS = [k for k in [os.environ.get('ELEVENLABS_API_KEY', '').strip()] if k]
-if '--keys' in sys.argv: KEYS = [l.strip() for l in open(sys.argv[sys.argv.index('--keys') + 1], encoding='utf-8-sig') if l.strip().startswith('sk_')]
+
+
+def read_keys(path):
+    """every ElevenLabs key in a text file, in its order: the words around it and the way Notepad saved it do not matter"""
+    raw = open(path, 'rb').read()
+    text = raw.decode('utf-16') if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else raw.decode('utf-8-sig', 'replace')
+    return list(dict.fromkeys(re.findall(r'(?<![A-Za-z0-9_])sk_[A-Za-z0-9]{20,}', text)))
+
+
+if '--keys' in sys.argv: KEYS = read_keys(sys.argv[sys.argv.index('--keys') + 1])
 NOW = [0]      # which key is in use
 
 
@@ -40,6 +49,14 @@ def err_text(d):
     return json.dumps(d)[:400]
 
 
+def plan(k):
+    """how much of a key is left: numbers only"""
+    st, d = call('GET', '/v1/user/subscription', key=k, timeout=30)
+    if st != 200: return 'plan not readable with this key (%s)' % st
+    used, limit = d.get('character_count') or 0, d.get('character_limit') or 0
+    return '%s, %d of %d credits used, %d left' % (d.get('tier'), used, limit, limit - used)
+
+
 def owner(job):
     """the owner id of a library voice, looked up by its name"""
     st, d = call('GET', '/v1/shared-voices?page_size=30&search=' + urllib.parse.quote(job.get('voice_name') or ''))
@@ -48,6 +65,8 @@ def owner(job):
 
 def main():
     if not KEYS: sys.exit('no key: set ELEVENLABS_API_KEY or pass --keys file')
+    for k in range(len(KEYS)): print('  key', k + 1, 'of', len(KEYS), 'before:', plan(k), flush=True)
+    if '--plan' in sys.argv: return
     spec = json.load(open(sys.argv[1], encoding='utf-8'))
     out = spec.get('out', 'tts_takes'); os.makedirs(out, exist_ok=True)
     log, added, lock = [], {}, threading.Lock(); chars, stop = 0, False
@@ -117,6 +136,7 @@ def main():
     for l in log:
         if 'add_voice' in l: print('  add voice for', l['id'], '->', l['add_voice'], l['detail'])
         if 'why' in l: print('  key', l['key'], 'of', len(KEYS), 'stopped at', l['id'], '->', l['why'])
+    for k in range(NOW[0] + 1): print('  key', k + 1, 'of', len(KEYS), 'after:', plan(k))
     for l in bad: print('  FAILED', l['id'], l.get('status'), l.get('model'), l.get('error'))
 
 
