@@ -17,7 +17,7 @@ export const dirOf = yaw => [Math.sin(yaw * DEG), Math.cos(yaw * DEG)];
 export function actors(K, P) {
   const A = {};
   // a figure: where it stands, its pose (in Theo's measures), its face. Theo sleeps unless told otherwise
-  A.dress = (c, T, face = {}, o = {}) => { if (T.isTheo) { T.tone(o.tone ?? -0.34); T.face({ ...THEO.asleep, drool: 0, ...face }).apply(c.t, o); } else { T.F?.set({ gaze: [0, 0], ...face }); T.apply(c.t, o); } return T; };
+  A.dress = (c, T, face = {}, o = {}) => { if (T.litOwn) { T.lightFrom(null); T.litOwn = 0; } if (T.isTheo) { T.tone(o.tone ?? -0.34); T.face({ ...THEO.asleep, drool: 0, ...face }).apply(c.t, o); } else { T.F?.set({ gaze: [0, 0], ...face }); T.apply(c.t, o); } return T; };
   A.show = (c, T, at, pose, face = {}, o = {}) => { P.on(T); put(T, at, fit(T)(pose)); return A.dress(c, T, face, o); };
   A.flat = (c, T, at, pose = MV.lieB, face = {}, o = {}) => { P.on(T); lay(T, at, pose); return A.dress(c, T, face, o); };
   // a child on somebody's arm, chest to chest, its head on the left shoulder (from the back one sees its face): at = where the grown-up stands

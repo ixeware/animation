@@ -46,7 +46,7 @@ export function makeSheet({ nu = 80, nv = 30, line = true } = {}) {
   return S;
 }
 // a jet: a thick rope of water between points of the world, thin at its start
-export const makeJet = () => { const G = cable({ n: 40, m: 10, r0: 0.05, r1: 0.16, col: ['#7FC0EA', '#4470B8'], w: 0.012, max: 7, ink: LN }); return { group: G, set: (L, o) => { G.visible = true; G.userData.set(L, o); return G; } }; };
+export const makeJet = () => { const G = cable({ n: 40, m: 10, r0: 0.05, r1: 0.16, col: ['#7FC0EA', '#4470B8'], w: 0.012, max: 7, ink: LN }); return { group: G, set: (L, o) => { G.visible = true; G.userData.set(L.map(p => (p.isVector3 ? p : V(...p))), o); return G; } }; };
 
 // ---- the water tower: boards, hoops, a hat -----------------------------------------------------------------------------------------------------------------------------
 export function makeTank({ R = 4.3, H = 6.4, n = 26, leg = 22.5 } = {}) {
