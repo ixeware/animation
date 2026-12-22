@@ -1,6 +1,6 @@
 // XIII, third part, the second half of the fight: below the stands, past the sun, back to the twelve; a fist, a nod, the buzzer; halfway through the blow two eyes open.
 import { smooth, V, D, THREE, put, aim, num, mixP, decay, ez, alive, MV, EX, THEO, SIM, W, H, clamp, lerp, DEG, srand, fit, mir, ring, FLY } from './kit.js';
-import { BOWL } from '../../engine/mk/warp.js';
+import { BOWL, DENT } from '../../engine/mk/warp.js';
 
 export default async (K, Z) => {
   const { E, HOLE, SUN, day, noon, all, sway, tO, tU, tS, tK, tN, tT, S12 } = Z, { P, T, A, B, X, G, N, CH, cam } = E, { shot, cuts, word } = K, Y = E.Y;
@@ -67,7 +67,7 @@ export default async (K, Z) => {
     }).cue(d - d1 - 0.06, 'button_click'); }
 
   // ---- a188 · the buzzer. Halfway through the blow you wake up --------------------------------------------------------------------------------------------------------------------------------------------
-  { const [a, b] = cuts('a188', 0, 'you', 'end'), air = Z.air = (o = {}) => { BOWL(null); E.day({ bed: false, haze: { fog: { color: '#DCE6F2', from: 5, len: 34, k: 0.45 } }, ...o }); E.after(3); A.update(3, { feel: 'shock' }); };
+  { const [a, b] = cuts('a188', 0, 'you', 'end'), air = Z.air = (o = {}) => { Z.GR.visible = true; BOWL(null); DENT(null); E.day({ bed: false, haze: { fog: { color: '#DCE6F2', from: 5, len: 34, k: 0.45 } }, ...o }); E.after(3); A.update(3, { feel: 'shock' }); };
     // it reaches him in the air: rings of sound, one after another, right through his head
     shot('half_buzz', 0.7, c => {
       const j = Math.sin(c.lt * 170); air({ haze: { fog: { color: '#DCE6F2', from: 12, len: 44, k: 0.4 } } }); A.update(c.t, { feel: 'shield' }); for (const [i, h] of [[0, 10.5], [1, 11.5], [2, 12.5], [3, 1.5]]) E.horn(i, h, { buzz: 1, t: c.t, y: 7.2 }); meet(c, lerp(0.42, 0.58, ez('out', c.u)), { noon: { ...EX.kind, smile: 0.9 }, t: { wind: 1.2, windDir: [0.6 * j, 0.4, 1] }, face: { flut: 0.6 * Math.max(0, j) } }); const h0 = T.headAt(); for (let i = 0; i < 6; i++) { const q = (c.lt * 1.9 + i / 6) % 1; X.ring(0.12 + 0.5 * q, { at: [lerp(-2.6, 2.2, q) + h0.x, h0.y + 0.1 * j, h0.z], normal: [1, 0.06, 0.1], r0: 0.3, r1: 1.5, time: 0.8, width: 0.13, tear: 0.1, seed: i + D.boil(c.f, 2), color: '#FFE9C0', color2: '#F28A1E' }); }

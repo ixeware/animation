@@ -3,7 +3,7 @@
 // drawn on. Many strokes are merged into one mesh (Strokes). edges(): the edges of hard geometry as strokes.
 import * as THREE from 'three';
 import { LIGHT, VERT_WORLD, MODE, rgb } from './cel.js';
-import { WARP_GLSL } from './warp.js';
+import { WARP_GLSL, TEAR_GLSL } from './warp.js';
 
 const VS = /* glsl */`
   attribute vec3 aDir; attribute vec4 aS; attribute vec3 aCol;      // aS: side (-1, 1), width factor, along (0..1), pull (m)
@@ -37,8 +37,9 @@ const VS = /* glsl */`
     vC = aCol; vD = z; vS = aS.z; gl_Position = projectionMatrix * mv;
   }`;
 const FS = /* glsl */`
-  uniform vec3 uTint; uniform float uAlpha; uniform vec2 uGrow; varying vec3 vC; varying float vD; varying float vA; varying float vS; uniform vec3 uFogCol; uniform vec4 uFogD; uniform vec4 uOver; ${MODE}
+  uniform vec3 uTint; uniform float uAlpha; uniform vec2 uGrow; varying vec3 vC; varying float vD; varying float vA; varying float vS; uniform vec3 uFogCol; uniform vec4 uFogD; uniform vec4 uOver; ${MODE} ${TEAR_GLSL}
   void main() {
+    tear();
     if ( vS < uGrow.x || vS > uGrow.y ) discard;
     vec3 c = mix( vC * uTint, uFogCol, clamp( ( vD - uFogD.x ) / uFogD.y, 0.0, 1.0 ) * uFogD.z );
     gl_FragColor = vec4( mix( mangaInk( c ), uOver.rgb, uOver.a ), uAlpha * vA );

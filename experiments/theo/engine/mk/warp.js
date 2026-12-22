@@ -16,9 +16,9 @@ export const WARP_GLSL = /* glsl */`
       w += D * ( uWpB.w * f ) + e * ( uWpC.z * g ) + n * rp;
     }
   #elif defined( WARP ) && WARP == 2
-    uniform vec4 uBwA; uniform vec4 uBwB; uniform vec4 uBwC;      // A: how far the fan is shut, the least it is pressed to, pleats on each side, how flat it gets; B: angle of a bump, its width, height; C: angle a tilt has reached, how much, width of its front
+    uniform vec4 uBwA; uniform vec4 uBwB; uniform vec4 uBwC; varying vec3 vWp0; varying vec3 vWp1;      // A: how far the fan is shut, the least it is pressed to, pleats on each side, how flat it gets; B: angle of a bump, its width, height; C: angle a tilt has reached, how much, width of its front
     void warp( inout vec3 w, inout vec3 n ) {
-      float r = length( w.xz ), a = atan( w.x, w.z ); const float PI1 = 3.14159265;      // 0 at six o'clock, +-PI at twelve
+      vWp0 = w; float r = length( w.xz ), a = atan( w.x, w.z ); const float PI1 = 3.14159265;      // 0 at six o'clock, +-PI at twelve
       if ( uBwB.z != 0.0 ) { float d = mod( a - uBwB.x + PI1, 2.0 * PI1 ) - PI1, b = exp( - d * d / ( uBwB.y * uBwB.y ) ), k = smoothstep( 22.6, 27.0, r ); w.y += uBwB.z * b * k; vec3 et = vec3( cos( a ), 0.0, - sin( a ) ); n = normalize( n - et * ( n.y * uBwB.z * k * b * ( - 2.0 * d / ( uBwB.y * uBwB.y ) ) / r ) ); }
       if ( uBwC.y != 0.0 ) { float t = smoothstep( uBwC.x, uBwC.x + uBwC.z, abs( a ) ), an = uBwC.y * t, c = cos( an ), s = sin( an ), x = r - 23.0, y = w.y - 2.6; if ( x > 0.0 ) { vec2 er = w.xz / r; float x2 = x * c + y * s, y2 = - x * s + y * c; w.xz = er * ( 23.0 + x2 ); w.y = 2.6 + y2; float nr = dot( n.xz, er ); vec2 nt = n.xz - er * nr; float nr2 = nr * c + n.y * s; n.y = - nr * s + n.y * c; n.xz = nt + er * nr2; r = length( w.xz ); } }
       if ( uBwA.x > 0.0 ) {
@@ -26,8 +26,18 @@ export const WARP_GLSL = /* glsl */`
         float y = w.y * mix( 1.0, uBwA.w, uBwA.x ), u2 = u * s - y * sn, y2 = u * sn + y * s + abs( sn ) * r * PI1 / uBwA.z * 0.5, a2 = cen * s + u2 / r; vec3 er = vec3( sin( a ), 0.0, cos( a ) ), et = vec3( cos( a ), 0.0, - sin( a ) ); float nr = dot( n, er ), nt = dot( n, et ), nt2 = nt * s - n.y * sn, ny2 = nt * sn + n.y * s;
         w = vec3( sin( a2 ) * r, y2, cos( a2 ) * r ); n = vec3( sin( a2 ), 0.0, cos( a2 ) ) * nr + vec3( cos( a2 ), 0.0, - sin( a2 ) ) * nt2 + vec3( 0.0, ny2, 0.0 );
       }
+      vWp1 = w;
     }
   #endif`;
+// for the fragment shader: where the fan opens, whatever was joined across the gap is torn (a triangle pulled out to more than twice its size)
+export const TEAR_GLSL = /* glsl */`
+  #if defined( WARP ) && WARP == 2
+    uniform vec4 uBwA; varying vec3 vWp0; varying vec3 vWp1;
+    void tear() { if ( uBwA.x > 0.0 ) { vec3 p = dFdx( vWp0 ), q = dFdx( vWp1 ), p2 = dFdy( vWp0 ), q2 = dFdy( vWp1 ); if ( dot( q, q ) > 5.0 * dot( p, p ) || dot( q2, q2 ) > 5.0 * dot( p2, p2 ) ) discard; } }
+  #else
+    void tear() { }
+  #endif
+`;
 
 // switch the code on in every material below; a second call costs nothing
 export function warpOn(root, kind = 1) {

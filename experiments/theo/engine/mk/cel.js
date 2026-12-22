@@ -7,7 +7,7 @@
 //   hull()  the outline of a closed form: its back faces pushed out along the normal; width in metres, clamped in pixels
 // Works on plain, instanced and skinned meshes. The shadow map is rendered by engine/mk/stage.js from meshes on SHADOW_LAYER.
 import * as THREE from 'three';
-import { WARP, WARP_GLSL } from './warp.js';
+import { WARP, WARP_GLSL, TEAR_GLSL } from './warp.js';
 
 export const SHADOW_LAYER = 3;
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -137,7 +137,9 @@ const FS = /* glsl */`
     #endif
     //DYE
   #endif
+  ${TEAR_GLSL}
   void main() {
+    tear();
     #ifdef CAV      // aCol.x: 1 skin, 0 the inside of the mouth, with a hard edge between them
       float hole = 1.0 - stepAA( 0.5, vC.x, 0.02 ); vec3 base = uColor, own = uShade.rgb;
     #else
@@ -238,7 +240,7 @@ const HVS = /* glsl */`
     mv.xyz += vn * w; mv.xyz += normalize( mv.xyz ) * uW.w;
     vD = -mv.z; gl_Position = projectionMatrix * mv;
   }`;
-const HFS = /* glsl */`uniform vec3 uColor; uniform vec4 uOver; varying float vD; ${FOG} ${MODE} void main() { vec3 c = mangaInk( air( uColor, vD ) ); gl_FragColor = vec4( mix( c, uOver.rgb, uOver.a ), 1.0 ); }`;
+const HFS = /* glsl */`uniform vec3 uColor; uniform vec4 uOver; varying float vD; ${FOG} ${MODE} ${TEAR_GLSL} void main() { tear(); vec3 c = mangaInk( air( uColor, vD ) ); gl_FragColor = vec4( mix( c, uOver.rgb, uOver.a ), 1.0 ); }`;
 // o: w (m), min, max (px), color, push (m: sinks the hull behind near neighbours, hides inner creases)
 export function hullMat(o = {}) {
   const m = new THREE.ShaderMaterial({ defines: { ...(o.smooth ? { SMOOTHN: 1 } : {}), ...(o.wattr ? { WATTR: 1 } : {}) }, vertexShader: HVS, fragmentShader: HFS, side: THREE.BackSide,
