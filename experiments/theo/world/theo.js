@@ -19,7 +19,7 @@ const SKIN = '#F7ECE4', CHAR = '#3A3C47', CHAR_D = '#272832', WHITE = '#F1EEE6',
 
 // ---- face -------------------------------------------------------------------------------------------------------------
 const BASE = { browIn: 0.30, browOut: 0.33, browY: 0, browL: 0, browR: 0, eye: 1, eyeS: 1, lid: 0, shut: 0, shutCurve: -0.6, lookX: 0, lookY: 0,
-  mouthW: 0.15, mouthC: 0, mouthO: 0, mouthY: 0, teeth: 0, tongue: 0, sweat: 0, blush: 0, tear: 0, bags: 0.5, gloom: 0, shine: 1, big: 0, sleep: 0, drool: 0 };
+  mouthW: 0.15, mouthC: 0, mouthO: 0, mouthY: 0, teeth: 0, tongue: 0, sweat: 0, blush: 0, tear: 0, bags: 0.5, gloom: 0, shine: 1, big: 0, sleep: 0, drool: 0, tired: 0, hurt: 0, stare: 0 };
 const F = o => ({ ...BASE, ...o });
 export const THEO = {
   neutral: F({ lid: 0.22 }),
@@ -43,6 +43,13 @@ export function drawTheoFace(g, E) {
     if (E.bags > 0.01 && shut < 0.5) {   // he never sleeps enough: a soft shade and a line under each eye
       g.strokeStyle = `rgba(120,96,128,${0.5 * E.bags})`; g.lineWidth = 0.014;
       g.beginPath(); g.ellipse(ex, ey - 0.128 * E.eye * k - 0.035, rx * 0.95, 0.03, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+    }
+    if (E.tired > 0.01 && shut < 0.5) {   // eleven nights without sleep: heavy violet sacks and two lines under them
+      const y0 = ey - 0.128 * E.eye * k; g.save(); g.fillStyle = `rgba(126,96,158,${0.62 * E.tired})`; g.beginPath(); g.moveTo(ex - rx * 1.35, ey - 0.02); g.bezierCurveTo(ex - rx * 1.5, y0 - 0.12, ex + rx * 1.5, y0 - 0.12, ex + rx * 1.35, ey - 0.02); g.quadraticCurveTo(ex, y0 - 0.03, ex - rx * 1.35, ey - 0.02); g.fill(); g.strokeStyle = `rgba(74,52,104,${0.85 * E.tired})`; g.lineCap = 'round';
+      for (const [q, l] of [[0.105, 1.2], [0.15, 0.8]]) { g.lineWidth = 0.014; g.beginPath(); g.moveTo(ex - rx * l, y0 - q * 0.35); g.quadraticCurveTo(ex, y0 - q, ex + rx * l, y0 - q * 0.35); g.stroke(); } g.restore();
+    }
+    if (E.stare > 0.01 && ry > 0.03) {   // wide awake: a white round behind the pupil, small red veins from its corners
+      const a = clamp(E.stare), R1 = rx * 1.62, R2 = ry * 1.3; g.save(); g.globalAlpha = a; g.fillStyle = '#FFFFFF'; g.strokeStyle = INK; g.lineWidth = 0.017; g.beginPath(); g.ellipse(ex, ey, R1, R2, 0, 0, TAU); g.fill(); g.stroke(); g.strokeStyle = '#C8504E'; g.lineCap = 'round'; for (const [q, l, w] of [[-0.35, 0.42, 0.011], [0.12, 0.5, 0.013], [0.55, 0.36, 0.009], [2.75, 0.4, 0.011], [3.2, 0.46, 0.012], [3.7, 0.34, 0.009]]) { const x0 = ex + Math.cos(q) * R1 * 0.97, y0 = ey + Math.sin(q) * R2 * 0.97, x1 = ex + Math.cos(q + 0.12) * R1 * (1 - l * 0.7), y1 = ey + Math.sin(q + 0.12) * R2 * (1 - l * 0.7); g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 0.014, x1, y1); g.stroke(); } g.restore();
     }
     if (ry > 0.006) {
       g.save();
@@ -107,6 +114,11 @@ export function drawTheoFace(g, E) {
   g.fillStyle = '#F4E2C4'; g.beginPath(); g.roundRect(-0.05, -0.05, 0.1, 0.1, 0.01); g.fill(); g.stroke();
   g.fillStyle = '#B48A62'; for (const dx of [-0.1, -0.075, 0.075, 0.1]) for (const dy of [-0.02, 0.02]) { g.beginPath(); g.arc(dx, dy, 0.006, 0, TAU); g.fill(); }
   g.restore();
+  }
+  if (E.hurt > 0.01) {   // after a beating: a bruise on the right cheekbone, a plaster on the forehead, scratches; no blood
+    const a = clamp(E.hurt); g.save(); g.fillStyle = `rgba(150,96,160,${0.5 * a})`; g.beginPath(); g.ellipse(-0.56, -0.13, 0.15, 0.1, 0.35, 0, TAU); g.fill(); g.strokeStyle = `rgba(96,54,120,${0.8 * a})`; g.lineWidth = 0.013; g.lineCap = 'round'; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-0.67 + i * 0.05, -0.09 + i * 0.004); g.lineTo(-0.64 + i * 0.05, -0.18 + i * 0.012); g.stroke(); }
+    if (E.hurt > 1) { const b = clamp(E.hurt - 1); g.globalAlpha = b; g.save(); g.translate(-0.3, 0.56); g.rotate(16 * DEG); g.fillStyle = '#E9C9A0'; g.strokeStyle = '#B48A62'; g.lineWidth = 0.012; g.beginPath(); g.roundRect(-0.13, -0.045, 0.26, 0.09, 0.04); g.fill(); g.stroke(); g.fillStyle = '#F4E2C4'; g.beginPath(); g.roundRect(-0.045, -0.045, 0.09, 0.09, 0.01); g.fill(); g.stroke(); g.restore(); g.strokeStyle = '#8A4A5A'; g.lineWidth = 0.014; for (const [x, y, l, q] of [[0.2, 0.6, 0.1, -0.5], [0.24, 0.57, 0.08, -0.5], [0.42, -0.42, 0.09, 0.7], [-0.2, -0.56, 0.07, 0.2]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * Math.cos(q), y + l * Math.sin(q)); g.stroke(); } }
+    g.restore();
   }
   if (E.blush > 0.01) { g.fillStyle = `rgba(240,120,130,${0.4 * E.blush})`; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 0.5, -0.17, 0.11, 0.06, 0, 0, TAU); g.fill(); } }
   if (E.drool > 0.01) {   // a thread from the corner of the mouth, with a bead at its end

@@ -6,7 +6,7 @@ import { makeReel } from '../../engine/mk/reel.js';
 import { CAST } from '../../engine/mk/cast/index.js';
 import { PLACES } from './places.js';
 
-export const CHAPTERS = [['hook', () => import('./c00_hook.js')], ['bed', () => import('./c01_bed.js')], ['seven', () => import('./c02_seven.js')], ['iron', () => import('./c03_iron.js')], ['plan', () => import('./c04_plan.js')], ['shift', () => import('./c05a_shift.js')], ['shift2', () => import('./c05b_shift.js')], ['shift3', () => import('./c05c_shift.js')], ['robe', () => import('./c06_robe.js')], ['heavy', () => import('./c07_heavy.js')]];
+export const CHAPTERS = [['hook', () => import('./c00_hook.js')], ['bed', () => import('./c01_bed.js')], ['seven', () => import('./c02_seven.js')], ['iron', () => import('./c03_iron.js')], ['plan', () => import('./c04_plan.js')], ['shift', () => import('./c05a_shift.js')], ['shift2', () => import('./c05b_shift.js')], ['shift3', () => import('./c05c_shift.js')], ['robe', () => import('./c06_robe.js')], ['heavy', () => import('./c07_heavy.js')], ['head', () => import('./c12_head.js')]];
 // not in the film: --q part=look,place=laundry,cams=x;y;z;tx;ty;tz;fov|...   a place seen from one camera per second
 const LABS = [['look', () => import('./look.js')], ['faces', () => import('./faces.js')], ['teaser', () => import('./c00m_teaser.js')]];      // teaser: the shots asleep and awake of the hook
 export async function build(S, timing, q) {
