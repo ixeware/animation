@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""People for the drawn look, baked from the CC0 MakeHuman data (npm package ara3d-data: base mesh, shape targets, clothes).
+
+  python3 tools/human/mh.py --data <ara3d-data>/assets --spec tools/human/cast.json --out assets/mk [--only name,...]
+
+A spec is a body (gender, age, muscle, weight, height, detail targets), clothes (outfit and shoe proxies) and colours. The
+result is one small binary per person: positions, skin weights on a 60-bone rig, triangles grouped by material, bone rest
+positions, morphs for the face (engine/mk/human.js reads it). Only numbers from the packs are used, no code of the package.
+Units: metres, Y up, the figure faces +Z, its left hand at +X, soles at y = 0.
+"""
+import argparse, gzip, json, os, struct, sys
+import numpy as np
+
+T = {'Uint32Array': np.uint32, 'Uint16Array': np.uint16, 'Uint8Array': np.uint8, 'Int16Array': np.int16, 'Float32Array': np.float32}
+
+
+def load_pack(path):
+    b = gzip.decompress(open(path, 'rb').read())
+    assert b[:4] == b'MHP1', path
+    n = struct.unpack('<I', b[4:8])[0]
+    head = json.loads(b[8:8 + n]); base = 8 + n
+    return head['meta'], {a['name']: np.frombuffer(b, T[a['type']], a['length'], base + a['offset']) for a in head['arrays']}
+
+
+class Data:
+    def __init__(self, root):
+        self.root = root
+        self.meta, self.a = load_pack(os.path.join(root, 'base.pack'))
+        self.P0 = self.a['positions'].reshape(-1, 3).astype(np.float64)
+        tm, ta = load_pack(os.path.join(root, 'targets.pack'))
+        self.tm = tm['targets']; self.ta = ta; self._t = {}
+        nv = len(self.P0); W = np.zeros((nv, len(self.meta['bones'])), np.float32)
+        off = self.a['wOff']
+        for v in range(nv):
+            s, e = off[v], off[v + 1]; W[v, self.a['wBone'][s:e]] = self.a['wVal'][s:e]
+        self.W = W
+
+    def target(self, name):
+        if name not in self._t:
+            s, n, k = self.tm[name]; a = self.ta; d = np.zeros((n, 3))
+            for i, c in enumerate('xyz'):
+                raw = a[c + 'lo'][s:s + n].astype(np.int64) | (a[c + 'hi'][s:s + n].astype(np.int64) << 8)
+                v = np.cumsum(raw) & 65535; d[:, i] = np.where(v > 32767, v - 65536, v) * k
+            self._t[name] = (np.cumsum(a['idx'][s:s + n].astype(np.int64)) & 65535, d)      # the indices are stored as steps
+        return self._t[name]
+
+    def proxy(self, name):
+        return load_pack(os.path.join(self.root, 'proxies', name + '.pack'))
+
+
+# ---- shape: MakeHuman's macro controls ------------------------------------------------------------------------------------
+def tri3(v, names):      # 0 .. 0.5 .. 1 -> weights of (min, average, max)
+    lo, hi = max(0.0, 1 - 2 * v), max(0.0, 2 * v - 1); return {names[0]: lo, names[1]: 1 - lo - hi, names[2]: hi}
+
+
+def macro(s):
+    male = s.get('male', 1.0); age = s.get('age', 28)
+    g = {'male': male, 'female': 1 - male}
+    if age <= 25: a = {'child': max(0, (25 - age) / 13.0) if age > 12 else 1.0}; a['young'] = 1 - a['child']
+    else: a = {'old': min(1, (age - 25) / 65.0)}; a['young'] = 1 - a['old']
+    mu = tri3(s.get('muscle', 0.5), ['minmuscle', 'averagemuscle', 'maxmuscle']); we = tri3(s.get('weight', 0.5), ['minweight', 'averageweight', 'maxweight'])
+    h = s.get('height', 0.5); race = s.get('race', {'caucasian': 1}); tot = sum(race.values()); out = {}
+    def add(n, w):
+        if abs(w) > 1e-4: out[n] = out.get(n, 0) + w
+    for gk, gw in g.items():
+        for ak, aw in a.items():
+            for rk, rw in race.items(): add(f'macrodetails/{rk}-{gk}-{ak}', gw * aw * rw / tot)
+            for mk, mw in mu.items():
+                for wk, ww in we.items():
+                    k = gw * aw * mw * ww
+                    add(f'macrodetails/universal-{gk}-{ak}-{mk}-{wk}', k)
+                    if h < 0.5: add(f'macrodetails/height/{gk}-{ak}-{mk}-{wk}-minheight', k * (1 - 2 * h))
+                    if h > 0.5: add(f'macrodetails/height/{gk}-{ak}-{mk}-{wk}-maxheight', k * (2 * h - 1))
+                    p = s.get('proportions', 0.6)
+                    if p > 0.5: add(f'macrodetails/proportions/{gk}-{ak}-{mk}-{wk}-idealproportions', k * (2 * p - 1))
+                    if p < 0.5: add(f'macrodetails/proportions/{gk}-{ak}-{mk}-{wk}-uncommonproportions', k * (1 - 2 * p))
+                    if gk == 'female':
+                        for ck, cw in tri3(s.get('cup', 0.5), ['mincup', 'averagecup', 'maxcup']).items():
+                            for fk, fw in tri3(s.get('firm', 0.5), ['minfirmness', 'averagefirmness', 'maxfirmness']).items(): add(f'breast/{gk}-{ak}-{mk}-{wk}-{ck}-{fk}', k * cw * fw)
+    return out
+
+
+def shape(D, s):
+    P = D.P0.copy(); miss = []
+    t = macro(s)
+    for n, w in s.get('targets', {}).items():      # 'nose/nose-hump': +-w picks the incr/decr (or up/down...) side; a full name is taken as is
+        if n in D.tm: t[n] = t.get(n, 0) + w; continue
+        ok = False
+        for hi, lo in (('incr', 'decr'), ('up', 'down'), ('out', 'in'), ('forward', 'backward'), ('convex', 'concave')):
+            k = f'{n}-{hi if w > 0 else lo}'
+            for kk in ([k] if k in D.tm else [k.replace('/', '/l-', 1), k.replace('/', '/r-', 1)]):
+                if kk in D.tm: t[kk] = t.get(kk, 0) + abs(w); ok = True
+            if ok: break
+        if not ok: miss.append(n)
+    for n, w in t.items():
+        if n not in D.tm: 
+            if not n.startswith(('macrodetails', 'breast')): miss.append(n)
+            continue
+        i, d = D.target(n); P[i] += d * w
+    if miss: print('   no such targets:', miss)
+    return P
+
+
+# ---- the rig: MakeHuman's 163 bones folded into the ones a drawn figure needs ----------------------------------------------
+def fold(name):
+    n, side = (name[:-2], name[-2:]) if name.endswith(('.L', '.R')) else (name, '')
+    S = side.replace('.', '')
+    if n in ('root', 'pelvis'): return 'hips'
+    if n in ('spine05', 'spine04'): return 'spine'
+    if n in ('spine03',): return 'spine1'
+    if n in ('spine02', 'spine01', 'breast'): return 'chest'
+    if n.startswith('neck'): return 'neck'
+    if n in ('clavicle', 'shoulder01'): return 'clav' + S
+    if n == 'upperarm01': return 'ua' + S
+    if n == 'upperarm02': return 'ua2' + S
+    if n == 'lowerarm01': return 'fa' + S
+    if n == 'lowerarm02': return 'fa2' + S
+    if n == 'wrist' or n.startswith('metacarpal'): return 'hand' + S
+    if n.startswith('finger'): return 'f' + n[6] + n[8] + S
+    if n in ('upperleg01', 'upperleg02'): return 'th' + S
+    if n in ('lowerleg01', 'lowerleg02'): return 'sh' + S
+    if n == 'foot': return 'foot' + S
+    if n.startswith('toe'): return 'toe' + S
+    if n == 'jaw' or n.startswith('tongue') or n in ('special04', 'oris02', 'oris01') or n in ('oris06', 'oris07') and side: return 'head'
+    return 'head'
+
+
+RIG = [('hips', None, 'root'), ('spine', 'hips', 'spine05'), ('spine1', 'spine', 'spine03'), ('chest', 'spine1', 'spine02'), ('neck', 'chest', 'neck01'), ('head', 'neck', 'head')]
+for S in 'LR':
+    RIG += [('clav' + S, 'chest', 'clavicle.' + S), ('ua' + S, 'clav' + S, 'upperarm01.' + S), ('ua2' + S, 'ua' + S, 'upperarm02.' + S), ('fa' + S, 'ua2' + S, 'lowerarm01.' + S), ('fa2' + S, 'fa' + S, 'lowerarm02.' + S), ('hand' + S, 'fa2' + S, 'wrist.' + S)]
+    for f in '12345':
+        RIG += [(f'f{f}1{S}', 'hand' + S, f'finger{f}-1.{S}'), (f'f{f}2{S}', f'f{f}1{S}', f'finger{f}-2.{S}'), (f'f{f}3{S}', f'f{f}2{S}', f'finger{f}-3.{S}')]
+    RIG += [('th' + S, 'hips', 'upperleg01.' + S), ('sh' + S, 'th' + S, 'lowerleg01.' + S), ('foot' + S, 'sh' + S, 'foot.' + S), ('toe' + S, 'foot' + S, 'toe3-1.' + S)]
+BI = {n: i for i, (n, _, _) in enumerate(RIG)}
+
+
+def rig_weights(D):
+    names = [b['name'] for b in D.meta['bones']]
+    W = np.zeros((len(D.P0), len(RIG)), np.float32)
+    for i, n in enumerate(names): W[:, BI[fold(n)]] += D.W[:, i]
+    s = W.sum(1, keepdims=True); s[s == 0] = 1; W /= s
+    return W
+
+
+def top4(W):
+    idx = np.argsort(-W, axis=1)[:, :4]; w = np.take_along_axis(W, idx, 1); s = w.sum(1, keepdims=True); s[s == 0] = 1; w = w / s
+    q = np.floor(w * 255 + 0.5).astype(np.int64); q[:, 0] += 255 - q.sum(1)
+    return idx.astype(np.uint8), np.clip(q, 0, 255).astype(np.uint8)
+
+
+def joints(D, P):
+    J = {k: P[v].mean(0) for k, v in D.meta['joints'].items()}; B = {b['name']: b for b in D.meta['bones']}
+    H, Tl = {}, {}
+    for n, par, src in RIG: H[n] = J[B[src]['head']]; Tl[n] = J[B[src]['tail']]
+    for S in 'LR':
+        Tl['ua' + S] = Tl['ua2' + S] = H['fa' + S]; Tl['fa' + S] = Tl['fa2' + S] = H['hand' + S]; Tl['hand' + S] = H['f31' + S]; Tl['th' + S] = H['sh' + S]; Tl['sh' + S] = H['foot' + S]; Tl['foot' + S] = H['toe' + S]; Tl['clav' + S] = H['ua' + S]
+        for f in '12345': Tl[f'f{f}1{S}'] = H[f'f{f}2{S}']; Tl[f'f{f}2{S}'] = H[f'f{f}3{S}']
+    Tl['hips'] = H['spine']; Tl['spine'] = H['spine1']; Tl['spine1'] = H['chest']; Tl['chest'] = H['neck']; Tl['neck'] = H['head']
+    return H, Tl
+
+
+def fit(meta, a, P):      # a proxy's vertices on this body
+    r = a['refs'].reshape(-1, 3).astype(np.int64); w = a['weights'].reshape(-1, 3).astype(np.float64); o = a['offsets'].reshape(-1, 3).astype(np.float64)
+    k = np.ones(3)
+    for i, sc in enumerate(meta['scale']):
+        if sc: k[i] = abs(P[sc[0], i] - P[sc[1], i]) / sc[2]
+    return (P[r] * w[..., None]).sum(1) + o * k, r, w
+
+
+def polys(sizes, verts):
+    out = []; o = 0
+    for n in sizes.tolist(): out.append(verts[o:o + n]); o += n
+    return out
+
+
+def tris(quads):
+    t = []
+    for q in quads:
+        if len(q) == 4 and q[2] != q[3] and q[0] != q[3]: t += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
+        else: t.append((q[0], q[1], q[2]))
+    return np.array(t, np.int64)
+
+
+# ---- bake one person -------------------------------------------------------------------------------------------------------
+class Part:      # triangles of one material: positions, weights, optional uv, optional morph deltas
+    def __init__(self, name, P, W, tri, uv=None, src=None):
+        self.name, self.P, self.W, self.tri, self.uv, self.src = name, P, W, tri, uv, src
+
+
+def compact(P, W, tri, extra=()):
+    used = np.unique(tri); m = -np.ones(len(P), np.int64); m[used] = np.arange(len(used))
+    return P[used], W[used], m[tri], [e[used] if e is not None else None for e in extra], used
+
+
+def bake(D, s, RW):
+    P = shape(D, s); H, TL = joints(D, P); parts = []; hide = np.zeros(len(P), bool); reg = D.a['regions']
+    floor = P[:13380, 1].min()
+    cloth = []
+    for item in s.get('wear', []):
+        f = item if isinstance(item, str) else item['file']; o = {} if isinstance(item, str) else item
+        meta, a = D.proxy(f); V, r, w = fit(meta, a, P)
+        hide[a['deleteVerts']] = True
+        qs = polys(a['faceSizes'], a['faceVerts'].astype(np.int64)); uq = polys(a['faceSizes'], a['faceUVs'].astype(np.int64)); uv = a['uvs'].reshape(-1, 2)
+        Wv = (RW[r] * w[..., None]).sum(1); Wv = np.clip(Wv, 0, None); Wv /= np.maximum(Wv.sum(1, keepdims=True), 1e-6)
+        cloth.append((o.get('name', meta['kind']), V, Wv, qs, uq, uv, o))
+        if meta['kind'] == 'shoes': floor = min(floor, V[:, 1].min())
+    for k in s.get('hideRegions', []): hide |= reg == k
+    # the body: faces with any visible vertex
+    fv = D.a['faceVerts'].reshape(-1, 4).astype(np.int64); keep = ~hide[fv].all(1)
+    fv = fv[keep]
+    parts.append(Part('skin', P, RW, tris(fv)))
+    for name, V, Wv, qs, uq, uv, o in cloth:
+        parts.append(Part(name, V, Wv, tris(qs), src=(qs, uq, uv)))
+    return P, H, TL, parts, floor, reg
+
+
+def write(path, D, s, RW, morphs):
+    P, H, TL, parts, floor, reg = bake(D, s, RW)
+    head = {'name': s['name'], 'spec': {k: v for k, v in s.items() if k not in ('targets',)}, 'bones': [], 'parts': [], 'morphs': []}; blob = b''
+    def put(a):
+        nonlocal blob
+        while len(blob) % 4: blob += b'\0'
+        o = len(blob); blob += a.tobytes(); return [o, int(a.size), a.dtype.name]
+    U = lambda p: (np.asarray(p) - np.array([0, floor, 0])) * 0.1      # decimetres -> metres, soles on the floor
+    for n, par, _ in RIG: head['bones'].append({'n': n, 'p': par, 'h': [round(float(x), 5) for x in U(H[n])], 't': [round(float(x), 5) for x in U(TL[n])]})
+    em, ea = D.proxy('eyes_high-poly'); EV = U(fit(em, ea, P)[0])      # the eyeballs: centre and half-axes
+    head['eyes'] = {}
+    for S, m in (('L', EV[:, 0] > 0), ('R', EV[:, 0] < 0)): lo, hi = EV[m].min(0), EV[m].max(0); head['eyes'][S] = {'c': [round(float(x), 5) for x in (lo + hi) / 2], 'r': [round(float(x), 5) for x in (hi - lo) / 2]}
+    for pt in parts:
+        uvv = None
+        if pt.src:      # split the vertices at the uv seams
+            qs, uq, uv = pt.src; key = {}; V2, U2, idx = [], [], []
+            for q, u in zip(qs, uq):
+                t = []
+                for a, b in zip(q, u):
+                    k = (int(a), int(b))
+                    if k not in key: key[k] = len(V2); V2.append(k[0]); U2.append(k[1])
+                    t.append(key[k])
+                idx.append(t)
+            tri = tris(idx); V2 = np.array(V2); base = V2; Pp, Wp = pt.P[V2], pt.W[V2]; uvv = uv[np.array(U2)]
+        else:
+            Pp, Wp, tri, _, base = compact(pt.P, pt.W, pt.tri)
+        bi, bw = top4(Wp); e = {'name': pt.name, 'nv': len(Pp), 'pos': put(U(Pp).astype(np.float32)), 'bi': put(bi), 'bw': put(bw), 'tri': put(tri.astype(np.uint16 if len(Pp) < 65536 else np.uint32).reshape(-1)), 'src': put(base.astype(np.uint16))}
+        if uvv is not None: e['uv'] = put(uvv.astype(np.float32))
+        if pt.name == 'skin':
+            e['reg'] = put(reg[base].astype(np.uint8))
+            for mname, comb in morphs.items():      # expression units on the skin (metres)
+                d = np.zeros_like(P)
+                for n, w in comb.items():
+                    i, dd = D.target(n); d[i] += dd * w
+                d = d[base] * 0.1; nz = np.nonzero(np.abs(d).max(1) > 2e-5)[0]
+                if len(nz): head['morphs'].append({'n': mname, 'i': put(nz.astype(np.uint16)), 'd': put(d[nz].astype(np.float32).reshape(-1))})
+        head['parts'].append(e)
+    j = json.dumps(head, separators=(',', ':')).encode(); j += b' ' * ((4 - (8 + len(j)) % 4) % 4)
+    open(path, 'wb').write(b'MKH1' + struct.pack('<I', len(j)) + j + blob)
+    return sum(e['nv'] for e in head['parts']), 8 + len(j) + len(blob)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('--data', required=True); ap.add_argument('--spec', required=True); ap.add_argument('--out', required=True); ap.add_argument('--only')
+    o = ap.parse_args(); spec = json.load(open(o.spec)); D = Data(o.data); RW = rig_weights(D); os.makedirs(o.out, exist_ok=True)
+    base = spec.get('base', {})
+    for s in spec['people']:
+        if o.only and s['name'] not in o.only.split(','): continue
+        s = {**base, **s}; ex = s.get('exprRace', 'caucasian'); morphs = {k: {n.replace('RACE', ex): w for n, w in v.items()} for k, v in spec.get('morphs', {}).items()} if s.get('face', True) else {}
+        nv, size = write(os.path.join(o.out, s['name'] + '.bin'), D, s, RW, morphs); print(f"{s['name']}: {nv} vertices, {size // 1024} KB")
+
+
+if __name__ == '__main__': main()

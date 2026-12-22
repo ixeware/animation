@@ -1,0 +1,129 @@
+{
+ "base": {
+  "male": 1,
+  "age": 28,
+  "muscle": 0.62,
+  "weight": 0.5,
+  "height": 0.55,
+  "face": false
+ },
+ "morphs": {
+  "browUpL": {
+   "expression/units/RACE/eyebrows-left-up": 1
+  },
+  "browUpR": {
+   "expression/units/RACE/eyebrows-right-up": 1
+  },
+  "browDnL": {
+   "expression/units/RACE/eyebrows-left-down": 1
+  },
+  "browDnR": {
+   "expression/units/RACE/eyebrows-right-down": 1
+  },
+  "browInL": {
+   "expression/units/RACE/eyebrows-left-inner-up": 1
+  },
+  "browInR": {
+   "expression/units/RACE/eyebrows-right-inner-up": 1
+  },
+  "browOutL": {
+   "expression/units/RACE/eyebrows-left-extern-up": 1
+  },
+  "browOutR": {
+   "expression/units/RACE/eyebrows-right-extern-up": 1
+  },
+  "closeL": {
+   "expression/units/RACE/eye-left-closure": 1
+  },
+  "closeR": {
+   "expression/units/RACE/eye-right-closure": 1
+  },
+  "wideL": {
+   "expression/units/RACE/eye-left-opened-up": 1
+  },
+  "wideR": {
+   "expression/units/RACE/eye-right-opened-up": 1
+  },
+  "slitL": {
+   "expression/units/RACE/eye-left-slit": 1
+  },
+  "slitR": {
+   "expression/units/RACE/eye-right-slit": 1
+  },
+  "open": {
+   "expression/units/RACE/mouth-open": 1
+  },
+  "smile": {
+   "expression/units/RACE/mouth-corner-puller": 1
+  },
+  "sad": {
+   "expression/units/RACE/mouth-depression": 1
+  },
+  "grim": {
+   "expression/units/RACE/mouth-depression-retraction": 1
+  },
+  "elev": {
+   "expression/units/RACE/mouth-elevation": 1
+  },
+  "evert": {
+   "expression/units/RACE/mouth-eversion": 1
+  },
+  "press": {
+   "expression/units/RACE/mouth-compression": 1
+  },
+  "teeth": {
+   "expression/units/RACE/mouth-parling": 1
+  },
+  "part": {
+   "expression/units/RACE/mouth-part-later": 1
+  },
+  "pout": {
+   "expression/units/RACE/mouth-protusion": 1
+  },
+  "purse": {
+   "expression/units/RACE/mouth-pursing": 1
+  },
+  "retr": {
+   "expression/units/RACE/mouth-retraction": 1
+  },
+  "sneer": {
+   "expression/units/RACE/mouth-upward-retraction": 1
+  },
+  "neck": {
+   "expression/units/RACE/neck-platysma": 1
+  },
+  "noseL": {
+   "expression/units/RACE/nose-left-elevation": 1
+  },
+  "noseR": {
+   "expression/units/RACE/nose-right-elevation": 1
+  },
+  "flareL": {
+   "expression/units/RACE/nose-left-dilatation": 1
+  },
+  "flareR": {
+   "expression/units/RACE/nose-right-dilatation": 1
+  }
+ },
+ "people": [
+  {
+   "name": "theo",
+   "male": 1,
+   "age": 23,
+   "muscle": 0.78,
+   "weight": 0.36,
+   "height": 0.5,
+   "proportions": 0.75,
+   "targets": {
+    "armslegs/hand-scale": 0.75,
+    "torso/torso-vshape": 0.55,
+    "neck/neck-scale-horiz": -0.55,
+    "neck/neck-scale-depth": -0.35,
+    "armslegs/lowerarm-muscle": 0.6,
+    "torso/torso-scale-horiz": 0.25,
+    "armslegs/hand-fingers-diameter": 0.35,
+    "armslegs/foot-scale": 0.35
+   }
+  }
+ ]
+}

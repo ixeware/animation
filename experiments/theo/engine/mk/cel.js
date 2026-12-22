@@ -1,0 +1,241 @@
+// The drawn look, third version ("mk"): flat cel paint, a hard cast shadow, thick ink. Everything is painted in display colours
+// (sRGB numbers as they appear on screen, no tone mapping), so a hex in a palette is the hex in the frame.
+//   LIGHT   one key direction for the whole scene; a surface is either lit or in shade (N.L step x a hard-edged shadow map).
+//           Shade = the surface colour x a violet tint, or the material's own shade colour. A warm patch (rim) can sit on forms
+//           turned to a second direction, also with a hard edge. Fog = mix to the air's colour by distance.
+//   cel()   the paint: { color, shade, map, at, soft, vcol, rim, flat, side, alpha }
+//   hull()  the outline of a closed form: its back faces pushed out along the normal; width in metres, clamped in pixels
+// Works on plain, instanced and skinned meshes. The shadow map is rendered by engine/mk/stage.js from meshes on SHADOW_LAYER.
+import * as THREE from 'three';
+
+export const SHADOW_LAYER = 3;
+const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+// '#rrggbb' | [r, g, b] -> display colour as a vector (no colour management: what is written is what is seen)
+export function rgb(c, out = v3()) {
+  if (c && c.isVector3) return out.copy(c);
+  if (Array.isArray(c)) return out.set(c[0], c[1], c[2]);
+  const n = parseInt(String(c).slice(1), 16); return out.set(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+}
+export const hexOf = v => '#' + [v.x, v.y, v.z].map(x => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, '0')).join('');
+export const mixc = (a, b, k) => rgb(a).lerp(rgb(b), k);
+export const mulc = (a, b) => rgb(a).multiply(rgb(b));
+
+// ---- shared by every material -------------------------------------------------------------------------------------------------
+export const LIGHT = {
+  uKey: { value: v3(0.4, 0.8, 0.45).normalize() },
+  uLitTint: { value: v3(1, 1, 1) }, uShadeTint: { value: v3(0.62, 0.55, 0.8) },
+  uRimDir: { value: v3(-0.8, 0.3, 0.2).normalize() }, uRimCol: { value: v3(1, 0.62, 0.3) }, uRimK: { value: 0 },
+  uFogCol: { value: v3(0.8, 0.8, 0.9) }, uFogD: { value: new THREE.Vector4(1e6, 1, 0, 0) },      // starts at (m), length (m), most, -
+  uShMap: { value: null }, uShMat: { value: new THREE.Matrix4() }, uShP: { value: new THREE.Vector4(0, 1 / 2048, 0.02, 0.0006) },      // on, texel, normal bias (m), depth bias
+  uPx: { value: 1 / 1080 }, uTime: { value: 0 },      // uPx: (2 tan(fov / 2)) / H: metres per pixel at 1 m
+};
+
+const SHADOW = /* glsl */`
+  uniform highp sampler2DShadow uShMap; uniform mat4 uShMat; uniform vec4 uShP;
+  float sunAt( vec3 wp, vec3 n ) {
+    if ( uShP.x < 0.5 ) return 1.0;
+    vec3 q = ( uShMat * vec4( wp + n * uShP.z, 1.0 ) ).xyz * 0.5 + 0.5;
+    if ( q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0 || q.z > 1.0 ) return 1.0;
+    float z = q.z - uShP.w, t = uShP.y, s = 0.0;
+    s += texture( uShMap, vec3( q.xy + vec2( -0.75, -0.75 ) * t, z ) ); s += texture( uShMap, vec3( q.xy + vec2( 0.75, -0.75 ) * t, z ) );
+    s += texture( uShMap, vec3( q.xy + vec2( -0.75, 0.75 ) * t, z ) ); s += texture( uShMap, vec3( q.xy + vec2( 0.75, 0.75 ) * t, z ) );
+    s *= 0.25; float w = clamp( fwidth( s ) * 0.7, 0.06, 0.5 );
+    return smoothstep( 0.5 - w, 0.5 + w, s );
+  }`;
+const FOG = /* glsl */`uniform vec3 uFogCol; uniform vec4 uFogD; vec3 air( vec3 c, float d ) { return mix( c, uFogCol, clamp( ( d - uFogD.x ) / uFogD.y, 0.0, 1.0 ) * uFogD.z ); }`;
+
+// world position and normal of the vertex, for plain, instanced and skinned meshes
+export const VERT_WORLD = /* glsl */`
+  #include <skinning_pars_vertex>
+  void worldVert( in vec3 pos, in vec3 nor, out vec4 wp, out vec3 wn ) {
+    vec4 p = vec4( pos, 1.0 ); vec3 n = nor;
+    #ifdef USE_SKINNING
+      mat4 bx = getBoneMatrix( skinIndex.x ), by = getBoneMatrix( skinIndex.y ), bz = getBoneMatrix( skinIndex.z ), bw = getBoneMatrix( skinIndex.w );
+      mat4 sm = skinWeight.x * bx + skinWeight.y * by + skinWeight.z * bz + skinWeight.w * bw;
+      sm = bindMatrixInverse * sm * bindMatrix; p = sm * p; n = ( sm * vec4( n, 0.0 ) ).xyz;
+    #endif
+    #ifdef USE_INSTANCING
+      p = instanceMatrix * p; n = mat3( instanceMatrix ) * n;
+    #endif
+    wp = modelMatrix * p; wn = mat3( modelMatrix ) * n;
+  }`;
+
+const VS = /* glsl */`
+  varying vec3 vN; varying vec3 vW; varying vec3 vC; varying vec2 vUv; varying float vD;
+  #ifdef VCOL
+    attribute vec3 aCol;
+  #endif
+  #ifdef SHADE_ATTR
+    attribute float aShade; varying float vShade;
+  #endif
+  #ifdef DYE
+    attribute vec3 aR; attribute vec2 aF; varying vec3 vR; varying vec2 vF;
+  #endif
+  ${VERT_WORLD}
+  void main() {
+    vec4 wp; vec3 wn; worldVert( position, normal, wp, wn );
+    #ifdef DYE
+      vR = aR; vF = aF;
+    #endif
+    vN = wn; vW = wp.xyz; vUv = uv; vC = vec3( 1.0 );
+    #ifdef VCOL
+      vC = aCol;
+    #endif
+    #ifdef SHADE_ATTR
+      vShade = aShade;
+    #endif
+    #ifdef USE_INSTANCING_COLOR
+      vC *= instanceColor.rgb;
+    #endif
+    vec4 mv = viewMatrix * wp; vD = -mv.z; gl_Position = projectionMatrix * mv;
+  }`;
+const FS = /* glsl */`
+  uniform vec3 uKey; uniform vec3 uLitTint; uniform vec3 uShadeTint; uniform vec3 uRimDir; uniform vec3 uRimCol; uniform float uRimK;
+  uniform vec3 uColor; uniform vec4 uShade; uniform vec4 uTone; uniform vec4 uRimM; uniform float uAlpha; uniform vec4 uOver; uniform vec3 uCav;
+  varying vec3 vN; varying vec3 vW; varying vec3 vC; varying vec2 vUv; varying float vD;
+  #ifdef MAP
+    uniform sampler2D map; uniform vec4 uMapT;
+  #endif
+  #ifdef SHADE_ATTR
+    varying float vShade;
+  #endif
+  ${SHADOW}
+  ${FOG}
+  float stepAA( float e, float x, float s ) { float w = max( fwidth( x ) * 0.75, s ); return smoothstep( e - w, e + w, x ); }
+  #ifdef DYE
+    varying vec3 vR; varying vec2 vF;
+    float pen( float d, float w ) { float f = max( fwidth( d ), 1e-6 ), h = max( w * 0.5, f * 0.55 ); return 1.0 - smoothstep( h - f * 0.55, h + f * 0.55, abs( d ) ); }      // a line where d = 0, w wide (m)
+    float band( float x, float a, float b ) { return stepAA( a, x, 0.0 ) * ( 1.0 - stepAA( b, x, 0.0 ) ); }
+    //DYE
+  #endif
+  void main() {
+    #ifdef CAV      // aCol.x: 1 skin, 0 the inside of the mouth, with a hard edge between them
+      float hole = 1.0 - stepAA( 0.5, vC.x, 0.02 ); vec3 base = uColor, own = uShade.rgb;
+    #else
+      vec3 base = uColor * vC, own = uShade.rgb * vC;
+    #endif
+    float a = uAlpha;
+    #ifdef MAP
+      vec4 tx = texture2D( map, vUv * uMapT.xy + uMapT.zw );
+      #ifdef MAPCUT
+        if ( tx.a < 0.5 ) discard;
+      #endif
+      base *= tx.rgb; own *= tx.rgb;
+    #endif
+    vec3 n = normalize( vN ); if ( !gl_FrontFacing ) n = -n;
+    float dark = 0.0;
+    #ifdef DYE
+      dye( base, own, dark, vR, vF );
+    #endif
+    float lit = 1.0;
+    #ifndef FLAT
+      lit = stepAA( uTone.x, dot( n, uKey ), uTone.y );
+      #ifdef SHADE_ATTR
+        lit *= 1.0 - stepAA( 0.5, vShade, 0.02 );
+      #endif
+      #ifndef NOSHADOW
+        lit *= mix( 1.0, sunAt( vW, n ), uTone.z );
+      #endif
+      lit *= 1.0 - dark;
+    #endif
+    vec3 sh = mix( base * uShadeTint, own, uShade.a );
+    vec3 c = mix( sh, base * uLitTint, lit );
+    #ifndef FLAT
+      vec3 v = normalize( cameraPosition - vW );
+      float rim = stepAA( uRimM.y, 1.0 - max( dot( n, v ), 0.0 ), 0.01 ) * stepAA( uRimM.z, dot( n, uRimDir ), 0.01 );
+      c = mix( c, mix( base * uRimCol * 1.5, uRimCol, uRimM.w ), rim * uRimK * uRimM.x );
+    #endif
+    #ifdef CAV
+      c = mix( c, uCav, hole );
+    #endif
+    c = air( c, vD ); c = mix( c, uOver.rgb, uOver.a );
+    gl_FragColor = vec4( c, a );
+  }`;
+
+// o: color, shade (a colour of its own for the shadow; null: colour x the light's violet tint), map (texture, display colours), mapT
+// [sx, sy, ox, oy], at (N.L where the shade begins), soft, shadow (0..1: how much of the cast shadow it takes), rim (0..1), rimAt
+// [facing, direction], dye (GLSL that paints cloth by the place on the body in the rest pose: base, own, dark (0..1 more shade), R (m), F
+// (attribute aF); helpers pen(d, w), band(x, a, b)), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), alpha, side
+export function cel(o = {}) {
+  const defines = {};
+  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1;
+  const s = o.shade ? rgb(o.shade) : v3(), r = o.rimAt || [0.45, 0.2];
+  const m = new THREE.ShaderMaterial({
+    defines, vertexShader: VS, fragmentShader: o.dye ? FS.replace('//DYE', `void dye( inout vec3 base, inout vec3 own, inout float dark, vec3 R, vec2 F ) { ${o.dye} }`) : FS, side: o.side ?? THREE.FrontSide, transparent: (o.alpha ?? 1) < 1 || !!o.transparent, depthWrite: o.depthWrite ?? true,
+    uniforms: { ...LIGHT, uColor: { value: rgb(o.color || '#ffffff') }, uShade: { value: new THREE.Vector4(s.x, s.y, s.z, o.shade ? 1 : 0) }, uTone: { value: new THREE.Vector4(o.at ?? 0.1, o.soft ?? 0.002, o.shadow ?? 1, 0) },
+      uRimM: { value: new THREE.Vector4(o.rim ?? 0, r[0], r[1], o.rimMix ?? 0.35) }, uAlpha: { value: o.alpha ?? 1 }, uOver: { value: new THREE.Vector4(0, 0, 0, 0) }, uCav: { value: rgb(o.cav || '#43121A') },
+      map: { value: o.map || null }, uMapT: { value: new THREE.Vector4(...(o.mapT || [1, 1, 0, 0])) } },
+  });
+  if (o.bias) { m.polygonOffset = true; m.polygonOffsetFactor = o.bias; m.polygonOffsetUnits = o.bias; }
+  m.userData.cel = true; return m;
+}
+export const paintc = (m, color, shade) => { rgb(color, m.uniforms.uColor.value); if (shade !== undefined) { if (shade) { const s = rgb(shade); m.uniforms.uShade.value.set(s.x, s.y, s.z, 1); } else m.uniforms.uShade.value.w = 0; } return m; };
+
+// ---- outline ---------------------------------------------------------------------------------------------------------------------
+const HVS = /* glsl */`
+  uniform vec4 uW; uniform float uPx; varying float vD;      // uW: width (m), least px, most px, push away from the camera (m)
+  #ifdef SMOOTHN
+    attribute vec3 aSN;
+  #endif
+  #ifdef WATTR
+    attribute float aW;
+  #endif
+  ${VERT_WORLD}
+  void main() {
+    vec4 wp; vec3 wn;
+    #ifdef SMOOTHN
+      worldVert( position, aSN, wp, wn );
+    #else
+      worldVert( position, normal, wp, wn );
+    #endif
+    vec4 mv = viewMatrix * wp; float px = uPx * max( -mv.z, 0.01 );
+    float w = clamp( uW.x, uW.y * px, uW.z * px );
+    #ifdef WATTR
+      w *= aW;
+    #endif
+    w *= 0.88 + 0.24 * sin( dot( wp.xyz, vec3( 5.1, 3.7, 4.3 ) ) ) * 0.5;      // a pen's pressure: the line swells and thins a little
+    vec3 vn = normalize( mat3( viewMatrix ) * wn );
+    mv.xyz += vn * w; mv.xyz += normalize( mv.xyz ) * uW.w;
+    vD = -mv.z; gl_Position = projectionMatrix * mv;
+  }`;
+const HFS = /* glsl */`uniform vec3 uColor; uniform vec4 uOver; varying float vD; ${FOG} void main() { vec3 c = air( uColor, vD ); gl_FragColor = vec4( mix( c, uOver.rgb, uOver.a ), 1.0 ); }`;
+// o: w (m), min, max (px), color, push (m: sinks the hull behind near neighbours, hides inner creases)
+export function hullMat(o = {}) {
+  const m = new THREE.ShaderMaterial({ defines: { ...(o.smooth ? { SMOOTHN: 1 } : {}), ...(o.wattr ? { WATTR: 1 } : {}) }, vertexShader: HVS, fragmentShader: HFS, side: THREE.BackSide,
+    uniforms: { ...LIGHT, uW: { value: new THREE.Vector4(o.w ?? 0.008, o.min ?? 1.5, o.max ?? 20, o.push ?? 0) }, uColor: { value: rgb(o.color || '#1A1530') }, uOver: { value: new THREE.Vector4(0, 0, 0, 0) } } });
+  m.userData.hull = true; return m;
+}
+// welded normals for geometry with split edges (boxes, planks): the hull stays closed
+export function smoothNormals(g, eps = 1e4) {
+  const p = g.attributes.position, idx = g.index, n = p.count, key = new Map(), id = new Int32Array(n), acc = [];
+  for (let i = 0; i < n; i++) { const k = Math.round(p.getX(i) * eps) + '_' + Math.round(p.getY(i) * eps) + '_' + Math.round(p.getZ(i) * eps); let j = key.get(k); if (j === undefined) { j = acc.length; key.set(k, j); acc.push(v3()); } id[i] = j; }
+  const a = v3(), b = v3(), c = v3(), ab = v3(), ac = v3(), cnt = idx ? idx.count : n, at = i => (idx ? idx.getX(i) : i);
+  for (let t = 0; t < cnt; t += 3) {
+    const i0 = at(t), i1 = at(t + 1), i2 = at(t + 2); a.fromBufferAttribute(p, i0); b.fromBufferAttribute(p, i1); c.fromBufferAttribute(p, i2);
+    ab.subVectors(b, a); ac.subVectors(c, a); ab.cross(ac); const l = ab.length(); if (l < 1e-14) continue;
+    // weight by the corner's angle, so a box's corner points along its diagonal whatever its triangles
+    const P = [a.clone(), b.clone(), c.clone()], I = [i0, i1, i2]; ab.divideScalar(l);
+    for (let k = 0; k < 3; k++) { const e1 = P[(k + 1) % 3].clone().sub(P[k]).normalize(), e2 = P[(k + 2) % 3].clone().sub(P[k]).normalize(); acc[id[I[k]]].addScaledVector(ab, Math.acos(Math.max(-1, Math.min(1, e1.dot(e2))))); }
+  }
+  for (const v of acc) v.normalize();
+  const out = new Float32Array(n * 3); for (let i = 0; i < n; i++) acc[id[i]].toArray(out, i * 3);
+  g.setAttribute('aSN', new THREE.BufferAttribute(out, 3)); return g;
+}
+// add an outline to a mesh (plain, instanced or skinned): a second mesh with the same geometry
+export function hull(mesh, o = {}) {
+  const smooth = o.smooth ?? false; if (smooth && !mesh.geometry.attributes.aSN) smoothNormals(mesh.geometry);
+  const mat = o.mat || hullMat({ ...o, smooth });
+  let h;
+  if (mesh.isSkinnedMesh) { h = new THREE.SkinnedMesh(mesh.geometry, mat); h.bindMode = mesh.bindMode; h.bind(mesh.skeleton, mesh.bindMatrix); }
+  else if (mesh.isInstancedMesh) { h = new THREE.InstancedMesh(mesh.geometry, mat, mesh.count); h.instanceMatrix = mesh.instanceMatrix; }
+  else h = new THREE.Mesh(mesh.geometry, mat);
+  h.frustumCulled = false; h.userData.hull = true; h.renderOrder = mesh.renderOrder; mesh.add(h); mesh.userData.hullMesh = h; return h;
+}
+
+// ---- shadow pass material -----------------------------------------------------------------------------------------------------------
+export const shadowMat = new THREE.ShaderMaterial({ vertexShader: `${VERT_WORLD} void main() { vec4 wp; vec3 wn; worldVert( position, normal, wp, wn ); gl_Position = projectionMatrix * viewMatrix * wp; }`,
+  fragmentShader: 'void main() { gl_FragColor = vec4( 1.0 ); }', side: THREE.DoubleSide });
+
+export function part(geo, mat, { shadow = true, hull: h = null, parent = null, name } = {}) {
+  const m = new THREE.Mesh(geo, mat); if (shadow) m.layers.enable(SHADOW_LAYER); if (h) hull(m, h); if (parent) parent.add(m); if (name) m.name = name; return m;
+}

@@ -10,7 +10,7 @@ export function makeStage() {
   const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: false, alpha: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const post = new Post(renderer, W, H);
+  let _post = null; const post = () => _post || (_post = new Post(renderer, W, H));      // built on first use: the drawn look (engine/mk/stage.js) has its own chain
   const NEAR = 0.05, camera = new THREE.PerspectiveCamera(35, W / H, NEAR, 500);
   let active = null;
   // frame check (see main.js): the same frame with another near plane, or shifted by part of a pixel
@@ -36,9 +36,9 @@ export function makeStage() {
     U.uTime.value = p.time ?? 0;
     if (p.ink) p = { ...p, ink: { ...p.ink, fog: U.uInkFog.value } };      // the ink line fades into the haze like the ink hulls did
     // a location with windows (loc.windows, loc.shaftDir or its key light) gets sun shafts where the shot asks for p.shaft
-    post.render(scene, camera, active && active.windows ? { win: active.windows, sunDir: active.shaftDir || active.keyDir, ...p } : p);
+    post().render(scene, camera, active && active.windows ? { win: active.windows, sunDir: active.shaftDir || active.keyDir, ...p } : p);
   }
-  return { glc, renderer, post, camera, use, render, check, get loc() { return active; }, get scene() { return active && active.scene; } };
+  return { glc, renderer, get post() { return post(); }, camera, use, render, check, get loc() { return active; }, get scene() { return active && active.scene; } };
 }
 
 // camera helper shared by the shots

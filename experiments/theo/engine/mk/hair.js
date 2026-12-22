@@ -1,0 +1,94 @@
+// Hair and beards as chunky flat shells with their own outline and a few pen ticks. A shell is laid over the head from a polar
+// grid round the skull (az: 0 front, +90 his left, 180 back; el: degrees above the level of the brows) and is bound to the
+// skin under it, so a beard goes with the jaw.
+//   const K = new Hair(face, { color: '#2B2430', hi: '#4A4258' });
+//   K.cap({ line: [[0, 34], [48, 26], [62, 6], [80, -8], [96, 14], [130, -22], [180, -34]], t: 0.012 });  K.flatTop({...})
+//   K.bun({ at: [az, el], r: 0.03 });  K.petals([...]);  K.moustache({...});  K.beard({...});  K.done()
+import * as THREE from 'three';
+import { cel, hull, rgb, SHADOW_LAYER, mulc, hexOf } from './cel.js';
+import { Layer, curve2 } from './skin.js';
+import { taper, inkMat, Strokes } from './ink.js';
+import { clamp, lerp, DEG, srand } from '../util.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const knots = (k, x) => { if (x <= k[0][0]) return k[0][1]; for (let i = 1; i < k.length; i++) if (x <= k[i][0]) { const u = (x - k[i - 1][0]) / (k[i][0] - k[i - 1][0] || 1); return lerp(k[i - 1][1], k[i][1], u); } return k[k.length - 1][1]; };
+
+export class Hair {
+  constructor(face, o = {}) {
+    this.f = face; this.h = face.h; this.k = face.k; this.o = { color: '#2B2430', shade: null, ink: '#0E0B12', w: 0.0034, at: 0.12, ...o }; this.r = srand(o.seed ?? 7); const S = face.S, B = S.box, L = face.L;
+    this.top = B[3]; const zb = S.back(0.0002, L.ey + 0.02 * this.k); this.zb = zb ? zb.p.z : B[4]; this.C = V(0, L.ey + 0.012 * this.k, (this.zb + L.tip.p.z) / 2 - 0.012 * this.k);      // the middle of the skull
+    this.mat = cel({ color: this.o.color, shade: this.o.shade || hexOf(mulc(this.o.color, '#8C84B0')), at: this.o.at, side: THREE.DoubleSide }); this.hmat = { w: this.o.w, min: 1.5, max: 16, color: this.o.ink };
+    this.L = new Layer(this.h, 'skin', { surf: S, ink: { w: 0.001 * this.k, min: 0.6, max: 60, fade: 0.8 } }); this.shells = [];
+  }
+  dir(az, el) { const a = az * DEG, e = el * DEG; return V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); }
+  // the skin under a direction from the middle of the skull
+  hit(az, el) { const d = this.dir(az, el), key = az.toFixed(1) + '_' + el.toFixed(1), c = (this.cache ||= new Map()); if (c.has(key)) return c.get(key); const h = this.f.S.ray(this.C.clone().addScaledVector(d, 0.32 * this.k), d.clone().negate()); c.set(key, h); return h; }
+
+  // rows of { h: hit, p: place in the rest frame } -> a closed-looking shell: skirts along its open edges go down into the skin
+  shell(rows, { loop = false, mat = this.mat, outline = true, name = 'hair' } = {}) {
+    const m = rows[0].length, n = rows.length, H = [], off = [], idx = [], id = (r, c) => r * m + (loop ? (c + m) % m : c); for (const row of rows) for (const q of row) { H.push(q.h); off.push(q.p.clone().sub(q.h.p)); }
+    const quad = (a, b, c, d) => idx.push(a, b, c, b, d, c), M = loop ? m : m - 1; for (let r = 0; r < n - 1; r++) for (let c = 0; c < M; c++) quad(id(r, c), id(r, c + 1), id(r + 1, c), id(r + 1, c + 1));
+    const g = this.h.meshes.skin.geometry, bi = g.attributes.skinIndex.array, bw = g.attributes.skinWeight.array, BI = [], BW = []; for (const h of H) { let q = 0; for (let e = 1; e < h.i.length; e++) if (h.w[e] > h.w[q]) q = e; const v = h.i[q]; for (let e = 0; e < 4; e++) { BI.push(bi[v * 4 + e]); BW.push(bw[v * 4 + e] / 255); } }
+    const G = new THREE.BufferGeometry(), N = H.length; G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); G.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 2), 2)); G.setAttribute('aW', new THREE.BufferAttribute(new Float32Array(N).fill(1), 1)); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(BI, 4)); G.setAttribute('skinWeight', new THREE.Float32BufferAttribute(BW, 4)); G.setIndex(idx);
+    const me = new THREE.SkinnedMesh(G, mat), P0 = this.f.S.pos, sh = { H, off, me, follow: () => { const P = this.h.meshes.skin.geometry.attributes.position.array, X = G.attributes.position.array; for (let i = 0; i < N; i++) { const h = H[i]; let x = off[i].x, y = off[i].y, z = off[i].z; for (let q = 0; q < h.i.length; q++) { const j = h.i[q] * 3, w = h.w[q]; x += P[j] * w; y += P[j + 1] * w; z += P[j + 2] * w; } X[i * 3] = x; X[i * 3 + 1] = y; X[i * 3 + 2] = z; } G.attributes.position.needsUpdate = true; } };
+    sh.follow(); G.computeVertexNormals(); if (loop || true) { G.setAttribute('aSN', G.attributes.normal.clone()); }
+    me.bind(this.h.skeleton, new THREE.Matrix4()); me.frustumCulled = false; me.layers.enable(SHADOW_LAYER); this.h.root.add(me); if (outline) hull(me, { ...this.hmat, smooth: true }); this.shells.push(sh); sh.part = 'skin'; (this.h.layers ||= []).push(sh); return sh;
+  }
+
+  // a cap of hair. line: the hairline (az, el), mirrored; t: thickness (m) or (az, el, v) => m; top: { y } cuts it flat; jag: teeth along the hairline
+  cap({ line, t = 0.012, crown = null, n = 72, rows = 13, jag = 0, jagN = 26, shape = null, lift = 0.7, ticks = 26, tickC = null, tickW = 0.9, outlineW = 1.4 } = {}) {
+    const k = this.k, R = [], tk = typeof t === 'function' ? t : () => t; const el0 = az => { const a = Math.abs(((az + 540) % 360) - 180); return knots(line, a) + (jag ? jag * (Math.abs(((az / 360 * jagN) % 1 + 1) % 1 - 0.5) * 2 - 0.5) : 0); };
+    for (let r = -1; r <= rows; r++) {
+      const v = Math.max(0, r) / rows, row = []; for (let c = 0; c < n; c++) {
+        const az = c / n * 360 - 180, e0 = el0(az), el = Math.min(89.5, lerp(e0, 90, Math.pow(v, 0.85))), h = this.hit(az, el); if (!h) { row.push(row[row.length - 1] || { h: this.hit(0, 60), p: V() }); continue; }
+        const d = this.dir(az, el), th = r < 0 ? -0.0015 * k : tk(az, el, v) * k * (r === 0 ? lift : 1), p = h.p.clone().addScaledVector(d, th); row.push({ h, p: shape && r >= 0 ? shape(p, d, az, el, v) : p });
+      }
+      R.push(row);
+    }
+    this.shell(R, { loop: true });
+    // the hairline once more as a pen line, ticks that grow from it
+    if (outlineW) { const e = []; for (let c = 0; c <= n; c++) e.push(R[1][c % n]); this.pen(e.map(q => q), { w: outlineW }); }
+    for (let i = 0; i < ticks; i++) { const c = Math.floor(this.r() * n), r0 = 1 + Math.floor(this.r() * (rows * 0.55)), l = 2 + Math.floor(this.r() * 3), q = []; for (let j = 0; j <= l; j++) q.push(R[Math.min(rows, r0 + j)][c]); this.pen(q, { w: tickW * (0.6 + 0.8 * this.r()), color: tickC || (i % 3 ? this.o.ink : this.o.hi || this.o.ink), press: taper(0.4, 0.6, 0.05) }); }
+    return (this.last = R);
+  }
+  // a stroke over points of a shell
+  pen(q, { w = 1, color = this.o.ink, press = null, lift = 0.0006 } = {}) { const H = q.map(x => x.h), off = q.map(x => { const o = x.p.clone().sub(x.h.p); o.addScaledVector(o.clone().normalize(), lift * this.k); return o.toArray(); }); this.L.line(H, { w, color, press, off }); return this; }
+  // flat on top, square sides (a block of hair), its upper edge cut in notches
+  flatTop({ line, h = 0.045, side = 0.007, notch = 0.004, front = 0.012, ...o } = {}) {
+    const k = this.k, top = this.top + h * k, L = this.f.S.box, C = this.C; const sx = L[1] * 0.86 + side * k;
+    this.cap({ line, rows: 15, ...o, t: (az, el, v) => (v < 0.12 ? lerp(0.004, side, v / 0.12) : side + 0.09 * clamp((v - 0.18) / 0.5)), shape: (p, d, az, el, v) => {
+      const q = p.clone(), nt = notch * k * (Math.abs(((az / 11) % 1 + 1) % 1 - 0.5) * 2 - 0.5), T = top + nt - (Math.abs(az) < 60 ? 0 : 0.004 * k); const lim = (val, max, ax) => { if (Math.abs(val) > max) { const s = max / Math.abs(val); q.sub(C).multiplyScalar(1).add(C); q[ax] = Math.sign(val) * max; } };
+      if (q.y > T) { const s = (T - C.y) / (q.y - C.y); q.sub(C).multiplyScalar(s).add(C); }
+      lim(q.x, sx, 'x'); const zf = this.f.L.tip.p.z - 0.018 * k + front * k, zr = this.zb - side * k - 0.002 * k; if (q.z > zf) q.z = zf; if (q.z < zr) q.z = zr; return q; } }); return this;
+  }
+  // loose lumps: { at: [az, el] | p: [x, y, z], r: [rx, ry, rz], rot: [x, y, z] deg, color }
+  petals(list) {
+    const k = this.k, H = this.h.rig.H[this.h.rig.i.head], grp = new THREE.Group(); grp.position.copy(H).negate();
+    for (const p of list) {
+      const g = new THREE.SphereGeometry(1, p.seg?.[0] ?? 12, p.seg?.[1] ?? 9); g.scale(p.r[0] * k, p.r[1] * k, p.r[2] * k); if (p.taper) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const u = clamp((a.getY(i) / (p.r[1] * k) + 1) / 2), s = lerp(1, 1 - p.taper, u); a.setX(i, a.getX(i) * s); a.setZ(i, a.getZ(i) * s); } } g.computeVertexNormals();
+      const m = new THREE.Mesh(g, p.color ? cel({ color: p.color, shade: hexOf(mulc(p.color, '#8C84B0')), at: this.o.at }) : this.mat); let c; if (p.at) { const h = this.hit(...p.at), d = this.dir(...p.at); c = h.p.clone().addScaledVector(d, (p.out ?? 0) * k); m.quaternion.setFromUnitVectors(V(0, 1, 0), d); if (p.lean) m.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...p.lean.map(x => x * DEG)))); } else c = V(...p.p).multiplyScalar(k); m.position.copy(c); if (p.rot) m.rotation.set(...p.rot.map(x => x * DEG));
+      m.layers.enable(SHADOW_LAYER); m.frustumCulled = false; hull(m, this.hmat); grp.add(m);
+    }
+    this.h.attach('head', grp); return grp;
+  }
+  // moustache: a thick curved lump on the upper lip, its ends as far down and out as wished
+  moustache({ w = 1.35, h = 7.5, t = 7, drop = 9, curl = 0, y = 0, color = null } = {}) {
+    const f = this.f, L = f.L, mm = 0.001 * this.k, S = f.S, n = 22, rows = 6, R = [], X = L.mw * w, yt = L.nbase.p.y - 1.0 * mm + y * mm;
+    for (let r = -1; r <= rows + 1; r++) { const row = [], v = clamp(r / rows); for (let c = 0; c <= n; c++) { const u = c / n * 2 - 1, a = Math.abs(u), cx = u * X, top = yt - drop * mm * Math.pow(a, 1.9) + curl * mm * Math.pow(a, 5), hh = h * mm * (1 - 0.12 * Math.exp(-Math.pow(u / 0.12, 2))) * Math.pow(1 - Math.pow(a, 3.2), 0.62) + 1.0 * mm, yy = top + 1.2 * mm - hh * v, q = S.front(cx, yy) || S.front(cx * 0.96, yy); if (!q) { row.push(row[row.length - 1]); continue; } const bulge = Math.sin(Math.PI * clamp(v * 0.86 + 0.1)) * (1 - 0.35 * a * a); row.push({ h: q, p: q.p.clone().add(V(0, 0, 1).multiplyScalar(r < 0 || r > rows ? -1.5 * mm : (1.2 + t * bulge) * mm)) }); } R.push(row); }
+    const mat = color ? cel({ color, shade: hexOf(mulc(color, '#8C84B0')), at: this.o.at, side: THREE.DoubleSide }) : this.mat; this.shell(R, { mat });
+    for (let c = 1; c < n; c += 2) { const q = []; for (let r = 2; r <= rows - 0; r++) q.push(R[r][c]); if (Math.abs(c / n * 2 - 1) < 0.94) this.pen(q, { w: 0.8 * (0.6 + 0.7 * this.r()), press: taper(0.5, 0.35, 0.05), color: c % 4 === 1 && this.o.hi ? this.o.hi : this.o.ink }); }
+    return R;
+  }
+  // a beard round the jaw: from the sideburns under the cheeks to below the chin, leaving the mouth free
+  beard({ t = 8, cheek = 0.5, chin = 6, side = 78, low = 0, lip = 0, jag = 0 } = {}) {
+    const f = this.f, L = f.L, mm = 0.001 * this.k, S = f.S, n = 44, rows = 8, R = [], C = V(0, L.my, this.C.z); const cast = (az, y) => { const d = V(Math.sin(az * DEG), 0, Math.cos(az * DEG)); return S.ray(V(0, y, C.z).addScaledVector(d, 0.3 * this.k), d.negate()); };
+    const jaw = L.chin.p.y - 4 * mm, mAz = Math.atan2(L.mw * 1.14, L.lips[L.lips.length >> 1][1].p.z - C.z) / DEG;
+    for (let r = -1; r <= rows + 1; r++) { const row = [], v = clamp(r / rows); for (let c = 0; c <= n; c++) {
+      const az = (c / n * 2 - 1) * side, a = Math.abs(az), yEar = L.ey - 6 * mm, yCh = lerp(L.wy, L.my, cheek), topY = a < mAz ? L.my - (9.5 + lip) * mm * (0.55 + 0.45 * Math.cos(a / mAz * Math.PI / 2)) : a < mAz + 9 ? lerp(L.my - 5 * mm, yCh, (a - mAz) / 9) : lerp(yCh, yEar, Math.pow((a - mAz - 9) / (side - mAz - 9), 1.6)), botY = lerp(jaw - low * mm, L.my + 2 * mm, Math.pow(clamp((a - 18) / (side - 18)), 1.9)), y = lerp(topY, botY, v), h = cast(az, y); if (!h) { row.push(row[row.length - 1]); continue; }
+      const d = h.n.clone().setY(h.n.y * 0.6).normalize(), th = r < 0 || r > rows ? -1.5 : (1.4 + t * Math.sin(Math.PI * clamp(v * 0.75 + 0.18)) * (a < 40 ? 1 : lerp(1, 0.45, (a - 40) / (side - 40))) + (chin && a < 26 ? chin * Math.pow(v, 1.5) * Math.cos(a / 26 * Math.PI / 2) : 0)), p = h.p.clone().addScaledVector(d, th * mm); if (r > rows - 2 && a < 34) p.y -= chin * 0.7 * mm * Math.cos(a / 34 * Math.PI / 2) * (r - rows + 2) / 2 * (r > rows ? 0.4 : 1); if (jag && r === rows) p.y -= jag * mm * (Math.abs(((c / 3) % 1) - 0.5) * 2); row.push({ h, p }); } R.push(row); }
+    if (R[0][0] === undefined) return null; this.shell(R); const e = r => R[r]; this.pen(e(1), { w: 1.2 });
+    for (let i = 0; i < 26; i++) { const c = 2 + Math.floor(this.r() * (n - 3)), r0 = 2 + Math.floor(this.r() * 5), q = []; for (let j = 0; j < 3; j++) q.push(R[Math.min(rows, r0 + j)][c]); this.pen(q, { w: 0.9, press: taper(0.4, 0.6, 0.05), color: i % 3 === 0 && this.o.hi ? this.o.hi : this.o.ink }); }
+    return R;
+  }
+  done() { this.L.done(); this.f.hair = this; return this; }
+}

@@ -1,0 +1,306 @@
+{
+ "base": {
+  "male": 1,
+  "age": 28,
+  "muscle": 0.62,
+  "weight": 0.5,
+  "height": 0.55,
+  "face": false
+ },
+ "people": [
+  {
+   "name": "lab_m1",
+   "wear": [
+    "outfit_male_casualsuit01",
+    "shoes_shoes01"
+   ]
+  },
+  {
+   "name": "lab_m2",
+   "wear": [
+    "outfit_male_casualsuit02",
+    "shoes_shoes02"
+   ]
+  },
+  {
+   "name": "lab_m3",
+   "wear": [
+    "outfit_male_casualsuit03",
+    "shoes_shoes03"
+   ]
+  },
+  {
+   "name": "lab_m4",
+   "wear": [
+    "outfit_male_casualsuit04",
+    "shoes_shoes04"
+   ]
+  },
+  {
+   "name": "lab_m5",
+   "wear": [
+    "outfit_male_casualsuit05",
+    "shoes_shoes05"
+   ]
+  },
+  {
+   "name": "lab_m6",
+   "wear": [
+    "outfit_male_casualsuit06",
+    "shoes_shoes06"
+   ]
+  },
+  {
+   "name": "lab_m7",
+   "wear": [
+    "outfit_male_elegantsuit01",
+    "shoes_shoes01"
+   ]
+  },
+  {
+   "name": "lab_m8",
+   "wear": [
+    "outfit_male_worksuit01",
+    "shoes_shoes02"
+   ]
+  },
+  {
+   "name": "lab_m9",
+   "wear": [
+    "outfit_wdg_mycenaean_tunic"
+   ]
+  },
+  {
+   "name": "lab_m0",
+   "wear": []
+  },
+  {
+   "name": "lab_m10",
+   "wear": [
+    "outfit_toigo_suit_with_jacket_and_bowtie"
+   ]
+  },
+  {
+   "name": "lab_f1",
+   "male": 0,
+   "wear": [
+    "outfit_female_casualsuit01"
+   ]
+  },
+  {
+   "name": "lab_f2",
+   "male": 0,
+   "wear": [
+    "outfit_female_casualsuit02"
+   ]
+  },
+  {
+   "name": "lab_f3",
+   "male": 0,
+   "wear": [
+    "outfit_female_elegantsuit01"
+   ]
+  },
+  {
+   "name": "lab_f4",
+   "male": 0,
+   "wear": [
+    "outfit_female_sportsuit01"
+   ]
+  },
+  {
+   "name": "lab_f5",
+   "male": 0,
+   "wear": [
+    "outfit_mindfront_kimono"
+   ]
+  },
+  {
+   "name": "lab_f6",
+   "male": 0,
+   "wear": [
+    "outfit_toigo_female_suit"
+   ]
+  },
+  {
+   "name": "lab_f7",
+   "male": 0,
+   "wear": [
+    "outfit_toigo_halter_dress_midi"
+   ]
+  },
+  {
+   "name": "face_a",
+   "male": 1,
+   "age": 34,
+   "muscle": 0.7,
+   "weight": 0.5,
+   "face": true,
+   "targets": {
+    "head/head-square": 0.6,
+    "chin/chin-width": 0.5,
+    "chin/chin-height": 0.35,
+    "chin/chin-prominent": 0.3,
+    "nose/nose-scale-horiz": 0.2,
+    "nose/nose-hump": 0.35,
+    "eyes/eye-scale": 0.45,
+    "eyes/eye-height2": 0.5,
+    "mouth/mouth-scale-horiz": 0.4,
+    "neck/neck-scale-horiz": 0.4
+   }
+  },
+  {
+   "name": "face_b",
+   "male": 1,
+   "age": 19,
+   "muscle": 0.5,
+   "weight": 0.35,
+   "face": true,
+   "race": {
+    "african": 0.6,
+    "caucasian": 0.4
+   },
+   "targets": {
+    "head/head-oval": 0.6,
+    "eyes/eye-scale": 0.7,
+    "eyes/eye-height2": 0.6,
+    "nose/nose-point-up": 0.2,
+    "chin/chin-width": -0.3
+   }
+  },
+  {
+   "name": "face_c",
+   "male": 0,
+   "age": 24,
+   "muscle": 0.45,
+   "weight": 0.4,
+   "face": true,
+   "race": {
+    "asian": 0.7,
+    "caucasian": 0.3
+   },
+   "targets": {
+    "head/head-oval": 0.5,
+    "eyes/eye-scale": 0.9,
+    "eyes/eye-height2": 0.8,
+    "nose/nose-scale-horiz": -0.3,
+    "chin/chin-width": -0.3,
+    "mouth/mouth-scale-horiz": -0.2
+   }
+  },
+  {
+   "name": "face_d",
+   "male": 1,
+   "age": 70,
+   "muscle": 0.35,
+   "weight": 0.5,
+   "face": true,
+   "targets": {
+    "head/head-rectangular": 0.5,
+    "nose/nose-scale-vert": 0.4,
+    "nose/nose-hump": 0.6,
+    "eyes/eye-scale": 0.4,
+    "ears/ear-scale": 0.5,
+    "cheek/cheek-volume": -0.4
+   }
+  }
+ ],
+ "morphs": {
+  "browUpL": {
+   "expression/units/RACE/eyebrows-left-up": 1
+  },
+  "browUpR": {
+   "expression/units/RACE/eyebrows-right-up": 1
+  },
+  "browDnL": {
+   "expression/units/RACE/eyebrows-left-down": 1
+  },
+  "browDnR": {
+   "expression/units/RACE/eyebrows-right-down": 1
+  },
+  "browInL": {
+   "expression/units/RACE/eyebrows-left-inner-up": 1
+  },
+  "browInR": {
+   "expression/units/RACE/eyebrows-right-inner-up": 1
+  },
+  "browOutL": {
+   "expression/units/RACE/eyebrows-left-extern-up": 1
+  },
+  "browOutR": {
+   "expression/units/RACE/eyebrows-right-extern-up": 1
+  },
+  "closeL": {
+   "expression/units/RACE/eye-left-closure": 1
+  },
+  "closeR": {
+   "expression/units/RACE/eye-right-closure": 1
+  },
+  "wideL": {
+   "expression/units/RACE/eye-left-opened-up": 1
+  },
+  "wideR": {
+   "expression/units/RACE/eye-right-opened-up": 1
+  },
+  "slitL": {
+   "expression/units/RACE/eye-left-slit": 1
+  },
+  "slitR": {
+   "expression/units/RACE/eye-right-slit": 1
+  },
+  "open": {
+   "expression/units/RACE/mouth-open": 1
+  },
+  "smile": {
+   "expression/units/RACE/mouth-corner-puller": 1
+  },
+  "sad": {
+   "expression/units/RACE/mouth-depression": 1
+  },
+  "grim": {
+   "expression/units/RACE/mouth-depression-retraction": 1
+  },
+  "elev": {
+   "expression/units/RACE/mouth-elevation": 1
+  },
+  "evert": {
+   "expression/units/RACE/mouth-eversion": 1
+  },
+  "press": {
+   "expression/units/RACE/mouth-compression": 1
+  },
+  "teeth": {
+   "expression/units/RACE/mouth-parling": 1
+  },
+  "part": {
+   "expression/units/RACE/mouth-part-later": 1
+  },
+  "pout": {
+   "expression/units/RACE/mouth-protusion": 1
+  },
+  "purse": {
+   "expression/units/RACE/mouth-pursing": 1
+  },
+  "retr": {
+   "expression/units/RACE/mouth-retraction": 1
+  },
+  "sneer": {
+   "expression/units/RACE/mouth-upward-retraction": 1
+  },
+  "neck": {
+   "expression/units/RACE/neck-platysma": 1
+  },
+  "noseL": {
+   "expression/units/RACE/nose-left-elevation": 1
+  },
+  "noseR": {
+   "expression/units/RACE/nose-right-elevation": 1
+  },
+  "flareL": {
+   "expression/units/RACE/nose-left-dilatation": 1
+  },
+  "flareR": {
+   "expression/units/RACE/nose-right-dilatation": 1
+  }
+ }
+}

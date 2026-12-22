@@ -53,7 +53,8 @@ async function openPage() {
   page.on('console', m => { if (m.type() === 'error' || m.text().startsWith('[log]')) console.error('[page]', m.text()); });
   page.on('pageerror', e => console.error('[pageerror]', e.message, e.stack?.split('\n').slice(0, 5).join(' | ')));
   await page.goto(`http://127.0.0.1:${PORT}/${REL}/index.html?ep=${EP}${extra}`);
-  await page.waitForFunction('window.READY === true', null, { timeout: 300000 });
+  // an error while the film is being built ends the run at once (it used to wait five minutes for a page that will never be ready)
+  await Promise.race([page.waitForFunction('window.READY === true', null, { timeout: 300000 }), new Promise((_, no) => page.once('pageerror', e => no(new Error('the film was not built: ' + e.message))))]);
   if (!openPage.said) { openPage.said = true; console.log('[gl]', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info'); return g ? g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) : 'no webgl2'; })); }
   return { browser, page };
 }
@@ -74,7 +75,7 @@ const CHECK = path.join(BUILD, 'check'), APPROVED = path.join(BUILD, 'check_ok.j
 function sourcesHash() {      // everything a frame is made of: engine, sets, the episode, the page and its flags
   const files = [path.join(HERE, 'index.html')];
   const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(p); } };
-  for (const d of ['engine', 'world', `episodes/${EP}`]) walk(path.join(HERE, d));
+  for (const d of ['engine', 'world', 'assets', `episodes/${EP}`]) if (fs.existsSync(path.join(HERE, d))) walk(path.join(HERE, d));
   const h = crypto.createHash('sha1').update(extra);
   const rel = p => path.relative(HERE, p).split(path.sep).join('/');      // the same hash on Windows
   for (const p of files.sort((a, b) => rel(a) < rel(b) ? -1 : rel(a) > rel(b) ? 1 : 0)) h.update(rel(p)).update(fs.readFileSync(p));

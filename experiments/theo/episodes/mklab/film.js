@@ -1,0 +1,72 @@
+// Lab of the drawn look (engine/mk): bodies, faces, hands, sets, effects, one per second.
+//   node render.mjs --ep mklab --stills 0,1,2 --q set=wear
+import * as THREE from 'three';
+import { mkStage } from '../../engine/mk/stage.js';
+import { cel, hull, part, rgb, LIGHT, SHADOW_LAYER } from '../../engine/mk/cel.js';
+import { Human, loadHuman } from '../../engine/mk/human.js';
+import { Face } from '../../engine/mk/face.js';
+import { Hair } from '../../engine/mk/hair.js';
+import { makeTheo, THEO } from '../../engine/mk/theo.js';
+import { look, project } from '../../engine/stage.js';
+import { W, H } from '../../engine/util.js';
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export async function build(S, timing, q) {
+  const M = mkStage(S), set = q.get('set') || 'wear', sets = {}, num = (k, d) => (q.has(k) ? +q.get(k) : d), vec = (k, d) => (q.has(k) ? q.get(k).split(';').map(Number) : d);
+
+  sets.wear = async () => {
+    const scene = new THREE.Scene(), names = (q.get('names') || 'lab_m1;lab_m2;lab_m3;lab_m4;lab_m5;lab_m6;lab_m7;lab_m8;lab_m9;lab_m0;lab_m10;lab_f1;lab_f2;lab_f3;lab_f4;lab_f5;lab_f6;lab_f7').split(';');
+    const ground = part(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), cel({ color: '#C9B8A6' })); scene.add(ground);
+    const men = []; for (const n of names) { const A = new Human(await loadHuman(n, q.get('dir') || 'build/lab_assets/'), { mats: { skin: { color: '#E8B894', shade: '#B4837E' }, outfit: { color: '#8FA6C4' }, shoes: { color: '#6A4B3E' } } }); scene.add(A.root); men.push(A); }
+    M.light({ key: vec('key', [0.5, 0.75, 0.55]), shade: '#9F8FC4', fog: { color: '#C9D6EA', from: 20, len: 60, k: 0.8 }, bg: '#C9D6EA' }); M.sun({ center: [0, 1, 0], size: 3 });
+    return t => {
+      const i = Math.floor(t) % men.length; men.forEach((m, j) => { m.root.visible = j === i; }); const m = men[i], yaw = num('yaw', 25);
+      m.root.rotation.y = yaw * Math.PI / 180; if (q.get('pose') === 'rest') m.rig.rest0().fk(); else m.pose({ hip: [0, m.rig.dim.stand, 0], handL: [0.36, 0.86, 0.06], handR: [-0.36, 0.86, 0.06], footL: [0.11, m.rig.dim.ankle, 0.02], footR: [-0.11, m.rig.dim.ankle, 0], footRotL: [0, 10, 0], footRotR: [0, -10, 0] }); m.apply();
+      const c = vec('cam', [0, 1.1, 5.2, 0, 0.92, 0, 24]); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]);
+      return { scene, near: 0.1 };
+    };
+  };
+
+  sets.head = async () => {      // bare heads close up: names x yaws
+    const scene = new THREE.Scene(), names = (q.get('names') || 'lab_m0;lab_f4').split(';'), yaws = (q.get('yaws') || '0;35;88').split(';').map(Number), men = [];
+    for (const n of names) { const A = new Human(await loadHuman(n, q.get('dir') || 'build/lab_assets/'), { mats: { skin: { color: '#E8B08A', shade: '#A96B4E' }, outfit: { color: '#8FA6C4' } }, soften: { skin: num('soft', 0) }, outline: { w: 0.004, min: 2, max: 9, color: '#3A1A12' } }); scene.add(A.root); men.push(A); }
+    M.light({ key: vec('key', [0.5, 0.55, 0.65]), shade: '#9F8FC4', bg: '#C9D6EA' }); M.sun({ center: [0, 1.6, 0], size: 0.6 });
+    return t => { const k = Math.floor(t), i = Math.floor(k / yaws.length) % men.length, yw = yaws[k % yaws.length]; men.forEach((m, j) => { m.root.visible = j === i; }); const m = men[i]; m.root.rotation.y = yw * Math.PI / 180; m.rig.rest0().fk(); m.apply(); const h = m.rig.dim, y = m.rig.T[m.rig.i.head].y; look(S.camera, V(0, y - 0.06, 1.7), V(0, y - 0.09, 0), num('fov', 12)); return { scene, near: 0.1 }; };
+  };
+
+  // faces close up: people x views, expression by --q e=name
+  const EX = { calm: {}, rage: { browDn: 1, slit: 0.35, sneer: 0.8, teeth: 0.8, grim: 0.4, flare: 1 }, shock: { browUp: 1, wide: 1, open: 0.9 }, smile: { smile: 0.8, slit: 0.2, browUp: 0.2 }, shout: { browDn: 0.8, open: 1, sneer: 0.5, wide: 0.3 }, fear: { browIn: 1, wide: 0.8, open: 0.35, grim: 0.4 }, grin: { smile: 1, teeth: 0.7, browDn: 0.5, slit: 0.3 }, shut: { blink: 1 } };
+  const HL = [[0, 33], [34, 32], [50, 24], [58, 8], [72, 2], [80, -14], [88, -12], [92, 12], [112, 14], [128, -14], [180, -30]];
+  const HAIR = {
+    face_a: F => new Hair(F, { color: '#33303C', hi: '#5A566A' }).flatTop({ line: HL, h: 0.03 }),
+    face_b: F => { const K = new Hair(F, { color: '#23202C', hi: '#6A6478' }), P = []; for (let i = 0; i < 9; i++) P.push({ at: [i < 5 ? 0 : 180, i < 5 ? 38 + i * 13 : 90 - (i - 4) * 14], out: 0.012, r: [0.017, 0.03, 0.013], taper: 0.55, lean: [-18, 0, (i % 2 ? 9 : -9)] }); K.petals(P); return K; },
+    face_c: F => { const K = new Hair(F, { color: '#2A2230', hi: '#6B5F78' }); K.cap({ line: [[0, 42], [20, 40], [44, 26], [60, 10], [74, -4], [88, 2], [96, 10], [112, 6], [126, -20], [180, -36]], t: (az, el, v) => 0.011 + 0.006 * Math.sin(Math.PI * v), ticks: 34 }); K.petals([{ at: [180, 62], out: 0.026, r: [0.034, 0.03, 0.034], seg: [18, 12] }]); return K; },
+    face_d: F => { const K = new Hair(F, { color: '#E4E0DC', shade: '#A9A5BE', ink: '#2A2028', hi: '#B9B3C4' }); K.cap({ line: [[0, 60], [30, 56], [52, 30], [62, 6], [78, -12], [88, -8], [94, 12], [112, 12], [128, -16], [180, -30]], t: 0.007 }); K.moustache({ w: 1.25, h: 8, t: 6 }); K.beard({ t: 7, chin: 10, low: 6 }); return K; },
+  };
+  sets.face = async () => {
+    const scene = new THREE.Scene(), names = (q.get('names') || 'face_a;face_b;face_c;face_d').split(';'), yaws = (q.get('yaws') || '0;35;80').split(';').map(Number), men = [], es = (q.get('e') || 'calm').split(';');
+    const SP = { face_a: { skin: ['#E3AC84', '#A9704F'], brow: { h: 1.5, arch: 0.9, tail: 0.6 }, iris: '#5A3A26', lines: { fold: 0.8, frown: 0.7 }, lid: { w: 1 } }, face_b: { skin: ['#A8674A', '#7A4433'], brow: { h: 0.62, tail: 0.4 }, iris: '#4B2E22', ink: '#2A110C' }, face_c: { skin: ['#F0C6A2', '#C48E77'], brow: { h: 0.5, tail: 0.3, arch: 1.2, line: 0 }, iris: '#3E2A20', lid: { w: 1.25, lash: 3 }, mouth: { lips: '#C96F69', tick: 0.5 }, nose: { side: 0, wings: 0.7 }, irisSize: 1.12 }, face_d: { skin: ['#EBC2A4', '#B98673'], brow: { h: 1.3, color: '#D8D3CE', line: 0.8 }, iris: '#6A8296', lines: { fold: 1, fore: 3, frown: 1, cheek: 0.9 }, bags: 1, crow: 1 } };
+    for (const n of names) { const s = SP[n] || SP.face_a, A = new Human(await loadHuman(n, q.get('dir') || 'build/lab_assets/'), { mats: { skin: { color: s.skin[0], shade: s.skin[1] }, outfit: { color: '#8FA6C4' } }, soften: { skin: num('soft', 2) }, outline: { w: 0.0032, min: 1.6, max: 14, color: s.ink || '#2A120E' } }); scene.add(A.root); A.F = new Face(A, s); if (q.get('hair') !== '0') { const K = HAIR[n](A.F); (K.done ? K : A.F.lastHair || K).done?.(); } men.push(A); }
+    M.light({ key: vec('key', [0.5, 0.55, 0.65]), shade: '#9F8FC4', bg: q.has('bg') ? '#' + q.get('bg') : '#D9C2A0' }); M.sun({ center: [0, 1.6, 0], size: 0.6 });
+    return t => { const kk = Math.floor(t), i = Math.floor(kk / yaws.length) % men.length, yw = yaws[kk % yaws.length], ei = es[Math.floor(kk / (yaws.length * men.length)) % es.length]; men.forEach((m, j) => { m.root.visible = j === i; }); const m = men[i]; m.root.rotation.y = yw * Math.PI / 180; m.F.set({ ...EX[ei], gaze: vec('gaze', [0, 0]) }); m.rig.rest0().fk(); m.apply(); const y = m.F.eye.L.c.y; look(S.camera, V(num('cx', 0), y + num('cy', -0.02), 1.7), V(num('cx', 0), y + num('cy', -0.02), 0), num('fov', 10)); return { scene, near: 0.1 }; };
+  };
+
+  // Theo: whole figure and close-ups; --q set=theo,cams=x;y;z;tx;ty;tz;fov|...
+  sets.theo = async () => {
+    const scene = new THREE.Scene(), T = await makeTheo(); scene.add(T.root); scene.add(part(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), cel({ color: '#D8C3A0' })));
+    M.light({ key: vec('key', [0.45, 0.75, 0.6]), shade: '#9F8FC4', fog: { color: '#E9DCC4', from: 20, len: 60, k: 0.8 }, bg: q.has('bg') ? '#' + q.get('bg') : '#E9DCC4' }); M.sun({ center: [0, 1, 0], size: 2.5 });
+    const d = T.rig.dim, POSES = {
+      rest: null,
+      stand: { hip: [0, d.stand, 0], handL: [0.3, 0.8, 0.05], handR: [-0.3, 0.8, 0.05], footL: [0.1, d.ankle, 0.02], footR: [-0.1, d.ankle, 0], footRotL: [0, 14, 0], footRotR: [0, -14, 0], curlL: 0.35, curlR: 0.35 },
+      guard: { hip: [0, d.stand - 0.12, 0], hipRot: [6, 25, 0], chest: [10, 20, 0], head: [-4, -18, 0], handL: [0.16, 1.28, 0.42], handR: [-0.14, 1.2, 0.28], elbowL: [0.5, -1, 0], elbowR: [-0.5, -1, 0], palmL: [-1, 0, -0.2], palmR: [1, 0, -0.2], fingersL: [-0.2, 0.3, 1], fingersR: [0.2, 0.3, 1], curlL: 1, curlR: 1, footL: [0.16, d.ankle, 0.34], footR: [-0.18, d.ankle, -0.3], footRotL: [0, 15, 0], footRotR: [0, -40, 0] },
+      open: { hip: [0, d.stand, 0], handL: [0.12, 1.3, 0.46], handR: [-0.3, 0.8, 0.05], elbowL: [0.7, -1, 0], palmL: [0, 0.1, 1], fingersL: [-0.1, 1, 0.1], curlL: [0, 0.05, 0, 0.05, 0.1], spreadL: 1, footL: [0.1, d.ankle, 0.02], footR: [-0.1, d.ankle, 0] },
+      fist: { hip: [0, d.stand, 0], handL: [0.1, 1.3, 0.46], handR: [-0.3, 0.8, 0.05], elbowL: [0.7, -1, 0], palmL: [0, -1, -0.1], fingersL: [0, 0.05, 1], curlL: 1, curlR: 1, footL: [0.1, d.ankle, 0.02], footR: [-0.1, d.ankle, 0] },
+      back: { hip: [0, d.stand, 0], handL: [0.12, 1.3, 0.46], handR: [-0.3, 0.8, 0.05], elbowL: [0.7, -1, 0], palmL: [0, -0.1, -1], fingersL: [-0.1, 1, 0.1], curlL: [0, 0.05, 0, 0.05, 0.1], spreadL: 0.4, footL: [0.1, d.ankle, 0.02], footR: [-0.1, d.ankle, 0] } };
+    const cams = (q.get('cams') || '0;1.15;5;0;0.92;0;24').split('|').map(c => c.split(';').map(Number)), yaws = (q.get('yaws') || '20').split(';').map(Number), ps = (q.get('p') || 'stand').split(';'), es = (q.get('e') || 'neutral').split(';');
+    return t => { const i = Math.floor(t), c = cams[i % cams.length], yw = yaws[Math.floor(i / cams.length) % yaws.length], pn = ps[Math.floor(i / cams.length / yaws.length) % ps.length]; T.root.rotation.y = yw * Math.PI / 180; const P = POSES[pn], th = q.has('ths') ? q.get('ths').split('|').map(x => x.split(';').map(Number)) : null; if (P) T.pose(th ? { ...P, thumbL: th[Math.floor(i / cams.length) % th.length] } : P); else T.rig.rest0().fk(); T.face(THEO[es[i % es.length]]).apply(t); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.05 }; };
+  };
+
+  if (q.get('dbg')) globalThis.o_dbg = true;
+  const run = await sets[set]();
+  return { duration: timing.duration, shots: [], cues: [], frame: t => { const p = run(t); M.use(p.scene); return { post: p, overlay: p.overlay }; } };
+}

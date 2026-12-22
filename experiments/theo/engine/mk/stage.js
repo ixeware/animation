@@ -1,0 +1,120 @@
+// The frame of the drawn look: shadow map -> scene (MSAA, display colours) -> depth of field -> glow -> grade.
+//   const M = mkStage(S);  M.sun({ dir, center, size });  M.light({ key, lit, shade, rim, fog });  M.render(post) replaces S.render
+// post: { focus, blur (px at infinity), range, nearGain, glow: [strength, threshold], con, sat, vig: [amount, '#colour'], tint, lift,
+//         flash: ['#colour', a], smear: [dx, dy] px, zoomBlur: [cx, cy, k], split (px), near }
+import * as THREE from 'three';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { LIGHT, SHADOW_LAYER, shadowMat, rgb } from './cel.js';
+import { W, H } from '../util.js';
+
+const VS = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }`;
+const mat = (uniforms, fragmentShader, defines = {}) => new THREE.ShaderMaterial({ uniforms, vertexShader: VS, fragmentShader, defines, depthTest: false, depthWrite: false });
+
+export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
+  const r = S.renderer, cam = S.camera; r.shadowMap.enabled = false; r.autoClear = false;
+  const byte = { type: THREE.UnsignedByteType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+  const sceneRT = new THREE.WebGLRenderTarget(W, H, { ...byte, samples, depthBuffer: true }); sceneRT.depthTexture = new THREE.DepthTexture(W, H);
+  const cocRT = new THREE.WebGLRenderTarget(W, H, { ...byte, type: THREE.HalfFloatType }), dofRT = new THREE.WebGLRenderTarget(W, H, byte), tmpRT = new THREE.WebGLRenderTarget(W, H, byte);
+  const g1 = new THREE.WebGLRenderTarget(W / 4, H / 4, byte), g2 = new THREE.WebGLRenderTarget(W / 4, H / 4, byte);
+  const shRT = new THREE.WebGLRenderTarget(shadow, shadow, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  shRT.depthTexture = new THREE.DepthTexture(shadow, shadow, THREE.UnsignedIntType); shRT.depthTexture.compareFunction = THREE.LessEqualCompare; shRT.depthTexture.minFilter = shRT.depthTexture.magFilter = THREE.LinearFilter;
+  LIGHT.uShMap.value = shRT.depthTexture; LIGHT.uShP.value.y = 1 / shadow;
+  const sunCam = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 200); sunCam.layers.set(SHADOW_LAYER);
+  const quad = new FullScreenQuad();
+
+  const cocM = mat({ t: { value: null }, d: { value: null }, uNF: { value: new THREE.Vector2() }, uDof: { value: new THREE.Vector4() } }, /* glsl */`
+    #include <packing>
+    uniform sampler2D t; uniform sampler2D d; uniform vec2 uNF; uniform vec4 uDof; varying vec2 vUv;
+    void main() {
+      float z = - perspectiveDepthToViewZ( texture2D( d, vUv ).x, uNF.x, uNF.y ), s = 1.0 - uDof.x / max( z, 1e-3 );
+      float m = max( abs( s ) - uDof.z, 0.0 ) * sign( s );
+      gl_FragColor = vec4( texture2D( t, vUv ).rgb, clamp( m * uDof.y * ( s < 0.0 ? uDof.w : 1.0 ), - uDof.y * 1.6, uDof.y ) );
+    }`);
+  const dofM = mat({ t: { value: cocRT.texture }, uPx: { value: new THREE.Vector2(1 / W, 1 / H) }, uMax: { value: 10 } }, /* glsl */`
+    uniform sampler2D t; uniform vec2 uPx; uniform float uMax; varying vec2 vUv;
+    void main() {
+      vec4 c0 = texture2D( t, vUv ); float r0 = abs( c0.a ); vec3 acc = c0.rgb; float tot = 1.0;
+      for ( int i = 1; i < 40; i ++ ) {
+        float fi = float( i ), rr = sqrt( fi / 40.0 ) * uMax * 1.5, a = fi * 2.39996323;
+        vec4 s = texture2D( t, vUv + vec2( cos( a ), sin( a ) ) * rr * uPx ); float rs = abs( s.a );
+        if ( s.a > c0.a ) rs = min( rs, r0 * 2.0 );
+        float m = smoothstep( rr - 0.5, rr + 0.5, rs ); acc += mix( acc / tot, s.rgb, m ); tot += 1.0;
+      }
+      gl_FragColor = vec4( acc / tot, 1.0 );
+    }`);
+  const brightM = mat({ t: { value: null }, uThr: { value: 0.9 } }, `uniform sampler2D t; uniform float uThr; varying vec2 vUv; void main() { vec3 c = texture2D( t, vUv ).rgb; float l = max( c.r, max( c.g, c.b ) ); gl_FragColor = vec4( c * smoothstep( uThr, 1.0, l ), 1.0 ); }`);
+  const blurM = mat({ t: { value: null }, uD: { value: new THREE.Vector2() } }, /* glsl */`uniform sampler2D t; uniform vec2 uD; varying vec2 vUv;
+    void main() { vec3 c = vec3( 0.0 ); float w = 0.0; for ( int i = -8; i <= 8; i ++ ) { float f = float( i ), k = exp( - f * f / 24.0 ); c += texture2D( t, vUv + uD * f ).rgb * k; w += k; } gl_FragColor = vec4( c / w, 1.0 ); }`);
+  // camera smear (a whip pan) and zoom blur, both along straight lines
+  const smearM = mat({ t: { value: null }, uV: { value: new THREE.Vector4() }, uZ: { value: new THREE.Vector4() } }, /* glsl */`uniform sampler2D t; uniform vec4 uV; uniform vec4 uZ; varying vec2 vUv;
+    void main() { vec3 c = vec3( 0.0 ); float w = 0.0; vec2 dz = ( vUv - uZ.xy ) * uZ.z;
+      for ( int i = 0; i < 24; i ++ ) { float f = ( float( i ) + 0.5 ) / 24.0 - 0.5; c += texture2D( t, vUv + uV.xy * f - dz * ( f + 0.5 ) ).rgb; w += 1.0; } gl_FragColor = vec4( c / w, 1.0 ); }`);
+  const outM = mat({ t: { value: null }, tG: { value: g1.texture }, uG: { value: 0 }, uGr: { value: new THREE.Vector4(1, 1, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uLift: { value: new THREE.Vector4(0, 0, 0, 0) }, uVig: { value: new THREE.Vector4(0.1, 0.05, 0.2, 0) },
+    uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uSplit: { value: 0 }, uMono: { value: new THREE.Vector4(0, 0.5, 0, 0) }, uPx: { value: new THREE.Vector2(1 / W, 1 / H) } }, /* glsl */`
+    uniform sampler2D t; uniform sampler2D tG; uniform float uG; uniform vec4 uGr; uniform vec3 uTint; uniform vec4 uLift; uniform vec4 uVig; uniform vec4 uFlash; uniform float uSplit; uniform vec4 uMono; uniform vec2 uPx; varying vec2 vUv;
+    void main() {
+      vec3 c = texture2D( t, vUv ).rgb;
+      if ( uSplit > 0.01 ) { vec2 o = ( vUv - 0.5 ) * uSplit * uPx * 2.0; c.r = texture2D( t, vUv + o ).r; c.b = texture2D( t, vUv - o ).b; }
+      c += texture2D( tG, vUv ).rgb * uG;
+      c *= uTint; float l = dot( c, vec3( 0.299, 0.587, 0.114 ) ); c = mix( vec3( l ), c, uGr.y ); c = ( c - 0.5 ) * uGr.x + 0.5;
+      c = mix( c, uLift.rgb, uLift.a * ( 1.0 - smoothstep( 0.0, 0.7, l ) ) );
+      if ( uMono.x > 0.0 ) { float k = smoothstep( uMono.y - 0.02, uMono.y + 0.02, l ); c = mix( c, vec3( mix( k, 1.0 - k, uMono.z ) ), uMono.x ); }
+      vec2 d = ( vUv - 0.5 ) * vec2( 1.0, 0.8 ); c = mix( c, uVig.rgb * ( 0.35 + 0.65 * c ), uVig.a * smoothstep( 0.28, 0.72, length( d ) ) );
+      c = mix( c, uFlash.rgb, uFlash.a ); gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 );
+    }`);
+
+  const _x = new THREE.Vector3(), _y = new THREE.Vector3(), _c = new THREE.Vector3();
+  const M = {
+    S, sunCam, sunSize: 10, sunCenter: new THREE.Vector3(), bg: '#C9D6EA', loc: null,
+    // where the key light comes from, and the square (metres) round a point that casts hard shadows
+    sun({ dir, center, size } = {}) { if (dir) LIGHT.uKey.value.set(...dir).normalize(); if (center) M.sunCenter.set(...center); if (size) M.sunSize = size; return M; },
+    light({ key, lit, shade, rim, fog, bg } = {}) {
+      if (key) LIGHT.uKey.value.set(...key).normalize(); if (lit) rgb(lit, LIGHT.uLitTint.value); if (shade) rgb(shade, LIGHT.uShadeTint.value);
+      if (rim !== undefined) { if (rim) { LIGHT.uRimDir.value.set(...rim.dir).normalize(); rgb(rim.color, LIGHT.uRimCol.value); LIGHT.uRimK.value = rim.k ?? 1; } else LIGHT.uRimK.value = 0; }
+      if (fog) { rgb(fog.color, LIGHT.uFogCol.value); LIGHT.uFogD.value.set(fog.from ?? 10, fog.len ?? 60, fog.k ?? 0.8, 0); }
+      if (bg) M.bg = bg; return M;
+    },
+    use(scene, loc = null) { M.scene = scene; M.loc = loc || scene; return M; },
+  };
+  const draw = (m, src, dst) => { if (m.uniforms.t && src) m.uniforms.t.value = src.texture; quad.material = m; r.setRenderTarget(dst); quad.render(r); };
+
+  function shadowPass(scene) {
+    const key = LIGHT.uKey.value, s = M.sunSize; _c.copy(M.sunCenter);
+    // snap the centre to whole texels so that the edges of shadows do not crawl when the square follows somebody
+    _x.set(0, 1, 0); if (Math.abs(key.y) > 0.98) _x.set(0, 0, 1); _x.cross(key).normalize(); _y.crossVectors(key, _x); const tx = 2 * s / shadow;
+    const a = Math.round(_c.dot(_x) / tx) * tx, b = Math.round(_c.dot(_y) / tx) * tx, k = _c.dot(key); _c.set(0, 0, 0).addScaledVector(_x, a).addScaledVector(_y, b).addScaledVector(key, k);
+    sunCam.left = -s; sunCam.right = s; sunCam.top = s; sunCam.bottom = -s; const D = M.sunDepth ?? 60; sunCam.near = 0.1; sunCam.far = D * 2;
+    sunCam.position.copy(_c).addScaledVector(key, D); sunCam.up.copy(_y); sunCam.lookAt(_c); sunCam.updateMatrixWorld(true); sunCam.updateProjectionMatrix();
+    LIGHT.uShMat.value.multiplyMatrices(sunCam.projectionMatrix, sunCam.matrixWorldInverse); LIGHT.uShP.value.set(1, 1 / shadow, Math.max(0.006, tx * 1.6), 0.02 / (2 * D));
+    scene.overrideMaterial = shadowMat; const bg = scene.background; scene.background = null;
+    r.setRenderTarget(shRT); r.setClearColor(0xffffff, 1); r.clear(); r.render(scene, sunCam); scene.overrideMaterial = null; scene.background = bg;
+  }
+
+  M.render = (p = {}) => {
+    const scene = p.scene || M.scene, ck = S.check || { nearK: 1 };
+    cam.near = (p.near ?? 0.05) * ck.nearK; cam.far = p.far ?? 400;
+    if (ck.jitter) cam.setViewOffset(W, H, ck.jitter[0], ck.jitter[1], W, H); else if (cam.view && cam.view.enabled) cam.clearViewOffset();
+    cam.updateMatrixWorld(); cam.updateProjectionMatrix(); LIGHT.uPx.value = 2 * Math.tan(cam.fov * Math.PI / 360) / H;
+    if (p.shadow !== false && M.sunSize > 0) shadowPass(scene); else LIGHT.uShP.value.x = 0;
+    const bg = rgb(p.bg || M.bg); r.setRenderTarget(sceneRT); r.setClearColor(new THREE.Color().setRGB(bg.x, bg.y, bg.z, THREE.LinearSRGBColorSpace), 1); r.clear(); r.render(scene, cam);
+    if (p.over) { r.clearDepth(); r.render(p.over, cam); }
+    let cur = sceneRT;
+    if ((p.blur ?? 0) > 0.05) {
+      cocM.uniforms.d.value = sceneRT.depthTexture; cocM.uniforms.uNF.value.set(cam.near, cam.far); cocM.uniforms.uDof.value.set(p.focus ?? 5, p.blur, p.range ?? 0.06, p.nearGain ?? 1); draw(cocM, cur, cocRT);
+      dofM.uniforms.uMax.value = p.blur; quad.material = dofM; r.setRenderTarget(dofRT); quad.render(r); cur = dofRT;
+    }
+    if (p.smear || p.zoomBlur) {
+      const v = p.smear || [0, 0], z = p.zoomBlur || [0.5, 0.5, 0]; smearM.uniforms.uV.value.set(v[0] / W, v[1] / H, 0, 0); smearM.uniforms.uZ.value.set(z[0], z[1], z[2], 0); draw(smearM, cur, tmpRT); cur = tmpRT;
+    }
+    const gl = p.glow || [0, 0.92];
+    if (gl[0] > 0) { brightM.uniforms.uThr.value = gl[1]; draw(brightM, cur, g1); blurM.uniforms.uD.value.set(4.0 / W, 0); draw(blurM, g1, g2); blurM.uniforms.uD.value.set(0, 4.0 / H); draw(blurM, g2, g1); }
+    const u = outM.uniforms; u.uG.value = gl[0]; u.uGr.value.set(p.con ?? 1, p.sat ?? 1, 0, 0); rgb(p.tint || '#ffffff', u.uTint.value);
+    const lf = p.lift ? rgb(p.lift[0]) : _x.set(0, 0, 0); u.uLift.value.set(lf.x, lf.y, lf.z, p.lift ? p.lift[1] : 0);
+    const vg = p.vig || [0, '#1A1030'], vc = rgb(vg[1] || '#1A1030'); u.uVig.value.set(vc.x, vc.y, vc.z, vg[0]);
+    const fl = p.flash || ['#ffffff', 0], fc = rgb(fl[0]); u.uFlash.value.set(fc.x, fc.y, fc.z, fl[1]); u.uSplit.value = p.split ?? 0;
+    const mo = p.mono; u.uMono.value.set(mo ? mo[0] : 0, mo ? mo[1] : 0.5, mo ? mo[2] : 0, 0);
+    draw(outM, cur, null);
+  };
+  S.render = M.render; Object.defineProperty(S, 'loc', { get: () => M.loc, configurable: true });
+  return M;
+}
