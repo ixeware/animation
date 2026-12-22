@@ -166,7 +166,7 @@ export class Human {
   }
   strokes(S, o = {}) { const g = S.geometry(), m = new THREE.SkinnedMesh(g, o.mat || inkMat(o)); m.bind(this.skeleton, new THREE.Matrix4()); m.frustumCulled = false; m.renderOrder = 2; this.root.add(m); return m; }
   // a rigid thing on a bone (a head, a prop): group in the bone's rest frame (origin at the bone's head, axes of the figure)
-  attach(name, obj) { const g = new THREE.Group(); g.matrixAutoUpdate = false; g.add(obj); this.root.add(g); this.flex.push([this.rig.i[name], g]); return g; }
+  attach(name, obj) { const i = this.rig.i[name], g = new THREE.Group(); g.matrixAutoUpdate = false; g.add(obj); this.root.add(g); this.flex.push([i, g]); if (this.posed) { g.matrix.compose(this.rig.P[i], this.rig.R[i], V(1, 1, 1)); g.matrixWorldNeedsUpdate = true; g.updateWorldMatrix(true, true); } return g; }      // (made in the middle of a film: at its place at once)
   morph(w) {      // { name: weight }: expression targets on the skin
     const me = this.meshes.skin; if (!me) return; const key = JSON.stringify(w); if (key === this._mk) return; this._mk = key; const p = this.asset.parts.find(x => x.name === 'skin'), P = me.geometry.attributes.position.array, k = this.k;
     for (let i = 0; i < P.length; i++) P[i] = p.pos[i] * k;
@@ -178,7 +178,7 @@ export class Human {
   apply() {
     this.root.updateMatrixWorld(true); const W = this.root.matrixWorld, { P, R } = this.rig, one = V(1, 1, 1);
     for (let i = 0; i < this.bones.length; i++) { const s = this.rig.sc[i]; _m.compose(P[i], R[i], s === 1 ? one : V(s, s, s)); this.bones[i].matrixWorld.multiplyMatrices(W, _m); }
-    for (const [i, g] of this.flex) { g.matrix.compose(P[i], R[i], one); g.updateMatrixWorld(true); }
+    this.posed = true; for (const [i, g] of this.flex) { g.matrix.compose(P[i], R[i], one); g.updateMatrixWorld(true); }
     this.skeleton.update(); for (const c of this.soft || []) c.update(); return this;      // cloth and hair (engine/mk/soft.js) take their next step
   }
   at(n, out = V()) { return out.copy(this.rig.P[this.rig.i[n]]).applyMatrix4(this.root.matrixWorld); }      // a joint in the world

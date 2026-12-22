@@ -13,8 +13,21 @@ import { builder, mat, canvasTex } from '../../engine/mk/build.js';
 import { makeRoom } from '../../engine/mk/room.js';
 import { makeRoofs } from '../../engine/mk/roofs.js';
 import { nightSky } from '../../engine/mk/night.js';
+import { makeHall } from '../../engine/mk/hall.js';
+import { makeCrowd } from '../../engine/mk/crowd.js';
 
 export const PLACES = {
+  // the old fighting hall by day: a chalk ring (radius 3.3) in the middle, benches on four sides behind a barrier at 6 m, a chalkboard on the wall at -z.
+  // P.crowd('laugh' | 'calm' | 'wince' | 'shock' | 'still' | 'cheer' | 'duck' | 'none'); P.free: places on the benches kept empty [[x, z], ...] (before the first shot); P.light(more)
+  async hall(K) {
+    const sc = new THREE.Scene(), H = makeHall(), X = makeFx({ puffs: 700, shards: 420, rings: 10, cam: K.cam }), C = await makeCrowd({}), here = new Set(), P = { sc, H, X, C, here, free: [], sun: (x, y, z, s) => K.M.sun({ center: [x, y, z], size: s }) }; sc.add(H.group, C.group, X.group); sc.userData.cull = C.cull;
+    P.on = (...Q) => { for (const p of Q) for (const g of [p.root || p.group || p, p.extra3d]) { if (!g) continue; if (g.parent !== sc) sc.add(g); g.visible = true; here.add(g); } return Q[0]; };
+    const pick = L => a => L[Math.floor(a * L.length * 0.9999)], CR = { calm: [['sit', 'calm'], ['sit', 'amused'], ['lean', 'amused'], ['arms', 'stern']], laugh: [['belly', 'howl'], ['point', 'howl'], ['lean', 'laugh'], ['sit', 'howl'], ['head', 'laugh']], wince: [['cheeks', 'wince'], ['head', 'wince'], ['sit', 'wince'], ['mouth', 'shock']], shock: [['head', 'shock'], ['mouth', 'shock'], ['cheeks', 'fear'], ['stand', 'shock']], still: [['sit', 'awe'], ['mouth', 'awe'], ['stand', 'awe'], ['lean', 'awe']], cheer: [['cheer', 'shout'], ['cheer', 'laugh'], ['head', 'shout'], ['stand', 'laugh']], duck: [['duck', 'wince'], ['shield', 'fear'], ['duck', 'fear'], ['shield', 'wince']] };
+    P.crowd = name => { if (name !== 'none' && !C.sets[name]) C.seat(name, ['back', 'left', 'right', 'front'].flatMap((n, i) => H.seats(n, { sd: 3 + i * 3, pose: pick(CR[name]) })).filter(q => !P.free.some(([x, z]) => Math.hypot(q.x - x, q.z - z) < 0.62)).map(q => ({ ...q, r: 0.5 }))); C.show(name); P.mood = name; return P; };
+    P.light = (o = {}) => { K.M.light({ key: [-0.5, 0.75, 0.55], lit: '#ffffff', shade: '#A492C6', rim: 0, fog: { color: '#F3E2BC', from: 9, len: 40, k: 0.55 }, bg: '#F3E2BC', ...o }); return P; };
+    P.beams = on => { for (const o of [...H.patches, ...H.shafts]) o.visible = !!on; return P; };
+    K.world('hall', { scene: sc, post: { focus: 3, blur: 0, range: 0.08, near: 0.08, glow: [0.35, 0.9], vig: [0.22, '#3A1E30'] }, reset() { H.group.visible = H.roof.visible = true; for (const w of Object.values(H.walls)) w.visible = true; for (const t of Object.values(H.tiers)) t.g.visible = true; P.beams(1); P.light(); P.sun(0, 1, 0, 5); for (const l of H.lamps) l.g.visible = true; P.crowd('calm'); H.board('301', 'CHALLENGER'); for (const g of here) { g.visible = false; if (g.userData.cheat) { g.scale.setScalar(1); g.userData.cheat = 0; } } X.begin(); }, end(c) { H.update(c.t); if (!SIM.dry) X.end(); } }); return P;
+  },
   // nothing but paper: figures drawn on an empty page (K.worlds.void.on(who))
   async void(K) {
     const sc = new THREE.Scene(), X = makeFx({ puffs: 120, shards: 80, rings: 4, cam: K.cam }), here = new Set(); sc.add(X.group); const P = { sc, X, on: (...L) => { for (const p of L) for (const g of [p.root || p.group || p, p.extra3d]) { if (!g) continue; if (g.parent !== sc) sc.add(g); g.visible = true; here.add(g); } return L[0]; } };
