@@ -42,6 +42,9 @@ export const nightOf = K => (K.nightKit ||= (async () => {
   Q.burn = (list, k = 1) => ST.lamps((q, i) => (list.includes(i) ? k : 0));
   Q.humAt = (list, t, k, o = {}) => list.forEach(i => Q.hum(PS.X, Q.BULB[i].toArray(), t + i * 0.13, k, { r: 1.9, n: 3, normal: [1, 0.1, 0.3], w: 0.05, ...o }));
   Q.nightOut = (list, o = {}) => { Q.street({ near: [8.6, 7.9], key: [-0.35, 0.8, 0.5], lit: '#B9B2EA', shade: '#4C438E', ...o }); Q.burn(list, o.k ?? 1); ST.bakery.broken(true); Q.glow(); L.glass.visible = false; };
+  // his eyes from so near that one sees what is in them: refl a canvas
+  Q.HUMAN = { skin: '#EDBE97', shade: '#C98F72', blush: 0, brow: null, ringC: '#E2A83C' };
+  Q.eyes = (g, c, refl, o = {}) => { D.eyeMacro(g, c.f, { ...Q.HUMAN, open: 0.8, refl, ring: 0.28, x: W * 0.335, s: 0.94, ...o }); for (const [cx, m] of [[(o.x ?? W * 0.335), -1], [(o.x ?? W * 0.335) + 5.7 * 186 * (o.s ?? 0.94), 1]]) for (let i = 0; i < 3; i++) D.pen(g, Array.from({ length: 13 }, (_, j) => { const u = j / 12; return [cx + m * (-230 + 440 * u), 150 + (o.brow || 0) - 34 * i - 54 * Math.sin(Math.PI * u) + 20 * u]; }), { w: 34, color: i % 2 ? '#CFC8E2' : '#F4F1F8', seed: 60 + i, a: 0.3, b: 0.5, wob: 2 }); };
   return Q;
 })());
 
