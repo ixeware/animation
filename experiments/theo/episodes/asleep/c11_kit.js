@@ -30,6 +30,6 @@ export async function pocketOf(K) {
   // the kind smile of a very large man who bends down to a child
   Q.KIND = { ...EX.kind, smile: 1.1, open: 0.25, gaze: [0, 4] };
   Q.watchOn = stopwatch;
-  Q.props = { slip: () => (Q._slip ||= makeSlip({ lines: LAST })), paj: () => (Q._paj ||= makePajama()), pen: () => (Q._pen ||= makePen()), notes: () => (Q._notes ||= makeNotes({ n: 320 })), watch: () => (Q._watch ||= makeStopwatch()), tumbler: () => (Q._tum ||= makeTumbler()), wad: i => ((Q._wads ||= {})[i] ||= makeWad({ seed: i + 1 })), ticket: no => ((Q._tick ||= {})[no] ||= makeTicket({ no })), sock: () => (Q._sock ||= makeSock({ k: 1.25 })), note: i => ((Q._note ||= {})[i] ||= makeSlip({ note: NOTES[i], seed: i + 3 })) };
+  Q.props = { slip: () => (Q._slip ||= makeSlip({ lines: LAST })), paj: () => (Q._paj ||= makePajama()), pen: () => (Q._pen ||= makePen()), notes: () => (Q._notes ||= makeNotes({ n: 1200 })), watch: () => (Q._watch ||= makeStopwatch()), tumbler: () => (Q._tum ||= makeTumbler()), wad: i => ((Q._wads ||= {})[i] ||= makeWad({ seed: i + 1 })), ticket: no => ((Q._tick ||= {})[no] ||= makeTicket({ no })), sock: () => (Q._sock ||= makeSock({ k: 1.25 })), note: i => ((Q._note ||= {})[i] ||= makeSlip({ note: NOTES[i], seed: i + 3 })) };
   return (K.pocketKit = Q);
 }

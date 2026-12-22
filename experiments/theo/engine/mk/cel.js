@@ -283,11 +283,14 @@ export function part(geo, mat, { shadow = true, hull: h = null, parent = null, n
 }
 
 // a light of one's own for a figure or a prop: T.lightFrom(direction in the world, { lit, shade (colours), take (0: no shadow of others falls on it) }); null: the light of the scene again
+// T.lit(direction, { lit, shade }): the same for this frame only (the reel puts it out before the next one)
+export const OWNED = new Set();
 export function ownLight(T, roots) {
   const OWN = { key: { value: v3(0, 1, 0) }, lit: { value: v3(1, 1, 1) }, sh: { value: v3(1, 1, 1) } };
   T.lightFrom = (d, { lit = null, shade = null, take = 0 } = {}) => {
     if (d) OWN.key.value.set(...d).normalize(); if (lit) rgb(lit, OWN.lit.value); if (shade) rgb(shade, OWN.sh.value);
     for (const g of roots()) g?.traverse(m => { const M = m.material, u = M?.uniforms; if (!u?.uKey || !u.uLitTint) return; const q = M.userData.light0 ||= { key: u.uKey, lit: u.uLitTint, sh: u.uShadeTint, z: u.uTone ? u.uTone.value.z : 0, own: u.uKey !== LIGHT.uKey }; u.uKey = d && !q.own ? OWN.key : q.key; u.uLitTint = d && lit ? OWN.lit : q.lit; u.uShadeTint = d && shade ? OWN.sh : q.sh; if (u.uTone) u.uTone.value.z = d ? take : q.z; }); return T;
   };
+  T.lit = (d, o) => { OWNED.add(T); return T.lightFrom(d, o); };
   return T;
 }

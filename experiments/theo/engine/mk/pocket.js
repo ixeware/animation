@@ -9,7 +9,6 @@ import { cel, rgb, hull, SHADOW_LAYER } from './cel.js';
 import { piece, merge, cyl, sph, box, lathe, extr, poly, cable, STEEL } from './gear.js';
 import { canvasTex, paint, tint } from './build.js';
 import { thing, PINK } from './wash.js';
-import { fix } from './tailor.js';
 import * as D from './draw2d.js';
 import { PJ } from './theo.js';
 import { clamp, lerp, DEG, srand, smooth as sm0 } from '../util.js';
@@ -18,8 +17,8 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D2 = THREE.Double
 export const BLUE = '#2E3F86', PEN = '#2B3C93';
 
 // ---- paper ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
-// the ground of a ticket: pink, fibres in it, the creases of a fist, a thin dark edge
-export const pinkBg = (g, w, h, { seed = 1, crease = 1, edge = 7 } = {}) => { const r = srand(seed * 13 + 5); g.fillStyle = PINK[0]; g.fillRect(0, 0, w, h); g.lineWidth = Math.max(1, w / 260); g.globalAlpha = 0.22; for (let i = 0; i < 70; i++) { const x = r() * w, y = r() * h; g.strokeStyle = i % 3 ? '#FFFFFF' : '#C87F98'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w * 0.05 * (r() - 0.5), y + w * 0.05 * r()); g.stroke(); }
+// the ground of a ticket: pink, fibres in it, the creases of a fist, a thin dark edge. ground: false leaves only what lies on the pink (over a figure drawn in ink)
+export const pinkBg = (g, w, h, { seed = 1, crease = 1, edge = 7, ground = true } = {}) => { const r = srand(seed * 13 + 5); if (ground) { g.fillStyle = PINK[0]; g.fillRect(0, 0, w, h); } g.lineWidth = Math.max(1, w / 260); g.globalAlpha = 0.22; for (let i = 0; i < 70; i++) { const x = r() * w, y = r() * h; g.strokeStyle = i % 3 ? '#FFFFFF' : '#C87F98'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w * 0.05 * (r() - 0.5), y + w * 0.05 * r()); g.stroke(); }
   if (crease) for (let i = 0; i < 9; i++) { const a = r() * 3.14, x = r() * w, y = r() * h, l = w * (0.3 + 0.7 * r()), dx = Math.cos(a) * l, dy = Math.sin(a) * l, mx = x + (r() - 0.5) * w * 0.1, my = y + (r() - 0.5) * w * 0.1; for (const [c, o, lw] of [['#FFE3E6', 0, 0.011], ['#CF8299', w * 0.007, 0.006]]) { g.globalAlpha = 0.55 * crease; g.strokeStyle = c; g.lineWidth = w * lw; g.beginPath(); g.moveTo(x - dx + o, y - dy + o); g.quadraticCurveTo(mx + o, my + o, x + dx + o, y + dy + o); g.stroke(); } } g.globalAlpha = 1; if (edge) { g.strokeStyle = '#6A3050'; g.lineWidth = edge * w / 560; g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, w - g.lineWidth, h - g.lineWidth); } };
 // how a text lies on the paper: every line slants a little and none begins at the same place
 const layout = (g, w, h, lines, { size = null, top = 0.09, left = 0.085, lead = 1.02, font = '700 {s}px Caveat' } = {}) => { g.font = font.replace('{s}', 100); const wd = Math.max(...lines.map(t => g.measureText(t).width)) / 100, s = Math.min(size ? size * w / 560 : w * 0.21, w * (1 - 2 * left) / wd); g.font = font.replace('{s}', s.toFixed(1)); let n = 0; const L = lines.map((t, i) => { const q = { t, x: w * left + (i % 2) * s * 0.08, y: h * top + s * 0.6 + i * s * lead, w: g.measureText(t).width, i0: n }; n += Math.max(1, t.length); return q; }); return { s, L, n, rot: -0.022, font: g.font }; };
@@ -129,7 +128,7 @@ export function makeScoop({ cols = [['#F29BB0', '#A8567E'], ['#FFF3DC', '#C2AEC8
 }
 export function makePartyHat(T, { col = ['#3F8C82', '#24505C'], tilt = 14 } = {}) {
   const k = T.R / 0.176, G = new THREE.Group(), H = new THREE.Group(); H.scale.setScalar(k); G.add(H); piece(H, new THREE.ConeGeometry(0.062, 0.17, 32, 1, true).translate(0, 0.085, 0), col, { w: 0.003, max: 12, side: D2, dye: `float a = fract( R.y * 13.0 + atan( R.z, R.x ) * 0.32 ), s = step( 0.5, a ); base = mix( base, vec3( 0.98, 0.76, 0.3 ), s ); own = mix( own, vec3( 0.66, 0.42, 0.3 ), s );` }); piece(H, new THREE.TorusGeometry(0.062, 0.005, 8, 36).rotateX(Math.PI / 2), ['#F6ECD6', '#A396B0'], { w: 0.0018, max: 9 }); piece(H, new THREE.IcosahedronGeometry(0.02, 1).translate(0, 0.178, 0), ['#D6402F', '#7A1E30'], { w: 0.0024, max: 9 });
-  const c = (T.center || T.headC).clone(); fix(T, 'head', G, c.add(V(0.03 * k, T.R * 1.12, 0.012 * k)), V(0, 0, 1)); H.rotation.set(-8 * DEG, 0, -tilt * DEG); return G;
+  G.position.set(0.03 * k, T.R * 1.1, 0.012 * k); T.headG.add(G); G.traverse(m => { if (m.isMesh) { m.frustumCulled = false; if (!m.userData.hull) m.layers.enable(SHADOW_LAYER); } }); H.rotation.set(-8 * DEG, 0, -tilt * DEG); return G;
 }
 // a post of wood with pencil marks: how tall he was. from: the age of the lowest mark
 export function makePost({ from = 7, to = 16, h = 2.02, w = 0.13, y0 = 1.06, y1 = 1.63 } = {}) {
