@@ -133,7 +133,7 @@ export function skirt(T, { y0 = null, y1 = null, r0 = 0.02, r1 = [0.34, 0.3], z1
   if (lines) { const r = srand(seed * 7 + 1), C = lineC || dark(sh, '#A098BC'); for (let i = 0; i < lines; i++) { const u0 = (i + 0.2 + 0.6 * r()) / lines, a = r() < 0.62, v0 = a ? 0.0 : lerp(0.35, 0.65, r()), v1 = a ? lerp(0.3, 0.75, r()) : 0.985, dx = (r() - 0.5) * 0.05, q = []; for (let j = 0; j <= 10; j++) { const t = j / 10; q.push([clamp(u0 + dx * t * t, gap ? 0.03 : -9, gap ? 0.97 : 9), lerp(v0, v1, t)]); } c.pen(q, { w: lerp(3.2, 6.5, r()), color: C, press: a ? taper(0.05, 0.85, 0.05) : taper(0.7, 0.05, 0.05) }); } c.ink(); }
   return c;
 }
-const bodyOf = T => { const A = T.h; return (A.body ||= new Body_(A)); };
+export const bodyOf = T => { const A = T.h; return (A.body ||= new Body_(A)); };
 import { Body as Body_ } from './soft.js';
 // a wide sleeve that hangs from the arm. from, to: along the arm (0 shoulder .. 2 wrist); w: [how far it stands off the arm at the top, radius at the opening] (m); drop: how much of
 // the opening hangs below the arm (0..1); bag: how much longer its back side is (m), the pocket of a kimono; the first ring hides under the garment it is sewn to

@@ -916,6 +916,67 @@
     "armslegs/hand-fingers-diameter": 0.24499999999999997,
     "armslegs/foot-scale": 0.24499999999999997
    }
+  },
+  {
+   "name": "sumoxl",
+   "face": true,
+   "male": 1,
+   "age": 30,
+   "muscle": 0.7,
+   "weight": 1.0,
+   "height": 0.55,
+   "proportions": 0.6,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.1
+   },
+   "exprRace": "asian",
+   "targets": {
+    "head/head-round": 0.6,
+    "head/head-fat": 1.0,
+    "cheek/cheek-bones": 0.4,
+    "nose/nose-scale-horiz": 0.2,
+    "eyes/eye-scale": 0.3,
+    "armslegs/lowerarm-muscle": 0.6,
+    "armslegs/foot-scale": 0.6,
+    "torso/torso-scale-horiz": 2.3,
+    "torso/torso-scale-depth": 1.7,
+    "neck/neck-scale-horiz": 1.8,
+    "neck/neck-scale-depth": 1.4,
+    "stomach/stomach-pregnant": 1.7,
+    "stomach/stomach-tone": -0.8,
+    "hip/hip-scale-horiz": 1.6,
+    "hip/hip-scale-depth": 1.2,
+    "buttocks/buttocks-volume": 0.6,
+    "armslegs/upperarm-fat": 1.4,
+    "armslegs/lowerarm-fat": 1.0,
+    "armslegs/upperlegs-fat": 1.5,
+    "armslegs/lowerlegs-fat": 1.2,
+    "head/head-scale-horiz": 0.3
+   }
+  },
+  {
+   "name": "mother",
+   "face": true,
+   "male": 0,
+   "age": 38,
+   "muscle": 0.66,
+   "weight": 0.4,
+   "height": 0.55,
+   "proportions": 0.85,
+   "cup": 0.45,
+   "firm": 0.6,
+   "targets": {
+    "head/head-oval": 0.4,
+    "head/head-round": 0.2,
+    "cheek/cheek-bones": 0.4,
+    "nose/nose-scale-horiz": -0.2,
+    "nose/nose-point-up": 0.2,
+    "eyes/eye-scale": 0.8,
+    "eyes/eye-height2": 0.45,
+    "torso/torso-vshape": 0.3,
+    "armslegs/lowerarm-muscle": 0.5
+   }
   }
  ]
 }

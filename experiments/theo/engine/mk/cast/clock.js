@@ -9,11 +9,11 @@ import { taper } from '../ink.js';
 import { rgb } from '../cel.js';
 import { lerp, clamp, smooth, DEG, srand } from '../../util.js';
 
-const f5 = x => Number(x).toFixed(5), vec = c => `vec3( ${rgb(c).toArray().map(f5).join(', ')} )`, tint = (c, s, on) => `base = mix( base, ${vec(c)}, ${on} ); own = mix( own, ${vec(s)}, ${on} );`;
-const HO = { w: 0.003, min: 1.2, max: 12, color: '#2A2234' };
+export const f5 = x => Number(x).toFixed(5), vec = c => `vec3( ${rgb(c).toArray().map(f5).join(', ')} )`, tint = (c, s, on) => `base = mix( base, ${vec(c)}, ${on} ); own = mix( own, ${vec(s)}, ${on} );`;
+export const HO = { w: 0.003, min: 1.2, max: 12, color: '#2A2234' };
 let _scroll, _scroll2; const scr = () => (_scroll ||= scroll({ w: 512, h: 256, n: 2, lw: 15 })), scr2 = () => (_scroll2 ||= scroll({ w: 512, h: 160, n: 3, lw: 11 }));
 // a gold scroll in a strip of a cloth: v from a to b, n tiles along u
-const hemScroll = (n, a, b, g = GOLD) => `{ float on = mask( vec2( F.x * ${f5(n)}, ( F.y - ${f5(a)} ) / ${f5(b - a)} ) ).r * band( F.y, ${f5(a)}, ${f5(b)} ); ${tint(g[0], g[1], 'on')} }`, hemLine = (a, b, g = GOLD) => `{ float on = band( F.y, ${f5(a)}, ${f5(b)} ); ${tint(g[0], g[1], 'on')} }`;
+export const hemScroll = (n, a, b, g = GOLD) => `{ float on = mask( vec2( F.x * ${f5(n)}, ( F.y - ${f5(a)} ) / ${f5(b - a)} ) ).r * band( F.y, ${f5(a)}, ${f5(b)} ); ${tint(g[0], g[1], 'on')} }`, hemLine = (a, b, g = GOLD) => `{ float on = band( F.y, ${f5(a)}, ${f5(b)} ); ${tint(g[0], g[1], 'on')} }`;
 
 // ---- I: a small old man in white and gold, his beard down to the sash --------------------------------------------------------------------------------------------------------
 export async function makeOne(o = {}) {
@@ -35,7 +35,7 @@ export async function makeOne(o = {}) {
 }
 
 // short unruly hair: broad pointed locks that lie on the head and flick up at their ends. L: length, sd: the side of the parting
-function tousle(T, K, { H, fem = false, sd = 1, seed = 14, L = 1, line = '#9890BA', tail = fem, w = 0.04, n = 74, fringe = 1, curl = 0.006, up = 1, flip = 0.8 }) {
+export function tousle(T, K, { H, fem = false, sd = 1, seed = 14, L = 1, line = '#9890BA', tail = fem, w = 0.04, n = 74, fringe = 1, curl = 0.006, up = 1, flip = 0.8 }) {
   const lenF = (a, e) => lerp(0.085, 0.13, clamp((e + 14) / 80)) * L * (fem ? 1.15 : 1), R = spread({ n, el: [-20, 80], front: 24, back: 180, rows: 6, seed, lenF, dir: (a, e, r) => { const s = a < 0 ? -1 : 1, f = clamp(1 - Math.abs(a) / 95); return [s * (0.5 + 0.5 * r()) * (0.4 + 0.6 * f) + sd * 0.25, -0.35 + 0.35 * r(), 0.5 * f - 0.35 * (1 - f)]; } }).filter(([a, e]) => { const q = Math.abs(a); return q > 70 ? e > (q > 120 ? -24 : 8) : e > lerp(50, 14, q / 70); });
   if (fringe) for (const [a, e, l, d, x] of [[4 * sd, 57, 0.125, [0.75 * sd, -0.4, 0.8], 1.15], [-9 * sd, 57, 0.115, [-0.55 * sd, -0.55, 0.85], 1.0], [18, 54, 0.12, [0.8, -0.45, 0.6], 1.1], [-20, 54, 0.12, [-0.8, -0.45, 0.6], 1.1], [36, 44, 0.115, [0.5, -0.85, 0.35], 1], [-36, 44, 0.115, [-0.5, -0.85, 0.35], 1], [54, 28, 0.1, [0.2, -1, 0.2], 0.9], [-54, 28, 0.1, [-0.2, -1, 0.2], 0.9]]) R.push([a, e, l * L * (fem ? 1.15 : 1), d, x]);
   if (tail) for (const s of [-1, 1]) R.push([s * 112, -12, 0.15 * L, [s * 0.15, -1, 0.15], 0.8], [s * 130, -20, 0.16 * L, [s * 0.1, -1, 0], 0.8]);
