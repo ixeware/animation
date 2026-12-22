@@ -321,6 +321,48 @@ node render.mjs --ep dummylab --stills 0,1,2,3,4,5,6,7,8,9,10,11,12,13 --cols 7 
 состав (Брик, Дев, Миа) и толпы пока со старыми круглыми головами. У тёмных волос на крупном плане под кромкой видна
 светлая линия в один пиксель.
 
+## Рисованный движок mk и минута «nine» (декабрь 2026)
+
+Отдельный движок под новые ролики Miko: `engine/mk`. Картинка рисуется как в мультфильме, но в кадре настоящие
+объёмные люди, зал и город. Разбор его крупных планов, эффектов и звука лежит в `/mnt/project-files/style/miko_style_guide.md`
+(раздел 11).
+
+| Файл | Что делает |
+| --- | --- |
+| `cel.js` | краска в два тона (свет и окрашенная тень), контровая лампа с местом и радиусом, контур вывернутой оболочкой, тени |
+| `ink.js` | штрихи пера, привязанные к поверхности тела |
+| `human.js`, `skin.js`, `body.js` | человек из открытой анатомической сетки: скелет, веса, позы, одежда, складки |
+| `face.js` | лицо: глаза, брови, рот, зубы; выражение задаётся числами (`browDn`, `slit`, `clench`, `flare`, …) |
+| `theo.js`, `goran.js`, `crowd.js` | Тео, силач Горан, толпа из десяти разных людей |
+| `hall.js`, `town.js`, `props.js` | зал с деревянной стеной и дырой, город с крышами и облаками, предметы |
+| `fx.js` | осколки (доски, щепа, черепица, стекло), пыль, кольца удара, линии скорости |
+| `draw2d.js` | рисованные вставки: удар-вспышка, глаз во весь экран, надписи |
+| `act.js`, `stage.js` | позы ударов и падений, камеры, порядок отрисовки кадра |
+
+Фильм лежит в `episodes/nine/`: `film.js` считает состояние на каждый кадр, `scenes.js` … `scenes4.js` держат 51 план,
+`inserts.js` вставки, `sound.py` весь звук. Длина 60,00 с, 1800 кадров.
+
+```sh
+node render.mjs --ep nine --stills 1.0,20.5 --cols 2 --cell 960 --dir look    # кадры -> build/nine/look
+node render.mjs --ep mklab --q "set=goran&e=clench:1~browDn:2" --stills 0     # лицо крупно: набор выражений через ~
+node render.mjs --ep nine --check && node render.mjs --ep nine --check-ok --note "что просмотрено"
+node render.mjs --ep nine --workers 4                                         # 1800 кадров, около 14 минут
+node render.mjs --ep nine --cues                                              # метки звуков -> build/nine/cues.json
+python3 episodes/nine/sound.py                                                # голос, шумы, музыка -> build/nine/mix.wav (16 с)
+python3 tools/finish.py nine --no-fade                                        # -> build/nine/final.mp4
+```
+
+Рендер части фильма (`--from/--to`) переписывает `cues.json` метками только этой части: перед сведением звука запускайте
+`--cues` ещё раз. `sound.py voice sfx music` пересчитывает только названные дорожки, `--only` делает одну без сведения.
+Шумы (удары, взрывы, дерево, железо, толпа) считаются в `tools/mk_sfx.py`.
+
+Голос: `episodes/nine/script.json` → `make_jobs.py` → запись на компьютере автора → `voice/tts_takes_nine.zip` →
+`pick_takes.py` выбирает дубли и пишет `timings.json`. Голос Горана понижен на 3,2 полутона уже при сведении.
+
+Тела пекутся из открытых данных MakeHuman (CC0, пакет npm `ara3d-data`), код пакета не запускается:
+`python3 tools/human/mh.py --data <ara3d-data>/assets --spec tools/human/cast.json --out assets/mk`. Готовые `assets/mk/*.bin`
+лежат в git, для рендера пакет не нужен.
+
 ## Голос
 
 Mike Mills («Engaging Social Media», ElevenLabs, `voice_id x2Mp3WLNhBEjiIBi4a4f`), модель `eleven_v4`. Выбран по измерению:
@@ -339,7 +381,8 @@ Miko: распределение уровней по 100 мс совпадает
 ## Лицензии
 
 three.js 0.187 — MIT. Шрифты из `@fontsource`: Anton, Bebas Neue, Caveat, Graduate, Pacifico, Press Start 2P — OFL 1.1;
-Permanent Marker, Special Elite — Apache 2.0. numpy, scipy — BSD. Чужих моделей, текстур, сэмплов и музыки нет.
+Permanent Marker, Special Elite — Apache 2.0. numpy, scipy — BSD. Тела людей в `assets/mk` — данные MakeHuman, CC0.
+Других чужих моделей, текстур, сэмплов и музыки нет.
 Голос — ElevenLabs; для публикации нужен платный тариф с коммерческими правами.
 
 ## Что слабо
