@@ -179,7 +179,7 @@ export class Human {
     this.root.updateMatrixWorld(true); const W = this.root.matrixWorld, { P, R } = this.rig, one = V(1, 1, 1);
     for (let i = 0; i < this.bones.length; i++) { const s = this.rig.sc[i]; _m.compose(P[i], R[i], s === 1 ? one : V(s, s, s)); this.bones[i].matrixWorld.multiplyMatrices(W, _m); }
     for (const [i, g] of this.flex) { g.matrix.compose(P[i], R[i], one); g.updateMatrixWorld(true); }
-    this.skeleton.update(); return this;
+    this.skeleton.update(); for (const c of this.soft || []) c.update(); return this;      // cloth and hair (engine/mk/soft.js) take their next step
   }
   at(n, out = V()) { return out.copy(this.rig.P[this.rig.i[n]]).applyMatrix4(this.root.matrixWorld); }      // a joint in the world
 }

@@ -115,6 +115,9 @@ const FS = /* glsl */`
   #ifdef VOWN
     varying vec3 vO;
   #endif
+  #ifdef MASK
+    uniform sampler2D uMask;
+  #endif
   ${SHADOW}
   ${FOG}
   ${MODE}
@@ -123,6 +126,9 @@ const FS = /* glsl */`
     varying vec3 vR; varying vec2 vF;
     float pen( float d, float w ) { float f = max( fwidth( d ), 1e-6 ), h = max( w * 0.5, f * 0.55 ); return 1.0 - smoothstep( h - f * 0.55, h + f * 0.55, abs( d ) ); }      // a line where d = 0, w wide (m)
     float band( float x, float a, float b ) { return stepAA( a, x, 0.0 ) * ( 1.0 - stepAA( b, x, 0.0 ) ); }
+    #ifdef MASK      // patterns painted on a soft mask (engine/mk/pattern.js): a crisp edge at any distance
+      vec4 mask( vec2 q ) { vec4 m = texture2D( uMask, q ), w = max( fwidth( m ) * 0.75, vec4( 0.004 ) ); return smoothstep( 0.5 - w, 0.5 + w, m ); }
+    #endif
     //DYE
   #endif
   void main() {
@@ -179,16 +185,16 @@ const FS = /* glsl */`
 // o: color, shade (a colour of its own for the shadow; null: colour x the light's violet tint), map (texture, display colours), mapT
 // [sx, sy, ox, oy], at (N.L where the shade begins), soft, shadow (0..1: how much of the cast shadow it takes), rim (0..1), rimAt
 // [facing, direction], dye (GLSL that paints cloth by the place on the body in the rest pose: base, own, dark (0..1 more shade, 2: no lamp either), R (m), F
-// (attribute aF); helpers pen(d, w), band(x, a, b)), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), alpha, side
+// (attribute aF); helpers pen(d, w), band(x, a, b); mask: a texture for mask(uv)), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), alpha, side
 export function cel(o = {}) {
   const defines = {};
-  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1; if (o.vown) defines.VOWN = 1;
+  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1; if (o.vown) defines.VOWN = 1; if (o.mask) defines.MASK = 1;
   const s = o.shade ? rgb(o.shade) : v3(), r = o.rimAt || [0.45, 0.2];
   const m = new THREE.ShaderMaterial({
     defines, vertexShader: VS, fragmentShader: o.dye ? FS.replace('//DYE', `void dye( inout vec3 base, inout vec3 own, inout float dark, vec3 R, vec2 F ) { ${o.dye} }`) : FS, side: o.side ?? THREE.FrontSide, transparent: (o.alpha ?? 1) < 1 || !!o.transparent, depthWrite: o.depthWrite ?? true,
     uniforms: { ...LIGHT, uColor: { value: rgb(o.color || '#ffffff') }, uShade: { value: new THREE.Vector4(s.x, s.y, s.z, o.shade ? 1 : 0) }, uTone: { value: new THREE.Vector4(o.at ?? 0.1, o.soft ?? 0.002, o.shadow ?? 1, 0) },
       uRimM: { value: new THREE.Vector4(o.rim ?? 1, r[0], r[1], o.rimMix ?? 0.35) }, uAlpha: { value: o.alpha ?? 1 }, uOver: { value: new THREE.Vector4(0, 0, 0, 0) }, uCav: { value: rgb(o.cav || '#43121A') },
-      map: { value: o.map || null }, uMapT: { value: new THREE.Vector4(...(o.mapT || [1, 1, 0, 0])) } },
+      map: { value: o.map || null }, uMask: { value: o.mask || null }, uMapT: { value: new THREE.Vector4(...(o.mapT || [1, 1, 0, 0])) } },
   });
   if (o.bias) { m.polygonOffset = true; m.polygonOffsetFactor = o.bias; m.polygonOffsetUnits = o.bias; }
   m.userData.cel = true; return m;

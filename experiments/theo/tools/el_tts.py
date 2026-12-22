@@ -4,12 +4,13 @@
   set ELEVENLABS_API_KEY in the environment, then:   python el_tts.py jobs.json
 
 jobs.json: { "out": "tts_takes", "jobs": [ { "id", "voice_id", "voice_name", "public_owner_id", "model_ids": [...],
-             "text", "voice_settings", "seed", "previous_text", "next_text" } ] }
+             "text", "voice_settings", "seed", "previous_text", "next_text" } ], "parallel": 1 }
 Each job tries its models in order and, when the API refuses a parameter, retries with fewer optional ones.
 A take that already exists is not requested again (no credits spent twice). The key is read from the environment
 only and is never written or printed. Standard library only.
 """
-import json, os, sys, time, urllib.request, urllib.error, zipfile
+import json, os, sys, threading, time, urllib.request, urllib.error, zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 API = 'https://api.elevenlabs.io'
 KEY = os.environ.get('ELEVENLABS_API_KEY', '')
@@ -39,11 +40,13 @@ def main():
     if not KEY: sys.exit('ELEVENLABS_API_KEY is not set')
     spec = json.load(open(sys.argv[1], encoding='utf-8'))
     out = spec.get('out', 'tts_takes'); os.makedirs(out, exist_ok=True)
-    log, added, chars, stop = [], {}, 0, False
-    for job in spec['jobs']:
+    log, added, lock = [], {}, threading.Lock(); chars, stop = 0, False
+
+    def one(job):
+        nonlocal chars, stop
         path = os.path.join(out, job['id'] + '.json')
-        if os.path.exists(path): log.append({'id': job['id'], 'ok': True, 'cached': True}); continue
-        if stop: log.append({'id': job['id'], 'ok': False, 'error': 'skipped after a fatal error'}); continue
+        if os.path.exists(path): log.append({'id': job['id'], 'ok': True, 'cached': True}); return
+        if stop: log.append({'id': job['id'], 'ok': False, 'error': 'skipped after a fatal error'}); return
         done = False; last = None
         vid = added.get(job['voice_id'], job['voice_id'])
         for model in job['model_ids']:
@@ -61,21 +64,20 @@ def main():
             tried_add = False; i = 0
             while i < len(variants):
                 body = variants[i]
-                st, d = call('POST', '/v1/text-to-speech/%s/with-timestamps' % vid, body)
+                # a busy moment of the service is waited out; only a real refusal moves on to a request with fewer parameters
+                for wait in (4, 8, 15, 30, 0):
+                    st, d = call('POST', '/v1/text-to-speech/%s/with-timestamps' % vid, body)
+                    if st not in (429, 0, 500, 502, 503) or not wait or 'quota' in err_text(d).lower(): break
+                    time.sleep(wait)
                 if st == 200 and d.get('audio_base64'):
                     d['_meta'] = {'job': job['id'], 'voice_id': vid, 'voice_name': job.get('voice_name'), 'model_id': model, 'variant': i, 'request': {k: body[k] for k in body if k != 'text'}, 'text': job['text'], 'chars': len(job['text'])}
-                    json.dump(d, open(path, 'w', encoding='utf-8')); chars += len(job['text']); done = True
+                    json.dump(d, open(path, 'w', encoding='utf-8')); done = True
+                    with lock: chars += len(job['text'])
                     log.append({'id': job['id'], 'ok': True, 'model': model, 'variant': i, 'voice_id': vid}); break
                 last = {'status': st, 'error': err_text(d), 'model': model, 'variant': i}
                 msg = last['error'].lower()
                 if st == 401 and 'missing' in msg and 'permission' in msg: stop = True; break
                 if 'quota' in msg or st == 402: stop = True; break
-                if st in (429, 0, 500, 502, 503): time.sleep(6); st2, d2 = call('POST', '/v1/text-to-speech/%s/with-timestamps' % vid, body)
-                else: st2 = None
-                if st2 == 200 and d2.get('audio_base64'):
-                    d2['_meta'] = {'job': job['id'], 'voice_id': vid, 'voice_name': job.get('voice_name'), 'model_id': model, 'variant': i, 'request': {k: body[k] for k in body if k != 'text'}, 'text': job['text'], 'chars': len(job['text'])}
-                    json.dump(d2, open(path, 'w', encoding='utf-8')); chars += len(job['text']); done = True
-                    log.append({'id': job['id'], 'ok': True, 'model': model, 'variant': i, 'voice_id': vid}); break
                 # a library voice that is not in "My Voices" yet: add it once, then repeat the same request
                 if not tried_add and job.get('public_owner_id') and ('voice' in msg and ('not found' in msg or 'not_found' in msg or 'does not exist' in msg or 'add' in msg or 'library' in msg)):
                     tried_add = True
@@ -85,6 +87,8 @@ def main():
                 i += 1
             if done or stop: break
         if not done: log.append({'id': job['id'], 'ok': False, **(last or {})})
+
+    with ThreadPoolExecutor(max(1, int(spec.get('parallel', 1)))) as ex: list(ex.map(one, spec['jobs']))
     json.dump(log, open(os.path.join(out, '_log.json'), 'w', encoding='utf-8'), indent=1)
     with zipfile.ZipFile(out + '.zip', 'w', zipfile.ZIP_DEFLATED) as z:
         for f in sorted(os.listdir(out)): z.write(os.path.join(out, f), f)

@@ -1,0 +1,1345 @@
+{
+ "title": "UNBEATABLE, but only in your sleep",
+ "note": "Numbers match script.md. quiet_after = seconds of action without words. Only mike is cast; june, noon, theo and theo6 need an audition.",
+ "voices": {
+  "mike": {
+   "voice_id": "x2Mp3WLNhBEjiIBi4a4f",
+   "voice_name": "Mike Mills - Engaging Social Media",
+   "public_owner_id": "19d7c0355a0c14179a740a196c068c17f035ca2f7e4efb333474b9c63195d574",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   },
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  "june": {
+   "voice_id": null,
+   "cast": "woman of about 70, American, dry and warm, never raises her voice"
+  },
+  "noon": {
+   "voice_id": null,
+   "cast": "man of about 45, soft, polite, almost kind; the threat is that he never sounds angry"
+  },
+  "theo": {
+   "voice_id": null,
+   "cast": "boy of 16, American, quiet and tired; the last line is calm"
+  },
+  "theo6": {
+   "voice_id": null,
+   "cast": "boy of 6, one line"
+  }
+ },
+ "lines": [
+  {
+   "id": "a001",
+   "by": "mike",
+   "text": "The strongest man alive hits you as hard as he can.",
+   "quiet_after": 2,
+   "chapter": "0 · The bed"
+  },
+  {
+   "id": "a002",
+   "by": "mike",
+   "text": "You lift one finger.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a003",
+   "by": "mike",
+   "text": "You're asleep, in your own bed, in the middle of a stadium.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a004",
+   "by": "mike",
+   "text": "His second punch takes out the ring. You'd rolled over.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a005",
+   "by": "mike",
+   "text": "His third takes the roof off section nine. You were pulling up the blanket.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a006",
+   "by": "mike",
+   "text": "Sixty thousand people are humming you a lullaby. Everybody here knows the rule."
+  },
+  {
+   "id": "a007",
+   "by": "mike",
+   "text": "Asleep, you have never lost a fight. Awake, you have never won one."
+  },
+  {
+   "id": "a008",
+   "by": "mike",
+   "text": "Almost fifteen thousand hours of training, and you don't remember one of them."
+  },
+  {
+   "id": "a009",
+   "by": "mike",
+   "text": "So you get out of bed. Eleven champions later, it's just him.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a010",
+   "by": "mike",
+   "text": "You make a fist. He nods to a man at the sound desk."
+  },
+  {
+   "id": "a011",
+   "by": "mike",
+   "text": "The humming stops.",
+   "buzzer_before": true,
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a012",
+   "by": "mike",
+   "text": "And halfway through the punch, you wake up.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a013",
+   "by": "mike",
+   "text": "Ten years earlier. Same man. Different bed.",
+   "quiet_after": 1,
+   "chapter": "I · Same man, different bed"
+  },
+  {
+   "id": "a014a",
+   "by": "noon",
+   "text": "Good morning,"
+  },
+  {
+   "id": "a014b",
+   "by": "mike",
+   "text": "he says to your mother. It's two a.m.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a015",
+   "by": "mike",
+   "text": "Twelve world champions, one for every hour. They call them the Clock. You fight one a day. Nobody has ever finished."
+  },
+  {
+   "id": "a016",
+   "by": "mike",
+   "text": "Your mother has beaten eleven.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a017",
+   "by": "mike",
+   "text": "He's number twelve."
+  },
+  {
+   "id": "a018",
+   "by": "mike",
+   "text": "You're six. You're in the doorway. He fills the whole room.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a019",
+   "by": "mike",
+   "text": "You open your mouth to scream. And the lights go out.",
+   "quiet_after": 3
+  },
+  {
+   "id": "a020",
+   "by": "mike",
+   "text": "In the morning, her bed is two streets away. She's in the doorway, with her arm over you. Nobody asks how she got there.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a021",
+   "by": "mike",
+   "text": "They call him Noon. At noon he lifts his arms to the crowd, alone. The right one doesn't go all the way up. Nobody asks about that either."
+  },
+  {
+   "id": "a022",
+   "by": "mike",
+   "text": "Then he stops the town clock, with one hand. It's been twelve ever since.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a023",
+   "by": "mike",
+   "text": "You go to live over your grandmother's laundromat. For a week, you don't close your eyes.",
+   "chapter": "II · Number seven"
+  },
+  {
+   "id": "a024",
+   "by": "mike",
+   "text": "So June carries you down to dryer number seven, holds its broken door shut with her hip, and puts in a quarter."
+  },
+  {
+   "id": "a025a",
+   "by": "theo6",
+   "text": "What's that noise?"
+  },
+  {
+   "id": "a025b",
+   "by": "june",
+   "text": "It's just laundry, sweetheart."
+  },
+  {
+   "id": "a026",
+   "by": "mike",
+   "text": "You're asleep in three seconds.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a027",
+   "by": "mike",
+   "text": "June has two rules. Nothing touches the floor. And always check the pockets."
+  },
+  {
+   "id": "a028",
+   "by": "mike",
+   "text": "One night, at two in the morning, she's folding. Number seven hums. And you come down the stairs with your eyes closed.",
+   "chapter": "III · The iron"
+  },
+  {
+   "id": "a029",
+   "by": "mike",
+   "text": "She drops a sock.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a030",
+   "by": "mike",
+   "text": "June stands very still. She throws another one. Then a shoe.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a031",
+   "by": "mike",
+   "text": "Then, because she has to know, the iron.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a032",
+   "by": "mike",
+   "text": "June was a champion once. She knows what she's looking at."
+  },
+  {
+   "id": "a033",
+   "by": "mike",
+   "text": "Awake, you see it, you think, you move. That's a fifth of a second. A reflex is three times faster, because nobody's home to think."
+  },
+  {
+   "id": "a034",
+   "by": "mike",
+   "text": "The dryer stops. You wake up holding an iron.",
+   "buzzer_before": true,
+   "quiet_after": 1
+  },
+  {
+   "id": "a035",
+   "by": "june",
+   "text": "It's just laundry, sweetheart."
+  },
+  {
+   "id": "a036",
+   "by": "mike",
+   "text": "Three hundred people have tried the Clock. The best got as far as eleven. Every one of them slept badly before twelve.",
+   "chapter": "IV · The plan"
+  },
+  {
+   "id": "a037a",
+   "by": "mike",
+   "text": "Because at two in the morning, Noon comes to visit. A rib. An elbow."
+  },
+  {
+   "id": "a037b",
+   "by": "noon",
+   "text": "Good morning.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a038",
+   "by": "mike",
+   "text": "You can't train for a man who comes while you're asleep."
+  },
+  {
+   "id": "a039",
+   "by": "mike",
+   "text": "Unless that's when you train. Four hours a night, every night.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a040",
+   "by": "mike",
+   "text": "So the laundromat gets a new sign. Two a.m. One quarter. Do not wake him.",
+   "chapter": "V · The night shift"
+  },
+  {
+   "id": "a041",
+   "by": "mike",
+   "text": "A quarter is eight minutes. Nobody ever needs all eight."
+  },
+  {
+   "id": "a042",
+   "by": "mike",
+   "text": "You're nine. A heavyweight boxer. He sings while he hits. A hundred punches, and you're not there for any of them.",
+   "quiet_after": 3.5
+  },
+  {
+   "id": "a043",
+   "by": "mike",
+   "text": "You hang him out to dry.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a044",
+   "by": "mike",
+   "text": "You're eleven. A sumo wrestler who weighs more than the dryers. He charges. You don't move.",
+   "quiet_after": 3.5
+  },
+  {
+   "id": "a045",
+   "by": "mike",
+   "text": "He goes into number two an extra large. He comes out a medium.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a046",
+   "by": "mike",
+   "text": "You wake up tired every morning. The doctor says you should get more sleep."
+  },
+  {
+   "id": "a047",
+   "by": "mike",
+   "text": "You're twelve. A fencer flies in from Paris. He has never missed.",
+   "quiet_after": 3.5
+  },
+  {
+   "id": "a048",
+   "by": "mike",
+   "text": "He flies home with a coat hanger.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a049",
+   "by": "mike",
+   "text": "By day, a boy named Brick lifts his fist, and you're on the ground before it moves. It's what your body does when it's scared. The lights just go out."
+  },
+  {
+   "id": "a050",
+   "by": "mike",
+   "text": "Once, he does it next to a soda machine. Everything with a plug hums the same note.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a051",
+   "by": "mike",
+   "text": "It takes the fire department an hour to get Brick out.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a052",
+   "by": "mike",
+   "text": "You're thirteen. A woman from Texas, with a bullwhip. That crack is a small sonic boom. All you have is a wet towel.",
+   "quiet_after": 3
+  },
+  {
+   "id": "a053",
+   "by": "mike",
+   "text": "The bakery across the street loses every window. June tells them it was hail."
+  },
+  {
+   "id": "a054",
+   "by": "mike",
+   "text": "Then a ninja. Nobody sees him come in. June finds him in the lint trap.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a055",
+   "by": "mike",
+   "text": "Every morning there's a laundry ticket in your pajama pocket. You throw it away."
+  },
+  {
+   "id": "a056",
+   "by": "mike",
+   "text": "You're fourteen. Seven brothers from a circus.",
+   "quiet_after": 3
+  },
+  {
+   "id": "a057",
+   "by": "mike",
+   "text": "You fold them. Sleeves in.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a058",
+   "by": "mike",
+   "text": "June naps all day, in a sleep mask with painted eyelashes. You think she's just old."
+  },
+  {
+   "id": "a059",
+   "by": "mike",
+   "text": "In March, somebody brings a bear.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a060",
+   "by": "mike",
+   "text": "The bear gets the wool cycle.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a061",
+   "by": "mike",
+   "text": "You're fifteen. They all come back at once, and they've brought friends. Two hundred of them.",
+   "quiet_after": 8
+  },
+  {
+   "id": "a062",
+   "by": "mike",
+   "text": "June runs out of clothespins.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a063",
+   "by": "mike",
+   "text": "Awake, you're zero and sixty-one. Brick has never actually touched you."
+  },
+  {
+   "id": "a064",
+   "by": "mike",
+   "text": "Asleep, you're two hundred and thirteen and zero. Nobody's told you about that one."
+  },
+  {
+   "id": "a065",
+   "by": "mike",
+   "text": "Once a year, a man brings in a white robe to be washed. He could wash it anywhere.",
+   "chapter": "VI · The robe"
+  },
+  {
+   "id": "a066",
+   "by": "mike",
+   "text": "Noon sleeps four hours a night. It's a gene, and it's his whole secret. He's awake when nobody else is."
+  },
+  {
+   "id": "a067",
+   "by": "mike",
+   "text": "He leans over the counter and looks you in the eye. And the lights go out.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a068",
+   "by": "mike",
+   "text": "He reads every fighter like that. So June never tells you a thing. What you don't know, he can't see."
+  },
+  {
+   "id": "a069",
+   "by": "mike",
+   "text": "Every year you're a little taller. Somehow, so is he."
+  },
+  {
+   "id": "a070",
+   "by": "mike",
+   "text": "He laughs, and leaves a tip. One quarter. June puts it in a jar of its own."
+  },
+  {
+   "id": "a071",
+   "by": "mike",
+   "text": "Ten years. Ten quarters. She never spends one.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a072",
+   "by": "mike",
+   "text": "The big washer in the back pulls four hundred G. Most people black out at five.",
+   "chapter": "VII · Heavy Duty"
+  },
+  {
+   "id": "a073",
+   "by": "mike",
+   "text": "You can't black out. You're already asleep."
+  },
+  {
+   "id": "a074",
+   "by": "mike",
+   "text": "You're sixteen. You're standing up in there.",
+   "quiet_after": 5
+  },
+  {
+   "id": "a075",
+   "by": "mike",
+   "text": "Street lights hum too, so by now half the town has met you. Like the truck driver with no brakes, who found a boy in pajamas at the bottom of the hill.",
+   "quiet_after": 4
+  },
+  {
+   "id": "a076a",
+   "by": "june",
+   "text": "Shh,"
+  },
+  {
+   "id": "a076b",
+   "by": "mike",
+   "text": "says June."
+  },
+  {
+   "id": "a077",
+   "by": "mike",
+   "text": "So if you're going to subscribe, do it quietly. He's sleeping."
+  },
+  {
+   "id": "a078",
+   "by": "mike",
+   "text": "Then June signs up. Seventy-one years old. Challenger number three hundred and one. The whole country laughs.",
+   "chapter": "VIII · Eleven days"
+  },
+  {
+   "id": "a079",
+   "by": "mike",
+   "text": "Day one. One is eighty-four, and he only ever throws one punch. June ducks.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a080",
+   "by": "mike",
+   "text": "Two is two people. June stands between them. Then she doesn't.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a081",
+   "by": "mike",
+   "text": "Three is an opera singer. Her high note breaks ribs. June turns down her hearing aid.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a082",
+   "by": "mike",
+   "text": "Four was raised by wolves. June says sit.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a083",
+   "by": "mike",
+   "text": "Five has never let go of anything in his life. June hands him an iron. It's on.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a084",
+   "by": "mike",
+   "text": "Six swings a wrecking ball. June knows one thing about a pendulum. It comes back.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a085",
+   "by": "mike",
+   "text": "Nobody's laughing now.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a086",
+   "by": "mike",
+   "text": "Seven is blind. He fights by sound. June takes off her slippers.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a087",
+   "by": "mike",
+   "text": "Eight is eight. They find a new one every year. June asks if her mother knows where she is.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a088",
+   "by": "mike",
+   "text": "Nine has died eight times. He always gets up before the count of ten. June sits on him.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a089",
+   "by": "mike",
+   "text": "Ten is ten feet tall. June ties his shoelaces together.",
+   "quiet_after": 3
+  },
+  {
+   "id": "a090",
+   "by": "mike",
+   "text": "And Eleven has never been in a fight. People have a coffee with him first. June switches the cups.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a091",
+   "by": "mike",
+   "text": "Eleven days. Eleven champions. Your mother did that once. She never saw noon."
+  },
+  {
+   "id": "a092a",
+   "by": "theo",
+   "text": "He'll kill you, Grandma."
+  },
+  {
+   "id": "a092b",
+   "by": "june",
+   "text": "It's just laundry, sweetheart."
+  },
+  {
+   "id": "a093",
+   "by": "mike",
+   "text": "You don't say goodnight. You take a quarter out of the jar, because you're angry, and because you want a soda."
+  },
+  {
+   "id": "a094",
+   "by": "mike",
+   "text": "There were ten. Now there are nine."
+  },
+  {
+   "id": "a095",
+   "by": "mike",
+   "text": "Two in the morning. The lock opens without a sound. Right on time.",
+   "chapter": "IX · Two a.m."
+  },
+  {
+   "id": "a096",
+   "by": "mike",
+   "text": "Because June never wanted the title. She wanted the visit.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a097a",
+   "by": "mike",
+   "text": "He leans over her bed and lifts her sleep mask."
+  },
+  {
+   "id": "a097b",
+   "by": "noon",
+   "text": "Good morning."
+  },
+  {
+   "id": "a097c",
+   "by": "mike",
+   "text": "Her eyes are already open.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a098a",
+   "by": "june",
+   "text": "I thought you'd be taller,"
+  },
+  {
+   "id": "a098b",
+   "by": "mike",
+   "text": "says June. And she flips a quarter across the room.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a099",
+   "by": "mike",
+   "text": "Upstairs, you get out of bed.",
+   "quiet_after": 11
+  },
+  {
+   "id": "a100",
+   "by": "mike",
+   "text": "Noon looks you in the eye, the way he always does. They're closed. He's never had to guess before.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a101",
+   "by": "mike",
+   "text": "He goes out through the window. The bakery loses another one.",
+   "quiet_after": 5
+  },
+  {
+   "id": "a102",
+   "by": "mike",
+   "text": "Every street light hums the same note. And Noon needs something to hit you with.",
+   "quiet_after": 4
+  },
+  {
+   "id": "a103",
+   "by": "mike",
+   "text": "By the last one, your eyelids are moving. And for the first time in ten years, somebody hits you.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a104",
+   "by": "mike",
+   "text": "So June puts her shoulder to number seven, and pushes it down Main Street on an extension cord.",
+   "quiet_after": 3
+  },
+  {
+   "id": "a105",
+   "by": "mike",
+   "text": "The hum comes back. Noon wishes it hadn't.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a106",
+   "by": "mike",
+   "text": "Awake, you're afraid of heights. You take the roofs.",
+   "quiet_after": 8
+  },
+  {
+   "id": "a107",
+   "by": "mike",
+   "text": "His longest fight ever was three minutes. June puts in another quarter. And another. They're all his.",
+   "quiet_after": 4
+  },
+  {
+   "id": "a108",
+   "by": "mike",
+   "text": "By the ninth, the strongest man alive is on one knee on her clean floor, looking up at a boy with his eyes closed."
+  },
+  {
+   "id": "a109",
+   "by": "mike",
+   "text": "One more, and it's over. June reaches into the jar."
+  },
+  {
+   "id": "a110",
+   "by": "mike",
+   "text": "Her fingers find glass. She counted ten this morning.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a111",
+   "by": "mike",
+   "text": "When sleepwalkers get hurt, four out of five feel nothing. Not until they wake up.",
+   "buzzer_before": true
+  },
+  {
+   "id": "a112",
+   "by": "mike",
+   "text": "You wake up.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a113",
+   "by": "mike",
+   "text": "And he's right there. The man from your mother's room. He fills this one, too. Your knees go."
+  },
+  {
+   "id": "a114",
+   "by": "mike",
+   "text": "He looks at the dryer. He looks at you. And Noon finally understands.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a115a",
+   "by": "mike",
+   "text": "June steps between you."
+  },
+  {
+   "id": "a115b",
+   "by": "june",
+   "text": "It's just laundry, sweetheart. Go back to sleep."
+  },
+  {
+   "id": "a116",
+   "by": "mike",
+   "text": "The last thing you hear is something touching the floor.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a117",
+   "by": "mike",
+   "text": "In ten years, nothing has ever touched that floor.",
+   "quiet_after": 3
+  },
+  {
+   "id": "a118",
+   "by": "mike",
+   "text": "In the morning they find her with her arm over you. The buzzer from number seven is gone.",
+   "chapter": "X · Around the clock"
+  },
+  {
+   "id": "a119",
+   "by": "mike",
+   "text": "Somebody filmed it from across the street. By lunch the whole world knows the rule. You watch it three times before you recognize the pajamas.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a120a",
+   "by": "mike",
+   "text": "June still had one fight left. It goes to her next of kin."
+  },
+  {
+   "id": "a120b",
+   "by": "noon",
+   "text": "Eleven days from now,"
+  },
+  {
+   "id": "a120c",
+   "by": "mike",
+   "text": "says Noon."
+  },
+  {
+   "id": "a120d",
+   "by": "noon",
+   "text": "Wide awake."
+  },
+  {
+   "id": "a121",
+   "by": "mike",
+   "text": "A high school kid once stayed awake that long. It was for a science fair."
+  },
+  {
+   "id": "a122",
+   "by": "mike",
+   "text": "There's a soda can on top of number seven. You never even finished it. You sign.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a123",
+   "by": "mike",
+   "text": "But if you sleep, your body gets up, and it knows where he lives. So Noon sends somebody, around the clock. One job. Keep the boy awake."
+  },
+  {
+   "id": "a124",
+   "by": "mike",
+   "text": "One knocks on your wall with one finger. Every time, the house moves a little.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a125",
+   "by": "mike",
+   "text": "People you've never met come to guard your door. They all flinch when you stand up."
+  },
+  {
+   "id": "a126",
+   "by": "mike",
+   "text": "The boxer sings you a lullaby. Two breaks his jaw. One side each.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a127",
+   "by": "mike",
+   "text": "Three sings you a scale. She always stops one note short.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a128",
+   "by": "mike",
+   "text": "Six takes down your bedroom. The sumo wrestler catches the wrecking ball. It takes him with it.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a129",
+   "by": "mike",
+   "text": "The fencer fights Seven with his coat hanger. He goes home with three.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a130",
+   "by": "mike",
+   "text": "Ten walks around upstairs. There is no upstairs.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a131",
+   "by": "mike",
+   "text": "Eleven brings you a coffee. It's excellent."
+  },
+  {
+   "id": "a132",
+   "by": "mike",
+   "text": "In the morning, you apologize to a mop.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a133",
+   "by": "mike",
+   "text": "Every morning, fewer of your guards come back. On the last night, there's one left. It's Brick. For once, he isn't lifting his fist at you.",
+   "quiet_after": 4
+  },
+  {
+   "id": "a134",
+   "by": "mike",
+   "text": "With three hours to go, you try to knock yourself out in the big washer. Most people black out at five G. You're awake for all four hundred.",
+   "quiet_after": 0.5,
+   "chapter": "XI · The pocket"
+  },
+  {
+   "id": "a135",
+   "by": "mike",
+   "text": "You climb out, annoyed, and put the pajamas in instead. You check the pockets. She always told you to."
+  },
+  {
+   "id": "a136",
+   "by": "mike",
+   "text": "There's a ticket. There was one every morning. You never turned one over.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a137",
+   "by": "june",
+   "text": "Nobody asked how your mother got to that doorway. I did. You hit the floor, sweetheart, and that's what woke her up.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a138",
+   "by": "june",
+   "text": "She was awake for four seconds.",
+   "quiet_after": 4
+  },
+  {
+   "id": "a139",
+   "by": "june",
+   "text": "She broke his shoulder.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a140",
+   "by": "june",
+   "text": "It's the same arm, awake or asleep. The only thing that sleeps is the fear."
+  },
+  {
+   "id": "a141",
+   "by": "june",
+   "text": "You won't remember tonight. That's all right. I will.",
+   "quiet_after": 3
+  },
+  {
+   "id": "a142",
+   "by": "mike",
+   "text": "For ten years she lied to your face, and told the truth to your pocket."
+  },
+  {
+   "id": "a143",
+   "by": "mike",
+   "text": "You had ten years of nights with your grandmother. You slept through all of them.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a144",
+   "by": "mike",
+   "text": "Noon. Sixty thousand seats. You haven't slept in eleven days, and he has thought of everything.",
+   "chapter": "XII · Not in the head"
+  },
+  {
+   "id": "a145",
+   "by": "mike",
+   "text": "He's cut the power for nine blocks. You never notice a hum until it stops.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a146",
+   "by": "mike",
+   "text": "One battery. One buzzer. Every speaker in the building. Just in case."
+  },
+  {
+   "id": "a147",
+   "by": "mike",
+   "text": "And the contract says one challenger. It never says one champion. He brings the whole Clock.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a148",
+   "by": "mike",
+   "text": "Your friends have one last idea. They carry your bed into the ring.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a149",
+   "by": "mike",
+   "text": "Sixty thousand people hold their breath. You lie down. You close your eyes. You have never been more awake.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a150a",
+   "by": "mike",
+   "text": "Then somebody leans over you."
+  },
+  {
+   "id": "a150b",
+   "by": "noon",
+   "text": "Good morning.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a151",
+   "by": "mike",
+   "text": "They have one instruction. Nobody hits the boy in the head. So they hit everything else.",
+   "quiet_after": 5
+  },
+  {
+   "id": "a152",
+   "by": "mike",
+   "text": "You see a punch. You think about it. You land in row six.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a153",
+   "by": "mike",
+   "text": "It hurts. Two hundred and thirteen fights, and nobody ever mentioned that it hurts.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a154",
+   "by": "mike",
+   "text": "Four minutes in, you're on your knees, and Noon crouches down to enjoy it."
+  },
+  {
+   "id": "a155a",
+   "by": "mike",
+   "text": "You look at his right arm."
+  },
+  {
+   "id": "a155b",
+   "by": "theo",
+   "text": "How's the shoulder?",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a156a",
+   "by": "mike",
+   "text": "He stops smiling."
+  },
+  {
+   "id": "a156b",
+   "by": "theo",
+   "text": "Four seconds,"
+  },
+  {
+   "id": "a156c",
+   "by": "mike",
+   "text": "you say."
+  },
+  {
+   "id": "a156d",
+   "by": "theo",
+   "text": "That's all she needed.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a157",
+   "by": "mike",
+   "text": "And the strongest man alive forgets his own instruction.",
+   "quiet_after": 5
+  },
+  {
+   "id": "a158",
+   "by": "mike",
+   "text": "Eleven nights. Eleven champions. One job. Keep the boy awake."
+  },
+  {
+   "id": "a159",
+   "by": "mike",
+   "text": "He undoes it with one punch.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a160",
+   "by": "mike",
+   "text": "The stadium goes quiet. Noon looks at his own fist.",
+   "chapter": "XIII · Halfway"
+  },
+  {
+   "id": "a161",
+   "by": "mike",
+   "text": "Then he remembers. No power. No hum. You're just a boy, asleep in a wall.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a162",
+   "by": "mike",
+   "text": "Brick pulls you out of it. He puts you to bed. He pulls up the blanket.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a163",
+   "by": "mike",
+   "text": "Noon has already won. He could walk away. But there's somebody asleep in a bed, and he has only ever done one thing about that."
+  },
+  {
+   "id": "a164",
+   "by": "mike",
+   "text": "First he lifts his arms to the crowd. And in section twelve, somebody starts to hum.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a165",
+   "by": "mike",
+   "text": "It's the boxer. His jaw is wired shut. You don't need a jaw to hum."
+  },
+  {
+   "id": "a166",
+   "by": "mike",
+   "text": "One low note, slightly flat. The sumo wrestler. The man with three coat hangers. Seven brothers. A bear.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a167a",
+   "by": "noon",
+   "text": "Turn that off,"
+  },
+  {
+   "id": "a167b",
+   "by": "mike",
+   "text": "says Noon. There's nothing to turn off."
+  },
+  {
+   "id": "a168",
+   "by": "mike",
+   "text": "Sixty thousand people.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a169",
+   "by": "mike",
+   "text": "Every challenger says the same thing about that fist. It looks as big as a truck.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a170",
+   "by": "mike",
+   "text": "You've stopped a truck.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a171",
+   "by": "mike",
+   "text": "You lift one finger.",
+   "quiet_after": 4
+  },
+  {
+   "id": "a172",
+   "by": "mike",
+   "text": "The ring. The roof. The blanket. You know this part.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a173",
+   "by": "mike",
+   "text": "Here's what you missed. You get out of bed.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a174",
+   "by": "mike",
+   "text": "One throws his one punch. You're not there for it.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a175",
+   "by": "mike",
+   "text": "Two comes at you from both sides. You fold them. Sleeves in.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a176",
+   "by": "mike",
+   "text": "Three stops one note short. You finish it for her.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a177",
+   "by": "mike",
+   "text": "Four comes in on all fours. Wool cycle.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a178",
+   "by": "mike",
+   "text": "Five never lets go. He lets go.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a179",
+   "by": "mike",
+   "text": "Six swings the ball. You don't move.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a180",
+   "by": "mike",
+   "text": "Seven fights with his eyes closed. So do you.",
+   "quiet_after": 4
+  },
+  {
+   "id": "a181",
+   "by": "mike",
+   "text": "Coat hanger.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a182",
+   "by": "mike",
+   "text": "Eight is eight. You tuck her in.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a183",
+   "by": "mike",
+   "text": "Nine goes down. He always gets up before ten. So Brick throws in the towel. It's wet. It never touches the floor.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a184",
+   "by": "mike",
+   "text": "Eight. Nine. Ten.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a185",
+   "by": "mike",
+   "text": "Eleven looks at the other ten. Eleven excuses himself.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a186",
+   "by": "mike",
+   "text": "Which leaves one man.",
+   "quiet_after": 8
+  },
+  {
+   "id": "a187",
+   "by": "mike",
+   "text": "You make a fist. He nods to the sound desk."
+  },
+  {
+   "id": "a188",
+   "by": "mike",
+   "text": "And halfway through the punch, you wake up.",
+   "buzzer_before": true,
+   "quiet_after": 1
+  },
+  {
+   "id": "a189",
+   "by": "mike",
+   "text": "Everything hurts. You don't know where you are. And the man from your mother's room fills the whole sky."
+  },
+  {
+   "id": "a190",
+   "by": "mike",
+   "text": "This is where the lights go out.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a191",
+   "by": "mike",
+   "text": "They don't.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a192",
+   "by": "mike",
+   "text": "He's smaller than you remember.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a193",
+   "by": "mike",
+   "text": "He looks you in the eye, the way he always does. And he knows.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a194",
+   "by": "mike",
+   "text": "He lifts his right arm to block. It doesn't go all the way up. That's your mother."
+  },
+  {
+   "id": "a195",
+   "by": "mike",
+   "text": "Your fist is still moving. It's the same arm, awake or asleep. That's your grandmother."
+  },
+  {
+   "id": "a196",
+   "by": "mike",
+   "text": "And your eyes are open. That's you.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a197",
+   "by": "theo",
+   "text": "Good night.",
+   "quiet_after": 9
+  },
+  {
+   "id": "a198",
+   "by": "mike",
+   "text": "His robe comes down in row forty. The rest of him goes through the town clock.",
+   "quiet_after": 2,
+   "chapter": "XIV · After Noon"
+  },
+  {
+   "id": "a199",
+   "by": "mike",
+   "text": "He stopped it at twelve, ten years ago. Now it says eight past. For the first time in ten years, it's after Noon.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a200",
+   "by": "mike",
+   "text": "Noon never slept more than four hours in his life. He's making up for it now.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a201",
+   "by": "mike",
+   "text": "Eleven says he was only doing the sound. Brick is standing right behind him.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a202",
+   "by": "mike",
+   "text": "Awake, that makes you one and sixty-one."
+  },
+  {
+   "id": "a203",
+   "by": "mike",
+   "text": "Eight minutes is one quarter. You owed her one."
+  },
+  {
+   "id": "a204",
+   "by": "mike",
+   "text": "They give you a belt. It's exactly long enough to keep the door of number seven shut."
+  },
+  {
+   "id": "a205",
+   "by": "mike",
+   "text": "You put the quarter back in the jar. Eleven days late. You say goodnight. Eleven days late."
+  },
+  {
+   "id": "a206",
+   "by": "mike",
+   "text": "And you finally sleep.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a207",
+   "by": "mike",
+   "text": "At two in the morning, your body gets up. It folds the towels. It puts out two cups, and pulls out her chair.",
+   "quiet_after": 5
+  },
+  {
+   "id": "a208",
+   "by": "mike",
+   "text": "And it waits.",
+   "quiet_after": 4
+  },
+  {
+   "id": "a209",
+   "by": "mike",
+   "text": "You know she's gone. He doesn't."
+  },
+  {
+   "id": "a210",
+   "by": "mike",
+   "text": "Nobody's told him.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a211",
+   "by": "mike",
+   "text": "Would you?"
+  }
+ ]
+}

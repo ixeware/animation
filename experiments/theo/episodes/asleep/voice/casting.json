@@ -1,0 +1,33 @@
+{
+ "out": "voices_ep03", "keep": 16,
+ "parts": {
+  "june": [
+   { "gender": "female", "age": "old", "accent": "american" },
+   { "gender": "female", "age": "old", "search": "grandmother" },
+   { "gender": "female", "age": "old", "search": "warm" },
+   { "gender": "female", "age": "old", "search": "wise" },
+   { "gender": "female", "age": "old", "search": "raspy" },
+   { "gender": "female", "age": "old", "use_cases": "characters_animation" }
+  ],
+  "noon": [
+   { "gender": "male", "age": "middle_aged", "search": "polite villain" },
+   { "gender": "male", "age": "middle_aged", "search": "soft spoken" },
+   { "gender": "male", "age": "middle_aged", "search": "calm menacing" },
+   { "gender": "male", "age": "middle_aged", "search": "gentle deep" },
+   { "gender": "male", "age": "middle_aged", "search": "silky" },
+   { "gender": "male", "age": "middle_aged", "use_cases": "characters_animation" }
+  ],
+  "theo": [
+   { "gender": "male", "age": "young", "accent": "american", "search": "teen" },
+   { "gender": "male", "age": "young", "accent": "american", "search": "teenage boy" },
+   { "gender": "male", "age": "young", "accent": "american", "search": "quiet shy" },
+   { "gender": "male", "age": "young", "accent": "american", "search": "high school" },
+   { "gender": "male", "age": "young", "accent": "american", "use_cases": "characters_animation" }
+  ],
+  "theo6": [
+   { "age": "young", "search": "child" },
+   { "age": "young", "search": "little boy" },
+   { "age": "young", "search": "kid" }
+  ]
+ }
+}
