@@ -34,6 +34,8 @@ export function actors(K, P) {
   A.rest = (T, bone, p) => { const r = (T.h || T).rig, i = r.i[bone]; return p.clone().sub(r.H[i]).applyQuaternion(r.R[i]).add(r.P[i]).applyMatrix4(T.root.matrixWorld); };
   A.nose = T => { if (!T.noseAt) for (let e = -34; e < 14; e += 3) { const h = T.hair.hit(0, e); if (h && (!T.noseAt || h.p.z > T.noseAt.z)) T.noseAt = h.p.clone(); } return A.rest(T, 'head', T.noseAt); };
   A.turned = (T, bone = 'head') => { const r = (T.h || T).rig; return T.root.quaternion.clone().multiply(r.R[r.i[bone]]); };
+  // Noon: the light falls on him from straight above, by day and by night, and there is no shadow under him; k: as big as the one who looks is afraid
+  A.noon = (c, N, at, pose, face = EX.kind, { k = 1, from = [0.05, 1, 0.22], lit = '#FFFFFF', shade = null, shadow = false, ...o } = {}) => { P.on(N); N.root.scale.setScalar(k); N.root.userData.cheat = 1; N.lightFrom(from, { lit, shade }); N.shadow(shadow); put(N, at, fit(N)(pose)); N.F.set({ gaze: [0, 0], ...face }); N.apply(c.t, o); return N; };
   // the same boy a year younger or older: his size
   A.size = (T, k) => { T.root.scale.setScalar(k); T.root.userData.cheat = 1; return T; };
   // moves a figure so that a point of it (its place now) comes to p

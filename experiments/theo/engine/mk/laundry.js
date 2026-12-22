@@ -113,7 +113,7 @@ export async function makeLaundry({ seed = 2 } = {}) {
   // the basket beside number seven: every ticket he never read ends there. L.bin.fill(0..1)
   L.bin = makeBin(); L.bin.at([2.58, 0, -3.405]); G.add(L.bin.group);
   const HOME = ['table', 'counter', 'cot', 'board', 'signs', 'stairs', 'ceiling'].map(k => [L[k], L[k].position.clone(), L[k].rotation.clone()]).concat([L.bin.group, ...L.carts].map(g => [g, g.position.clone(), g.rotation.clone()]));
-  L.reset = () => { for (const [g, p, a] of HOME) { g.visible = true; g.position.copy(p); g.rotation.copy(a); } for (const w of Object.values(L.walls)) w.visible = true; for (const q of Object.values(L.dryers)) { q.left = 0; q.rate = 1; q.set({ on: 0, open: 0, empty: false }); q.group.visible = true; q.group.scale.setScalar(1); q.group.rotation.set(0, 0, 0); q.trap.position.z = Dp; } L.washer.set({ on: 0, open: 0 }).dial(20); L.lamps(1).door(0).clock(2, 0); L.ring(9); L.glass.visible = true; L.jar.group.visible = true; L.bin.fill(0.2); if (L.viewName !== 'night') L.view('night'); return L; };
+  L.reset = () => { for (const [g, p, a] of HOME) { g.visible = true; g.position.copy(p); g.rotation.copy(a); } for (const w of Object.values(L.walls)) w.visible = true; for (const q of Object.values(L.dryers)) { q.left = 0; q.rate = 1; q.set({ on: 0, open: 0, empty: false }); q.group.visible = true; q.group.scale.setScalar(1); q.group.rotation.set(0, 0, 0); q.trap.position.z = Dp; } L.washer.set({ on: 0, open: 0 }).dial(20); L.lamps(1).door(0).clock(2, 0); L.ring(9); L.glass.visible = true; L.jar.group.visible = true; L.jar.group.rotation.y = 0; L.jar.group.visible = true; L.bin.fill(0.2); if (L.viewName !== 'night') L.view('night'); return L; };
   L.reset(); return L;
 }
 

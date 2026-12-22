@@ -6,7 +6,7 @@
 // All lengths in metres of the finished figure divided by k (so 0.02 is two centimetres on a person with k = 1).
 import * as THREE from 'three';
 import { Human, loadHuman } from './human.js';
-import { cel, hull, hullMat, rgb, hexOf, mulc, SHADOW_LAYER } from './cel.js';
+import { cel, hull, hullMat, rgb, hexOf, mulc, LIGHT, SHADOW_LAYER } from './cel.js';
 import { Surf, Layer, curve2 } from './skin.js';
 import { Face } from './face.js';
 import { Hair } from './hair.js';
@@ -35,7 +35,14 @@ export async function person(name, o = {}) {
   { const P = asset.parts.find(p => p.name === 'skin').pos; let t = 0; for (let i = 1; i < P.length; i += 3) t = Math.max(t, P[i]); T.tall = t * k; }
   T.gap = {}; T.gaps = [];
   T.pose = P => { r.solve(P); for (const [S, L] of T.gaps) L.visible = shut(P['curl' + S]); return T; }; T.apply = () => { A.apply(); T.after?.(); return T; }; T.at = (n, v) => A.at(n, v);
-  T.shadow = on => { A.root.traverse(m => { if (m.isMesh && !m.userData.hull) { if (m.userData.casts === undefined) m.userData.casts = m.layers.isEnabled(SHADOW_LAYER); if (m.userData.casts) on ? m.layers.enable(SHADOW_LAYER) : m.layers.disable(SHADOW_LAYER); } }); return T; }; T.done = () => finish(T); return T;
+  T.shadow = on => { A.root.traverse(m => { if (m.isMesh && !m.userData.hull) { if (m.userData.casts === undefined) m.userData.casts = m.layers.isEnabled(SHADOW_LAYER); if (m.userData.casts) on ? m.layers.enable(SHADOW_LAYER) : m.layers.disable(SHADOW_LAYER); } }); return T; }; T.done = () => finish(T);
+  // a light of his own: direction in the world, colours of light and shade; he takes no shadow of others. null: the light of the scene again
+  const OWN = { key: { value: V(0, 1, 0) }, lit: { value: V(1, 1, 1) }, sh: { value: V(1, 1, 1) } };
+  T.lightFrom = (d, { lit = null, shade = null, take = 0 } = {}) => {
+    if (d) OWN.key.value.set(...d).normalize(); if (lit) rgb(lit, OWN.lit.value); if (shade) rgb(shade, OWN.sh.value);
+    for (const g of [A.root, T.extra3d]) g?.traverse(m => { const M = m.material, u = M?.uniforms; if (!u?.uKey || !u.uLitTint) return; const q = M.userData.light0 ||= { key: u.uKey, lit: u.uLitTint, sh: u.uShadeTint, z: u.uTone ? u.uTone.value.z : 0, own: u.uKey !== LIGHT.uKey }; u.uKey = d && !q.own ? OWN.key : q.key; u.uLitTint = d && lit ? OWN.lit : q.lit; u.uShadeTint = d && shade ? OWN.sh : q.sh; if (u.uTone) u.uTone.value.z = d ? take : q.z; }); return T;
+  };
+  return T;
 }
 // the thick outer line of the whole figure, once everything is on
 function finish(T) {
