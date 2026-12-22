@@ -56,6 +56,9 @@ export function drawTheoFace(g, E) {
         g.beginPath(); g.ellipse(ex - 0.028 * k, ey + ry * 0.36, 0.024 * (1 + E.big) * k, 0.03 * (1 + E.big) * k, 0, 0, TAU); g.fill();
         if (E.big > 0.3) { g.beginPath(); g.ellipse(ex + 0.03, ey - ry * 0.45, 0.012, 0.014, 0, 0, TAU); g.fill(); }
       }
+      if (E.ring > 0.01) {   // a light that wakes in the eye: an orange ring
+        g.globalAlpha = E.ring; g.strokeStyle = '#FF9A2E'; g.lineWidth = 0.021 * k; g.beginPath(); g.ellipse(ex, ey, rx * 0.72, ry * 0.8, 0, 0, TAU); g.stroke(); g.strokeStyle = '#FFE3A8'; g.lineWidth = 0.007 * k; g.beginPath(); g.ellipse(ex, ey, rx * 0.72, ry * 0.8, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
+      }
       g.restore();
       if (E.lid > 0.02 || blink > 0.02) {   // flat upper lid
         g.strokeStyle = INK; g.lineWidth = 0.034; g.beginPath();
@@ -73,6 +76,9 @@ export function drawTheoFace(g, E) {
     // brow: thick stroke; the inner end drops for a glare, one side can lift on its own
     const lift = s > 0 ? E.browL : E.browR, bi = E.browIn + E.browY + lift * 0.75, bo = E.browOut + E.browY + lift;
     g.strokeStyle = INK; g.lineWidth = 0.068; g.beginPath(); g.moveTo(s * 0.125, bi); g.quadraticCurveTo(s * 0.3, (bi + bo) / 2 + 0.018 + lift * 0.35, s * 0.47, bo); g.stroke();
+  }
+  if (E.veil > 0.01) {   // the head hangs: the hair throws its shade over the eyes
+    g.fillStyle = `rgba(74,62,116,${0.62 * E.veil})`; g.beginPath(); g.moveTo(-1.1, 1.1); g.lineTo(1.1, 1.1); g.lineTo(1.1, -0.16); for (let i = 0; i <= 9; i++) g.lineTo(0.95 - i * 0.211, i % 2 ? -0.02 : -0.17); g.lineTo(-1.1, -0.1); g.closePath(); g.fill();
   }
   if (E.gloom > 0.01) {   // dread: hatching hangs from the top of his face
     g.strokeStyle = `rgba(70,62,110,${0.6 * E.gloom})`; g.lineWidth = 0.016;
