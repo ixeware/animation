@@ -63,7 +63,8 @@ def sfx():
     t = SH['pocket']; K.cut(t, 0.06, 0.15).put(X.swing(0.24, 40, 900, 2600, 0.1), t - 0.04, -23).put(X.cloth(0.3), t + 0.16, -24).put(X.cloth(0.22, 60), t + 0.62, -27); t = SH['bored']; K.put(S.murmur(SH['near'] - t), t, rms=-41).put(X.swing(0.25, 41, 700, 2200, 0.1), t - 0.05, -25).put(X.leather(0.5), t + 0.12, -27).put(X.pop(420, 9), t + 0.45, -25).put(X.leather(0.4, 58), t + 0.95, -29)
     t = SH['gsees']; K.put(X.swing(0.24, 42, 700, 2400, 0.1), t - 0.05, -23).put(X.gulp(), t + 0.1, -13).put(X.drip(), t + 0.36, -24, p=-0.3).put(X.drip(80), t + 0.6, -26, p=0.3)
     # into the eye
-    t = SH['near']; K.put(X.swing(0.62, 43, 260, 3000, 0.7), t, -17); t = SH['eye']; K.put(S.fwump(), t + 0.05, -24).put(S.heart(), t + 0.16, -15).put(S.heart(), t + 0.86, -14)
+    t = SH['near']; K.put(X.swing(0.62, 43, 260, 3000, 0.7), t, -17); t = SH['eye']; K.put(S.fwump(), t + 0.05, -24); n = len(CUE['echo'])
+    for i, e in enumerate(CUE['echo']): K.put(reverb(lp(X.punch(0.6, 160 + i, 0.8), 900 + 120 * i), 0.7, 0.25), e, -20 + 6 * i / n, p=(-0.35 if i % 2 else 0.35))      # what the eye remembers: the blows behind a wall
     t = CUE['ignite'][0]; K.put(X.shimmer(1.5, 74), t, -16).put(S.flame(0.9), t, -24).put(X.suck(SH['piles'] - t - 0.22), t + 0.22, -13)
     # it piles up: every arrow that sticks is a step higher
     t = SH['piles']; K.cut(t, 0.02, 0.12).put(S.paper(17), t, -16); q = rng(31)
@@ -78,7 +79,8 @@ def sfx():
     # ribs, jaw, temple
     for i, t in enumerate(CUE['hit2'][6:9]): K.put(X.swing(0.15, 55 + i, 700, 3600, 0.5), t - 0.1, -13).put(hall(X.punch(1.15 + 0.12 * i, 70 + i, 1.02 - 0.07 * i), 0.1), t, -3.5 + 0.5 * i).put(hall(X.ooh(0.6, 140 + i, up=-0.1)), t + 0.1, -20)
     # time stops
-    t = CUE['freeze'][0]; K.cut(t, 0.02, 0.2).put(X.timestop(), t, -7).put(S.glass(1.2, 5), t + 0.25, -31); t = SH['stopit']; K.cut(t, 0.03).put(S.murmur(SH['losing'] - t, 119), t, rms=-34).put(X.ooh(1.5, 151, up=0.4), t, -25); t = CUE['low'][0]; K.cut(t, 0.05, 0.25).put(S.sub(1.6, 66, 24), t, -14).put(X.wind(SH['lift'] - t, 91, 300), t, rms=-40).put(S.heart(), t + 0.55, -16)
+    t = CUE['freeze'][0]; K.cut(t, 0.02, 0.2).put(X.timestop(), t, -7).put(S.glass(1.2, 5), t + 0.25, -31); t = SH['stopit']; K.cut(t, 0.03).put(S.murmur(SH['losing'] - t, 119), t, rms=-34).put(X.ooh(1.5, 151, up=0.4), t, -25); t, h = CUE['low'][0], CUE['hammer'][0]; K.cut(t, 0.05, 0.4).put(X.leather(0.6, 64), t + 0.1, -21).put(X.groan(0.5, 49, 26, 44), t + 0.25, -24).put(X.swing(0.22, 57, 300, 3000, 0.7), h - 0.19, -11).cut(h, 0.01).put(X.punch(1.6, 77, 0.7), h, -3.5).put(X.boom2(1.6, 45, 0.9, 0.6), h, -9).put(hall(X.ooh(0.8, 147, up=-0.15)), h + 0.08, -23)
+    t = SH['saving']; K.cut(t + 0.1, 0.25, 0.3).put(S.sub(1.6, 66, 24), t, -15).put(X.wind(SH['lift'] - t, 91, 300), t, rms=-40).put(S.heart(), t + 0.75, -17).put(S.heart(), t + 1.55, -16)
     t = CUE['ignite'][1]; K.put(X.suck(0.32), t - 0.32, -20).put(X.shimmer(1.9, 69), t, -16).put(S.flame(1.1, 231), t, -24).put(S.sub(1.0, 52, 34), t, -11)
     # it comes up out of the floor
     a, z = CUE['rumble'][0], CUE['mute'][0]; w = CUE['fist'][0]; K.put(X.quake(z - a) * np.linspace(0.45, 1, ns(z - a))[:, None], a, -14.5).put(S.flame(z - a, 235), a + 0.3, rms=-34).put(X.cloth(0.4, 63), a + 0.3, -23); [K.put(S.heart(), a + 0.5 + 0.86 * k, -16 + k * 0.4) for k in range(6)]
@@ -96,9 +98,11 @@ def sfx():
     t = CUE['sky'][0]; K.put(X.wind(1.6, 92, 420), z, rms=-33).put(S.shing(2637, 215), t - 0.04, -10).put(reverb(lp(X.boom2(2.2, 41, 1.2, 0.4).mean(1), 900), 2.2, 0.4), t + 0.06, -7)
     # nobody says a word
     t = CUE['silence'][0]; K.cut(t, 0.12).put(X.ringing(1.9, 1420), t + 0.05, -23).put(X.wind(SH['board'] - t, 93, 380), t, rms=-45).put(S.creak(), t + 0.62, -29, p=0.5).put(X.crack(43, 1200), t + 1.12, -29, p=0.6).put(X.crack(44, 1500), t + 1.3, -34, p=0.4)
+    t = CUE['tok'][0]; K.put(X.pop(610, 74), t, -10, p=0.05).put(X.crack(46, 1900), t + 0.01, -22, p=0.05).put(X.crack(47, 1300), t + 0.62, -25, p=0.35).put(X.pop(420, 75), t + 0.63, -24, p=0.35)      # a splinter on a head, then on the floor
     t = SH['board']; K.put(X.chalk(0.17), t + 0.12, -14, p=-0.1).put(X.flap(), t + 0.6, -9).put(S.steam(0.5), t + 0.66, -34)
     # the hole in the sky
     t = SH['togo']; K.put(X.swing(0.3, 47, 500, 2400, 0.4), t - 0.06, -20).put(X.wind(END['reveal'] - t, 94, 470, 0.7), t, rms=-34).put(X.shimmer(1.6, 74), CUE['ignite'][2], -14); t = CUE['finale'][0]; K.put(S.sub(2.0, 58, 26), t, -8).put(X.swing(1.6, 48, 240, 1700, 0.9), t, -15).put(X.ooh(2.6, 161, 26, up=0.25), t + 0.9, -25)
+    t = CUE['birds'][0]; K.put(X.wings(2.4, 163), t, -22, p=0.1)      # pigeons leave the roof
     t = END['reveal']; K.cut(t, 0.02).put(X.slam(25), t, -2).put(reverb(X.boom2(1.5, 43, 1.2, 0.5), 1.6, 0.3), t, -6); return K.b[:N]
 
 
@@ -141,7 +145,7 @@ def music():
     t, z = CUE['freeze'][0], SH['stopit']; M.cut(t, 0.02, 0.1); add(b, low * win(t, z, 0.1, 0.1) * 0.12, 0); add(b, S.voices(tt, (62, 63, 69), 3.0) * win(t + 0.1, z, 0.5, 0.1) * 0.03, 0)
     # 10. the woman; the head that hangs
     a, z = SH['stopit'], SH['losing']; tr2 = lp(sum(saw(2 * np.pi * mtof(n) * tt) for n in (65, 68, 74)), 2600) * (0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 13 * tt))); add(b, tr2 * win(a, z, 0.05, 0.05) * 0.028, 0); [add(b, S.taiko(0.8, 110 + k), a + 0.27 * k, 0.5) for k in range(6)]; M.cut(z, 0.04)
-    g, z = CUE['ignite'][1], SH['lift']; add(b, low * win(SH['losing'], g, 0.3, 0.2) * 0.12, 0); S.hold(b, (62, 65), SH['losing'] + 0.2, g, 0.012, 1100, 0.8, 0.3); add(b, S.voices(tt, (50, 57, 62, 66, 69), 4.6) * win(g, z + 0.6, 0.25, 0.6) * 0.05, 0); S.hold(b, (38, 50, 57, 62, 66), g, z + 0.4, 0.045, 1700, 0.25, 0.4)
+    g, z, h = CUE['ignite'][1], SH['lift'], CUE['hammer'][0]; add(b, trem * win(SH['losing'], h, 0.3, 0.02) * 0.02, 0); S.roll(b, SH['losing'] + 0.15, h, 0.05, 0.5, 460); S.bighit(b, h, 0.95, 9, (38, 45, 50, 57)); M.cut(h + 0.12, 0.7, 0.12); add(b, low * win(h + 0.1, g, 0.3, 0.2) * 0.12, 0); S.hold(b, (62, 65), h + 0.5, g, 0.012, 1100, 0.8, 0.3); add(b, S.voices(tt, (50, 57, 62, 66, 69), 4.6) * win(g, z + 0.6, 0.25, 0.6) * 0.05, 0); S.hold(b, (38, 50, 57, 62, 66), g, z + 0.4, 0.045, 1700, 0.25, 0.4)
     # 11. it comes up: low strings climb by halves, the drum closes in, a choir
     a, z, st = SH['lift'], CUE['mute'][0], CUE['stomp'][0]; s = 0.107; L = [(38, 3), (38, 3), (39, 4), (41, 3), (43, 3), (45, 4), (46, 4), (49, 3)]; per = max(4, int(round((z - a) / s / 8))); S.ostinato(b, a, z, L, s, 0.15, per=per, rise_=S.ramp(a, z, 0.35, 1.25), f=2000, seed=7); S.ostinato(b, SH['withdraw'], z, [(n + 12, q3) for n, q3 in L[4:]], s, 0.08, per=per, rise_=S.ramp(SH['withdraw'], z, 0.4, 1.3), f=3400, seed=8)
     t = a + 0.05; k = 0

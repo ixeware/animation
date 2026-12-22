@@ -2,7 +2,7 @@
 // lanes, and the long timber wall of the fighting hall that somebody leaves through.
 //   const T = makeTown();  scene.add(T.group);  T.update(t, { open: 0..1, wave: metres, breach: 0..1 })
 import * as THREE from 'three';
-import { cel, hull, rgb, SHADOW_LAYER, smoothNormals, part } from './cel.js';
+import { cel, hull, rgb, LIGHT, SHADOW_LAYER, smoothNormals, part } from './cel.js';
 import { Strokes, edges, taper } from './ink.js';
 import { boards, plaster, canvasTex, tint, sliver, blot } from './tex.js';
 import { makeFx, boardGeo } from './fx.js';
@@ -68,12 +68,21 @@ export function makeTown({ seed = 5, clouds = true, near = true } = {}) {
   return T.update(0);
 }
 
-// a hole somebody made in a wall: bright (or dark) torn middle, broken boards round it. set(k)
+// what is seen through a hole: a picture taken from its middle, looked up by the direction of the eye, so that it slides behind the torn edge
+function through(inside) {
+  return new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uIn: { value: rgb(inside) }, uPic: { value: null }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uSee: { value: new THREE.Vector4(1, 1, 0, 0) }, uMode: LIGHT.uMode },
+    vertexShader: 'varying vec3 vL; void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vL = transpose( mat3( modelMatrix ) ) * ( w.xyz - cameraPosition ); gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: /* glsl */`uniform vec3 uIn; uniform sampler2D uPic; uniform vec3 uTint; uniform vec4 uSee; uniform vec4 uMode; varying vec3 vL;      // uSee: half the width and the height of the picture at 1 m, how much of it is seen, -
+      void main() { vec3 c = uIn; if ( uSee.z > 0.0 ) c = mix( c, texture2D( uPic, clamp( 0.5 + 0.5 * vL.xy / max( -vL.z, 1e-3 ) / uSee.xy, 0.002, 0.998 ) ).rgb * uTint, uSee.z );
+        if ( uMode.x > 1.5 ) c = vec3( 0.08, 0.06, 0.13 ); else if ( uMode.x > 0.5 ) c = vec3( 0.97 ); gl_FragColor = vec4( c, 1.0 ); }` });
+}
+// a hole somebody made in a wall: bright (or dark) torn middle, broken boards round it. set(k); look(canvas, { fov, tint, k }): the picture behind it
 export function makeBreach({ r = 1.4, seed = 4, inside = '#FFF6DA', rim = '#3A2029', color = '#A8744C', shade = '#5F3B3E', n = 18, out = 1 } = {}) {
   const G = new THREE.Group(), q = srand(seed), shp = (R, m, k) => { const p = [0, 0, 0], id = []; for (let i = 0; i < m; i++) { const a = (i + 0.7 * q()) / m * 6.2832, d = R * (i % 3 === 1 ? k * (0.86 + 0.3 * q()) : 0.84 + 0.3 * q()); p.push(Math.cos(a) * d * 0.92, Math.sin(a) * d * 1.08, 0); id.push(0, 1 + i, 1 + (i + 1) % m); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); g.setIndex(id); g.computeVertexNormals(); return g; };
-  const a = new THREE.Mesh(shp(r * 1.12, 30, 0.8), cel({ color: rim, flat: true, side: THREE.DoubleSide, bias: -4 })), b = new THREE.Mesh(shp(r, 26, 0.8), cel({ color: inside, flat: true, side: THREE.DoubleSide, bias: -6 })); a.position.z = 0.02; b.position.z = 0.035; a.renderOrder = 1; b.renderOrder = 1; G.add(a, b); T_(G, { a, b });
+  const a = new THREE.Mesh(shp(r * 1.12, 30, 0.8), cel({ color: rim, flat: true, side: THREE.DoubleSide, bias: -4 })), b = new THREE.Mesh(shp(r, 26, 0.8), through(inside)); b.material.polygonOffset = true; b.material.polygonOffsetFactor = b.material.polygonOffsetUnits = -6; a.position.z = 0.02; b.position.z = 0.035; a.renderOrder = 1; b.renderOrder = 1; G.add(a, b); T_(G, { a, b });
   const mat = cel({ color, shade, at: 0.06 }), P = []; for (let i = 0; i < n; i++) { const an = (i + 0.6 * q()) / n * 6.2832, len = r * lerp(0.3, 0.72, q()), g = boardGeo(seed * 17 + i, { len, w: r * lerp(0.13, 0.24, q()), t: 0.07 }), m = new THREE.Mesh(g, mat); m.layers.enable(SHADOW_LAYER); hull(m, { w: 0.009, min: 1.3, max: 10, color: '#2A1620', smooth: true }); G.add(m); P.push({ m, an, d: r * lerp(0.96, 1.16, q()), tilt: lerp(0.35, 1.15, q()) * out, roll: (q() - 0.5) * 0.9 }); }
   const S = new Strokes(); for (let i = 0; i < 13; i++) { let an = (i + q()) / 13 * 6.2832, x = Math.cos(an) * r * 1.05, y = Math.sin(an) * r * 1.1; const pts = [[x, y, 0.05]]; for (let k = 0; k < 4; k++) { an += (q() - 0.5) * 0.9; const s = r * lerp(0.12, 0.3, q()); x += Math.cos(an) * s; y += Math.sin(an) * s; pts.push([x, y, 0.05]); } S.add(pts, { w: 1, color: '#2A1620', press: taper(0, 0.95, 0.05) }); } const cr = S.mesh({ w: 0.05 * r, min: 0.8, max: 30, bias: [0.003, 0.006] }); G.add(cr);
+  G.userData.look = (cv, { fov = 90, tint = '#ffffff', k = 1 } = {}) => { const t = new THREE.CanvasTexture(cv), U = b.material.uniforms, h = Math.tan(fov * DEG / 2); t.colorSpace = THREE.NoColorSpace; U.uPic.value = t; rgb(tint, U.uTint.value); U.uSee.value.set(h * cv.width / cv.height, h, k, 0); return G; };
   G.userData.set = k => { G.visible = k > 0.001; const u = smooth(clamp(k)); a.scale.setScalar(u); b.scale.setScalar(u); cr.material.uniforms.uGrow.value.set(-1, u * 1.02); for (const p of P) { p.m.position.set(Math.cos(p.an) * p.d * u * 0.92, Math.sin(p.an) * p.d * u * 1.08, 0.06); p.m.rotation.set(0, 0, 0); p.m.rotateZ(p.an); p.m.rotateY(-p.tilt * u); p.m.rotateX(Math.PI / 2 + p.roll); p.m.scale.setScalar(0.3 + 0.7 * u); } return G; };
   return G.userData.set(1);
 }

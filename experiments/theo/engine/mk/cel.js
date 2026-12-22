@@ -153,7 +153,7 @@ const FS = /* glsl */`
       #ifndef NOSHADOW
         lit *= mix( 1.0, sunAt( vW, n ), uTone.z );
       #endif
-      lit *= 1.0 - dark;
+      lit *= 1.0 - min( dark, 1.0 );
     #endif
     #ifdef VOWN      // the shade colour of every vertex
       vec3 sh = mix( base * uShadeTint, vO, 0.75 );
@@ -165,7 +165,7 @@ const FS = /* glsl */`
       vec3 v = normalize( cameraPosition - vW );
       float rim = 0.0; if ( uRimK > 0.0 ) { vec3 rd = uRimP.xyz - vW; float rl = length( rd ); vec3 rn = uRimP.w > 0.0 ? rd / max( rl, 1e-4 ) : uRimDir;      // a lamp at a place (uRimP.w: how far it reaches) or a direction
         rim = stepAA( uRimAt.x, 1.0 - max( dot( n, v ), 0.0 ), 0.01 ) * stepAA( uRimAt.y, dot( n, rn ), 0.01 ) * ( uRimP.w > 0.0 ? 1.0 - smoothstep( uRimP.w * 0.86, uRimP.w, rl ) : 1.0 ); }
-      c = mix( c, mix( base * uRimCol * 1.5, uRimCol, uRimAt.z ), rim * uRimK * uRimM.x );
+      c = mix( c, mix( base * uRimCol * 1.5, uRimCol, uRimAt.z ), rim * uRimK * uRimM.x * ( 1.0 - clamp( dark - 1.0, 0.0, 1.0 ) ) );      // dark 2: the lamp does not reach it either
     #endif
     #ifdef CAV
       c = mix( c, uCav, hole );
@@ -176,7 +176,7 @@ const FS = /* glsl */`
 
 // o: color, shade (a colour of its own for the shadow; null: colour x the light's violet tint), map (texture, display colours), mapT
 // [sx, sy, ox, oy], at (N.L where the shade begins), soft, shadow (0..1: how much of the cast shadow it takes), rim (0..1), rimAt
-// [facing, direction], dye (GLSL that paints cloth by the place on the body in the rest pose: base, own, dark (0..1 more shade), R (m), F
+// [facing, direction], dye (GLSL that paints cloth by the place on the body in the rest pose: base, own, dark (0..1 more shade, 2: no lamp either), R (m), F
 // (attribute aF); helpers pen(d, w), band(x, a, b)), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), alpha, side
 export function cel(o = {}) {
   const defines = {};

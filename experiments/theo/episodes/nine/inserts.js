@@ -37,6 +37,10 @@ export function pictures(K, snap, { EX, THEO }) {
     const cv = snap(at(K.hall, { near: 0.03, focus: 0.7, blur: 6, range: 0.4, tint: '#D9B6E8', con: 1.15 }), 900, H, [510, 0, 900, H]), q = K.px(G.at(S_ === 'F' ? 'footR' : 'hand' + S_)); D.star(cv.getContext('2d'), q[0] - 510, q[1], 250, { fill: '#FFFBEA', lw: 20, seed: 20 + i, points: 12 }); return cv;
   });
   K.mode(0);
+  // what is seen through the hole: the hall from the street, the street and the sky from the hall
+  K.reset(); T.root.visible = G.root.visible = false; K.crowd('awe'); M.sun({ center: [2, 1, 0], size: 9 }); aim(S.camera, [hall.W - 0.5, 3.7, 0, 0, 3.5, 0, 90, 0], undefined, 0, { sway: 0 }); K_.room = snap(at(K.hall, { near: 0.1, focus: 3, blur: 5, range: 0.4 }), 1280, 720, [0, 0, W, H]);
+  const tw = K.town; K.X2.begin(); K.X2.end(); G.root.visible = T.root.visible = false; K.light({ key: [-0.5, 0.75, 0.45], shade: '#9A8CC8', fog: { color: '#CFE0F2', from: 40, len: 260, k: 0.75 }, bg: '#CFE0F2' }); K.TW.wall.visible = false; K.TW.houses.visible = true; K.TW.update(0, {}); M.sun({ center: [1.7, 1, 24], size: 30 }); aim(S.camera, [1.7, 5.15, 0.4, 1.7, 6.6, 12, 90, 0], undefined, 0, { sway: 0 }); K_.street = snap(at(tw, { near: 0.15, far: 700 }), 1280, 720, [0, 0, W, H]);
+  K.TW.breach.userData.look(K_.room, { fov: 90, tint: '#A4788C', k: 0.86 }); K.hole.userData.look(K_.street, { fov: 90 });
 }
 const FX = [-905, 26];
 const shape = (g, pts, fill, w = 9, close = true) => { if (fill) { g.fillStyle = fill; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.closePath(); g.fill(); } if (w) { const P = close ? [...pts, pts[0]] : pts; for (let i = 0; i < P.length - 1; i++) D.pen(g, [P[i], P[i + 1]], { w, seed: i * 3 + pts.length, a: 0.04, b: 0.05, wob: 2 }); } };

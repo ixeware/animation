@@ -19,8 +19,8 @@ export const COL = { white: '#F3F0F8', shade: '#A29FC2', ink: '#0F0C16', line: '
 
 export async function makeTheo(o = {}) {
   const C = { ...COL, ...(o.colors || {}) }, k = o.k ?? 0.93, R = o.R ?? 0.176, D0 = await loadHuman('theo'), yV = D0.bones[D0.byName.clavL].h.y * k - 0.15 * k,
-    // the neck under the ball is always in its shadow: a cast shadow is ragged there
-    A = new Human(D0, { k, mats: { skin: { color: C.white, shade: C.shade, at: 0.02, dye: `if ( abs( R.x ) < ${f4(0.1 * k)} && R.y > ${f4(yV)} ) dark = 1.0;` } }, soften: { skin: 3 }, outline: { w: 0.0042, min: 1.3, max: 14, color: C.ink } });
+    // the neck under the ball is always in its shadow, whatever shines: a cast shadow is ragged there, a lamp draws a strip
+    A = new Human(D0, { k, mats: { skin: { color: C.white, shade: C.shade, at: 0.02, dye: `if ( abs( R.x ) < ${f4(0.1 * k)} && R.y > ${f4(yV)} ) dark = 2.0;` } }, soften: { skin: 3 }, outline: { w: 0.0042, min: 1.3, max: 14, color: C.ink } });
   const r = A.rig, H = n => r.H[r.i[n]], P0 = A.meshes.skin.geometry.attributes.position.array.slice(), T = { h: A, rig: r, root: A.root, k, R, C };
   A.meshes.skin.geometry.userData.rest = P0;
 

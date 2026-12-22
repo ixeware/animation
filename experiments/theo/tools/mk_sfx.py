@@ -100,6 +100,14 @@ def flap(**_):                                                              # a 
 def gulp(**_):
     x = np.zeros(ns(0.32)); a = np.sin(glide(320, 130, 0.075, 0.7)) * np.hanning(ns(0.075)); b = np.sin(glide(150, 390, 0.07, 0.8)) * np.hanning(ns(0.07)); put(x, a, 0.0, 0.9); put(x, b, 0.11, 1.0); put(x, bp(noise(0.03, 71), 700, 2600) * decay(0.03, 0.006), 0.172, 0.25); return lp(x, 1900)
 def pop(f=700, seed=73, **_): return soft(np.sin(glide(f, f * 0.45, 0.09, 0.5)) * decay(0.09, 0.022) + bp(noise(0.09, seed), 900, 4200) * decay(0.09, 0.007) * 0.8)       # an arrow that sticks
+def wings(d=2.2, seed=163, n=14, **_):                                       # a flock that takes off: soft claps of feathers, each bird at its own beat, farther and farther
+    r = rng(seed); y = np.zeros((ns(d + 0.2), 2))
+    for i in range(n):
+        t = 0.9 * r.random() ** 2; f = r.uniform(9, 13); p = r.uniform(-0.8, 0.8); g = r.uniform(0.4, 1.0); lo = r.uniform(420, 900)
+        while t < d:
+            m = ns(0.05); b = bp(noise(0.05, seed + int(t * 997) + i * 31), lo, lo * 5) * np.hanning(m) ** 2 * g * max(0.0, 1 - t / d) ** 1.4
+            k = ns(t); y[k:k + m] += pan(b, p)[: len(y) - k]; t += (1 / f) * r.uniform(0.9, 1.1)
+    return norm(y)
 def drip(seed=79, **_): return np.sin(glide(900, 2100, 0.06, 0.5)) * decay(0.06, 0.016)
 def pant(d=0.5, seed=83, out=True, **_): u = np.linspace(0, 1, ns(d)); return bp(noise(d, seed), 420 if out else 900, 2300 if out else 3800) * np.sin(np.pi * u) ** 1.4 * (1.0 if out else 0.6)
 

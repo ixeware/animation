@@ -13,18 +13,18 @@ export const DUST = { taupe: ['#B7A995', '#8E7D70', '#61524B', 0], cream: ['#F6E
 const PALS = Object.keys(DUST);
 
 // ---- puffs -------------------------------------------------------------------------------------------------------------------------------
-const PVS = line => /* glsl */`attribute vec4 aP; varying vec3 vN; varying vec3 vW; varying float vD; varying float vP; uniform float uPx;
-  void main() { vec4 w = modelMatrix * instanceMatrix * vec4( position, 1.0 ); vN = normalize( mat3( instanceMatrix ) * normal ); vP = aP.x; vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z;
+const PVS = line => /* glsl */`attribute vec4 aP; varying vec3 vN; varying vec3 vW; varying float vD; varying float vP; varying float vF; uniform float uPx;
+  void main() { vec4 w = modelMatrix * instanceMatrix * vec4( position, 1.0 ); vN = normalize( mat3( instanceMatrix ) * normal ); vP = aP.x; vF = 1.0 - aP.w; vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z;
     ${line ? 'float s = length( instanceMatrix[ 0 ].xyz ), px = uPx * max( vD, 0.01 ); mv.xyz += normalize( mat3( viewMatrix ) * vN ) * clamp( s * 0.03, 1.3 * px, 9.0 * px ) * aP.y; mv.xyz += normalize( mv.xyz ) * s * aP.z;' : ''}
-    gl_Position = projectionMatrix * mv; }`;
-const PFS = /* glsl */`uniform vec3 uPal[ ${PALS.length * 3} ]; uniform vec3 uKey; uniform vec3 uFogCol; uniform vec4 uFogD; uniform vec4 uMode; varying vec3 vN; varying vec3 vW; varying float vD; varying float vP;
+    gl_Position = projectionMatrix * mv;${line ? ' if ( aP.y < 0.01 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );' : ''} }`;      // a puff with no line has no back either
+const PFS = /* glsl */`uniform vec3 uPal[ ${PALS.length * 3} ]; uniform vec3 uKey; uniform vec3 uFogCol; uniform vec4 uFogD; uniform vec4 uMode; varying vec3 vN; varying vec3 vW; varying float vD; varying float vP; varying float vF;
   float aa( float e, float x ) { float w = max( fwidth( x ) * 0.8, 1e-4 ); return smoothstep( e - w, e + w, x ); }
   void main() { vec3 n = normalize( vN ), k = normalize( uKey + vec3( 0.0, 0.7, 0.0 ) ); float l = dot( n, k ) + 0.045 * sin( n.x * 7.0 + n.y * 5.0 + n.z * 3.0 ); int p = int( vP + 0.5 ) * 3; vec3 a = uPal[ 0 ], b = uPal[ 1 ], c = uPal[ 2 ];
     for ( int i = 0; i < ${PALS.length * 3}; i += 3 ) if ( i == p ) { a = uPal[ i ]; b = uPal[ i + 1 ]; c = uPal[ i + 2 ]; }
     vec3 o = mix( mix( c, b, aa( -0.3, l ) ), a, aa( 0.36, l ) ); o = mix( o, uFogCol, clamp( ( vD - uFogD.x ) / uFogD.y, 0.0, 1.0 ) * uFogD.z );
     if ( uMode.x > 1.5 ) o = mix( vec3( 0.07, 0.05, 0.12 ), vec3( 0.2, 0.15, 0.3 ), aa( 0.36, l ) ); else if ( uMode.x > 0.5 ) o = mix( vec3( uMode.y ), vec3( 0.98, 0.97, 0.94 ), aa( -0.3, l ) );
-    gl_FragColor = vec4( o, 1.0 ); }`;
-const PLF = /* glsl */`uniform vec4 uMode; varying float vP; varying float vD; void main() { gl_FragColor = vec4( uMode.x > 1.5 ? vec3( 0.97 ) : vec3( 0.24, 0.18, 0.22 ), 1.0 ); }`;
+    gl_FragColor = vec4( o, vF ); }`;
+const PLF = /* glsl */`uniform vec4 uMode; varying float vP; varying float vD; varying float vF; void main() { gl_FragColor = vec4( uMode.x > 1.5 ? vec3( 0.97 ) : vec3( 0.24, 0.18, 0.22 ), vF ); }`;
 // a cumulus: the places and sizes of its lobes
 const LOBES = [[0, 0.22, 0, 1], [0.82, -0.02, 0.12, 0.74], [-0.86, -0.04, 0.05, 0.7], [0.42, 0.5, -0.22, 0.66], [-0.46, 0.44, -0.2, 0.62], [0.05, -0.12, 0.52, 0.8], [1.42, -0.2, -0.04, 0.44], [-1.44, -0.2, 0.08, 0.42]];
 
@@ -76,7 +76,7 @@ export function makeFx({ puffs = 520, shards = 160, rings = 8 } = {}) {
   const G = new THREE.Group(), X = { group: G, n: 0 };
   // puffs: fill and line share their places
   const pg = new THREE.IcosahedronGeometry(1, 6), aP = new THREE.InstancedBufferAttribute(new Float32Array(puffs * 4), 4); pg.setAttribute('aP', aP); const pal = []; for (const k of PALS) for (let i = 0; i < 3; i++) pal.push(rgb(DUST[k][i]));
-  const pm = new THREE.InstancedMesh(pg, new THREE.ShaderMaterial({ vertexShader: PVS(false), fragmentShader: PFS, uniforms: { ...LIGHT, uPal: { value: pal } } }), puffs), pl = new THREE.InstancedMesh(pg, new THREE.ShaderMaterial({ vertexShader: PVS(true), fragmentShader: PLF, side: THREE.BackSide, uniforms: { ...LIGHT } }), puffs); pl.instanceMatrix = pm.instanceMatrix; for (const m of [pm, pl]) { m.frustumCulled = false; G.add(m); } X.palette = pal;
+  const pm = new THREE.InstancedMesh(pg, new THREE.ShaderMaterial({ vertexShader: PVS(false), fragmentShader: PFS, transparent: true, uniforms: { ...LIGHT, uPal: { value: pal } } }), puffs), pl = new THREE.InstancedMesh(pg, new THREE.ShaderMaterial({ vertexShader: PVS(true), fragmentShader: PLF, side: THREE.BackSide, transparent: true, uniforms: { ...LIGHT } }), puffs); pl.instanceMatrix = pm.instanceMatrix; pm.renderOrder = -2; pl.renderOrder = -1; for (const m of [pm, pl]) { m.frustumCulled = false; G.add(m); } X.palette = pal;
   // pieces
   const pool = {}; for (const [k, K] of Object.entries(KINDS)) pool[k] = K.geo.map(f => { const g = f(), m = new THREE.InstancedMesh(g, cel({ color: K.color[0], shade: K.color[1], dye: EDGE(1.1, K.ink), side: K.side ?? THREE.FrontSide, at: 0.05 }), shards); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(shards * 3).fill(1), 3); m.frustumCulled = false; m.layers.enable(SHADOW_LAYER); if (K.hull) hull(m, { w: K.hull, min: 1.2, max: 9, color: K.ink, smooth: true }); G.add(m); return { m, n: 0 }; });
   const lineM = inkMat({ w: 1, min: 0.6, max: 22, fade: 1, bias: [0, 0] }), lines = new THREE.Mesh(new THREE.BufferGeometry(), lineM); lines.frustumCulled = false; lines.renderOrder = 5; G.add(lines);
@@ -85,15 +85,16 @@ export function makeFx({ puffs = 520, shards = 160, rings = 8 } = {}) {
   const cols = {}; for (const [k, K] of Object.entries(KINDS)) cols[k] = K.cols.map(c => rgb(c));
 
   X.begin = () => { X.n = 0; nr = 0; S = new Strokes(); for (const L of Object.values(pool)) for (const o of L) o.n = 0; return X; };
-  X.puff = (x, y, z, r, p = 'cream', squash = 0.92, sink = 0.35) => { if (X.n >= puffs || r < 0.002) return; _m.makeScale(r, r * squash, r); _m.setPosition(x, y, z); pm.setMatrixAt(X.n, _m); aP.setXYZW(X.n++, PALS.indexOf(p), DUST[p][3], sink, 0); };
-  X.cloud = (x, y, z, r, p = 'cream', yaw = 0, k = 1, lobes = 8, sink) => { const c = Math.cos(yaw), s = Math.sin(yaw); for (let i = 0; i < Math.min(lobes, LOBES.length); i++) { const [a, b, d, q] = LOBES[i]; X.puff(x + (a * c + d * s) * r * k, y + b * r, z + (-a * s + d * c) * r * k, q * r, p, 0.92, sink); } };
+  X.puff = (x, y, z, r, p = 'cream', squash = 0.92, sink = 0.35, gone = 0) => { if (X.n >= puffs || r < 0.002 || gone > 0.98) return; _m.makeScale(r, r * squash, r); _m.setPosition(x, y, z); pm.setMatrixAt(X.n, _m); aP.setXYZW(X.n++, PALS.indexOf(p), DUST[p][3], sink, gone); };
+  X.cloud = (x, y, z, r, p = 'cream', yaw = 0, k = 1, lobes = 8, sink, gone = 0) => { const c = Math.cos(yaw), s = Math.sin(yaw); for (let i = 0; i < Math.min(lobes, LOBES.length); i++) { const [a, b, d, q] = LOBES[i]; X.puff(x + (a * c + d * s) * r * k, y + b * r, z + (-a * s + d * c) * r * k, q * r, p, 0.92, sink, gone); } };
   // a burst of dust: o: at, n, r (m) or [a, b], dir (null: all round), spread (0 straight .. 1 any way), speed or [a, b] (m/s), drag, up (m/s), life (s), grow (s), stagger (s), flat (0..1: keeps low), box (spread of the places), pal, lobes (1: single balls), seed, floor
   X.dust = (dt, o = {}) => {
     if (dt < 0) return X; const { n = 24, seed = 1, spread = 0.6, drag = 2.4, up = 0.25, life = 1.6, grow = 0.18, stagger = 0.05, flat = 0.6, pal: p = 'cream', lobes = 6, floor = 0, hold = 0.55 } = o, r = srand(seed), at = v(o.at || [0, 0, 0]), d = o.dir ? v(o.dir).normalize() : null, bx = o.box || [0, 0, 0], R = Array.isArray(o.r) ? o.r : [(o.r ?? 0.3) * 0.6, (o.r ?? 0.3) * 1.25], SP = Array.isArray(o.speed) ? o.speed : [(o.speed ?? 3) * 0.3, o.speed ?? 3];
     for (let i = 0; i < n; i++) {
-      const a = (i + r() * 0.8) / n * 6.2832, q = [r(), r(), r(), r(), r(), r(), r(), r()], t = dt - q[0] * stagger; if (t < 0) continue; const L = life * (0.7 + 0.6 * q[1]); if (t > L) continue;
-      _p.set(Math.cos(a), (q[2] * 2 - 0.5) * (1 - flat), Math.sin(a)); if (d) _p.multiplyScalar(spread).addScaledVector(d, 1 - spread * 0.4 + 0.3 * q[3]); _p.normalize(); const s = lerp(SP[0], SP[1], q[4]), m = s * (1 - Math.exp(-drag * t)) / drag, z = lerp(R[0], R[1], q[5] * q[5]) * overshoot(clamp(t / (grow * (0.8 + 0.6 * q[6]))), 0.7) * (1 - smooth(clamp((t / L - hold) / (1 - hold)))); if (z < 0.004) continue;
-      const x = at.x + (q[2] - 0.5) * bx[0] + _p.x * m, y = Math.max(floor + z * 0.35, at.y + (q[3] - 0.5) * bx[1] + _p.y * m + up * t), w = at.z + (q[7] - 0.5) * bx[2] + _p.z * m; if (lobes > 1) X.cloud(x, y, w, z, p, q[6] * 6.28, 0.85 + 0.3 * q[1], lobes, o.sink); else X.puff(x, y, w, z, p, 0.92, o.sink);
+      const a = (i + r() * 0.8) / n * 6.2832, q = [r(), r(), r(), r(), r(), r(), r(), r()], t = dt - q[0] * stagger; if (t < 0) continue; const L = life * (0.7 + 0.6 * q[1]); if (t > L) continue; const gone = clamp((t / L - hold) / (1 - hold));      // it thins out in the air, it does not shrink to a ball
+     
+      _p.set(Math.cos(a), (q[2] * 2 - 0.5) * (1 - flat), Math.sin(a)); if (d) _p.multiplyScalar(spread).addScaledVector(d, 1 - spread * 0.4 + 0.3 * q[3]); _p.normalize(); const s = lerp(SP[0], SP[1], q[4]), m = s * (1 - Math.exp(-drag * t)) / drag, z = lerp(R[0], R[1], q[5] * q[5]) * overshoot(clamp(t / (grow * (0.8 + 0.6 * q[6]))), 0.7) * (1 - 0.3 * smooth(gone)); if (z < 0.004) continue;
+      const x = at.x + (q[2] - 0.5) * bx[0] + _p.x * m, y = Math.max(floor + z * 0.35, at.y + (q[3] - 0.5) * bx[1] + _p.y * m + up * t), w = at.z + (q[7] - 0.5) * bx[2] + _p.z * m; if (lobes > 1) X.cloud(x, y, w, z, p, q[6] * 6.28, 0.85 + 0.3 * q[1], lobes, o.sink, gone); else X.puff(x, y, w, z, p, 0.92, o.sink, gone);
     } return X;
   };
   // pieces thrown: o: kind, at, n, size [a, b] (m), dir, spread, speed [a, b], up [a, b] (m/s), g, floor (null: none), spin, seed, box, life, drag, stretch (long boards)
