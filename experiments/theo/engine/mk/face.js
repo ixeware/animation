@@ -68,8 +68,8 @@ export class Face {
   marks() {
     const F = this.S, k = this.k, L = (this.L = {});
     // the lids: from the middle of the eye outwards, the first place where skin lies in front of the ball
-    // (a second time with the ball at its sculpted size where it is drawn larger: up0, the edge that really moves when the eye closes)
-    const own = (this.o.eyeGrow ?? 1) > 1.03; for (const [S, q] of own ? [['L', 1], ['R', 1], ['L', 0.955 / this.o.eyeGrow], ['R', 0.955 / this.o.eyeGrow]] : [['L', 1], ['R', 1]]) {
+    // (a second time with the ball a little smaller than it was sculpted: up0, the edge that really moves when the eye closes)
+    const q0 = 0.955 / Math.max(1, this.o.eyeGrow ?? 1); for (const [S, q] of [['L', 1], ['R', 1], ['L', q0], ['R', q0]]) {
       const e = this.eye[S], sgn = S === 'L' ? 1 : -1, open = (x, y) => { const z = this.ballZ(S, x, y, q); if (z === null) return false; const h = F.front(x, y); return !h || h.p.z < z; };
       const pt = th => { const cx = Math.cos(th) * sgn, cy = Math.sin(th); let r = 0; const st = 0.0004 * k; while (r < 0.03 * k && open(e.c.x + cx * r, e.c.y + cy * r)) r += st; let a = r - st, b = r; for (let j = 0; j < 6; j++) { const m = (a + b) / 2; if (open(e.c.x + cx * m, e.c.y + cy * m)) a = m; else b = m; } b += 0.00025 * k; return { x: e.c.x + cx * b, y: e.c.y + cy * b, h: F.front(e.c.x + cx * b, e.c.y + cy * b) }; };
       const ring = []; const n = 72; for (let i = 0; i < n; i++) ring.push(pt(i / n * Math.PI * 2)); const x = ring.map(p => p.x * sgn), out = x.indexOf(Math.max(...x)), inn = x.indexOf(Math.min(...x));      // corners: outer near angle 0, inner near pi
@@ -110,7 +110,7 @@ export class Face {
       const th = u => mm * lid.w * (0.35 + 2.5 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.1 + u * 0.8)), 1.25)), a = [], b = [];
       up.forEach((p, i) => { const u = i / (n - 1); a.push(at(p.x, p.y - 0.3 * mm)?.p.z > 0 ? p.h : p.h); b.push(at(p.x + sgn * mm * 0.5 * u, p.y + th(u))); });
       const eO = L['out' + S], tl = lid.wing * mm; const tail = [[1.6, -0.2, 1.1], [3.2, 0.5, 0.35]]; for (const [dx, dy, t] of tail) { a.push(at(eO.x + sgn * dx * tl, eO.y + dy * tl)); b.push(at(eO.x + sgn * dx * tl * 0.9, eO.y + dy * tl + t * mm)); }
-      // eyes drawn larger than the sculpted ones: their upper line lies above the moving edge of the lid and would stay there, so a closed eye has lines of its own
+      // the wedge of the upper lid hangs between the moving edge and the still skin above it: on a closed eye it would be stretched to a black patch, so a closed eye has lines of its own
       const own = !!L['up0' + S], U = own ? new Layer(h, 'skin', { surf: F, ink: { w: 0.001 * k, min: 0.55, max: 60, fade: 0.8 } }) : B;
       U.strip(a, b, { color: dark, rows: 1, lift: 0.0005 * k });
       U.line([...up.map(p => p.h)], { w: 1.1 * lid.w, color: dark, press: T(0.15, 0.1, 0.4), pull: 0.0006 * k });
