@@ -9,6 +9,8 @@ import { SIM } from '../../engine/mk/soft.js';
 import { makeFist } from '../../engine/mk/cast/fist.js';
 import { makeExtra } from '../../engine/mk/crowd.js';
 import { makeHorns, makeSign } from '../../engine/mk/props.js';
+import { makeSoundDesk } from '../../engine/mk/desk.js';
+import { fluffBall } from '../../engine/mk/gear.js';
 import { W, H, FPS, clamp, lerp, smooth as smooth0, DEG, srand, noise1, overshoot } from '../../engine/util.js';
 
 const smooth = x => smooth0(clamp(x)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -188,7 +190,15 @@ export default async K => {
       const k = ez('io', clamp(c.lt / 0.55)); P.light(HAZE); after(3); A.update(c.t, { feel: 'awe' }); P.on(T); put(T, { x: 0.05, y: Y, z: lerp(0.52, 0.86, k) }, mixP(SIT, MV.sleep, k)); T.face(THEO.asleep).apply(c.t, { wind: 0.3 }); B.apply(); SIM.wind = [0.8, 0, 0.3]; X.motes({ at: [0, 1, 1], box: [4, 2, 2], n: 50, t: c.t, size: 0.012 });
       aim(cam, [0.62, Y + 0.12, 2.9, -0.04, 0.72, 0.7, 48, 5], [0.5, Y + 0.14, 2.6, -0.04, 0.98, 0.8, 48, -2], c.u, { t: c.t, ease: 'io' }); P.sun(0, 0.7, 0.8, 1.8); return { focus: 2.2, blur: 4, range: 0.3 };
     });
-    shot('eleven', d, c => TODO(c, 'TEN BODIES ON THE CLOCK, XI EMPTY')).cue(0, 'whoosh');
+    // ten bodies, each on its own hour; nobody lies on the eleventh, and nobody explains it
+    const LIE = [['one', 1, 18, 12, {}], ['twoa', 2, 17.7, 0, {}, -0.42], ['twob', 2, 17.7, 0, {}, 0.42], ['three', 3, 17.6, -26, {}], ['five', 5, 17.6, 34, {}], ['six', 6, 17.8, -18, { side: -1 }], ['seven', 7, 17.6, 16, {}], ['eight', 8, 17.8, 0, { turn: 78 }], ['nine9', 9, 17.7, 24, {}], ['ten', 10, 17.5, -14, { side: -1 }]], CH = {}; for (const [n] of LIE) CH[n] = await K.cast(n); const BALL = fluffBall({ r: 0.95, col: ['#7E7488', '#48405A'], feet: ['#E9BE9C', '#A87868'] });
+    const FOLDED = { ...MV.lieB, handL: [-0.1, 1.2, 0.16], handR: [0.1, 1.12, 0.17], elbowL: [1, -0.4, 0.2], elbowR: [-1, -0.4, 0.2], footL: [0.06, 0.05, 0], footR: [-0.06, 0.05, 0], footRotL: [44, 6, 0], footRotR: [44, -6, 0], head: [4, 0, 0] };
+    P.fallen = (c, { skip = [], big = 1 } = {}) => { for (const [n, h, r, dy, o, sx = 0] of LIE) { if (skip.includes(n)) continue; const X1 = CH[n], q = A.dial(h, r, 0), a = h * 30, rt = [Math.cos(a * DEG), Math.sin(a * DEG)]; P.on(X1); X1.root.scale.setScalar(big); X1.root.userData.cheat = 1; lay(X1, { x: q.x + rt[0] * sx, z: q.z + rt[1] * sx, yaw: 180 - a + dy, ...o }, /^two/.test(n) ? FOLDED : o.side === -1 ? MV.lieF : o.turn ? MV.lieS : MV.lieB); X1.F?.set(n === 'eight' || n === 'nine9' ? EX.asleep : EX.ko); X1.apply(c.t); } const b = A.dial(4, 17.6, 0.72 * big); P.on(BALL); BALL.scale.setScalar(big); BALL.position.copy(b); BALL.rotation.set(-0.9, 2.2, 0.3); };
+    shot('eleven', d, c => {
+      const k = ez('io', clamp((c.lt - 0.2) / 0.5)); P.light({ key: [0.22, 1, 0.3], fog: { color: '#D3E2F4', from: 60, len: 90, k: 0.3 } }); after(3); A.update(c.t, { feel: 'hum', sway: 0.7 }); P.fallen(c, { big: lerp(1, 1.75, smooth((k - 0.3) / 0.7)) }); theo(c, { x: 0.05, y: Y, z: 0.95, yaw: 180 }, MV.sleep); B.apply(); noon(c, N, { x: 0, z: -17.6 }, MV.stand, EX.kind);
+      const lo = [-10.6 + 0.6 * c.lt, 2.5 + 0.6 * c.lt, -5.2, -16.4, 0.4, -7.2, 56, 10]; aim(cam, lo, [0, 57, 5.5, 0, 0, 0.1, 44, 0], k, { t: c.t, ease: 'lin', shake: 0.004 }); P.sun(0, 0, 0, lerp(16, 23, k));
+      return { focus: lerp(6, 56, k), blur: 0, smear: [0, 60 * Math.sin(Math.PI * k)], overlay: g => { for (let i = 1; i <= 10; i++) { const s = c.lt - 0.68 - i * 0.042; if (s < 0) continue; const p = K.px(A.dial(i, 17.7, 0.4)), z = 66 * (1 + 0.5 * decay(s, 16)), u = clamp(s / 0.07), u2 = clamp((s - 0.05) / 0.07), j = D.boil(c.f, 3) + i; D.pen(g, [[p[0] - z, p[1] - z], [p[0] + 0.1 * z, p[1] + 0.05 * z], [p[0] + z, p[1] + z]], { w: 17, color: '#D8392F', seed: j, upto: u, lo: 0.5 }); if (u2 > 0) D.pen(g, [[p[0] + z, p[1] - z], [p[0] - 0.05 * z, p[1] + 0.1 * z], [p[0] - z, p[1] + z]], { w: 17, color: '#D8392F', seed: j + 20, upto: u2, lo: 0.5 }); } } };
+    }).cue(0, 'whoosh').cue(0.72, 'ticks10');
     shot('alone', e, c => {
       P.light({ fog: { color: '#DCE6F2', from: 8, len: 40, k: 0.45 } }); after(3); A.update(c.t, { feel: 'hum', sway: 0.7 }); theo(c, { x: 0.05, y: Y, z: 0.95, yaw: 180 }, alive(MV.sleep, c.t), {}, { wind: 0.4, windDir: [1, 0, 0] }); noon(c, N, { x: 0, z: -17.4 }, alive({ ...MV.stand, chest: [-2, 0, 0], handL: [0.12, 0.96, 0.18], handR: [-0.12, 0.96, 0.18], palmL: [-0.6, 0, -1], palmR: [0.6, 0, -1], fingersL: [-1, -0.2, 0], fingersR: [1, -0.2, 0] }, c.t), EX.kind, { wind: 0.7 }); B.apply(); SIM.wind = [1.6, 0, 0.2];
       X.hum({ pts: [[-9, 2.6, -15], [-4, 3.2, -14], [2, 2.9, -14], [9, 3.4, -15]], t: c.t, w: 0.02, amp: 0.2, gap: 0.24, len: 2.4, speed: 2 }); aim(cam, [0.95, 1.12, 3.6, 0.32, 1.32, -8, 26, -1], [0.72, 1.08, 3.0, 0.24, 1.3, -8, 22, 0], c.u, { t: c.t }); P.sun(0, 0.6, -4, 12); return { focus: 20, blur: 3, range: 0.6 };
@@ -204,7 +214,18 @@ export default async K => {
       const k = num(c.lt, [[0, 0], [0.24, 0], [0.42, 1, 'io'], [0.66, 0.1, 'io'], [2, 0]]), g = smooth(c.lt / 0.16); P.light({ fog: { color: '#DCE6F2', from: 6, len: 30, k: 0.4 } }); after(3); A.update(c.t, { feel: 'hum', sway: 0.7 }); B.group.visible = false; noon(c, N, { x: 0, z: -17.4 }, alive({ ...MV.stand, chest: [-2, 0, 0], head: [-2 + 13 * k, -26 * g, -3 * g] }, c.t), { ...EX.kind, gaze: [-0.75 * g, -0.1], blink: k > 0.75 ? 0.7 : 0, smile: 0.7 }, { wind: 0.5 });
       const h = N.at('head').add(V(0, 0.08, 0.08)); aim(cam, [0.42, h.y - 0.14, -15.3, h.x + 0.02, h.y - 0.03, h.z, 25, -2], [0.36, h.y - 0.12, -15.55, h.x + 0.02, h.y - 0.02, h.z, 24, 0], c.u, { t: c.t }); P.sun(h.x, h.y - 0.1, h.z, 1.3); return { focus: 2, blur: 4, range: 0.3 };
     });
-    shot('desk', d, c => TODO(c, 'THE MAN AT THE SOUND DESK')); }
+    // the man at the sound desk: we see his back, white gloves, a cup of coffee; one finger above one red button
+    const DESK = makeSoundDesk(), XI = await K.cast('eleven'), q0 = A.dial(8, 19.5, 0), ry = Math.atan2(q0.x, q0.z), loc = (x, y, z) => V(x, y, z).applyAxisAngle(V(0, 1, 0), ry).add(q0), dir = (x, y, z) => V(x, y, z).applyAxisAngle(V(0, 1, 0), ry);
+    P.desk = (c, { press = 0, hover = 1, lean = 0 } = {}) => {
+      P.on(DESK.group); DESK.group.position.copy(q0); DESK.group.rotation.y = ry; DESK.vu(c.t, 0.66).reels(c.t).press(press); const b = DESK.button(), n = DESK.normal(), f = dir(0.1, -0.86, -0.5).normalize(), tip = b.clone().addScaledVector(n, lerp(-0.012, 0.1, hover)), w = tip.clone().addScaledVector(f, -0.205); P.on(XI);
+      const pose = W1 => put(XI, { x: loc(0.36, 0, 0.52).x, z: loc(0.36, 0, 0.52).z, yaw: ry / DEG + 180 }, { ...fit(XI)(MV.stand), chest: [6 + 6 * lean, 6, 0], head: [10, 8, 0], handRw: W1.toArray(), fingersRw: f.toArray(), palmRw: dir(0, -0.5, 0.86).toArray(), elbowR: [-1, -0.2, -0.4], curlR: [0.55, 0.02, 0.9, 1, 1], shrugR: 4 }); for (let j = 0; j < 3; j++) { pose(w); w.add(tip).sub(XI.at('f13R').addScaledVector(f, 0.022)); } pose(w); XI.F.set({ ...EX.calm }); XI.apply(c.t); };
+    shot('desk', d * 0.58, c => {
+      P.light({ key: [0.3, 0.9, -0.25], fog: { color: '#DCE6F2', from: 8, len: 44, k: 0.45 } }); after(3); A.update(c.t, { feel: 'hum', sway: 0.7 }); theo(c, { x: 0, y: Y, z: 1, yaw: 180 }, MV.sleep); B.apply(); noon(c, N, { x: 0, z: -17.4 }, alive({ ...MV.stand, head: [6, -26, 0] }, c.t), EX.kind); P.desk(c, { hover: 1.25 - 0.4 * ez('io', c.u), lean: c.u });
+      const e = loc(1.05, 1.95, 1.75), e2 = loc(0.95, 1.8, 1.35), l = loc(0.02, 1.02, -1.1), l2 = loc(0.12, 0.98, -0.9); aim(cam, [e.x, e.y, e.z, l.x, l.y, l.z, 52, -2], [e2.x, e2.y, e2.z, l2.x, l2.y, l2.z, 50, 1], c.u, { t: c.t }); P.sun(loc(0, 1, 0).x, 1, loc(0, 1, 0).z, 1.7); return { focus: 1.7, blur: 2.5, range: 0.5 };
+    });
+    shot('button', d * 0.42, c => {
+      const k = ez('in', clamp((c.lt - c.dur + 0.2) / 0.17)); P.light({ key: [0.35, 0.9, 0.2], fog: { color: '#DCE6F2', from: 3, len: 14, k: 0.7 } }); after(3); B.group.visible = false; P.desk(c, { hover: lerp(0.95, 0, k), press: smooth((k - 0.86) / 0.14) }); const b = DESK.button(), n = DESK.normal(), r = dir(1, 0, 0), e = b.clone().addScaledVector(n, 0.36).addScaledVector(r, 0.1).add(dir(0, -0.06, 0.34)), e2 = b.clone().addScaledVector(n, 0.3).addScaledVector(r, 0.07).add(dir(0, -0.05, 0.28)), l = b.clone().add(V(0, 0.02, 0)); aim(cam, [e.x, e.y, e.z, l.x, l.y, l.z, 38, 8], [e2.x, e2.y, e2.z, l.x, l.y - 0.02, l.z, 38, 3], c.u, { t: c.t }); P.sun(b.x, b.y, b.z, 0.6); return { focus: 0.45, blur: 6, range: 0.25 };
+    }); }
 
   // ---- a011 · 19. the buzzer ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   // in the air, all of him behind the fist, the fist on its way to that face

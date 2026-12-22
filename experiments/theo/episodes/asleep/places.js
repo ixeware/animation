@@ -20,7 +20,7 @@ export const PLACES = {
     P.on = (...L) => { for (const p of L) for (const g of [p.root || p.group || p, p.extra3d]) { if (!g) continue; if (g.parent !== sc) sc.add(g); g.visible = true; here.add(g); } return L[0]; };
     // Theo asleep in his bed: a pose for bed.lie, a face; the blanket falls over him
     P.bed = (c, pose = TS.back, face = {}, o = {}) => { P.on(T); const b = Math.sin(c.t * 1.9), q = { ...pose, chest: [(pose.chest?.[0] || 0) + 0.8 * b * (o.breath ?? 1), pose.chest?.[1] || 0, pose.chest?.[2] || 0] }; B.lie(T, q, o.at); T.face({ ...THEO.asleep, ...face }).apply(c.t, { wind: o.wind || 0, windDir: o.windDir || [1, 0, 0] }); B.apply(); return T; };
-    K.world('arena', { scene: sc, post: { focus: 4, blur: 0, range: 0.1, glow: [0.28, 0.94], vig: [0.2, '#3A1E30'] }, reset() { P.light(); P.sun(0, 0.8, 0, 4.5); for (const g of here) g.visible = false; A.reset(); B.group.visible = true; B.group.position.set(0, 0, 0); B.group.rotation.set(0, 0, 0); B.hem(0); X.begin(); }, end() { if (!SIM.dry) X.end(); } });
+    K.world('arena', { scene: sc, post: { focus: 4, blur: 0, range: 0.1, glow: [0.28, 0.94], vig: [0.2, '#3A1E30'] }, reset() { P.light(); P.sun(0, 0.8, 0, 4.5); for (const g of here) { g.visible = false; if (g.userData.cheat) { g.scale.setScalar(1); g.userData.cheat = 0; } } A.reset(); B.group.visible = true; B.group.position.set(0, 0, 0); B.group.rotation.set(0, 0, 0); B.hem(0); X.begin(); }, end() { if (!SIM.dry) X.end(); } });
     return P;
   },
 };
