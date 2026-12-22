@@ -28,19 +28,227 @@
   },
   "june": {
    "voice_id": null,
-   "cast": "woman of about 70, American, dry and warm, never raises her voice"
+   "cast": "woman of about 70, American, dry and warm, never raises her voice",
+   "cast_voices": [
+    {
+     "tag": "june_carol",
+     "voice_id": "5u41aNhyCU6hXOcjPPv0",
+     "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+     "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+     "model_ids": [
+      "eleven_v4"
+     ],
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.8,
+      "style": 0.15,
+      "use_speaker_boost": true,
+      "speed": 1.0
+     },
+     "takes": [
+      {
+       "seed": 1
+      },
+      {
+       "seed": 2,
+       "plain": true
+      }
+     ]
+    },
+    {
+     "tag": "june_maria",
+     "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+     "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+     "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+     "model_ids": [
+      "eleven_v4"
+     ],
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.8,
+      "style": 0.15,
+      "use_speaker_boost": true,
+      "speed": 1.0
+     },
+     "takes": [
+      {
+       "seed": 1
+      },
+      {
+       "seed": 2,
+       "plain": true
+      }
+     ]
+    }
+   ]
   },
   "noon": {
    "voice_id": null,
-   "cast": "man of about 45, soft, polite, almost kind; the threat is that he never sounds angry"
+   "cast": "man of about 45, soft, polite, almost kind; the threat is that he never sounds angry",
+   "cast_voices": [
+    {
+     "tag": "noon_lance",
+     "voice_id": "agL69Vji082CshT65Tcy",
+     "voice_name": "Lance Blackwood - Sinister, Posh & British",
+     "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+     "model_ids": [
+      "eleven_v4"
+     ],
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.8,
+      "style": 0.15,
+      "use_speaker_boost": true,
+      "speed": 1.0
+     },
+     "takes": [
+      {
+       "seed": 1
+      },
+      {
+       "seed": 2,
+       "plain": true
+      }
+     ]
+    },
+    {
+     "tag": "noon_james",
+     "voice_id": "qxTFXDYbGcR8GaHSjczg",
+     "voice_name": "James - Calm, Comforting and Gentle",
+     "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+     "model_ids": [
+      "eleven_v4"
+     ],
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.8,
+      "style": 0.15,
+      "use_speaker_boost": true,
+      "speed": 1.0
+     },
+     "takes": [
+      {
+       "seed": 1
+      },
+      {
+       "seed": 2,
+       "plain": true
+      }
+     ]
+    }
+   ]
   },
   "theo": {
    "voice_id": null,
-   "cast": "boy of 16, American, quiet and tired; the last line is calm"
+   "cast": "boy of 16, American, quiet and tired; the last line is calm",
+   "cast_voices": [
+    {
+     "tag": "theo_chris",
+     "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+     "voice_name": "Christopher - Inquisitive and Careful",
+     "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+     "model_ids": [
+      "eleven_v4"
+     ],
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.8,
+      "style": 0.15,
+      "use_speaker_boost": true,
+      "speed": 1.0
+     },
+     "takes": [
+      {
+       "seed": 1
+      },
+      {
+       "seed": 2,
+       "plain": true
+      }
+     ]
+    },
+    {
+     "tag": "theo_anatoly",
+     "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+     "voice_name": "Anatoly",
+     "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+     "model_ids": [
+      "eleven_v4"
+     ],
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.8,
+      "style": 0.15,
+      "use_speaker_boost": true,
+      "speed": 1.0
+     },
+     "takes": [
+      {
+       "seed": 1
+      },
+      {
+       "seed": 2,
+       "plain": true
+      }
+     ]
+    }
+   ]
   },
   "theo6": {
    "voice_id": null,
-   "cast": "boy of 6, one line"
+   "cast": "boy of 6, one line",
+   "cast_voices": [
+    {
+     "tag": "theo6_teddy",
+     "voice_id": "XjGYkUkzth8BPs29fmcV",
+     "voice_name": "Teddy Twinkle - Cute Cartoon",
+     "public_owner_id": "119adcff6f9d8ee3d5194065d19fb9b473760336ad4a7227a6890226bc62167b",
+     "model_ids": [
+      "eleven_v4"
+     ],
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.8,
+      "style": 0.15,
+      "use_speaker_boost": true,
+      "speed": 1.0
+     },
+     "takes": [
+      {
+       "seed": 1
+      },
+      {
+       "seed": 2,
+       "plain": true
+      }
+     ]
+    },
+    {
+     "tag": "theo6_valf",
+     "voice_id": "loY1uopAz31XyhAEhNSa",
+     "voice_name": "Valf - Young, Playful & Sarcastic",
+     "public_owner_id": "edb29bf3ecacd3634096c4bc62c0537e04cbfb94cf27cd2babced5c1709800d6",
+     "model_ids": [
+      "eleven_v4"
+     ],
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.8,
+      "style": 0.15,
+      "use_speaker_boost": true,
+      "speed": 1.0
+     },
+     "takes": [
+      {
+       "seed": 1
+      },
+      {
+       "seed": 2,
+       "plain": true
+      }
+     ]
+    }
+   ]
   }
  },
  "lines": [
@@ -124,7 +332,8 @@
   {
    "id": "a014a",
    "by": "noon",
-   "text": "Good morning,"
+   "text": "Good morning,",
+   "say": "[warmly] Good morning,"
   },
   {
    "id": "a014b",
@@ -191,12 +400,14 @@
   {
    "id": "a025a",
    "by": "theo6",
-   "text": "What's that noise?"
+   "text": "What's that noise?",
+   "say": "[sleepy] What's that noise?"
   },
   {
    "id": "a025b",
    "by": "june",
-   "text": "It's just laundry, sweetheart."
+   "text": "It's just laundry, sweetheart.",
+   "say": "[warmly] It's just laundry, sweetheart."
   },
   {
    "id": "a026",
@@ -253,7 +464,8 @@
   {
    "id": "a035",
    "by": "june",
-   "text": "It's just laundry, sweetheart."
+   "text": "It's just laundry, sweetheart.",
+   "say": "[dry] It's just laundry, sweetheart."
   },
   {
    "id": "a036",
@@ -270,7 +482,8 @@
    "id": "a037b",
    "by": "noon",
    "text": "Good morning.",
-   "quiet_after": 0.5
+   "quiet_after": 0.5,
+   "say": "[politely] Good morning."
   },
   {
    "id": "a038",
@@ -489,7 +702,8 @@
   {
    "id": "a076a",
    "by": "june",
-   "text": "Shh,"
+   "text": "Shh,",
+   "say": "[whispers] Shh..."
   },
   {
    "id": "a076b",
@@ -587,12 +801,14 @@
   {
    "id": "a092a",
    "by": "theo",
-   "text": "He'll kill you, Grandma."
+   "text": "He'll kill you, Grandma.",
+   "say": "[quietly, worried] He'll kill you, Grandma."
   },
   {
    "id": "a092b",
    "by": "june",
-   "text": "It's just laundry, sweetheart."
+   "text": "It's just laundry, sweetheart.",
+   "say": "[calm] It's just laundry, sweetheart."
   },
   {
    "id": "a093",
@@ -624,7 +840,8 @@
   {
    "id": "a097b",
    "by": "noon",
-   "text": "Good morning."
+   "text": "Good morning.",
+   "say": "[politely] Good morning."
   },
   {
    "id": "a097c",
@@ -635,7 +852,8 @@
   {
    "id": "a098a",
    "by": "june",
-   "text": "I thought you'd be taller,"
+   "text": "I thought you'd be taller,",
+   "say": "[dry] I thought you'd be taller,"
   },
   {
    "id": "a098b",
@@ -744,7 +962,8 @@
   {
    "id": "a115b",
    "by": "june",
-   "text": "It's just laundry, sweetheart. Go back to sleep."
+   "text": "It's just laundry, sweetheart. Go back to sleep.",
+   "say": "[softly] It's just laundry, sweetheart. Go back to sleep."
   },
   {
    "id": "a116",
@@ -778,7 +997,8 @@
   {
    "id": "a120b",
    "by": "noon",
-   "text": "Eleven days from now,"
+   "text": "Eleven days from now,",
+   "say": "[softly] Eleven days from now,"
   },
   {
    "id": "a120c",
@@ -788,7 +1008,8 @@
   {
    "id": "a120d",
    "by": "noon",
-   "text": "Wide awake."
+   "text": "Wide awake.",
+   "say": "[softly] Wide awake."
   },
   {
    "id": "a121",
@@ -886,30 +1107,35 @@
    "id": "a137",
    "by": "june",
    "text": "Nobody asked how your mother got to that doorway. I did. You hit the floor, sweetheart, and that's what woke her up.",
-   "quiet_after": 0.5
+   "quiet_after": 0.5,
+   "say": "[softly] Nobody asked how your mother got to that doorway. I did. You hit the floor, sweetheart, and that's what woke her up."
   },
   {
    "id": "a138",
    "by": "june",
    "text": "She was awake for four seconds.",
-   "quiet_after": 4
+   "quiet_after": 4,
+   "say": "[softly] She was awake for four seconds."
   },
   {
    "id": "a139",
    "by": "june",
    "text": "She broke his shoulder.",
-   "quiet_after": 0.5
+   "quiet_after": 0.5,
+   "say": "[softly] She broke his shoulder."
   },
   {
    "id": "a140",
    "by": "june",
-   "text": "It's the same arm, awake or asleep. The only thing that sleeps is the fear."
+   "text": "It's the same arm, awake or asleep. The only thing that sleeps is the fear.",
+   "say": "[warmly] It's the same arm, awake or asleep. The only thing that sleeps is the fear."
   },
   {
    "id": "a141",
    "by": "june",
    "text": "You won't remember tonight. That's all right. I will.",
-   "quiet_after": 3
+   "quiet_after": 3,
+   "say": "[softly] You won't remember tonight. That's all right. I will."
   },
   {
    "id": "a142",
@@ -966,7 +1192,8 @@
    "id": "a150b",
    "by": "noon",
    "text": "Good morning.",
-   "quiet_after": 1.5
+   "quiet_after": 1.5,
+   "say": "[politely] Good morning."
   },
   {
    "id": "a151",
@@ -1000,7 +1227,8 @@
    "id": "a155b",
    "by": "theo",
    "text": "How's the shoulder?",
-   "quiet_after": 0.5
+   "quiet_after": 0.5,
+   "say": "[calm] How's the shoulder?"
   },
   {
    "id": "a156a",
@@ -1010,7 +1238,8 @@
   {
    "id": "a156b",
    "by": "theo",
-   "text": "Four seconds,"
+   "text": "Four seconds,",
+   "say": "[calm] Four seconds,"
   },
   {
    "id": "a156c",
@@ -1021,7 +1250,8 @@
    "id": "a156d",
    "by": "theo",
    "text": "That's all she needed.",
-   "quiet_after": 1
+   "quiet_after": 1,
+   "say": "[calm] That's all she needed."
   },
   {
    "id": "a157",
@@ -1083,7 +1313,8 @@
   {
    "id": "a167a",
    "by": "noon",
-   "text": "Turn that off,"
+   "text": "Turn that off,",
+   "say": "[politely] Turn that off,"
   },
   {
    "id": "a167b",
@@ -1265,7 +1496,8 @@
    "id": "a197",
    "by": "theo",
    "text": "Good night.",
-   "quiet_after": 9
+   "quiet_after": 9,
+   "say": "[softly] Good night."
   },
   {
    "id": "a198",

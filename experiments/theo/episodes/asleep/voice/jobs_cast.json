@@ -1,0 +1,1926 @@
+{
+ "out": "takes_cast",
+ "parallel": 3,
+ "jobs": [
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 1,
+   "id": "a014a_noon_lance_1",
+   "text": "[warmly] Good morning,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 1,
+   "id": "a014a_noon_james_1",
+   "text": "[warmly] Good morning,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "XjGYkUkzth8BPs29fmcV",
+   "voice_name": "Teddy Twinkle - Cute Cartoon",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "119adcff6f9d8ee3d5194065d19fb9b473760336ad4a7227a6890226bc62167b",
+   "seed": 1,
+   "id": "a025a_theo6_teddy_1",
+   "text": "[sleepy] What's that noise?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "loY1uopAz31XyhAEhNSa",
+   "voice_name": "Valf - Young, Playful & Sarcastic",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "edb29bf3ecacd3634096c4bc62c0537e04cbfb94cf27cd2babced5c1709800d6",
+   "seed": 1,
+   "id": "a025a_theo6_valf_1",
+   "text": "[sleepy] What's that noise?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a025b_june_carol_1",
+   "text": "[warmly] It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a025b_june_maria_1",
+   "text": "[warmly] It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a035_june_carol_1",
+   "text": "[dry] It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a035_june_maria_1",
+   "text": "[dry] It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 1,
+   "id": "a037b_noon_lance_1",
+   "text": "[politely] Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 1,
+   "id": "a037b_noon_james_1",
+   "text": "[politely] Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a076a_june_carol_1",
+   "text": "[whispers] Shh...",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a076a_june_maria_1",
+   "text": "[whispers] Shh...",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+   "voice_name": "Christopher - Inquisitive and Careful",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+   "seed": 1,
+   "id": "a092a_theo_chris_1",
+   "text": "[quietly, worried] He'll kill you, Grandma.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+   "voice_name": "Anatoly",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+   "seed": 1,
+   "id": "a092a_theo_anatoly_1",
+   "text": "[quietly, worried] He'll kill you, Grandma.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a092b_june_carol_1",
+   "text": "[calm] It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a092b_june_maria_1",
+   "text": "[calm] It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 1,
+   "id": "a097b_noon_lance_1",
+   "text": "[politely] Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 1,
+   "id": "a097b_noon_james_1",
+   "text": "[politely] Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a098a_june_carol_1",
+   "text": "[dry] I thought you'd be taller,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a098a_june_maria_1",
+   "text": "[dry] I thought you'd be taller,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a115b_june_carol_1",
+   "text": "[softly] It's just laundry, sweetheart. Go back to sleep.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a115b_june_maria_1",
+   "text": "[softly] It's just laundry, sweetheart. Go back to sleep.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 1,
+   "id": "a120b_noon_lance_1",
+   "text": "[softly] Eleven days from now,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 1,
+   "id": "a120b_noon_james_1",
+   "text": "[softly] Eleven days from now,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 1,
+   "id": "a120d_noon_lance_1",
+   "text": "[softly] Wide awake.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 1,
+   "id": "a120d_noon_james_1",
+   "text": "[softly] Wide awake.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a137_june_carol_1",
+   "text": "[softly] Nobody asked how your mother got to that doorway. I did. You hit the floor, sweetheart, and that's what woke her up.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a137_june_maria_1",
+   "text": "[softly] Nobody asked how your mother got to that doorway. I did. You hit the floor, sweetheart, and that's what woke her up.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a138_june_carol_1",
+   "text": "[softly] She was awake for four seconds.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a138_june_maria_1",
+   "text": "[softly] She was awake for four seconds.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a139_june_carol_1",
+   "text": "[softly] She broke his shoulder.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a139_june_maria_1",
+   "text": "[softly] She broke his shoulder.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a140_june_carol_1",
+   "text": "[warmly] It's the same arm, awake or asleep. The only thing that sleeps is the fear.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a140_june_maria_1",
+   "text": "[warmly] It's the same arm, awake or asleep. The only thing that sleeps is the fear.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 1,
+   "id": "a141_june_carol_1",
+   "text": "[softly] You won't remember tonight. That's all right. I will.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 1,
+   "id": "a141_june_maria_1",
+   "text": "[softly] You won't remember tonight. That's all right. I will.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 1,
+   "id": "a150b_noon_lance_1",
+   "text": "[politely] Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 1,
+   "id": "a150b_noon_james_1",
+   "text": "[politely] Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+   "voice_name": "Christopher - Inquisitive and Careful",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+   "seed": 1,
+   "id": "a155b_theo_chris_1",
+   "text": "[calm] How's the shoulder?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+   "voice_name": "Anatoly",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+   "seed": 1,
+   "id": "a155b_theo_anatoly_1",
+   "text": "[calm] How's the shoulder?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+   "voice_name": "Christopher - Inquisitive and Careful",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+   "seed": 1,
+   "id": "a156b_theo_chris_1",
+   "text": "[calm] Four seconds,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+   "voice_name": "Anatoly",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+   "seed": 1,
+   "id": "a156b_theo_anatoly_1",
+   "text": "[calm] Four seconds,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+   "voice_name": "Christopher - Inquisitive and Careful",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+   "seed": 1,
+   "id": "a156d_theo_chris_1",
+   "text": "[calm] That's all she needed.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+   "voice_name": "Anatoly",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+   "seed": 1,
+   "id": "a156d_theo_anatoly_1",
+   "text": "[calm] That's all she needed.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 1,
+   "id": "a167a_noon_lance_1",
+   "text": "[politely] Turn that off,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 1,
+   "id": "a167a_noon_james_1",
+   "text": "[politely] Turn that off,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+   "voice_name": "Christopher - Inquisitive and Careful",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+   "seed": 1,
+   "id": "a197_theo_chris_1",
+   "text": "[softly] Good night.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+   "voice_name": "Anatoly",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+   "seed": 1,
+   "id": "a197_theo_anatoly_1",
+   "text": "[softly] Good night.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 2,
+   "id": "a014a_noon_lance_2",
+   "text": "Good morning,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 2,
+   "id": "a014a_noon_james_2",
+   "text": "Good morning,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "XjGYkUkzth8BPs29fmcV",
+   "voice_name": "Teddy Twinkle - Cute Cartoon",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "119adcff6f9d8ee3d5194065d19fb9b473760336ad4a7227a6890226bc62167b",
+   "seed": 2,
+   "id": "a025a_theo6_teddy_2",
+   "text": "What's that noise?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "loY1uopAz31XyhAEhNSa",
+   "voice_name": "Valf - Young, Playful & Sarcastic",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "edb29bf3ecacd3634096c4bc62c0537e04cbfb94cf27cd2babced5c1709800d6",
+   "seed": 2,
+   "id": "a025a_theo6_valf_2",
+   "text": "What's that noise?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a025b_june_carol_2",
+   "text": "It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a025b_june_maria_2",
+   "text": "It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a035_june_carol_2",
+   "text": "It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a035_june_maria_2",
+   "text": "It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 2,
+   "id": "a037b_noon_lance_2",
+   "text": "Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 2,
+   "id": "a037b_noon_james_2",
+   "text": "Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a076a_june_carol_2",
+   "text": "Shh,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a076a_june_maria_2",
+   "text": "Shh,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+   "voice_name": "Christopher - Inquisitive and Careful",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+   "seed": 2,
+   "id": "a092a_theo_chris_2",
+   "text": "He'll kill you, Grandma.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+   "voice_name": "Anatoly",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+   "seed": 2,
+   "id": "a092a_theo_anatoly_2",
+   "text": "He'll kill you, Grandma.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a092b_june_carol_2",
+   "text": "It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a092b_june_maria_2",
+   "text": "It's just laundry, sweetheart.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 2,
+   "id": "a097b_noon_lance_2",
+   "text": "Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 2,
+   "id": "a097b_noon_james_2",
+   "text": "Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a098a_june_carol_2",
+   "text": "I thought you'd be taller,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a098a_june_maria_2",
+   "text": "I thought you'd be taller,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a115b_june_carol_2",
+   "text": "It's just laundry, sweetheart. Go back to sleep.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a115b_june_maria_2",
+   "text": "It's just laundry, sweetheart. Go back to sleep.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 2,
+   "id": "a120b_noon_lance_2",
+   "text": "Eleven days from now,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 2,
+   "id": "a120b_noon_james_2",
+   "text": "Eleven days from now,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 2,
+   "id": "a120d_noon_lance_2",
+   "text": "Wide awake.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 2,
+   "id": "a120d_noon_james_2",
+   "text": "Wide awake.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a137_june_carol_2",
+   "text": "Nobody asked how your mother got to that doorway. I did. You hit the floor, sweetheart, and that's what woke her up.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a137_june_maria_2",
+   "text": "Nobody asked how your mother got to that doorway. I did. You hit the floor, sweetheart, and that's what woke her up.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a138_june_carol_2",
+   "text": "She was awake for four seconds.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a138_june_maria_2",
+   "text": "She was awake for four seconds.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a139_june_carol_2",
+   "text": "She broke his shoulder.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a139_june_maria_2",
+   "text": "She broke his shoulder.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a140_june_carol_2",
+   "text": "It's the same arm, awake or asleep. The only thing that sleeps is the fear.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a140_june_maria_2",
+   "text": "It's the same arm, awake or asleep. The only thing that sleeps is the fear.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "5u41aNhyCU6hXOcjPPv0",
+   "voice_name": "Carol - Relatable, Real, Likeable Grandma",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c4bebaa477ddd04417eeb4e07210b5215ad4e9dda5d723aec971c3096470b94f",
+   "seed": 2,
+   "id": "a141_june_carol_2",
+   "text": "You won't remember tonight. That's all right. I will.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "wGcFBfKz5yUQqhqr0mVy",
+   "voice_name": "Maria Moody - Grandmotherly Storykeeper",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "38ce59162eff3a60d0f238a254659263b013e077722cc3c4b152a249ee9ce83a",
+   "seed": 2,
+   "id": "a141_june_maria_2",
+   "text": "You won't remember tonight. That's all right. I will.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 2,
+   "id": "a150b_noon_lance_2",
+   "text": "Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 2,
+   "id": "a150b_noon_james_2",
+   "text": "Good morning.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+   "voice_name": "Christopher - Inquisitive and Careful",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+   "seed": 2,
+   "id": "a155b_theo_chris_2",
+   "text": "How's the shoulder?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+   "voice_name": "Anatoly",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+   "seed": 2,
+   "id": "a155b_theo_anatoly_2",
+   "text": "How's the shoulder?",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+   "voice_name": "Christopher - Inquisitive and Careful",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+   "seed": 2,
+   "id": "a156b_theo_chris_2",
+   "text": "Four seconds,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+   "voice_name": "Anatoly",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+   "seed": 2,
+   "id": "a156b_theo_anatoly_2",
+   "text": "Four seconds,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+   "voice_name": "Christopher - Inquisitive and Careful",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+   "seed": 2,
+   "id": "a156d_theo_chris_2",
+   "text": "That's all she needed.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+   "voice_name": "Anatoly",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+   "seed": 2,
+   "id": "a156d_theo_anatoly_2",
+   "text": "That's all she needed.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "agL69Vji082CshT65Tcy",
+   "voice_name": "Lance Blackwood - Sinister, Posh & British",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "d396af315ee8681a2edbd4739b7c111101366f851614b6d67562a5f62a619e20",
+   "seed": 2,
+   "id": "a167a_noon_lance_2",
+   "text": "Turn that off,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "qxTFXDYbGcR8GaHSjczg",
+   "voice_name": "James - Calm, Comforting and Gentle",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "bb2cf94b50b0c896a7379e353e0cbf14e27975948e820bb6e749f0013e238cc8",
+   "seed": 2,
+   "id": "a167a_noon_james_2",
+   "text": "Turn that off,",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "DHeSUVQvhhYeIxNUbtj3",
+   "voice_name": "Christopher - Inquisitive and Careful",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "c48569255f1d94cd4e4b3f4ad33ea06d8f2ee5cd082b9a8d6527e9acedfeac8a",
+   "seed": 2,
+   "id": "a197_theo_chris_2",
+   "text": "Good night.",
+   "previous_text": null,
+   "next_text": null
+  },
+  {
+   "voice_id": "UgMQ92GJ3C3bUAtHUKyd",
+   "voice_name": "Anatoly",
+   "model_ids": [
+    "eleven_v4"
+   ],
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   },
+   "public_owner_id": "8ce4ee26953df169aa7e448b11a78cc9439431b8cba38d359b5fca0188cada9c",
+   "seed": 2,
+   "id": "a197_theo_anatoly_2",
+   "text": "Good night.",
+   "previous_text": null,
+   "next_text": null
+  }
+ ]
+}

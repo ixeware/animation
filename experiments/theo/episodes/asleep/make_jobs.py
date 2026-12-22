@@ -13,7 +13,7 @@ for i, l in enumerate(L):
         tag = V.get('tag', l['by'])
         for i_, tk in enumerate(V.get('takes') or [{'seed': x} for x in V.get('seeds', [1, 2])], 1):
             st = dict(V['voice_settings'], **({'speed': tk['speed']} if 'speed' in tk else {}))
-            jobs.append({**{k: V[k] for k in ('voice_id', 'voice_name', 'model_ids')}, 'voice_settings': st, 'public_owner_id': V.get('public_owner_id'), 'seed': tk['seed'], 'id': '%s_%s_%d' % (l['id'], tag, i_), 'text': l.get('say', l['text']),
+            jobs.append({**{k: V[k] for k in ('voice_id', 'voice_name', 'model_ids')}, 'voice_settings': st, 'public_owner_id': V.get('public_owner_id'), 'seed': tk['seed'], 'id': '%s_%s_%d' % (l['id'], tag, i_), 'text': l['text'] if tk.get('plain') else l.get('say', l['text']),
                          'previous_text': prev if l['by'] == 'nar' else None, 'next_text': nxt if l['by'] == 'nar' else None})
 jobs.sort(key=lambda j: int(j['id'].rsplit('_', 1)[1]))      # the first take of every line, then the second: when the credits end early, nothing is missing
 name = 'nar' if who == ['nar'] else 'cast'; os.makedirs(os.path.join(D, 'voice'), exist_ok=True)
