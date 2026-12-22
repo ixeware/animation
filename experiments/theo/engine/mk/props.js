@@ -1,6 +1,7 @@
 // Props of the hall: a train rail that bends, furrows and torn boards in a floor, drops of sweat on a face.
 import * as THREE from 'three';
-import { cel, hull, rgb, SHADOW_LAYER, smoothNormals } from './cel.js';
+import { cel, hull, rgb, SHADOW_LAYER, smoothNormals, part } from './cel.js';
+import { canvasTex, boards, tint } from './tex.js';
 import { Strokes, taper } from './ink.js';
 import { boardGeo } from './fx.js';
 import { clamp, lerp, smooth, srand, overshoot, noise1, DEG } from '../util.js';
@@ -34,4 +35,19 @@ export function makeSweat(G, { n = 16, seed = 2, area = [[-52, 52], [22, 62]], c
   G.h.attach('head', gr); const z = V(0, 0, 1), tq = new THREE.Quaternion();
   const set = (t, a = 1) => { gr.visible = a > 0; for (const d of D) { d.m.visible = d.i < a * n; if (!d.m.visible) continue; const u = ((d.ph + t * d.run * 0.5) % 1), f = smooth(u) * (d.P.length - 1), i = Math.min(d.P.length - 2, Math.floor(f)), p = d.P[i].p.clone().lerp(d.P[i + 1].p, f - i), nn = d.P[i].n; d.m.position.copy(p).addScaledVector(nn, d.s * 0.12); d.m.quaternion.copy(tq.setFromUnitVectors(z, nn)); const st = d.run > 0.1 ? 1 + 0.35 * Math.sin(u * 3.14) : 1, vis = d.run > 0.1 ? Math.min(1, u * 8, (1 - u) * 8) : 1; d.m.scale.set(d.s * vis / Math.sqrt(st), d.s * st * vis, d.s * 0.55 * vis); } };
   set(0, 0); return { set, group: gr };
+}
+
+// a cluster of horn loudspeakers on a bracket: n of them, faces fan out round +z. k: size of one mouth (m)
+export function makeHorns({ n = 4, k = 0.42, color = '#93A2A4', shade = '#565C7C' } = {}) {
+  const G = new THREE.Group(), ink = '#241A30', prof = [[0.12, -0.2], [0.12, 0], [0.1, 0.02], [0.115, 0.2], [0.17, 0.42], [0.27, 0.6], [0.42, 0.74], [0.5, 0.79], [0.5, 0.82], [0.475, 0.82]].map(([r, z]) => new THREE.Vector2(r * k * 2, z * k * 2)), inn = [[0.475, 0.815], [0.39, 0.73], [0.25, 0.59], [0.15, 0.42], [0.09, 0.2], [0.001, 0.18]].map(([r, z]) => new THREE.Vector2(r * k * 2, z * k * 2));
+  const body = new THREE.LatheGeometry(prof, 28).rotateX(Math.PI / 2), hole = new THREE.LatheGeometry(inn, 28).rotateX(Math.PI / 2), back = new THREE.CylinderGeometry(0.17 * k * 2, 0.15 * k * 2, 0.26 * k * 2, 18).rotateX(Math.PI / 2).translate(0, 0, -0.27 * k * 2), m0 = cel({ color, shade, at: 0.05, side: THREE.DoubleSide }), m1 = cel({ color: '#5A5570', shade: '#2B2440', at: 0.2, side: THREE.DoubleSide }), m2 = cel({ color: '#6B6F86', shade: '#3B3856', at: 0.05 }), Hw = { w: 0.012, min: 1.4, max: 12, color: ink, smooth: true };
+  G.horns = []; for (let i = 0; i < n; i++) { const g = new THREE.Group(), c = i % 2, r = Math.floor(i / 2), top = n === 1; g.add(part(body, m0, { hull: Hw }), part(hole, m1), part(back, m2, { hull: Hw })); g.position.set(top ? 0 : (c ? 1 : -1) * k * 1.06, top ? 0 : (r ? -1 : 1) * k * 1.0, 0); g.rotation.set(r ? 0.16 : -0.02, (c ? 1 : -1) * (top ? 0 : 0.34), 0, 'YXZ'); G.add(g); G.horns.push(g); }
+  G.add(part(new THREE.BoxGeometry(k * 0.24, k * (n > 2 ? 3 : 1.2), k * 0.24).translate(0, 0, -k * 0.5), m2, { hull: Hw }), part(new THREE.BoxGeometry(k * 2.3, k * 0.16, k * 0.16).translate(0, 0, -k * 0.4), m2, { hull: Hw }));
+  G.userData.buzz = (t, a = 1) => { G.horns.forEach((h, i) => { h.scale.setScalar(1 + 0.05 * a * Math.sin(t * 190 + i * 2)); h.position.z = 0.03 * a * Math.sin(t * 140 + i); }); return G; }; return G;
+}
+
+// a board with words painted by hand: lines [[text, size of the letters (share of the height), y (share)], ...]
+export function makeSign({ w = 3, h = 1, lines = [['DO NOT WAKE HIM', 0.5, 0.52]], base = '#EADBB6', ink = '#7C1F2B', frame = '#7A4C36', font = 'Marker', seed = 3, n = 3, posts = 0, arrow = null } = {}) {
+  const G = new THREE.Group(), px = 420, tx = canvasTex(Math.round(w * px), Math.round(h * px), (g, W, H) => { const b = boards(W, H, { n, base, warm: tint(base, 1.05), cool: tint(base, 0.93), line: '#8A6A55', seed, joints: [], grain: 12, light: 0.1, nail: '#5A3E3A' }); g.drawImage(b.userData.canvas, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [t, s, y, c, f] of lines) { let z = H * s; g.font = `${z}px ${f || font}`; const m = g.measureText(t).width; if (m > W * 0.9) { z *= W * 0.9 / m; g.font = `${z}px ${f || font}`; } g.fillStyle = 'rgba(90,60,60,0.25)'; g.fillText(t, W / 2 + H * 0.012, H * y + H * 0.018); g.fillStyle = c || ink; g.fillText(t, W / 2, H * y); } });
+  const m = part(new THREE.BoxGeometry(w, h, 0.05), cel({ color: '#ffffff', map: tx, at: 0.02 }), { hull: { w: 0.014, min: 1.4, max: 12, color: '#2A1620', smooth: true } }); G.add(m); const fr = cel({ color: frame, shade: tint(frame, 0.6), at: 0.04 }), Hw = { w: 0.012, min: 1.3, max: 10, color: '#2A1620', smooth: true }; for (const y of [-1, 1]) G.add(part(new THREE.BoxGeometry(w + 0.12, 0.075, 0.09).translate(0, y * (h / 2 + 0.01), 0), fr, { hull: Hw })); for (const x of [-1, 1]) G.add(part(new THREE.BoxGeometry(0.075, h + 0.1, 0.085).translate(x * (w / 2 + 0.01), 0, 0), fr, { hull: Hw })); if (posts) for (const x of [-0.7, 0.7]) G.add(part(new THREE.BoxGeometry(0.1, posts, 0.08).translate(x * w / 2, -h / 2 - posts / 2, -0.05), fr, { hull: Hw })); G.face = m; return G;
 }

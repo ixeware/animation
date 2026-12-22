@@ -1,0 +1,15 @@
+// Episode 3, "What If You Were UNBEATABLE… But Only in Your SLEEP?" (the drawn engine, engine/mk).
+//   node render.mjs --ep asleep --q part=hook --stills 1,2     one chapter (its own clock from 0);  part=hook.one  two of them;  no part: the whole film
+// Every chapter is a module: export default async K => { ...K.shot(...)... }. People and places are made when a chapter first asks for them.
+import { mkStage } from '../../engine/mk/stage.js';
+import { makeReel } from '../../engine/mk/reel.js';
+import { CAST } from '../../engine/mk/cast/index.js';
+import { PLACES } from './places.js';
+
+export const CHAPTERS = [['hook', () => import('./c00_hook.js')]];
+export async function build(S, timing, q) {
+  const M = mkStage(S, { shadow: 3072 }), script = await (await fetch(new URL('./script.json', import.meta.url).href)).json(), K = makeReel({ S, M, timing, script }), who = {}, where = {}, want = q.get('part') ? q.get('part').split('.') : null;
+  K.q = q; K.cast = async (name, o = {}, key = name) => (who[key] ||= await CAST[name](o)); K.place = async (name, ...a) => (where[name] ||= await PLACES[name](K, ...a)); K.who = who;
+  for (const [name, load] of CHAPTERS) if (!want || want.includes(name)) { K.part(name); await (await load()).default(K); }
+  return K.done();
+}

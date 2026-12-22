@@ -8,7 +8,7 @@ import { cel, part, LIGHT } from '../../engine/mk/cel.js';
 import { Human, loadHuman } from '../../engine/mk/human.js';
 import { SIM, simReset } from '../../engine/mk/soft.js';
 import { CAST } from '../../engine/mk/cast/index.js';
-import { EX } from '../nine/film.js';
+import { EX, MV, fit, lay } from '../../engine/mk/moves.js';
 import { act, put, aim, alive, plus, ring, TP, GP } from '../../engine/mk/act.js';
 import { FPS, clamp, lerp, smooth, DEG } from '../../engine/util.js';
 
@@ -29,14 +29,15 @@ export async function build(S, timing, q) {
     const exs = (q.get('ex') || 'calm,grin,fury,shock').split(','), ue = q.get('e') ? Object.fromEntries(q.get('e').split('~').map(s => s.split(':')).map(([k, v]) => [k, +v])) : {}, fw = +(q.get('fr') || 0.3) * (hd.y > 0 ? (T.faceR || h.k) : 1), dy = +(q.get('dy') || 0.05) * h.k, hh = T.headC || V(0, hd.y + dy, hd.z);
     frame = t => {
       const i = Math.floor(t + 1e-6), u = t - i; simReset(); SIM.t = t; light(); M.sun({ center: [0, tall * 0.5, 0], size: tall * 0.8 }); let P = stand, yaw = 0, cv = null, face = EX[exs[0]] || {}, foc = 4;
-      if (i < 4) { yaw = [0, 40, 90, 180][i]; foc = tall * 1.72; cv = [0, tall * 0.6, foc, 0, tall * 0.53, 0, 36, 0]; SIM.key = 's' + i; SIM.i = 0; put(T, { yaw }, P); }
+      if (i >= 40) { const nm = (q.get('mv') || Object.keys(MV).filter(k => typeof MV[k] !== 'function').join('.')).split('.')[i - 40], [a, b] = nm.split(':'), Q = typeof MV[a] === 'function' ? MV[a](+(b || 0) / 100) : MV[a], up = q.has('up') ? +q.get('up') : 0; yaw = +(q.get('yaw') || 58); foc = tall * 2.1; cv = [0, tall * 0.62, foc, 0, tall * 0.46, 0, 34, 0]; SIM.key = 'p' + i; SIM.i = 0; if (/^lie/.test(a)) lay(T, { yaw, side: a === 'lieF' ? -1 : 1, turn: a === 'lieS' ? 84 : 0 }, Q); else put(T, { yaw, y: up }, fit(T)(Q)); face = EX[q.get('pe') || 'calm'] || {}; }
+      else if (i < 4) { yaw = [0, 40, 90, 180][i]; foc = tall * 1.72; cv = [0, tall * 0.6, foc, 0, tall * 0.53, 0, 36, 0]; SIM.key = 's' + i; SIM.i = 0; put(T, { yaw }, P); }
       else if (i < 20) { const f = i - 4, e = exs[Math.floor(f / 3) % exs.length], a = [0, 32, 78][f % 3]; face = { ...(EX[e] || {}), ...ue }; SIM.key = 'f' + i; SIM.i = 0; put(T, { yaw: 0 }, P); foc = fw / Math.tan(9 * DEG); const c = V(hh.x, hh.y, hh.z); cv = [c.x + Math.sin(a * DEG) * foc, c.y, c.z + Math.cos(a * DEG) * foc, c.x, c.y, c.z, 18, 0]; }
       else {      // movement: 20 a walk to the left, 21 a run, 22 a punch, 23 a spin
         const n = Math.round(u * FPS); let from = SIM.wk !== i || SIM.wi >= n ? 0 : SIM.wi + 1; SIM.wk = i; SIM.wi = n; for (let j = from; j <= n; j++) { const tt = j / FPS; SIM.key = 'm' + i; SIM.i = j; SIM.t = i + tt; if (i === 20) put(T, { x: -1 * tall * 0.5 + tt * 1.1 * tall * 0.62, yaw: 90 }, sc3(TP.walk(tt * 1.0))); else if (i === 21) put(T, { x: -tall + tt * tall * 2.6, yaw: 90 }, sc3({ ...TP.walk(tt * 2.4), hipRot: [14, 0, 0], chest: [18, 0, 0] })); else if (i === 22) put(T, { yaw: 40 }, act(tt, [[0, sc3(TP.down)], [0.3, sc3(TP.wind)], [0.45, sc3(TP.wind)], [0.54, sc3(TP.punch), 'in'], [1, sc3(TP.punch)]])); else put(T, { yaw: tt * 540 }, P); T.apply(SIM.t, {}); }
         foc = tall * 2.1; cv = [0, tall * 0.6, foc, 0, tall * 0.48, 0, 34, 0];
       }
       if (T.F) T.F.set({ ...face, ...ue }); T.apply(SIM.t, {}); T.view?.(cam); aim(cam, cv); return { post: { near: 0.05, focus: foc, blur: 0, glow: [0.3, 0.9], vig: [0.1, '#3A1E30'], scene: sc } };
-    }; shots = [{ name: who, t0: 0, t1: 24, n: 1, dur: 24 }]; globalThis.WHO = T;
+    }; shots = [{ name: who, t0: 0, t1: 124, n: 1, dur: 124 }]; globalThis.WHO = T;
   }
-  return { duration: line ? 4 : 24, shots, cues: [], frame };
+  return { duration: line ? 4 : 124, shots, cues: [], frame };
 }
