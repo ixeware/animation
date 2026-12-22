@@ -62,13 +62,13 @@ SU, SL = seats(WU, **UP), seats(WL, **LOW)
 
 
 def cranium(p):
-    p = p.copy(); x0 = p[..., 0].copy(); p[..., 0] = np.abs(p[..., 0])
+    p = p.copy(); p[..., 0] = np.abs(p[..., 0])
     d = ell(p, (0, 3.7, -0.9), (7.1, 7.3, 9.25)); d = sm(d, ell(p, (0, 4.4, -3.2), (7.4, 6.2, 6.9)), 1.4); d = sm(d, ell(p, (2.4, 4.3, 3.7), (3.6, 3.6, 3.5)), 2.2)
     d = sm(d, ell(p, (0, 0.6, -6.2), (4.9, 4.3, 3.9)), 1.6)
     d = cut(d, ell(p, (9.1, -0.6, 4.2), (3.9, 5.0, 4.3)), 1.3)      # temples
     d = sm(d, rod(p, [(4.85, 1.2, 4.9), (4.55, -0.6, 4.7), (4.5, -2.6, 5.0)], [0.6, 0.6, 0.6], 0.5), 0.6)      # the outer wall of the socket
     d = cut(d, box(p, (0, -7.4, -2), (9, 3.9, 9), 0.6), 1.4)      # its floor
-    d = sm(d, rod(p, [(0.7, 1.75, 7.95), (2.6, 2.05, 7.95), (4.2, 1.95, 7.05), (5.25, 0.95, 5.7)], [0.62, 0.72, 0.6, 0.55], 0.5), 0.75)      # brow
+    ps = p.copy(); ps[..., 0] = np.sqrt(p[..., 0] ** 2 + 0.5); d = sm(d, rod(ps, [(0.7, 1.75, 7.95), (2.6, 2.05, 7.95), (4.2, 1.95, 7.05), (5.25, 0.95, 5.7)], [0.62, 0.72, 0.6, 0.55], 0.5), 0.75)      # brow (rounded where its halves meet)
     d = sm(d, rod(p, [(0, 1.5, 7.5), (0, 0.4, 7.75), (0, -1.75, 9.05)], [1.0, 0.82, 0.6], 0.5), 0.7)      # bridge of the nose
     d = sm(d, rod(p, [(1.2, 0.9, 7.1), (1.45, -1.6, 7.6), (1.85, -4.0, 7.9)], [0.6, 0.6, 0.7], 0.5), 0.5)      # beside it
     d = sm(d, box(p, (0, -3.7, 5.2), (2.9, 2.6, 2.9), 1.5), 1.0)      # upper jaw
@@ -85,7 +85,7 @@ def cranium(p):
     d = sm(d, rod(p, [(0, -5.0, 7.6), (0, -4.92, 9.35)], [0.34, 0.12], 0.2), 0.25); d = sm(d, box(p, (0, -3.3, 5.6), (0.07, 1.7, 1.9), 0.05), 0.12)      # spine and wall
     d = cut(d, ell(p, (6.6, -1.75, -1.35), (1.2, 0.36, 0.4)), 0.12)      # ear
     d = cut(d, rod(p, [(3.0, -3.35, 8.6), (2.9, -3.3, 7.2)], 0.16, 0.1), 0.1)      # the small hole under the eye
-    del x0; return d
+    return d
 
 
 def jaw(p):
@@ -154,15 +154,5 @@ def nets(F, lo, hi, s):      # surface nets, then every point slides onto the su
     N = g(P); N /= np.sqrt((N ** 2).sum(-1, keepdims=True)) + 1e-9; f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); m = (f * N[T].mean(1)).sum(-1) < 0; T[m] = T[m][:, ::-1]; return P, N, T
 
 
-def bake(out):
-    whole = lambda p: np.min([cranium(p), jaw(p), upper(p), lower(p)], 0); H, B = {'hinge': (HINGE / 100).tolist(), 'parts': []}, b''
-    for name, F, lo, hi, s in (('cranium', cranium, (-8, -7.6, -11), (8, 11.6, 10), 0.2), ('jaw', jaw, (-6.8, -11.6, -2.6), (6.8, -2, 9.8), 0.17), ('upper', upper, (-4, -8.1, 3), (4, -6, 9.9), 0.12), ('lower', lower, (-4, -9.3, 3), (4, -7.4, 9.6), 0.12)):
-        P, N, T = nets(F, lo, hi, s); A = hollow(whole, P, N); q = dict(name=name, nv=len(P)); assert len(P) < 65536, len(P)
-        for k, a in (('pos', (P / 100).astype('<f4')), ('nor', np.round(N * 127).astype('i1')), ('ao', np.round(A * 255).astype('u1')), ('tri', T.astype('<u2'))): b = a.tobytes(); q[k] = [len(B), a.size, {'f': 'float32', 'i': 'int8', 'u': 'uint8' if a.dtype.itemsize == 1 else 'uint16'}[a.dtype.kind]]; B += b + b'\0' * (-len(b) % 4)
-        H['parts'].append(q); print(name, len(P), 'points', len(T), 'faces')
-    h = json.dumps(H).encode(); h += b' ' * (-len(h) % 4); open(out, 'wb').write(b'MKS1' + struct.pack('<I', len(h)) + h + B); print(out, 8 + len(h) + len(B), 'bytes')
-
-
 if __name__ == '__main__':
-    if sys.argv[1] == 'bake': bake(sys.argv[2])
-    else: view(sys.argv[2], *(sys.argv[3:4] or ['quarter']), op=float(sys.argv[4]) if len(sys.argv) > 4 else 0.0)
+    view(sys.argv[2], *(sys.argv[3:4] or ['quarter']), op=float(sys.argv[4]) if len(sys.argv) > 4 else 0.0)
