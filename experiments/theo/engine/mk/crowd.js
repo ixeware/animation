@@ -28,7 +28,7 @@ export const FOLK = {
 
 export async function makeExtra(name, o = {}) {
   const s = FOLK[name], A = new Human(await loadHuman(s.body || name), { k: o.k ?? 1, mats: { skin: { color: s.skin[0], shade: s.skin[1] }, ...(o.dye ? { outfit: { color: '#ffffff', dye: o.dye } } : {}) }, pal: { ...(s.pal || {}), ...(o.pal || {}) }, soften: { skin: 2, outfit: 1 }, outline: { w: 0.0045, min: 1.3, max: 14, color: '#20121A', ...(o.outline || {}) } });
-  const F = new Face(A, s.face), K = new Hair(F, s.hair); s.do(K); K.done(); return { h: A, rig: A.rig, root: A.root, F, pose(P) { A.rig.solve(P); return this; }, apply() { A.apply(); return this; }, at: (n, v) => A.at(n, v) };
+  const F = new Face(A, s.face), K = new Hair(F, s.hair); s.do(K); K.done(); return { h: A, rig: A.rig, root: A.root, F, hair: K, pose(P) { A.rig.solve(P); return this; }, apply() { A.apply(); return this; }, at: (n, v) => A.at(n, v) };
 }
 
 export const FEEL = { calm: {}, bored: { slit: 0.5, browUp: 0.2 }, amused: { smile: 0.8, slit: 0.2, browUp: 0.3 }, laugh: { smile: 1, teeth: 0.6, open: 0.35, slit: 0.5 }, shock: { browUp: 1.7, wide: 1.4, open: 0.95, iris: 0.66, pupil: 0.8 }, fear: { browIn: 1.6, browUp: 0.4, wide: 1.2, open: 0.4, grim: 0.6, iris: 0.66 }, wince: { browDn: 1.2, browIn: 0.6, close: 0.75, teeth: 1, sneer: 0.6 }, shout: { browUp: 0.7, open: 1.1, wide: 0.5, smile: 0.3 }, awe: { browUp: 1.3, wide: 1, open: 0.45 }, stern: { browDn: 1, slit: 0.2, grim: 0.4 } };

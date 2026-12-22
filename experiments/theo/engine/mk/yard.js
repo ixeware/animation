@@ -5,10 +5,11 @@
 //   makeRat({ len })   .set(points) a towel twisted into a whip
 //   makeDrape({ len, w, stripe })   the same towel held by its middle: the fist is the origin, it hangs down in folds, heavy with water
 //   makeBoard({ w, h, legs })   .write(key, draw(g, w, h)) with chalk(g, text, x, y, size, { k })       makeBag()   for clothespins
+//   makeTorch()   a flashlight in the fist, its light goes where the thumb points; .light(k)      makeCard({ w, h, draw })   a piece of cardboard, written on with a marker
 //   makeBear()   a black mountain with two eyes; .group, .eyes(k)
 //   const M = await makeMob({ who, poses });   M.begin(); M.put(who, pose, { x, y, z, yaw, pitch, roll, s }); M.end(cam)     hundreds of posed people, every frame anew
 import * as THREE from 'three';
-import { builder, mat, canvasTex, halo, tint } from './build.js';
+import { builder, mat, canvasTex, halo, tint, paint } from './build.js';
 import { cel, hull, hullMat, paintc, rgb, SHADOW_LAYER } from './cel.js';
 import { inkMat } from './ink.js';
 import { piece, merge, cyl, sph, box as box3, lathe, cable } from './gear.js';
@@ -57,6 +58,11 @@ export function makeBoard({ w = 1.5, h = 0.95, px = 1200, legs = false } = {}) {
   const Q = thing(G); Q.write = (key, fn) => { if (key !== was) { was = key; cx.save(); base(cx); fn(cx, px, ph); cx.restore(); tx.needsUpdate = true; } return Q; }; return Q;
 }
 // June's bag for clothespins, open at the top; the middle of its mouth is the origin
+export function makeTorch({ k = 1, len = 6 } = {}) {
+  const G = new THREE.Group(), B = new THREE.Group(); B.scale.setScalar(k); G.add(B); piece(B, lathe([[0.0, -0.085], [0.016, -0.085], [0.019, -0.078], [0.019, 0.075], [0.022, 0.082], [0.036, 0.112], [0.037, 0.132], [0.031, 0.133], [0.029, 0.118]], 26), ['#4A4766', '#26233A'], { w: 0.0026, max: 9, dye: `float s = band( fract( R.y * 70.0 ), 0.0, 0.42 ) * band( R.y, -0.06, 0.03 ); base = mix( base, own, s ); float r = band( R.y, 0.106, 0.14 ); base = mix( base, vec3( 0.88, 0.32, 0.2 ), r ); own = mix( own, vec3( 0.5, 0.14, 0.2 ), r );` }); const lm = cel({ color: '#FFF6D0', flat: true }), l = new THREE.Mesh(new THREE.CircleGeometry(0.029, 24).rotateX(-Math.PI / 2).translate(0, 0.126, 0), lm); B.add(l);
+  const h = halo('#FFE9B0', 0.5, 0.8); h.position.set(0, 0.15, 0); B.add(h); const cm = paint(canvasTex(8, 256, g => { const q = g.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(0.75, 'rgba(255,255,255,0.22)'); q.addColorStop(1, 'rgba(255,255,255,0.6)'); g.fillStyle = q; g.fillRect(0, 0, 8, 256); }), { a: 0.6, add: true, side: D2, color: '#FFE9B4' }); cm.map.flipY = false; const c = new THREE.Mesh(new THREE.CylinderGeometry(len * 0.23, 0.03, len, 30, 1, true).translate(0, len / 2 + 0.13, 0), cm); c.renderOrder = 6; c.frustumCulled = false; B.add(c); const T = thing(G); T.light = (q = 1, beam = q) => { paintc(lm, q > 0.5 ? '#FFF6D0' : '#6A6480'); h.material.opacity = 0.8 * q; h.visible = q > 0.02; cm.opacity = 0.5 * beam; c.visible = beam > 0.02; return T; }; return T.light(1);
+}
+export function makeCard({ w = 0.42, h = 0.3, draw = null, col = ['#D9B98A', '#8A6462'] } = {}) { const G = new THREE.Group(); piece(G, box(w, h, 0.006), col, { w: 0.0032, max: 11 }); if (draw) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, 0, 0.0036), cel({ color: '#ffffff', at: -0.5, map: canvasTex(900, Math.round(900 * h / w), draw) })); m.frustumCulled = false; G.add(m); } return thing(G); }
 export function makeBag({ col = ['#D9B98A', '#8A6462'] } = {}) { const G = new THREE.Group(); piece(G, lathe([[0.0, -0.33], [0.075, -0.33], [0.125, -0.29], [0.145, -0.19], [0.13, -0.07], [0.108, -0.02], [0.128, 0.022], [0.122, 0.022], [0.102, -0.02], [0.122, -0.07], [0.136, -0.19], [0.115, -0.28], [0.0, -0.31]], 34), col, { w: 0.0036, max: 12, side: D2, dye: `float a = atan( R.x, R.z ), f = pen( fract( a * 2.4 ) - 0.5, 0.05 ) * step( -0.11, R.y ); base = mix( base, own, 0.55 * f );` }); piece(G, new THREE.TorusGeometry(0.111, 0.0065, 8, 40).rotateX(Math.PI / 2).translate(0, -0.02, 0), ['#C8352E', '#7A1E30'], { w: 0.002, max: 7 }); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.1485, 0.14, 0.1, 22, 1, true, -0.62, 1.24).translate(0, -0.185, 0), cel({ color: '#ffffff', side: D2, at: -0.1, map: canvasTex(300, 120, q => { q.fillStyle = '#F6ECD6'; q.fillRect(0, 0, 300, 120); q.fillStyle = '#C8352E'; q.font = '84px Marker'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('PEGS', 150, 64); }) })); G.add(m); return thing(G); }
 
 // ---- the soda machine: 1.0 x 1.95 x 0.82; the glass is 0.74 wide ------------------------------------------------------------------------------------------------------------

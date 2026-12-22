@@ -1007,6 +1007,37 @@
     "armslegs/upperarm-shoulder-muscle": 0.6,
     "torso/torso-vshape": 0.3
    }
+  },
+  {
+   "name": "trucker",
+   "face": true,
+   "male": 1,
+   "age": 54,
+   "muscle": 0.6,
+   "weight": 1.0,
+   "height": 0.55,
+   "proportions": 0.35,
+   "targets": {
+    "head/head-round": 0.6,
+    "head/head-fat": 0.7,
+    "head/head-scale-horiz": 0.25,
+    "chin/chin-width": 0.4,
+    "cheek/cheek-volume": 0.9,
+    "nose/nose-scale-horiz": 0.6,
+    "nose/nose-point-width": 0.8,
+    "nose/nose-scale-vert": -0.2,
+    "nose/nose-point-up": 0.3,
+    "eyes/eye-scale": 0.5,
+    "eyes/eye-height2": 0.5,
+    "mouth/mouth-scale-horiz": 0.3,
+    "ears/ear-scale": 0.5,
+    "neck/neck-double": 1.0,
+    "neck/neck-scale-horiz": 1.2,
+    "neck/neck-scale-depth": 0.9,
+    "torso/torso-scale-depth": 0.6,
+    "stomach/stomach-tone": -0.8,
+    "armslegs/hand-scale": 0.7
+   }
   }
  ]
 }
