@@ -11,6 +11,8 @@ import { makeGoran } from '../../engine/mk/goran.js';
 import { makeCrowd, makeExtra, FOLK, FEEL, pose as seatPose } from '../../engine/mk/crowd.js';
 import { makeHall } from '../../engine/mk/hall.js';
 import { makeFx, makeCrater } from '../../engine/mk/fx.js';
+import * as D from '../../engine/mk/draw2d.js';
+import { makeTown } from '../../engine/mk/town.js';
 import { look, project } from '../../engine/stage.js';
 import { W, H, clamp } from '../../engine/util.js';
 
@@ -90,7 +92,7 @@ export async function build(S, timing, q) {
 
   sets.hall = async () => {
     const scene = new THREE.Scene(), H = makeHall(); scene.add(H.group); let T = null, G = null, C = null; if (q.get('people') !== '0') { T = await makeTheo(); G = await makeGoran(); scene.add(T.root, G.root); C = await makeCrowd({}); scene.add(C.group); C.seat('calm', [...H.seats('back', { sd: 3, pose: (a, k) => (a < 0.5 ? ['sit', 'calm'] : a < 0.8 ? ['arms', 'stern'] : ['lean', 'amused']) }), ...H.seats('left', { sd: 5, pose: a => (a < 0.6 ? ['sit', 'calm'] : ['arms', 'stern']) }), ...H.seats('right', { sd: 6, pose: a => (a < 0.6 ? ['sit', 'calm'] : ['arms', 'stern']) })]); }
-    M.light({ key: vec('key', [-0.5, 0.75, 0.55]), shade: '#A492C6', fog: { color: '#F3E2BC', from: 9, len: 40, k: 0.55 }, bg: '#F3E2BC' }); M.sun({ center: [0, 1, -2], size: 9 });
+    globalThis.LAB = { T, G }; M.light({ key: vec('key', [-0.5, 0.75, 0.55]), shade: '#A492C6', fog: { color: '#F3E2BC', from: 9, len: 40, k: 0.55 }, bg: '#F3E2BC' }); M.sun({ center: [0, 1, -2], size: 9 });
     const cams = (q.get('cams') || '0;1.5;5.4;0;1.35;0;42').split('|').map(c => c.split(';').map(Number));
     return t => { const i = Math.floor(t), c = cams[i % cams.length]; if (T) { const d = T.rig.dim, e = G.rig.dim; T.root.position.set(-1.1, 0, 0); T.root.rotation.y = 60 * Math.PI / 180; T.pose({ hip: [0, d.stand, 0], head: [0, 0, 0], handL: [0.3, 0.8, 0.05], handR: [-0.3, 0.8, 0.05], footL: [0.1, d.ankle, 0.02], footR: [-0.1, d.ankle, 0], footRotL: [0, 14, 0], footRotR: [0, -14, 0], curlL: 0.35, curlR: 0.35 }); T.face(THEO.deadpan).apply(t);
         G.root.position.set(1.0, 0, 0.1); G.root.rotation.y = -65 * Math.PI / 180; G.pose({ hip: [0, e.stand - 0.1, 0], hipRot: [4, 20, 0], chest: [10, 16, 0], head: [-6, -14, 0], handL: [0.24, 1.62, 0.52], handR: [-0.2, 1.5, 0.36], elbowL: [0.6, -1, 0], elbowR: [-0.6, -1, 0], palmL: [-1, 0, -0.2], palmR: [1, 0, -0.2], fingersL: [-0.2, 0.3, 1], fingersR: [0.2, 0.3, 1], curlL: 1, curlR: 1, footL: [0.24, e.ankle, 0.36], footR: [-0.26, e.ankle, -0.3], footRotL: [0, 15, 0], footRotR: [0, -40, 0] }); G.F.set(EX.rage); G.apply(); C.show('calm'); }
@@ -107,6 +109,20 @@ export async function build(S, timing, q) {
       if (k === 'pieces') { X.shards(dt, { kind: 'board', n: 8, size: [0.3, 0.7], speed: [1, 3], up: [2, 5], spin: 5 }).shards(dt, { kind: 'timber', at: [-2, 1, 0], n: 7, size: [0.3, 0.9], speed: [0.5, 2], up: [1, 4], spin: 5, seed: 2 }).shards(dt, { kind: 'glass', at: [2, 1.6, 0], n: 30, size: [0.06, 0.24], speed: [0.5, 3], up: [0, 3], seed: 8 }); }
       if (k === 'air') { X.streaks({ at: [0, 1.2, 0], dir: [1, 0, -0.1], n: 60, t: dt, r: [0.2, 1.6], len: [0.8, 3.2], w: [0.006, 0.03] }).shards(dt + 0.2, { kind: 'paper', at: [-2, 1, 0], n: 16, size: [0.12, 0.26], dir: [1, 0.2, 0], speed: [2, 6], up: [1, 3], g: 2, floor: null, spin: 6 }).motes({ at: [0, 1, 0], box: [6, 2.4, 3], t: dt, n: 90, size: 0.02 }).ring(dt, { at: [0, 1.2, -0.5], normal: [0.2, 0, 1], r1: 1.8, time: 1.2, width: 0.2 }); }
       X.end(); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.1, bg: k === 'manga' ? '#FBF8F0' : k === 'night' ? '#0E0A16' : undefined }; };
+  };
+
+  sets.town = async () => {
+    const scene = new THREE.Scene(), T = makeTown(); scene.add(T.group); M.light({ key: vec('key', [-0.5, 0.75, 0.45]), shade: '#9A8CC8', fog: { color: '#CFE0F2', from: 40, len: 260, k: 0.75 }, bg: '#CFE0F2' }); M.sun({ center: [0, 0, num('sz', 30)], size: num('sun', 60) });
+    const cams = (q.get('cams') || '6;1.4;13;-0.5;3.4;0;50').split('|').map(c => c.split(';').map(Number)), op = (q.get('open') || '0').split(';').map(Number);
+    return t => { const i = Math.floor(t), c = cams[i % cams.length]; T.update(0, { open: op[i % op.length], breach: num('breach', 1) }); look(S.camera, V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return { scene, near: 0.3, far: 700, glow: [0.35, 0.92] }; };
+  };
+  sets.d2 = async () => {      // the drawn layer alone
+    const scene = new THREE.Scene(); return t => { const i = Math.floor(t), f = Math.round(t * 30); return { scene, near: 0.1, bg: '#8FA6C4', overlay: g => {
+      if (i === 0) D.eyeMacro(g, f, { open: 0.66 }); if (i === 1) D.eyeMacro(g, f, { open: 0.8, ring: 1, glow: 0.5 });
+      if (i === 2) { g.fillStyle = '#FBF8F0'; g.fillRect(0, 0, W, H); D.wedges(g, W / 2, H / 2, { seed: 3 }); D.brushText(g, '9,000', W / 2, H / 2, 420, { rot: -0.05 }); }
+      if (i === 3) { D.paperBg(g); D.card(g, { name: 'GORAN', sub: 'bends train rails for fun' }); D.measure(g, [1200, 900], [1200, 200], '2.2 m', { side: -1, off: 130 }); D.pen(g, D.arc(700, 420, 200, 160, 0, 6.2), { w: 12 }); }
+      if (i === 4) { g.fillStyle = '#120C1C'; g.fillRect(0, 0, W, H); D.glint(g, W / 2, H / 2, 420); D.rays(g, W / 2, H / 2, { seed: 4 }); }
+      if (i === 5) { D.dryBrush(g, W / 2, 300, 1500, 160, { seed: 2 }); D.star(g, 700, 700, 220, { lw: 16, seed: 4 }); D.dreadFrame(g, 1); } } }; };
   };
 
   if (q.get('dbg')) globalThis.o_dbg = true;

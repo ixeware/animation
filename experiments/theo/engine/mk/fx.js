@@ -19,7 +19,7 @@ const PVS = line => /* glsl */`attribute vec4 aP; varying vec3 vN; varying vec3 
     gl_Position = projectionMatrix * mv; }`;
 const PFS = /* glsl */`uniform vec3 uPal[ ${PALS.length * 3} ]; uniform vec3 uKey; uniform vec3 uFogCol; uniform vec4 uFogD; uniform vec4 uMode; varying vec3 vN; varying vec3 vW; varying float vD; varying float vP;
   float aa( float e, float x ) { float w = max( fwidth( x ) * 0.8, 1e-4 ); return smoothstep( e - w, e + w, x ); }
-  void main() { vec3 n = normalize( vN ), k = normalize( uKey + vec3( 0.0, 0.7, 0.0 ) ); float l = dot( n, k ) + 0.05 * sin( vW.x * 7.0 + vW.y * 5.0 ) ; int p = int( vP + 0.5 ) * 3; vec3 a = uPal[ 0 ], b = uPal[ 1 ], c = uPal[ 2 ];
+  void main() { vec3 n = normalize( vN ), k = normalize( uKey + vec3( 0.0, 0.7, 0.0 ) ); float l = dot( n, k ) + 0.045 * sin( n.x * 7.0 + n.y * 5.0 + n.z * 3.0 ); int p = int( vP + 0.5 ) * 3; vec3 a = uPal[ 0 ], b = uPal[ 1 ], c = uPal[ 2 ];
     for ( int i = 0; i < ${PALS.length * 3}; i += 3 ) if ( i == p ) { a = uPal[ i ]; b = uPal[ i + 1 ]; c = uPal[ i + 2 ]; }
     vec3 o = mix( mix( c, b, aa( -0.3, l ) ), a, aa( 0.36, l ) ); o = mix( o, uFogCol, clamp( ( vD - uFogD.x ) / uFogD.y, 0.0, 1.0 ) * uFogD.z );
     if ( uMode.x > 1.5 ) o = mix( vec3( 0.07, 0.05, 0.12 ), vec3( 0.2, 0.15, 0.3 ), aa( 0.36, l ) ); else if ( uMode.x > 0.5 ) o = mix( vec3( uMode.y ), vec3( 0.98, 0.97, 0.94 ), aa( -0.3, l ) );
