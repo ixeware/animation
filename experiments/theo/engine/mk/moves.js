@@ -3,7 +3,7 @@
 //   const f = fit(T);   put(T, { x, yaw }, act(t, [[0, f(MV.guard)], [0.2, f(MV.wind), 'in'], [0.28, f(MV.cross), 'snap']]))
 //   mir(P)  the same with the other side;   MV.run(u), MV.walk(u), MV.sleepwalk(u): one step cycle for u 0..1;   EX: faces
 import * as THREE from 'three';
-import { TP, GP, mixP } from './act.js';
+import { TP, GP, mixP, toLocal } from './act.js';
 import { clamp, lerp, smooth, DEG } from '../util.js';
 
 export const EX = {
@@ -63,8 +63,8 @@ export const MV = (() => {
   return { stand: down, down, pocket: TP.pocket, guard, wind, cross, hook, upperW, upper, gut, smashW, smash, dive, kickW, kickF, kickS, knee, leanB, duck, slip, hitF, fold, fly, spin, lieB, lieF, lieS, kneel, land, leap, heave, chop, slashW, slash, block, spread, armsUp, crossed, bend, bow, sit, pant, shout, sleep, point: pt, back: G.back, bigGuard: G.guard, bigWind: G.windR, bigHit: G.hitR, walk, run, sleepwalk };
 })();
 
-// a body on the ground: x, z the place of its hips, yaw: where the head points (0: +z), side: 1 on the back, -1 on the belly, turn: rolled round its own axis (deg), y: the ground
+// a body on the ground: x, z the place of its hips, yaw: where the head points (0: +z), side: 1 on the back, -1 on the belly, turn: rolled round its own axis (deg), y: the ground. Keys that end in w (handRw …) work here too
 const _y = new THREE.Vector3(0, 1, 0), _x = new THREE.Vector3(1, 0, 0), _q = new THREE.Quaternion();
 export function lay(T, { x = 0, y = 0, z = 0, yaw = 0, side = 1, turn = 0, thick = 0.105 } = {}, P = MV.lieB) {
-  const h = T.h || T, hy = h.rig.dim.stand, s = fit(T).s * T.root.scale.y, a = yaw * DEG, d = [Math.sin(a), Math.cos(a)]; T.root.quaternion.setFromAxisAngle(_y, a + (side > 0 ? Math.PI : 0)).multiply(_q.setFromAxisAngle(_x, side * -Math.PI / 2)).multiply(_q.setFromAxisAngle(_y, turn * DEG)); T.root.position.set(x - d[0] * hy, y + thick * s, z - d[1] * hy); T.root.updateMatrixWorld(true); T.pose(fit(T)(P)); return T;
+  const h = T.h || T, hy = h.rig.dim.stand, s = fit(T).s * T.root.scale.y, a = yaw * DEG, d = [Math.sin(a), Math.cos(a)]; T.root.quaternion.setFromAxisAngle(_y, a + (side > 0 ? Math.PI : 0)).multiply(_q.setFromAxisAngle(_x, side * -Math.PI / 2)).multiply(_q.setFromAxisAngle(_y, turn * DEG)); T.root.position.set(x - d[0] * hy, y + thick * s, z - d[1] * hy); T.pose(toLocal(T, fit(T)(P))); return T;
 }

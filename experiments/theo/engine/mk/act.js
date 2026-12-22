@@ -29,11 +29,12 @@ export const plus = (P, D) => { const Q = { ...P }; for (const [k, d] of Object.
 
 // a figure in the world. Keys that end in w (handRw, footLw: places; palmRw, fingersRw, elbowRw, kneeLw: directions) are given in the world
 const _q = new THREE.Quaternion();
-export function put(A, { x = 0, y = 0, z = 0, yaw = 0, pitch = 0, roll = 0 } = {}, P) {
-  A.root.position.set(x, y, z); A.root.rotation.set(pitch * DEG, yaw * DEG, roll * DEG, 'YXZ'); A.root.updateMatrixWorld(true); const Q = {}; _q.copy(A.root.quaternion).invert();
+export const toLocal = (A, P) => {
+  const Q = {}; A.root.updateMatrixWorld(true); _q.copy(A.root.quaternion).invert();
   for (const [k, v] of Object.entries(P)) { if (/^(hand|foot)[LR]w$/.test(k)) Q[k.slice(0, -1)] = A.root.worldToLocal(v.isVector3 ? v.clone() : V(...v)).toArray(); else if (/^(palm|fingers|elbow|knee)[LR]w$/.test(k)) Q[k.slice(0, -1)] = (v.isVector3 ? v.clone() : V(...v)).applyQuaternion(_q).toArray(); else if (!(k in Q)) Q[k] = v; }
-  A.pose(Q); return A;
-}
+  return Q;
+};
+export function put(A, { x = 0, y = 0, z = 0, yaw = 0, pitch = 0, roll = 0 } = {}, P) { A.root.position.set(x, y, z); A.root.rotation.set(pitch * DEG, yaw * DEG, roll * DEG, 'YXZ'); A.pose(toLocal(A, P)); return A; }
 
 // ---- cameras ----------------------------------------------------------------------------------------------------------------------------------
 // shake: metres at one metre distance from the target (it grows with the distance)
