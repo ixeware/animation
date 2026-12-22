@@ -182,7 +182,9 @@ export class Face {
   squeeze(P) { const k = this.k, yM = this.L.my, zc = this.zl - 7 * 0.001 * k; for (let v = 0; v < this.cav.length; v++) if (this.cav[v] && this.S.pos[v * 3 + 2] < zc) { P[v * 3] *= 0.66; P[v * 3 + 1] = yM + (P[v * 3 + 1] - yM) * 0.86; } }
 
   // units 0..1 (a name without L/R sets both sides); gaze [yaw, pitch] deg; blink 0..1; show 0..1: the upper row of teeth comes down; clench 0..1: the two rows meet in the middle of the mouth
+  // o.rest: the mood of a person at rest, added to every expression, the less of it the stronger the expression is
   set(e = {}) {
+    if (this.o.rest && e.rest !== 0) { let m = 0; for (const [n, v] of Object.entries(e)) if (typeof v === 'number' && !/^(iris|pupil|shade|rest)$/.test(n)) m = Math.max(m, Math.abs(v)); const q = 1 - 0.65 * clamp(m); e = { ...e }; for (const [n, v] of Object.entries(this.o.rest)) if (!(n === 'slit' && e.blink > 0.5)) e[n] = (e[n] || 0) + v * q; }
     const w = {}; for (const [n, v] of Object.entries(e)) { if (typeof v !== 'number') continue; if (PAIRS.includes(n)) { w[n + 'L'] = (w[n + 'L'] || 0) + v; w[n + 'R'] = (w[n + 'R'] || 0) + v; } else if (this.mm[n]) w[n] = (w[n] || 0) + v; }
     if (e.blink) { w.closeL = Math.max(w.closeL || 0, e.blink); w.closeR = Math.max(w.closeR || 0, e.blink); }
     this.w = w; this.h.morph(w); const g = e.gaze || [0, 0], gz = V(Math.sin(g[0] * DEG) * Math.cos(g[1] * DEG), Math.sin(g[1] * DEG), Math.cos(g[0] * DEG) * Math.cos(g[1] * DEG));

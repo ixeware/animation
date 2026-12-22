@@ -139,8 +139,8 @@ function hairOf(skull, { C, R }) {
 }
 
 // a sneaker: a drawn block with a toe cap, laces, an orange sole; rigid on the foot, the toe part on the toe
-export function sneakers(A, { C, k, color = null, sole = null, soleS = null } = {}) {
-  const r = A.rig, mm = 0.001 * k, white = cel({ color: color || C.shoe, shade: C.shade, at: 0.05 }), so = cel({ color: sole || C.sole, shade: soleS || C.soleS, at: 0.05 });
+export function sneakers(A, { C, k, color = null, sole = null, soleS = null, size = 1 } = {}) {
+  const r = A.rig, mm = 0.001 * k * size, white = cel({ color: color || C.shoe, shade: C.shade, at: 0.05 }), so = cel({ color: sole || C.sole, shade: soleS || C.soleS, at: 0.05 });
   for (const S of ['L', 'R']) {
     const F = r.H[r.i['foot' + S]], To = r.H[r.i['toe' + S]], heel = F.z - 52 * mm, tipZ = To.z + 92 * mm, L = tipZ - heel, x0 = F.x, yaw = (To.x - F.x) * 0.5, outX = S === 'L' ? 1 : -1;
     // sections along the foot: u 0 heel .. 1 toe

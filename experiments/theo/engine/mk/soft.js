@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { cel, hull, hullMat, SHADOW_LAYER } from './cel.js';
 import { Strokes, inkMat } from './ink.js';
-import { clamp, lerp, smooth, noise1 } from '../util.js';
+import { clamp, lerp, smooth, noise1, srand } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), I4 = new THREE.Matrix4();
 export const SIM = { key: '', i: 0, rate: 1, t: 0, wind: [0, 0, 0], gust: 0, floor: 0, push: [], solids: [], g: 9.8 };
@@ -112,10 +112,14 @@ const cr = t => { const a = t * t, b = a * t; return [-0.5 * b + a - 0.5 * t, 1.
 // a mesh whose numbers are places in the world
 const worldMesh = m => { m.frustumCulled = false; m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrixWorld.identity(); return m; };
 
+// a torn edge for Cloth's `cut`: n teeth, depth: the deepest cut (share of the length), odd widths and lengths; the first and the last meet
+export const teeth = (n, depth = 0.2, { seed = 1, sharp = 1, floor = 0.15 } = {}) => { const r = srand(seed), X = [0], D = []; for (let i = 0; i < n; i++) X.push(X[i] + 0.55 + 0.9 * r()); const W = X[n]; for (let i = 0; i < n; i++) D.push([lerp(floor, 1, r()), lerp(0.0, 0.45, r()), lerp(0.25, 0.75, r())]); D.push(D[0]); return u => { const x = (((u % 1) + 1) % 1) * W; let i = 0; while (i < n - 1 && x > X[i + 1]) i++; const t = (x - X[i]) / (X[i + 1] - X[i]), [a, b, m] = D[i], c = D[i + 1][0], q = t < m ? lerp(a, b * 0.4, Math.pow(t / m, sharp)) : lerp(b * 0.4, c, Math.pow((t - m) / (1 - m), 1 / sharp)); return 1 - depth * q; }; };
+
 // ---- cloth ----------------------------------------------------------------------------------------------------------------------------------------------------------
 export class Cloth extends Sim {
   // o: nu, nv (nodes), closed (a tube), at(u, v), bind(u, v, p), hold(v, u) 1 pinned .. 0 free, on: body parts, mu, mv (finer grid for the drawing), fold(u, v) m along the normal (pleats), thick (m),
   //    mat (cel options or a material), lining: [colour, shade], stretch: how stiff across (0..1), shear, bend, reach(v, u) m, outline: hullMat options, wide: hull material of the whole figure
+  //    cut(u): how much of the length is left at u (a torn hem, tufts of fur), see teeth()
   constructor(human, o) {
     super(); this.o = o; const { nu, nv, closed = false } = o, k = human.k, rest = [], bind = [], hold = [], reach = o.reach ? [] : null, C = closed ? nu : nu - 1;
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const u = i / C, v = j / (nv - 1), p = o.at(u, v); rest.push(...p); bind.push(o.bind(u, v, p)); hold.push(o.hold(v, u)); if (reach) reach.push(o.reach(v, u)); }
@@ -126,7 +130,7 @@ export class Cloth extends Sim {
   build() {
     const { nu, nv, closed, o, h } = this, mu = (this.mu = o.mu ?? (closed ? nu * 6 : (nu - 1) * 6)), mv = (this.mv = o.mv ?? (nv - 1) * 4), cols = (this.cols = closed ? mu : mu + 1), rows = (this.rows = mv + 1), M = (this.M = cols * rows), ID = new Int32Array(M * 16), WT = new Float32Array(M * 16), th = (this.th = (o.thick ?? 0.006) * h.k);
     const ax = (t, n, cl) => { const s = t * (cl ? n : n - 1), i = cl ? Math.floor(s) : Math.min(n - 2, Math.floor(s)), w = cr(s - i), r = []; for (let q = 0; q < 4; q++) { let j = i + q - 1; if (cl) r.push([(j + n) % n, w[q]]); else if (j < 0) { r.push([0, 2 * w[q]]); r.push([1, -w[q]]); } else if (j >= n) { r.push([n - 1, 2 * w[q]]); r.push([n - 2, -w[q]]); } else r.push([j, w[q]]); } const m = new Map(); for (const [j, x] of r) m.set(j, (m.get(j) || 0) + x); return [...m].filter(e => Math.abs(e[1]) > 1e-9); };
-    this.uv = new Float32Array(M * 2); this.fd = new Float32Array(M); for (let j = 0; j < rows; j++) { const v = j / mv, B = ax(v, nv, false); for (let i = 0; i < cols; i++) { const u = i / mu, A = ax(u, nu, closed), m = j * cols + i; let q = 0; for (const [a, wa] of A) for (const [b, wb] of B) { if (q >= 16) break; ID[m * 16 + q] = b * nu + a; WT[m * 16 + q++] = wa * wb; } this.uv[m * 2] = u; this.uv[m * 2 + 1] = v; this.fd[m] = o.fold ? o.fold(u, v) * h.k : 0; } }
+    this.uv = new Float32Array(M * 2); this.fd = new Float32Array(M); this.cutAt = o.cut ? Float32Array.from({ length: cols }, (_, i) => o.cut(i / mu)) : null; for (let j = 0; j < rows; j++) { const v0 = j / mv, B0 = o.cut ? null : ax(v0, nv, false); for (let i = 0; i < cols; i++) { const u = i / mu, v = o.cut ? v0 * this.cutAt[i] : v0, B = B0 || ax(v, nv, false), A = ax(u, nu, closed), m = j * cols + i; let q = 0; for (const [a, wa] of A) for (const [b, wb] of B) { if (q >= 16) break; ID[m * 16 + q] = b * nu + a; WT[m * 16 + q++] = wa * wb; } this.uv[m * 2] = u; this.uv[m * 2 + 1] = v; this.fd[m] = o.fold ? o.fold(u, v) * h.k : 0; } }
     Object.assign(this, { ID, WT, p: new Float32Array(M * 3), nn: new Float32Array(M * 3) });
     const G = new THREE.BufferGeometry(), at = (n, a, s) => G.setAttribute(n, new THREE.BufferAttribute(a, s)), pos = (this.pos = new Float32Array(M * 6)), nor = (this.nor = new Float32Array(M * 6)), sn = (this.sn = new Float32Array(M * 6)), F = new Float32Array(M * 4), R = new Float32Array(M * 6), UV = new Float32Array(M * 4), I = [];
     for (let m = 0; m < M; m++) { const u = this.uv[m * 2], v = this.uv[m * 2 + 1], p = o.at(u, v); for (const [e, d] of [[m, 0], [m + M, 2]]) { F[e * 2] = u + d; F[e * 2 + 1] = v; UV[e * 2] = u; UV[e * 2 + 1] = v; R.set(p, e * 3); } }
@@ -140,7 +144,7 @@ export class Cloth extends Sim {
   pen(pts, st = {}) { (this.st ||= []).push({ pts, st }); return this; }
   ink(o = {}) { const S = new Strokes(); this.sp = []; for (const { pts, st } of this.st || []) { S.add(pts.map((q, i) => V(i * 0.01, 0, 0)), st); this.sp.push(...pts); } if (S.empty) return this; const g = S.geometry(); this.pg = g; const m = worldMesh(new THREE.Mesh(g, inkMat({ w: 0.001 * this.h.k, min: 0.8, max: 40, fade: 0.8, ...o }))); m.renderOrder = 2; this.h.root.add(m); this.pm = m; return this; }
   surf(u, v, out) {      // a point of the drawn surface
-    const { cols, rows, mu, mv, p, closed } = this, s = clamp(v) * mv, j = Math.min(rows - 2, Math.floor(s)), fv = s - j; let r = closed ? ((u % 1) + 1) % 1 * mu : clamp(u) * mu, i = Math.min(closed ? cols - 1 : cols - 2, Math.floor(r)), fu = r - i; const i1 = closed ? (i + 1) % cols : i + 1, a = (j * cols + i) * 3, b = (j * cols + i1) * 3, c = a + cols * 3, d = b + cols * 3, w = [(1 - fu) * (1 - fv), fu * (1 - fv), (1 - fu) * fv, fu * fv];
+    const { cols, rows, mu, mv, p, closed } = this; let r = closed ? ((u % 1) + 1) % 1 * mu : clamp(u) * mu, i = Math.min(closed ? cols - 1 : cols - 2, Math.floor(r)), fu = r - i; const s = clamp(this.cutAt ? v / this.cutAt[i] : v) * mv, j = Math.min(rows - 2, Math.floor(s)), fv = s - j; const i1 = closed ? (i + 1) % cols : i + 1, a = (j * cols + i) * 3, b = (j * cols + i1) * 3, c = a + cols * 3, d = b + cols * 3, w = [(1 - fu) * (1 - fv), fu * (1 - fv), (1 - fu) * fv, fu * fv];
     return out.set(p[a] * w[0] + p[b] * w[1] + p[c] * w[2] + p[d] * w[3], p[a + 1] * w[0] + p[b + 1] * w[1] + p[c + 1] * w[2] + p[d + 1] * w[3], p[a + 2] * w[0] + p[b + 2] * w[1] + p[c + 2] * w[2] + p[d + 2] * w[3]);
   }
   normals() {
@@ -176,7 +180,7 @@ export class Locks extends Sim {
     const { o, list, h } = this, { n, seg, m } = o, R = seg + 1, N = (this.NV = list.length * R * m), G = new THREE.BufferGeometry(), at = (nm, a, s) => G.setAttribute(nm, new THREE.BufferAttribute(a, s)), F = new Float32Array(N * 2), UV = new Float32Array(N * 2), Rr = new Float32Array(N * 3), I = []; this.pos = new Float32Array(N * 3); this.nor = new Float32Array(N * 3);
     this.cw = Array.from({ length: R }, (_, i) => { const s = i / seg * (n - 1), a = Math.min(n - 2, Math.floor(s)), t = s - a; return { a, w: cr(t), d: [-1.5 * t * t + 2 * t - 0.5, 4.5 * t * t - 5 * t, -4.5 * t * t + 4 * t + 0.5, 1.5 * t * t - t] }; });
     list.forEach((l, q) => { const b = q * R * m; for (let i = 0; i < R; i++) for (let e = 0; e < m; e++) { const v = b + i * m + e; F[v * 2] = i / seg; F[v * 2 + 1] = e / m; UV[v * 2] = (q * 0.618) % 1; UV[v * 2 + 1] = l.tint ?? 0; } for (let i = 0; i < seg; i++) for (let e = 0; e < m; e++) { const a = b + i * m + e, c = b + i * m + (e + 1) % m; I.push(a, a + m, c, c, a + m, c + m); } for (let e = 1; e < m - 1; e++) { I.push(b, b + e, b + e + 1); const z = b + seg * m; I.push(z, z + e + 1, z + e); } });
-    at('position', this.pos, 3); at('normal', this.nor, 3); at('aSN', this.nor, 3); at('aF', F, 2); at('uv', UV, 2); at('aR', Rr, 3); at('aW', new Float32Array(N).fill(1), 1); G.setIndex(I);
+    at('position', this.pos, 3); at('normal', this.nor, 3); at('aSN', this.nor, 3); at('aF', F, 2); at('uv', UV, 2); at('aR', Rr, 3); at('aW', Float32Array.from({ length: N }, (_, v) => lerp(1, 0.22, smooth(clamp((F[v * 2] - 0.62) / 0.38)))), 1); G.setIndex(I);
     const me = (this.mesh = worldMesh(new THREE.Mesh(G, o.mat.isMaterial ? o.mat : cel({ at: 0.12, ...o.mat })))); me.layers.enable(SHADOW_LAYER); h.root.add(me); if (o.outline !== false) worldMesh(hull(me, { mat: hullMat({ w: 0.0034, min: 1.4, max: 14, color: '#0E0B12', ...(o.outline || {}), smooth: true, wattr: true }) })); if (o.wide) worldMesh(hull(me, { mat: o.wide }));
   }
   update() {
