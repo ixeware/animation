@@ -16,7 +16,7 @@ import { W, H, FPS, clamp, lerp, smooth as smooth0, DEG, srand, noise1, overshoo
 const smooth = x => smooth0(clamp(x)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export default async K => {
   const P = await K.place('arena'), { T, A, B, X, FLOORS: FL } = P, N = await K.cast('noon'), NN = await K.cast('noon', { k: 2.8 }, 'NOON'), F = await makeFist({ k: 9.5 }), cam = K.cam, { shot, D: dur, word, cuts } = K; F.group = F.root;
-  const noon = (c, n, at, pose, face = EX.kind, o = {}) => { P.on(n); put(n, at, fit(n)(pose)); n.F.set({ gaze: [0, 0], ...face }); n.apply(c.t, o); return n; };
+  const noon = (c, n, at, pose, face = EX.kind, o = {}) => { P.on(n); n.lightFrom([0.05, 1, 0.22], { lit: '#FFFFFF' }); n.shadow(false); put(n, at, fit(n)(pose)); n.F.set({ gaze: [0, 0], ...face }); n.apply(c.t, o); return n; };
   const theo = (c, at, pose, face = {}, o = {}) => { P.on(T); put(T, at, pose); T.face({ ...THEO.asleep, drool: 0, ...face }).apply(c.t, o); return T; };
   const tipOf = () => T.at('f23R').clone().add(V(0.004, 0.024, 0)), HAZE = { fog: { color: '#D3E2F4', from: 7, len: 26, k: 0.6 } }, DOWN = [-0.1, -1, 0.5];
   // clouds that stand behind the bed after a blow, stones that lie and fly
@@ -119,7 +119,7 @@ export default async K => {
       aim(cam, [1.8, 15, 9.4, 0, 0, -0.2, 50, -10], [2.6, 17.5, 11.5, 0, 0, -0.2, 52, 4], c.u, { t: c.t, shake: 0.05 * decay(Math.max(0, s), 4) * (s > 0), ease: 'out' }); return { split: s > 0 ? 7 * decay(s, 7) : 0, flash: ['#FFFBEA', s > 0 ? 0.6 * decay(s, 16) : 0] };
     }).cue(0.1, 'impact_huge').cue(0.2, 'stone');
     shot('rolled', d, c => {
-      const s = c.lt + 0.12, tr = 0.004 * Math.sin(c.lt * 50); P.light(HAZE); after(2); A.update(c.t, { feel: 'shock' }); P.bed(c, TS.side, { mouthW: 0.1 }, { at: { turn: -74, z: 0.2 }, breath: 1 }); P.on(F).dent(0).at([-0.52 + tr, 0.6, -0.33], { dir: [0.12, -1, 0.12], back: [0, 0.2, 1] }); wreck(4, 3);
+      const s = c.lt + 0.12, tr = 0.004 * Math.sin(c.lt * 50); P.light(HAZE); after(2); A.update(c.t, { feel: 'shock' }); P.bed(c, TS.side, { mouthW: 0.1 }, { at: { turn: -74, z: 0.2, y: B.at.y - 0.035 }, breath: 1 }); P.on(F).dent(0).at([-0.52 + tr, 0.6, -0.33], { dir: [0.12, -1, 0.12], back: [0, 0.2, 1] }); wreck(4, 3);
       X.feathers(s, { at: [-0.5, 0.8, -0.2], n: 80, size: [0.05, 0.13], speed: [1.5, 7], fall: 0.36, seed: 3, floor: 0 }); X.dust(s, { at: [-0.5, 0.7, -0.3], n: 7, r: [0.03, 0.11], speed: [0.6, 1.8], life: 1.2, pal: 'cream', seed: 2 }); aim(cam, [0.72, 1.0, 2.05, -0.22, 0.98, 0, 40, -3], [0.5, 0.96, 1.75, -0.28, 0.94, 0, 39, 1], c.u, { t: c.t, shake: 0.05 * decay(c.lt, 6) }); P.sun(-0.2, 0.9, 0, 1.8); return { focus: 2, blur: 5, range: 0.3 };
     }).cue(0, 'pillow'); }
 
@@ -162,11 +162,11 @@ export default async K => {
     shot('rule', d, c => {
       const ang = 165, a = ang * DEG, s = SIGN; P.light({ key: [-0.35, 0.85, -0.6], fog: { color: '#D3E2F4', from: 9, len: 40, k: 0.4 } }); after(3); B.group.visible = false; A.update(c.t, { feel: 'hum', sway: 0.8, bob: 0.3 }); P.on(s); s.position.copy(A.dial(5.5, 21.78, 1.72)); s.rotation.set(0, -a, 0.03);
       const lean = { ...MV.stand, hip: [0, 0.83, -0.06], hipRot: [12, 0, 0], chest: [24, 0, 0], head: [2, 0, 6 + 3 * Math.sin(c.t * 2)], handR: [0.0, 1.335, 0.3], elbowR: [-0.8, -1, 0], palmR: [1, 0, -0.2], fingersR: [0, 1, 0.1], curlR: [0.7, 0, 1, 1, 1], handL: [0.22, 0.86, 0.12], palmL: [-1, 0, 0.2], fingersL: [0, -1, 0.1], curlL: 0.3 }; extra(c, 'c10', ang, lean, { ...(c.lt < 0.35 ? { slit: 0.1 } : {}), wide: 0.6, browUp: 0.9, pout: 0.6, open: 0.1, gaze: [0, -0.2] }, 0.1);
-      const p = q => A.dial(5.5, q, 0); const up = ez('io', clamp((c.lt - word('a006', 'knows') + word('a006', 'Everybody') + 0.15) / 0.45)); aim(cam, [p(18.7).x + 0.4, 1.8, p(18.7).z + 0.2, p(21.9).x, 1.78, p(21.9).z, 41, -5], [p(20.1).x + 0.1, 3.9, p(20.1).z, p(22.7).x, 4.02, p(22.7).z, 32, 1], up, { t: c.t, ease: 'lin' }); P.sun(p(22).x, 3, p(22).z, 2.8); return { focus: 2.8, blur: 2, range: 0.6 };
+      const p = q => A.dial(5.5, q, 0); const up = ez('io', clamp((c.lt - word('a006', 'knows') + word('a006', 'Everybody') + 0.15) / 0.45)); aim(cam, [p(18.7).x + 0.4, 1.8, p(18.7).z + 0.2, p(21.9).x, 1.78, p(21.9).z, 41, -5], [p(20.1).x + 0.1, 3.9, p(20.1).z, p(22.7).x, 4.02, p(22.7).z, 32, 1], up, { t: c.t, ease: 'lin' }); P.sun(p(22).x, 3, p(22).z, 2.8); return { focus: 2.5, blur: 6, range: 0.35 };
     }); }
 
-  // ---- a007 · 15. asleep: never lost; awake: never won (both halves once the guards and Brick exist) ----------------------------------------------------------------------------------------------
-  { const [a, b] = cuts('a007', 0, 'Awake', 'end'); K.in('void'); shot('asleep', a, c => TODO(c, 'ASLEEP: NEVER LOST')).say('a007', 0); shot('awake', b, c => TODO(c, 'AWAKE: NEVER WON')); }
+  // ---- a007 · 15. asleep: never lost; awake: never won. The pictures come from part teaser (c00m_teaser.js), which needs the people of chapter V: the film is put together from both ----------------------------------------------------------------------------------------------
+  { const [a, b] = cuts('a007', 0, 'Awake', 'end'); K.in('void'); shot('asleep', a, c => TODO(c, 'frames of part teaser')).say('a007', 0); shot('awake', b, c => TODO(c, 'frames of part teaser')); }
 
   // ---- a008 · 16. fifteen thousand hours, a book of drawn figures, and nothing on the page -----------------------------------------------------------------------------------------------------------
   { const [a, b] = cuts('a008', 0, 'and', 'end'), FLIP = [MV.guard, MV.wind, MV.cross, MV.slip, MV.upperW, MV.upper, MV.leanB, MV.kickW, MV.kickF, MV.land, MV.duck, MV.gut, mir(MV.hook), MV.spin, MV.kickS, MV.guard, mir(MV.wind), mir(MV.cross), MV.leap, MV.dive, MV.land, MV.block, MV.knee, MV.upper, MV.pocket]; K.in('void');

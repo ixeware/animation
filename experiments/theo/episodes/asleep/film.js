@@ -8,7 +8,7 @@ import { PLACES } from './places.js';
 
 export const CHAPTERS = [['hook', () => import('./c00_hook.js')], ['bed', () => import('./c01_bed.js')], ['seven', () => import('./c02_seven.js')], ['iron', () => import('./c03_iron.js')], ['plan', () => import('./c04_plan.js')], ['shift', () => import('./c05a_shift.js')], ['shift2', () => import('./c05b_shift.js')], ['shift3', () => import('./c05c_shift.js')], ['robe', () => import('./c06_robe.js')], ['heavy', () => import('./c07_heavy.js')]];
 // not in the film: --q part=look,place=laundry,cams=x;y;z;tx;ty;tz;fov|...   a place seen from one camera per second
-const LABS = [['look', () => import('./look.js')], ['faces', () => import('./faces.js')]];
+const LABS = [['look', () => import('./look.js')], ['faces', () => import('./faces.js')], ['teaser', () => import('./c00m_teaser.js')]];      // teaser: the shots asleep and awake of the hook
 export async function build(S, timing, q) {
   const M = mkStage(S, { shadow: 3072 }), script = await (await fetch(new URL('./script.json', import.meta.url).href)).json(), K = makeReel({ S, M, timing, script }), who = {}, where = {}, want = q.get('part') ? q.get('part').split('.') : null;
   K.q = q; K.cast = async (name, o = {}, key = name) => (who[key] ||= await CAST[name](o)); K.place = async (name, ...a) => (where[name] ||= await PLACES[name](K, ...a)); K.who = who;
