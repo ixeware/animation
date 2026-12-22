@@ -1,6 +1,6 @@
 // VII · Heavy Duty: the big washer at four hundred G, then a truck full of mattresses that has no brakes. One finger again, the same picture as in the hook.
 import { actors, page, doodle, smooth, V, D, THREE, aim, num, mixP, decay, ez, alive, MV, EX, THEO, SIM, W, H, clamp, lerp, DEG, srand, overshoot, noise1, spl } from './kit.js';
-import { makeDrum } from '../../engine/mk/drum.js';
+import { berthaOf } from './c07_bertha.js';
 import { makeHillside, makeSlabs } from '../../engine/mk/hill.js';
 import { makeTruck, makePedals } from '../../engine/mk/truck.js';
 import { makeTorch, makeCard } from '../../engine/mk/yard.js';
@@ -9,7 +9,7 @@ import { piece, lathe, cyl } from '../../engine/mk/gear.js';
 
 export default async K => {
   const VO = await K.place('void'), P = await K.place('laundry'), PS = await K.place('street'), { L, X } = P, XS = PS.X, ST = PS.ST, cam = K.cam, { shot, cuts, word } = K, A = actors(K, P), AS = actors(K, PS), AV = actors(K, VO);
-  const T = await K.cast('theo'), J = await K.cast('june'), DR = await K.cast('trucker'), WD = makeDrum().mount(L); P.sc.add(WD.group); { const r0 = K.worlds.laundry.reset; K.worlds.laundry.reset = c => { WD.see(null); r0(c); }; const r1 = K.worlds.street.reset; K.worlds.street.reset = c => { WD.see(null); r1(c); }; } WD.see(null);
+  const T = await K.cast('theo'), J = await K.cast('june'), DR = await K.cast('trucker'), WD = await berthaOf(K);
   const NB = []; for (const [i, [body, o]] of [['c2', { outfit: ['#7FA0C4', '#7FA0C4', '#E9E3EE', '#7FA0C4'], hurt: ['neck', 'head'], el: 44, tilt: 22 }], ['c4', { outfit: ['#E0B25A', '#C8553C'], hurt: ['nose'] }], ['c5', { outfit: ['#B9A5D0', '#F0E6D8'], hurt: ['head'], out: 0.03, el: 38 }], ['c7', { outfit: ['#D98A8A', '#F0E6D8'], hurt: ['nose', 'neck'] }], ['c8', { outfit: ['#6F9C84', '#3E5A66'], hurt: ['head', 'nose'], el: 46, tilt: 20 }], ['c9', { outfit: ['#8E4A5E', '#F0EAE0', '#8E4A5E', '#8E4A5E', '#8E4A5E', '#8E4A5E'], hurt: ['neck'] }]].entries()) NB.push(await K.cast('neighbour', { body, ...o }, 'nb' + i)); const BAKER = await K.cast('baker'), FIRE = await K.cast('fireman');
   const HL = makeHillside(ST), SL = makeSlabs({ nx: 20, nz: 7 }), Q = makeTruck(), PED = makePedals(), TORCH = makeTorch({ k: 1.15, len: 5 }), SOCK = makeSock({ k: 1.25 }), { ink, red, blue, txt } = doodle, RX = 10.6, TX = -46, TIP = V(-46.53, 1.21, RX), hill = ST.hill;
   const CARD = makeCard({ w: 0.46, h: 0.32, draw: (g, w, h) => { g.fillStyle = '#E3C79A'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(120,84,70,0.4)'; g.lineWidth = 4; for (let i = 1; i < 9; i++) { g.beginPath(); g.moveTo(0, i * h / 9); g.lineTo(w, i * h / 9 + 6); g.stroke(); } g.lineJoin = 'round'; g.fillStyle = '#D8372C'; g.strokeStyle = '#2A1830'; g.lineWidth = 16; g.beginPath(); g.roundRect(84, 150, 732, 214, 46); g.fill(); g.stroke(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#FFF6E6'; g.font = '132px Marker'; g.fillText('SUBSCRIBE', 450, 262, 660); g.fillStyle = '#2A1830'; g.font = '104px Marker'; g.fillText('(quietly)', 450, 474); } }), CARD2 = makeCard({ w: 0.46, h: 0.32 });
