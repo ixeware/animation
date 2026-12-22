@@ -60,7 +60,7 @@ def sfx():
     # the air behind him tears up the floor
     t = SH['wave']; K.cut(t, 0.02, 0.1).put(X.boom2(1.9, 17, 0.9, 0.5), t, -8).put(X.woodcrash(1.5, 43, 40, 0.6), t + 0.03, -11).put(X.swing(0.8, 39, 2600, 300, 0.8), t, -16).put(hall(X.ooh(1.1, 115, up=0.2)), t + 0.25, -22).put(S.steam(1.3), t + 0.35, -30)
     # hands in pockets; the fist is still there
-    t = SH['pocket']; K.cut(t, 0.06, 0.15).put(X.swing(0.24, 40, 900, 2600, 0.1), t - 0.04, -23).put(X.cloth(0.3), t + 0.16, -24).put(X.cloth(0.22, 60), t + 0.62, -27); t = SH['bored']; K.put(S.murmur(SH['near'] - t), t, rms=-41).put(X.swing(0.25, 41, 700, 2200, 0.1), t - 0.05, -25).put(X.leather(0.5), t + 0.12, -27).put(X.pop(420, 9), t + 0.45, -25).put(X.leather(0.4, 58), t + 0.95, -29)
+    t = SH['pocket']; K.cut(t, 0.06, 0.15).put(X.swing(0.24, 40, 900, 2600, 0.1), t - 0.04, -23).put(X.cloth(0.3), t + 0.16, -24).put(X.cloth(0.22, 60), t + 0.62, -27).put(X.swing(0.34, 44, 480, 2300, 0.35), t + 0.34, -18); t = SH['bored']; K.put(S.murmur(SH['near'] - t), t, rms=-41).put(X.swing(0.25, 41, 700, 2200, 0.1), t - 0.05, -25).put(X.leather(0.5), t + 0.12, -27).put(X.pop(420, 9), t + 0.45, -25).put(X.leather(0.4, 58), t + 0.95, -29)
     t = SH['gsees']; K.put(X.swing(0.24, 42, 700, 2400, 0.1), t - 0.05, -23).put(X.gulp(), t + 0.1, -13).put(X.drip(), t + 0.36, -24, p=-0.3).put(X.drip(80), t + 0.6, -26, p=0.3)
     # into the eye
     t = SH['near']; K.put(X.swing(0.62, 43, 260, 3000, 0.7), t, -17); t = SH['eye']; K.put(S.fwump(), t + 0.05, -24); n = len(CUE['echo'])
@@ -116,7 +116,10 @@ def music():
     h = CUE['hit'][0]; add(b, S.revcym(h), 0, 0.5); S.roll(b, 0, h, 0.2, 0.6, 400); M.cut(h, 0.01); S.bighit(b, h, 1.25, 0); add(b, low * win(h, SH['truck'], 0.02, 0.4) * 0.09, 0); add(b, air * win(h + 0.4, SH['truck'], 0.6, 0.2) * 0.03, 0)
     # 2. the truck and the wave: a dry pulse
     a, z = SH['truck'], SH['pocket']; p = 60 / 138; S.bassline(b, a, z, p, [38, 38, 41], 0.3); S.drums(b, a, z, p, 3, 0.55, (0, 1.5, 2.5), (2,), 0.35); stab(SH['wave'], (50, 53, 57), 0.09); M.cut(z, 0.05)
-    # 3. pockets: three plucked notes and an empty room
+    # 3. pockets: a sly walk on plucked strings, three notes louder than the rest
+    a, z = SH['pocket'] + 0.04, SH['gsees'] - 0.1; p = 60 / 138
+    for i in range(int((z - a) / (p / 2))): n = (50, 57, 62, 57, 53, 57, 65, 57)[i % 8]; add(b, pan(S.pluck(mtof(n), 0.35, 30 + i, 0.3) * decay(0.35, 0.085), 0.3 * (-1) ** i), a + i * p / 2, 0.17 if i % 2 else 0.22)
+    for i in range(int((z - a) / p)): add(b, S.pluck(mtof((38, 38, 41, 36)[i % 4]), 0.5, 60 + i, 0.2) * decay(0.5, 0.14), a + i * p, 0.34 if i % 2 == 0 else 0.22)
     for i, (k, n) in enumerate([(5, 62), (6, 65), (9, 57)]): add(b, pan(S.pluck(mtof(n), 0.6, 5 + i, 0.4) * decay(0.6, 0.16), 0.2 * (i - 1)), word('n03', k), 0.5)
     add(b, S.pluck(mtof(50), 0.7, 9, 0.3) * decay(0.7, 0.2), word('n03', 9) + 0.0, 0.4)
     # 4. he understands; into the eye
@@ -176,7 +179,7 @@ def music():
 
 
 def ride():                                                                 # the hand on the music's fader: dB at moments of the film, straight lines between them
-    P = [(0, 0), (SH['truck'], 0), (SH['truck'] + 0.05, 6), (SH['gsees'], 6), (SH['piles'], 6), (SH['many1'] - 0.1, 5), (SH['many1'], 1), (SH['why'], 1), (SH['why'] + 0.05, 4), (SH['card'], 4), (SH['card'] + 0.05, 8), (SH['fun'] + 0.5, 8), (SH['ribs'], 1), (SH['bullet'], 1), (SH['stopit'], 5), (SH['losing'], 5), (CUE['ignite'][1], 3), (SH['lift'], 5), (CUE['stomp'][0], 2), (SH['duck'] - 0.1, 2), (SH['duck'], 5), (SH['sky'], 5), (SH['sky'] + 0.3, 1), (SH['board'], 3), (SH['reveal'], 0), (DUR, 0)]
+    P = [(0, 0), (SH['truck'], 0), (SH['truck'] + 0.05, 7), (SH['pocket'], 7), (SH['pocket'] + 0.05, 9), (SH['gsees'], 9), (SH['gsees'] + 0.1, 11), (SH['eye'], 11), (SH['piles'], 6), (SH['many1'] - 0.1, 5), (SH['many1'], 1), (SH['why'], 1), (SH['why'] + 0.05, 4), (SH['card'], 4), (SH['card'] + 0.05, 8), (SH['fun'] + 0.5, 8), (SH['ribs'], 1), (SH['bullet'], 1), (SH['stopit'], 5), (SH['losing'], 5), (CUE['ignite'][1], 3), (SH['lift'], 5), (CUE['stomp'][0], 2), (SH['duck'] - 0.1, 2), (SH['duck'], 5), (SH['sky'], 5), (SH['sky'] + 0.3, 1), (SH['board'], 3), (SH['reveal'], 0), (DUR, 0)]
     return db(np.interp(np.arange(N) / SR, [a for a, _ in P], [g for _, g in P]))
 def main():
     want = [a for a in sys.argv[1:] if a in ('voice', 'sfx', 'music')] or ['voice', 'sfx', 'music']; P = {}
