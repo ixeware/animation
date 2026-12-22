@@ -3,9 +3,10 @@
 //   makeAid(T, { side })  .turn(0..10)          behind the ear, a ribbed wheel        makeWatch(T, 'L')  .time(h, m)        makeSlippers()  -> [L, R] of .at(p, { yaw, pitch, roll, k })
 //   makeHandbag()  .at() .in(T, 'L')            makeCrossword()  .fill(0..4) .at()    makePencil()  .at() .in()              makePhotos()  .group: eight frames along +x, 0.62 m apart
 //   makeCafe()  .cup(i) .pot .sugar .group      numeral('IV', [ground, ray, figure], seed)  the ground of a card           makeForm()  .sign(0..1)
+//   makePopcorn()  .cut(k) .at()                makeConfetti({ n, box })  .set(t)       makeLaces()  .set(from, to, { knot, u, sag })  two shoelaces and one bow       makeSack()  .at()  a bag of coins
 import * as THREE from 'three';
 import { cel } from './cel.js';
-import { piece, merge, cyl, sph, box, lathe, extr, teacup, GOLD } from './gear.js';
+import { piece, merge, cyl, sph, box, lathe, extr, teacup, cable, GOLD } from './gear.js';
 import { builder, canvasTex, mat } from './build.js';
 import { thing } from './wash.js';
 import { fix } from './tailor.js';
@@ -85,7 +86,7 @@ export function makePhotos({ from = 2018 } = {}) {
 // ---- the table where the eleventh pours the coffee -------------------------------------------------------------------------------------------------------------------------------------------
 export function makeCafe() {
   const G = new THREE.Group(), T = 0.74, R = 0.43, C = { group: G, top: T, r: R }, cloth = new THREE.CylinderGeometry(1, 1, 1, 96, 8, true), p = cloth.attributes.position; for (let i = 0; i < p.count; i++) { const v = 0.5 - p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), r = R + 0.012 + v * (0.035 + 0.034 * Math.sin(a * 11) + 0.014 * Math.sin(a * 5 + 1)); p.setXYZ(i, Math.cos(a) * r, T - v * (0.36 + 0.05 * Math.sin(a * 4)), Math.sin(a) * r); } cloth.computeVertexNormals(); const CL = ['#FBF7F2', '#B7ACD0'];
-  piece(G, cloth, CL, { w: 0.004, max: 14, side: D2, dye: `float s = 0.0; base = mix( base, vec3( 0.78, 0.2, 0.2 ), s );` }); piece(G, lathe([[0, T + 0.004], [R * 0.98, T + 0.004], [R + 0.012, T], [R + 0.012, T - 0.012]], 72), CL, { w: 0.004, max: 14 }); piece(G, cyl(0.032, 0.036, 0.04, T - 0.02, 16), ['#4A2E30', '#2A1826'], { w: 0.004, max: 14 }); piece(G, lathe([[0, 0.05], [0.2, 0.03], [0.22, 0], [0, 0]], 30), ['#4A2E30', '#2A1826'], { w: 0.004, max: 14 });
+  piece(G, cloth, CL, { w: 0.004, max: 14, side: D2, dye: `float s = 0.0; base = mix( base, vec3( 0.78, 0.2, 0.2 ), s );` }); piece(G, lathe([[R + 0.012, T - 0.012], [R + 0.012, T], [R * 0.98, T + 0.004], [0, T + 0.004]], 72), CL, { w: 0.004, max: 14 }); piece(G, cyl(0.032, 0.036, 0.04, T - 0.02, 16), ['#4A2E30', '#2A1826'], { w: 0.004, max: 14 }); piece(G, lathe([[0, 0.05], [0.2, 0.03], [0.22, 0], [0, 0]], 30), ['#4A2E30', '#2A1826'], { w: 0.004, max: 14 });
   // cups with coffee
   const cup = () => { const g = new THREE.Group(), q = teacup({ k: 1.5 }); g.add(q); const m = new THREE.Mesh(new THREE.CircleGeometry(0.05, 26).rotateX(-Math.PI / 2).translate(0, 0.075, 0), cel({ color: '#4A2418', flat: true })); g.add(m); const t = thing(g); t.coffee = m; return t; }; C.cups = [cup(), cup()]; C.cups.forEach(q => G.parent || q); G.add(...C.cups.map(q => q.group));
   C.cup = (i, x, z, o = {}) => C.cups[i].at([x, T + 0.006 + (o.y || 0), z], o);
@@ -124,3 +125,28 @@ export function makeDoor({ w = 0.94, h = 2.06, s = 1 } = {}) {
 }
 // a biscuit for a good dog
 export function makeBiscuit() { const G = new THREE.Group(), sh = new THREE.Shape(), r = 0.019, l = 0.034; sh.moveTo(-l, -0.012); sh.lineTo(l, -0.012); sh.absarc(l + 0.008, -0.013, r, Math.PI * 1.1, Math.PI * 2.35); sh.absarc(l + 0.008, 0.013, r, Math.PI * 1.65, Math.PI * 2.9); sh.lineTo(-l, 0.012); sh.absarc(-l - 0.008, 0.013, r, Math.PI * 0.1, Math.PI * 1.35); sh.absarc(-l - 0.008, -0.013, r, Math.PI * 0.65, Math.PI * 1.9); piece(G, extr(sh, 0.014, 0.004, 2, 12), ['#D9A25C', '#8E5E46'], { w: 0.0034, max: 8 }); return thing(G); }
+// a paper bag of popcorn, 0.2 m high; .cut(k): the upper half slides off along the line of a blade; origin = the bottom of the bag
+export function makePopcorn({ h = 0.2 } = {}) {
+  const G = new THREE.Group(), low = new THREE.Group(), up = new THREE.Group(), line = x => h * 0.52 + 0.42 * x, wd = y => lerp(0.112, 0.158, y / h), dp = y => lerp(0.066, 0.092, y / h); G.add(low, up);
+  const part = (g, lo, hi, zig) => { const q = new THREE.BoxGeometry(1, 1, 1, 16, 5, 3), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getY(i) + 0.5, w = p.getZ(i), y = lerp(lo(u * 0.14), hi(u * 0.14), v) + (zig && v > 0.99 ? 0.007 * (i % 2 ? 1 : -1) : 0); p.setXYZ(i, u * wd(y), y, w * dp(y)); } q.computeVertexNormals(); piece(g, q, ['#FFF6E4', '#B7A2BE'], { w: 0.003, max: 11, smooth: false, dye: 'float s = step( 0.0, sin( R.x * 150.0 ) ); base = mix( base, vec3( 0.80, 0.19, 0.17 ), s ); own = mix( own, vec3( 0.44, 0.09, 0.2 ), s );' }); };
+  part(low, () => 0, line, false); part(up, line, () => h, true); const r = srand(7), L = []; for (let i = 0; i < 30; i++) { const a = r() * TAU, q = Math.sqrt(r()), x = 0.064 * q * Math.cos(a), z = 0.034 * q * Math.sin(a), y = h + 0.03 * (1 - q) + 0.006 * r(); for (let j = 0; j < 3; j++) L.push(new THREE.SphereGeometry(0.0105 + 0.003 * r(), 8, 6).translate(x + 0.009 * (r() - 0.5) * 2, y + 0.008 * r(), z + 0.009 * (r() - 0.5) * 2)); } piece(up, merge(L), ['#FFF3CE', '#D2A878'], { w: 0.002, max: 7 });
+  const Q = thing(G); Q.cut = (k = 0) => { up.position.set(0.11 * k, 0.045 * k - 0.16 * k * k, 0); up.rotation.set(0, 0, -0.9 * k); return Q; }; return Q;
+}
+// paper snow over a ring: .set(t) falls through the box, .set(t, { land }) lets it lie on the floor from the second `land` on
+export function makeConfetti({ n = 320, w = 9, d = 7, h = 5.4, size = 0.055, seed = 3, cols = ['#D6402F', '#F6C24A', '#3F8C82', '#FFF6E4', '#C8557A', '#E98A3A'] } = {}) {
+  const g = new THREE.PlaneGeometry(1, 0.62), M = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#ffffff', side: D2 }), n), r = srand(seed), q = new THREE.Object3D(), c = new THREE.Color(), P = Array.from({ length: n }, (_, i) => { M.setColorAt(i, c.set(cols[i % cols.length])); return { x: (r() - 0.5) * w, z: (r() - 0.5) * d, y: r() * h, v: 0.75 + 0.7 * r(), a: r() * TAU, b: 1.5 + 3 * r(), k: size * (0.7 + 0.7 * r()), f: r() }; }); M.frustumCulled = false; const G = new THREE.Group(); G.add(M);
+  return { group: G, set(t, { land = null, tint = null } = {}) { P.forEach((p, i) => { const fall = p.v * t, y0 = p.y - fall, down = land !== null && y0 < 0, y = down ? 0.012 + 0.004 * p.f : ((y0 % h) + h) % h, s = down ? 0 : 1; q.position.set(p.x + 0.22 * Math.sin(p.b * (down ? p.y / p.v : t) + p.a), y, p.z + 0.16 * Math.cos(p.b * 0.8 * (down ? p.y / p.v : t) + p.a)); q.rotation.set(down ? -Math.PI / 2 : p.a + p.b * 1.7 * t, down ? 0 : p.b * t * 1.3, p.a * (down ? 1 : 0.6) + s * p.b * t); q.scale.setScalar(p.k); q.updateMatrix(); M.setMatrixAt(i, q.matrix); }); M.instanceMatrix.needsUpdate = true; M.material.color.set(tint || '#ffffff'); return this; } };
+}
+// the laces of two shoes in one bow: from, to = where they leave the shoes; knot = the middle; u 0 two loose ends .. 1 a tight bow, big enough for the last row
+export function makeLaces({ r = 0.011, size = 1, col = ['#C8352E', '#6E1A2E'] } = {}) {
+  const G = new THREE.Group(), A = cable({ n: 90, m: 8, r0: r, r1: r, col, w: 0.0032, max: 12 }), B = cable({ n: 90, m: 8, r0: r, r1: r, col, w: 0.0032, max: 12 }), K = new THREE.Group(); G.add(A, B, K); piece(K, sph(r * 2.3, [0, 0, 0], [1.25, 1, 1]), col, { w: 0.0032, max: 12 });
+  return { group: G, set(from, to, { knot, u = 1, sag = 0.1, droop = 1, grow = 1, side = [1, 0, 0], front = [0, 0, 1] } = {}) {
+    const S = V(...side), F = V(...front), k = V(...knot), f = V(...from), t = V(...to), s = size * grow; K.position.copy(k); K.scale.setScalar(lerp(0.4, 1, u)); K.visible = u > 0.2;
+    const half = (me, p0, d) => { const m = p0.clone().lerp(k, 0.55); m.y -= sag * (1 - 0.4 * u); const P = (x, y, z) => k.clone().addScaledVector(S, x * s * d).add(V(0, y * s, 0)).addScaledVector(F, z * s), L = [p0, p0.clone().lerp(m, 0.5).add(V(0, -sag * 0.2, 0)), m, k.clone().addScaledVector(S, -d * r), P(0.07 * u, 0.055 * u, 0.02), P(0.16 * u, 0.085 * u - 0.02 * droop, 0.03), P(0.235 * u, 0.045 * u - 0.05 * droop, 0.035), P(0.21 * u, -0.02 * u - 0.05 * droop, 0.045), P(0.12 * u, -0.012 * u - 0.02 * droop, 0.045), k.clone().addScaledVector(F, r * 1.6), P(-0.045, -0.06, 0.03), P(-0.085, -0.13 * droop - 0.02, 0.035), P(-0.105, -0.2 * droop - 0.02, 0.03)]; me.userData.set(L); };
+    half(A, f, 1); half(B, t, -1); return this; } };
+}
+// a sack of coins with a word on it, 0.62 m; origin = the neck, where the fist holds it
+export function makeSack({ word = 'COINS' } = {}) {
+  const G = new THREE.Group(), g = lathe([[0, -0.62], [0.16, -0.61], [0.235, -0.52], [0.25, -0.38], [0.2, -0.2], [0.1, -0.06], [0.055, 0], [0.1, 0.05], [0.115, 0.1], [0, 0.085]], 40), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), y = p.getY(i), k = 1 + 0.04 * Math.sin(a * 5 + y * 9) + (y > -0.05 ? 0.09 * Math.sin(a * 9) : 0); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); piece(G, g, ['#D8C49A', '#82688A'], { w: 0.0042, max: 13 }); piece(G, new THREE.TorusGeometry(0.06, 0.011, 8, 30).rotateX(Math.PI / 2), ['#8A3A2E', '#4C1A28'], { w: 0.0024, max: 8 });
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.252, 0.252, 0.17, 30, 1, true, -0.72, 1.44).translate(0, -0.4, 0.004), cel({ color: '#ffffff', shade: '#8E7AA0', map: canvasTex(720, 256, q => { q.fillStyle = '#D8C49A'; q.fillRect(0, 0, 720, 256); q.fillStyle = '#3A2434'; q.font = '190px Graduate'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(word, 360, 138); }) })); G.add(m); return thing(G);
+}
