@@ -34,6 +34,8 @@ export function under(human, low, top, rings = 2) {
 
 export function skinned(human, name, { pos, F, S, mat, outline, soften = 2, field = null, bi: BI, bw: BW, rest = pos, smoothN = null }) {
   const nv = S.length, G = new THREE.BufferGeometry(), bi = new Uint8Array(nv * 4), bw = new Uint8Array(nv * 4); for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) { bi[i * 4 + k] = BI[S[i] * 4 + k]; bw[i * 4 + k] = BW[S[i] * 4 + k]; }
+  // the four shares are one whole, to the last bit: 254 / 255 of a place 23 m from the middle of the world is 9 cm beside it
+  for (let i = 0; i < nv; i++) { const d = 255 - bw[i * 4] - bw[i * 4 + 1] - bw[i * 4 + 2] - bw[i * 4 + 3]; if (!d) continue; let m = 0; for (let k = 1; k < 4; k++) if (bw[i * 4 + k] > bw[i * 4 + m]) m = k; bw[i * 4 + m] += d; }
   const n1 = weldNormals(pos, F), at = (n, a, k) => G.setAttribute(n, new THREE.BufferAttribute(a, k)); at('position', pos, 3); at('aSN', smoothN ? weldNormals(pos, F, smoothN) : n1, 3); at('normal', soften ? weldNormals(pos, F, soften) : n1, 3); at('uv', new Float32Array(nv * 2), 2); at('aW', new Float32Array(nv).fill(1), 1); at('aR', Float32Array.from(rest), 3); at('aF', field || new Float32Array(nv * 2), 2);
   G.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(bi, 4)); G.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(bw, 4, true)); G.setIndex(F);
   const mesh = new THREE.SkinnedMesh(G, mat.isMaterial ? mat : cel(mat)); mesh.bind(human.skeleton, new THREE.Matrix4()); mesh.frustumCulled = false; mesh.layers.enable(SHADOW_LAYER); human.root.add(mesh); human.meshes[name] = mesh; G.userData.rest = Float32Array.from(pos); G.userData.src = S;

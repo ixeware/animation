@@ -14,7 +14,7 @@ import { makeFx } from './fx.js';
 // lab: the picture of the thumbnail
 export async function first(sc, M, q) {
   const n = (k, d) => (q.has(k) ? +q.get(k) : d), T = await makeTheo({ wear: 'pajamas' }), B = makeBed({ sleeper: T }), A = await makeArena(), F = await makeFist({ k: n('k', 9.5) }), X = makeFx({ puffs: 900, shards: 160, rings: 4 });
-  sc.add(T.root, B.group, A.group, F.root, X.group);
+  sc.add(T.root, B.group, A.group, F.root, X.group); sc.userData.cull = A.people.cull;
   return { draw: t => {
     noonLight(M, { fog: { color: '#D3E2F4', from: 7, len: 26, k: 0.62 } }); M.sun({ center: [0, 0.8, 0], size: 4.5 }); A.reset(); if (n('ring', 0)) A.floor.pose(FLOORS.flat, FLOORS.ring, n('ring', 1)); A.update(1, { feel: 'shield' });
     B.group.position.set(0, n('by', 0), 0); B.lie(T, TS.finger); T.face(THEO.asleep).apply(0); B.apply();

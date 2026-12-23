@@ -105,6 +105,9 @@ const VS = /* glsl */`
     #endif
     #ifdef USE_INSTANCING_COLOR
       vC *= instanceColor.rgb;
+      #ifdef VOWN
+        vO *= instanceColor.rgb;
+      #endif
     #endif
     vec4 mv = viewMatrix * wp; vD = -mv.z; gl_Position = projectionMatrix * mv;
   }`;
@@ -233,7 +236,7 @@ const HVS = /* glsl */`
     vec4 mv = viewMatrix * wp; float px = uPx * max( -mv.z, 0.01 );
     float w = clamp( uW.x, uW.y * px, uW.z * px );
     #ifdef WATTR
-      w *= aW;
+      w *= aW; mv.xyz += normalize( mv.xyz ) * 0.014 * step( aW, 0.0005 );      // no outline at all: it lies behind the surface, or it would flicker through folded cloth
     #endif
     w *= 0.88 + 0.24 * sin( dot( wp.xyz, vec3( 5.1, 3.7, 4.3 ) ) ) * 0.5;      // a pen's pressure: the line swells and thins a little
     vec3 vn = normalize( mat3( viewMatrix ) * wn );

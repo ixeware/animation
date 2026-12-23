@@ -11,7 +11,7 @@ import { Strokes, inkMat } from './ink.js';
 import { clamp, lerp, smooth, noise1, srand } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), I4 = new THREE.Matrix4();
-export const SIM = { key: '', i: 0, rate: 1, t: 0, wind: [0, 0, 0], gust: 0, floor: 0, push: [], solids: [], g: 9.8, tick: 0, frozen: false, bare: false, raw: false, near: null, free: null };      // tick: one more with every run of a shot's function; frozen, bare: cloth stays as it is; near, free, raw: touch.js
+export const SIM = { key: '', i: 0, rate: 1, t: 0, wind: [0, 0, 0], gust: 0, floor: 0, push: [], solids: [], g: 9.8, tick: 0, frozen: false, bare: false, raw: false, near: null, free: null, ahead: new Set() };      // tick: one more with every run of a shot's function; frozen, bare: cloth stays as it is; near, free, raw: touch.js
 export const simReset = () => { SIM.rate = 1; SIM.wind = [0, 0, 0]; SIM.gust = 0; SIM.floor = 0; SIM.push = []; SIM.solids = []; SIM.g = 9.8; };
 
 // ---- what cloth and hair lie on: limbs as cones, the trunk as oval slices, the skull as an egg, all measured on the skin --------------------------------------

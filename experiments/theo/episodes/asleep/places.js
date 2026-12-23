@@ -37,7 +37,7 @@ export const PLACES = {
   // the wooden arena at noon, the stone clock, the bed in its middle
   async arena(K) {
     const sc = new THREE.Scene(), T = await K.cast('theo'), A = await makeArena(), B = makeBed({ sleeper: T }), X = makeFx({ puffs: 900, shards: 260, rings: 10, cam: K.cam }), here = new Set(), P = { sc, A, B, X, T, FLOORS, light: o => noonLight(K.M, o), sun: (x, y, z, s) => K.M.sun({ center: [x, y, z], size: s }) };
-    sc.add(A.group, B.group, X.group);
+    sc.add(A.group, B.group, X.group); sc.userData.cull = A.people.cull;
     P.on = (...L) => { for (const p of L) for (const g of [p.root || p.group || p, p.extra3d]) { if (!g) continue; if (g.parent !== sc) sc.add(g); g.visible = true; here.add(g); } return L[0]; };
     // Theo asleep in his bed: a pose for bed.lie, a face; the blanket falls over him
     P.bed = (c, pose = TS.back, face = {}, o = {}) => { P.on(T); const b = Math.sin(c.t * 1.9), q = { ...pose, chest: [(pose.chest?.[0] || 0) + 0.8 * b * (o.breath ?? 1), pose.chest?.[1] || 0, pose.chest?.[2] || 0] }; B.lie(T, q, o.at); T.face({ ...THEO.asleep, ...face }).apply(c.t, { wind: o.wind || 0, windDir: o.windDir || [1, 0, 0] }); B.apply(); return T; };
