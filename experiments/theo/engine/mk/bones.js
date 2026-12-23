@@ -108,6 +108,16 @@ export function skeletonOf(T, BX, { dim = 0, pal = {} } = {}) {
   SK.crack('L', null); SK.crack('R', null); return SK;
 }
 
+// ---- a skull by itself: the warning in the steam of a cup --------------------------------------------------------------------------------------------------------------------------------------------------------
+//   GH.at(p, { face: cam.quaternion, yaw, pitch, roll (degrees), s, jaw })   it looks into the camera, turned by yaw / pitch / roll; s 1 = the skull of a grown man
+export function skullAlone(BX, { pal = {}, w = 2.6 } = {}) {
+  const P0 = paintOf({ pal, w }), scene = new THREE.Scene(), L = []; scene.matrixWorldAutoUpdate = false;
+  for (const name of ['cranium', 'upper', 'jaw', 'lower']) for (const q of [P0.face, P0.hull]) { const o = new THREE.Mesh(BX.P[name], q); o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; o.frustumCulled = false; scene.add(o); L.push([o, name === 'jaw' || name === 'lower']); }
+  return { scene, update() { return this; }, at(p, { face = null, yaw = 0, pitch = 0, roll = 0, s = 1, jaw = 0 } = {}) {
+    const q = new Q().setFromEuler(new THREE.Euler(pitch * DEG, yaw * DEG, roll * DEG, 'YXZ')); if (face) q.premultiply(face); const M = new M4().compose(p, q, V(s, s, s)), h = BX.hinge, J = M.clone().multiply(new M4().makeTranslation(h.x, h.y, h.z)).multiply(new M4().makeRotationX(jaw * DEG)).multiply(new M4().makeTranslation(-h.x, -h.y, -h.z));
+    for (const [o, low] of L) o.matrixWorld.copy(low ? J : M); return this; } };
+}
+
 // ---- splinters of bone -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 export function splinters({ n = 26, seed = 5 } = {}) {
   const r = srand(seed), P0 = paintOf({ w: 2.4 }), scene = new THREE.Scene(), L = []; scene.matrixWorldAutoUpdate = false;
