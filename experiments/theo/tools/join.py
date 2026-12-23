@@ -16,7 +16,7 @@ copied bit by bit: a dozen repaired shots cost a minute, not the whole part.
 --fit 505 also makes <out>_1080p.mp4, the whole film in two passes and at most so many megabytes: the project's folder takes
 no file above 500 MiB.  --check only counts the frames.
 --compare <the whole film> looks at every frame of the finished file beside its render with the repaired shots over it: a frame
-that is stale, shifted or lost is reported with its place.  About 10 minutes for 20 minutes of film, --parts takes only some.
+that is stale, shifted or lost is reported with its place.  About 6 minutes for 20 minutes of film, --parts takes only some.
 A change after delivery: --src may also be the folder of the encoded parts (<part>.mp4, delivered as master/). A part without
 patches goes into the film as it is, a part with patches is encoded anew; what is bt709 already is not converted twice.
 Repaired shots:  node render.mjs --ep <ep> --q part=half2 --unchecked --patch 521-555,983-1057   (frames of the part)
