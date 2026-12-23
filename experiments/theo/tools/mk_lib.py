@@ -247,8 +247,12 @@ def make(name, seed=1):
     """(samples, level, 'peak' or 'rms'); None for names that belong to the music, the hum or the silence"""
     if name not in F and name not in CR: return None
     seed = int(seed) % 6 + 1; k = (name, seed)
-    if k not in _C: lv, fn = F.get(name) or CR[name]; _C[k] = (np.asarray(fn(seed), np.float32), lv, 'peak' if name in F else 'rms')
+    if k not in _C:
+        lv, fn = F.get(name) or CR[name]; x = np.asarray(fn(seed), float)
+        if name in F and lv >= -11: x = driven(x, 2.8 if lv >= -7 else 2.0); lv += 2.0 if lv >= -5 else 1.0 if lv >= -7 else 0.0       # a blow is pressed: louder at the same peak, and its lowest part can be heard on a television
+        _C[k] = (x.astype(np.float32), lv, 'peak' if name in F else 'rms')
     return _C[k]
+def driven(x, k): p = np.max(np.abs(x)) + 1e-12; return np.tanh(x / p * k) / np.tanh(k) * p
 
 
 if __name__ == '__main__':
