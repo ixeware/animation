@@ -1,5 +1,5 @@
 // V · The night shift, second part: Brick and the soda machine, the whip from Texas, the ninja nobody saw, the ticket nobody reads.
-import { makeBay } from '../../engine/mk/bakery.js';
+import { bayOn } from '../../engine/mk/bakery.js';
 import { actors, pic, doodle, lightsOut, page, sketch, smooth, V, D, THREE, put, aim, num, mixP, decay, ez, MV, EX, fit, THEO, SIM, W, H, clamp, lerp, DEG, srand } from './kit.js';
 import { SHIFT } from './c05a_shift.js';
 import { makeTicket, makeWad, thing } from '../../engine/mk/wash.js';
@@ -173,7 +173,7 @@ export default async K => {
     }).cue(0.13, 'sonic_boom'); }
 
   // ---- a053 · 28. it was hail ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  { const BAY = makeBay(), bay = k => BAY.on(k, ST.bakery.front); ST.bakery.group.add(BAY.group); { const w = K.worlds.street, r0 = w.reset; w.reset = c => { bay(false); r0(c); }; }
+  { const bay = bayOn(K.worlds.street, ST);
     const [a, b] = cuts('a053', 0, 'June', 'end+0.1'), g1 = 1.35, B0 = [1.45, 1.8, 15.92], burst = (s, seed, dir, n, o = {}) => XS.shards(s, { kind: 'glass', at: B0, n, size: [0.04, 0.3], dir, speed: [1.5, 7], up: [-0.4, 3.4], box: [8.2, 2.0, 0.05], floor: 0.16, spin: 7, seed, ...o });
     shot('glass1', g1, c => {
       const hit = 0.26, s = c.lt - hit, w = decay(s, 6); wn({ near: [-0.5, 14.25], key: [0.2, 0.7, -0.7], lit: '#E8DCF2' }); PS.sun(1, 1.6, 14.5, 5.5); bay(true); ST.bakery.broken(s >= 0); burst(s, 5, [0, 0.12, -1], 170, { size: [0.05, 0.42] }); burst(s, 9, [0, 0.12, 1], 60, { speed: [1, 3] }); burst(s, 14, [0.1, 0.3, -1], 60, { size: [0.02, 0.09], speed: [4, 11] }); if (s < 0) for (let i = 0; i < 2; i++) XS.ring(0.1 + c.lt * 0.8 - i * 0.06, { at: [1.4, 1.3, lerp(11, 16.2, c.lt / hit) - i * 0.4], normal: [0, 0, 1], r0: 1, r1: 6, time: 0.6, width: 0.14, seed: 4 + i, stay: 1 });
