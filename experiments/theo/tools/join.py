@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A long episode is rendered part by part; this puts the parts together and gives them their sound.
 
-    python3 tools/join.py asleep --src <folder with f_<part>.mp4> [--parts half2,half3] [--crf 20] [--light 25] [--out film.mp4] [--keep <folder>] [--fit 505] [--check]
+    python3 tools/join.py asleep --src <folder with f_<part>.mp4> [--parts half2,half3] [--crf 20] [--light 25] [--out film.mp4] [--keep <folder>] [--fit 505] [--check] [--compare film.mp4]
 
 Reads build/<ep>/film.json (the shots of the whole film with their parts), takes f_<part>.mp4 of every part in the order of
 the film, lays over them the repaired shots build/<ep>/patches/<part>_<first frame of the patch in its part>.mp4, checks that
@@ -15,12 +15,15 @@ If only patches are newer than the encoding, just the groups of pictures under t
 copied bit by bit: a dozen repaired shots cost a minute, not the whole part.
 --fit 505 also makes <out>_1080p.mp4, the whole film in two passes and at most so many megabytes: the project's folder takes
 no file above 500 MiB.  --check only counts the frames.
+--compare <the whole film> looks at every frame of the finished file beside its render with the repaired shots over it: a frame
+that is stale, shifted or lost is reported with its place.  About 10 minutes for 20 minutes of film, --parts takes only some.
 A change after delivery: --src may also be the folder of the encoded parts (<part>.mp4, delivered as master/). A part without
 patches goes into the film as it is, a part with patches is encoded anew; what is bt709 already is not converted twice.
 Repaired shots:  node render.mjs --ep <ep> --q part=half2 --unchecked --patch 521-555,983-1057   (frames of the part)
 (one render at a time in one tree: two of them take each other's part files)
 """
 import json, os, subprocess, sys, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 FPS = 30; HERE = Path(__file__).resolve().parent.parent; NOW = time.time()
 SMALL = 'scale=1280:720:flags=lanczos'
@@ -88,12 +91,29 @@ def splice(src, patches, out, small, args, want):
     print(f'{out.name}: encoded again {", ".join(f"{a}-{b}" for a, b in R)}', flush=True)
 
 
-# the whole film as one file of at most so many megabytes
+# the whole film as one file of at most so many megabytes (sound at 256k: below that AAC overshoots full scale)
 def squeeze(film, mix, t0, dur, mb, out):
-    kb = int(mb * 8000 / dur) - 200; log = Path(tempfile.mkdtemp(prefix='join_')) / 'two'
+    kb = int(mb * 8000 / dur) - 264; log = Path(tempfile.mkdtemp(prefix='join_')) / 'two'
     v = ['-map', '0:v', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-profile:v', 'high', '-b:v', f'{kb}k', '-maxrate', '12000k', '-bufsize', '24000k', '-g', 5 * FPS, '-x264-params', 'aq-mode=3:aq-strength=0.8', '-pix_fmt', 'yuv420p', *TAG, '-passlogfile', log]
     run('ffmpeg', '-v', 'error', '-y', '-i', film, *v, '-pass', '1', '-f', 'mp4', '/dev/null')
-    run('ffmpeg', '-v', 'error', '-y', '-i', film, '-ss', f'{t0:.5f}', '-t', f'{dur:.5f}', '-i', mix, *v, '-pass', '2', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out)
+    run('ffmpeg', '-v', 'error', '-y', '-i', film, '-ss', f'{t0:.5f}', '-t', f'{dur:.5f}', '-i', mix, *v, '-pass', '2', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', out)
+
+
+# frames a-b of a part in the finished film (the part starts at its frame `at`) beside the render: in every frame the square of
+# 16 pixels that differs most. Compression alone stays under 15 of 255, a wrong frame or an old shot is far above
+def compare(film, at, src, patches, a, b):
+    import numpy as np
+    w, h = 480, 268; small = f'scale={w}:270:flags=area,crop={w}:{h}:0:0,format=gray'
+    def look(*q): r = subprocess.run([str(x) for x in ['ffmpeg', '-v', 'error', '-threads', '1', *q, '-frames:v', b - a, '-fps_mode', 'passthrough', '-f', 'rawvideo', '-']], capture_output=True, check=True); return np.frombuffer(r.stdout, np.uint8).reshape(-1, h, w)
+    ins, g, last = picture(src, patches, (a, b)); f = at + a
+    x = look(*ins, '-filter_complex', ';'.join([*g, f'{last},{small}[o]']), '-map', '[o]')
+    y = look(*(['-ss', f'{(f - 0.5) / FPS:.6f}'] if f else []), '-i', film, '-vf', f'setpts=PTS-STARTPTS,{small}')
+    if len(x) != len(y) or len(x) != b - a: return [(a, 255, 0, 0)]
+    bad = []
+    for i in range(b - a):
+        d = np.abs(x[i].astype(np.int16) - y[i]).reshape(h // 4, 4, w // 4, 4).mean((1, 3)); k = int(d.argmax())
+        if d.max() > 20: bad.append((a + i, round(float(d.max())), k % (w // 4) * 16, k // (w // 4) * 16))
+    return bad
 
 
 def main():
@@ -110,6 +130,13 @@ def main():
         print(f'{p}: {n} frames' + ('' if n == want else f', the film wants {want}') + ''.join(f'; repaired {q.stem.split("_")[-1]}+{frames(q)}' for q in L), flush=True); jobs.append((p, f, L, want))
     if bad: sys.exit(f'{bad} part(s) are not ready')
     if '--check' in a: return
+    if opt('--compare'):
+        T = [(p, f, L, i, min(i + 240, want)) for p, f, L, want in jobs for i in range(0, want, 240)]; wrong = 0
+        with ThreadPoolExecutor(4) as pool:
+            for (p, *_), r in zip(T, pool.map(lambda t: compare(opt('--compare'), round(P[t[0]][0] * FPS), *t[1:]), T)):
+                for f, d, x, y in r: print(f'{p}: frame {f} ({P[p][0] + f / FPS:.2f} s) differs from the render by {d} at {x},{y}', flush=True)
+                wrong += len(r)
+        sys.exit(f'{wrong} frame(s) differ') if wrong else print(f'{sum(j[3] for j in jobs)} frames are the same as in the render'); return
     full = {}
     for p, f, L, want in jobs:
         o, l = hold / f'{p}.mp4', hold / f'{p}_light.mp4' if lcrf else None; new = max(q.stat().st_mtime for q in [f, *L]); full[p] = o
@@ -128,7 +155,7 @@ def main():
     out = Path(opt('--out', B / 'film.mp4'))
     for tail, to in [('', out)] + ([('_light', out.with_name(out.stem + '_light.mp4'))] if lcrf else []):
         lst = hold / f'list{tail}.txt'; lst.write_text(''.join(f"file '{(hold / (p + tail + '.mp4') if tail else full[p]).resolve()}'\n" for p in names))
-        run('ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-ss', f'{t0:.5f}', '-t', f'{t1 - t0:.5f}', '-i', B / 'mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k' if tail else '256k', '-movflags', '+faststart', to)
+        run('ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-ss', f'{t0:.5f}', '-t', f'{t1 - t0:.5f}', '-i', B / 'mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', to)
         print(f'{to}: {frames(to)} frames, {(t1 - t0):.2f} s, {to.stat().st_size / 1e6:.0f} MB', flush=True)
     if opt('--fit'): to = out.with_name(out.stem + '_1080p.mp4'); squeeze(out, B / 'mix.wav', t0, t1 - t0, float(opt('--fit')), to); print(f'{to}: {frames(to)} frames, {to.stat().st_size / 1e6:.0f} MB', flush=True)
 
