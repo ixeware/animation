@@ -95,7 +95,7 @@ window.checkMark = kind => {
   if (m) for (let i = 0; i < m.length; i++) if (m[i]) { d[i * 4] = 255; d[i * 4 + 1] = 0; d[i * 4 + 2] = 40; }
   ctx.putImageData(img, 0, 0);
 };
-window.DURATION = film.duration; window.CUES = film.cues || []; window.SHOTS = (film.shots || []).map(s => ({ n: s.n, name: s.name, t0: s.t0, t1: s.t1, line: s.id }));
+window.DURATION = film.duration; window.CUES = film.cues || []; window.SHOTS = (film.shots || []).map(s => ({ n: s.n, name: s.name, t0: s.t0, t1: s.t1, line: s.id, part: s.part, w: s.w }));
 // the location of every shot (null: a drawn insert with no 3D render); the check starts every location in a fresh page
 window.shotLocs = () => { const ids = new Map(); return (film.shots || []).map(s => { const t = (s.t0 + s.t1) / 2; if (film.frame(t, Math.round(t * FPS)).blank) return null; if (!ids.has(S.loc)) ids.set(S.loc, ids.size); return ids.get(S.loc); }); };
 window.S = S;      // for render.mjs --eval
