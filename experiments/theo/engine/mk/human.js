@@ -185,6 +185,7 @@ export class Human {
     for (let i = 0; i < P.length; i++) P[i] = p.pos[i] * k; this.thin?.(P);      // thin: slim() in wear.js
     for (const m of this.asset.morphs) { const v = w[m.n] || 0; if (!v) continue; for (let j = 0; j < m.i.length; j++) { const q = m.i[j] * 3; P[q] += m.d[j * 3] * v * k; P[q + 1] += m.d[j * 3 + 1] * v * k; P[q + 2] += m.d[j * 3 + 2] * v * k; } }
     if (this.face && this.face.cav) this.face.squeeze(P);
+    if (this.face && this.face.lidE) this.face.lids(P);
     me.geometry.attributes.position.needsUpdate = true; for (const l of this.layers || []) if (l.part === 'skin') l.follow();
   }
   pose(P) { this.rig.solve(P); return this; }

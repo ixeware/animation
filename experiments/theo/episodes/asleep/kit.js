@@ -50,7 +50,27 @@ export function actors(K, P) {
   // a finger on the lips, two hands over the mouth: places in front of the face (up, out in metres from the tip of the nose)
   // the pads of thumb and index finger at a point of the world: gives the pose for A.show
   A.pinch = (T, at, pose, S, to, n = 4) => { const q = { ...pose }, w = 'hand' + S + 'w'; for (let i = 0; i < n; i++) { put(T, at, fit(T)(q)); q[w] = (q[w] ? V(...q[w]) : T.at('hand' + S).clone()).add(to.clone().sub(pinch(T, S))).toArray(); } return q; };
+  // a fist round a bar (handle, pole, hilt, rope) of radius r. The curl of each finger is reckoned from its own bones, so that the bar lies against the inside of all three joints.
+  //   A.clasp(T, S, r)                      in the hand's rest frame: { curl, c: middle of the bar from the wrist, ax: its direction to the thumb }
+  //   A.hold(T, S, pose, { p, along, palm, r, thumb })   the bar stands still in the world: the wrist, the turn of the hand and the curls go into the pose. along: to the thumb's end, palm: where the palm looks
+  //   A.bar(T, S, r)                        the hand is posed (curl from clasp): { p, along, palm, back } of a bar that lies in it now
+  A.clasp = (T, S, r = 0.014) => {
+    const h = T.h || T, g = h.rig, key = S + r.toFixed(4), M = h.clasps ||= {}; if (M[key]) return M[key]; const H = n => g.H[g.i[n + S]], mid = g.rest['fd' + S], pn = g.rest['pn' + S], w = H('hand'), d = r + 0.4 * H('f21').distanceTo(H('f51')) / 3, C = [], curl = [clamp(1.05 - r * 6 / h.k, 0.5, 0.95)];
+    for (const f of [2, 3, 4, 5]) {
+      const J = [H(`f${f}1`), H(`f${f}2`), H(`f${f}3`), g.T[g.i[`f${f}3${S}`]]], l = [0, 1, 2].map(i => J[i].distanceTo(J[i + 1])), a0 = [0, 1, 2].map(i => { const q = J[i + 1].clone().sub(J[i]); return Math.atan2(q.dot(pn), q.dot(mid)); });
+      const at = v => { const b = [lerp(-14, 74, v), lerp(-12, 80, v), lerp(-6, 50, v)].map(x => x * DEG), t = [a0[0] + b[0], a0[1] + b[0] + b[1], a0[2] + b[0] + b[1] + b[2]], P1 = [l[0] * Math.cos(t[0]), l[0] * Math.sin(t[0])], P2 = [P1[0] + l[1] * Math.cos(t[1]), P1[1] + l[1] * Math.sin(t[1])], u = [-Math.cos(t[0]), -Math.sin(t[0])], q = [Math.cos(t[1]), Math.sin(t[1])], bx = u[0] + q[0], by = u[1] + q[1], bl = Math.hypot(bx, by) || 1, sh = Math.sqrt(Math.max(1e-4, (1 - (u[0] * q[0] + u[1] * q[1])) / 2)), c = [P1[0] + bx / bl * d / sh, P1[1] + by / bl * d / sh]; return { c, d3: Math.abs((c[0] - P2[0]) * Math.sin(t[2]) - (c[1] - P2[1]) * Math.cos(t[2])) }; };
+      let lo = 0.15, hi = 1; for (let i = 0; i < 18; i++) { const v = (lo + hi) / 2; if (at(v).d3 > d) lo = v; else hi = v; } const v = (lo + hi) / 2, c = at(v).c; curl.push(v); C.push(J[0].clone().sub(w).addScaledVector(mid, c[0]).addScaledVector(pn, c[1]));
+    }
+    const c = C.reduce((a, b) => a.add(b), V()).multiplyScalar(1 / 4), ax = C[0].clone().sub(C[3]).normalize(); return M[key] = { curl, c, ax, d };
+  };
+  A.hold = (T, S, pose, { p, along, palm, r = 0.014, thumb = null, slide = 0 }) => {
+    const h = T.h || T, g = h.rig, K0 = A.clasp(T, S, r), e = (a, b) => { const x = a.clone().normalize(), y = b.clone().addScaledVector(x, -b.dot(x)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, V().crossVectors(x, y))); }, v = q => (q.isVector3 ? q.clone() : V(...q));
+    const Q = e(v(along), v(palm)).multiply(e(K0.ax, g.rest['pn' + S]).invert()), sc = T.root.scale.y, w = v(p).addScaledVector(v(along).normalize(), slide).sub(K0.c.clone().multiplyScalar(sc).applyQuaternion(Q)), q = { ...pose, ['hold' + S]: true, ['curl' + S]: [thumb ?? K0.curl[0], ...K0.curl.slice(1)], ['hand' + S + 'w']: w.toArray(), ['fingers' + S + 'w']: g.rest['fd' + S].clone().applyQuaternion(Q).toArray(), ['palm' + S + 'w']: g.rest['pn' + S].clone().applyQuaternion(Q).toArray() }; for (const n of ['hand', 'fingers', 'palm']) delete q[n + S]; return q;
+  };
+  A.bar = (T, S, r = 0.014) => { const g = (T.h || T).rig, K0 = A.clasp(T, S, r), Q = A.turned(T, 'hand' + S), sc = T.root.scale.y; return { p: T.at('hand' + S).clone().add(K0.c.clone().multiplyScalar(sc).applyQuaternion(Q)), along: K0.ax.clone().applyQuaternion(Q), palm: g.rest['pn' + S].clone().applyQuaternion(Q), back: g.rest['fd' + S].clone().applyQuaternion(Q).negate() }; };
   A.face = (T, up = 0, out = 0, side = 0) => A.nose(T).add(V(side, up, out).applyQuaternion(A.turned(T)));
+  // Theo's face is a ball: the place on it in a direction of the world, `out` metres off the skin
+  A.cheek = (T, d, out = 0) => { const h = T.headAt(), q = V(...d).normalize(), s = T.skull; s.updateWorldMatrix(true, false); const e = s.matrixWorld, l = q.clone().transformDirection(e.clone().invert()), r = l.applyMatrix4(e).sub(V().setFromMatrixPosition(e)).length(), m = V().setFromMatrixPosition(e); return m.addScaledVector(q, r + out); };
   A.turned = (T, bone = 'head') => { const r = (T.h || T).rig; return T.root.quaternion.clone().multiply(r.R[r.i[bone]]); };
   // Noon: the light falls on him from straight above, by day and by night, and there is no shadow under him; k: as big as the one who looks is afraid
   A.noon = (c, N, at, pose, face = EX.kind, { k = 1, from = [0.05, 1, 0.22], lit = '#FFFFFF', shade = null, shadow = false, ...o } = {}) => { P.on(N); N.root.scale.setScalar(k); N.root.userData.cheat = 1; N.lightFrom(from, { lit, shade }); N.shadow(shadow); put(N, at, fit(N)(pose)); N.F.set({ gaze: [0, 0], ...face }); N.apply(c.t, o); return N; };

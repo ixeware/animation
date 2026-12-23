@@ -73,7 +73,8 @@ export class Layer {
   // o: ink (options of inkMat), lift (m: how far strips lie above the surface), part
   constructor(human, part = 'skin', o = {}) { this.h = human; this.part = part; this.o = o; this.st = []; this.sp = []; this.me = human.meshes[part]; (human.layers ||= []).push(this); }
   // hits: list; off: list of [x, y, z] added to the points (metres, rest frame): a lash that leaves the skin
-  line(hits, { w = 1, press = null, color = '#3A1A12', pull = 0, off = null, tag = null, soft = 0 } = {}) { const H = hits.filter(Boolean); if (H.length > 1) this.st.push({ H, w, press, c: rgb(color), pull, off, tag, soft }); return this; }
+  line(hits, { w = 1, press = null, color = '#3A1A12', pull = 0, off = null, tag = null, soft = 0, live = null } = {}) { const H = hits.filter(Boolean); if (H.length > 1) this.st.push({ H, w, press, c: rgb(color), pull, off, tag, soft, live }); return this; }
+  before(f) { (this.pre ||= []).push(f); return this; }      // called whenever the surface has moved, before the lines are laid on it again; a line with `live` asks it for its points (rest pose) instead of following its hits
   // a patch between two lines of hits (same length); color or colours along it
   strip(a, b, { color = '#2B2526', lift = 0.0006, rows = 2, tag = null } = {}) { const A = [], B = []; for (let i = 0; i < a.length; i++) if (a[i] && b[i]) { A.push(a[i]); B.push(b[i]); } if (A.length > 1) this.sp.push({ A, B, c: rgb(color), lift, rows, tag }); return this; }
   // a patch given by rows of hits
@@ -85,7 +86,7 @@ export class Layer {
       const S = [], I = [], C = [], BI = [], BW = []; let base = 0; this.lp = [];
       for (const s of this.st) {
         const L = [0], n = s.H.length; for (let i = 1; i < n; i++) L.push(L[i - 1] + s.H[i].p.distanceTo(s.H[i - 1].p)); const len = L[n - 1] || 1; s.at = base;
-        s.H.forEach((h, i) => { const u = L[i] / len, k = s.w * (s.press ? s.press(u) : 1), b = bone(h); for (const sd of [-1, 1]) { S.push(sd, k, u, s.pull); C.push(s.c.x, s.c.y, s.c.z); BI.push(...b.i); BW.push(...b.w); } if (i < n - 1) { const a = base + i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } });
+        s.H.forEach((h, i) => { const u = L[i] / len, k = s.w * (Array.isArray(s.press) ? s.press[i] : s.press ? s.press(u) : 1), b = bone(h); for (const sd of [-1, 1]) { S.push(sd, k, u, s.pull); C.push(s.c.x, s.c.y, s.c.z); BI.push(...b.i); BW.push(...b.w); } if (i < n - 1) { const a = base + i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } });
         base += n * 2;
       }
       const G = new THREE.BufferGeometry(), f = (n, a, k) => G.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); f('position', new Float32Array(base * 3), 3); f('aDir', new Float32Array(base * 3), 3); f('aS', S, 4); f('aCol', C, 3); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(BI, 4)); f('skinWeight', BW, 4); G.setIndex(I);
@@ -108,11 +109,12 @@ export class Layer {
   // a hit between two hits: found again on the surface when a Surf is given, else mixed (weights of both triangles)
   _mid(a, b, k) { if (k === 0) return a; if (k === 1) return b; const S = this.o.surf; if (S) { const p = a.p.clone().lerp(b.p, k), n = a.n.clone().lerp(b.n, k).normalize(), h = S.ray(p.clone().addScaledVector(n, 0.012), n.negate()); if (h && h.p.distanceTo(p) < 0.012) return h; } return { i: [...a.i, ...b.i], w: [...a.w.map(x => x * (1 - k)), ...b.w.map(x => x * k)], n: a.n, p: a.p.clone().lerp(b.p, k), mix: true }; }
   follow() {      // the surface moved (a morph): take the points along
+    if (this.pre) for (const f of this.pre) f();
     const P = this.me.geometry.attributes.position.array, N = this.me.geometry.attributes.normal.array, at = (h, out) => { out.set(0, 0, 0); for (let q = 0; q < h.i.length; q++) { const j = h.i[q] * 3, w = h.w[q]; out.x += P[j] * w; out.y += P[j + 1] * w; out.z += P[j + 2] * w; } return out; };
     if (this.lines) {
       const g = this.lines.geometry, X = g.attributes.position.array, D = g.attributes.aDir.array, d = V();
       for (const s of this.st) {
-        const pts = s.H.map((h, i) => { const p = at(h, V()); if (s.off && s.off[i]) p.add(_o.set(...s.off[i])); return p; }), n = pts.length; for (let r = 0; r < s.soft; r++) { const q = pts.map(p => p.clone()); for (let i = 1; i < n - 1; i++) pts[i].copy(q[i - 1]).add(q[i + 1]).multiplyScalar(0.25).addScaledVector(q[i], 0.5); }
+        const own = s.live && s.live(), pts = own ? own.map(p => p.clone()) : s.H.map((h, i) => { const p = at(h, V()); if (s.off && s.off[i]) p.add(_o.set(...s.off[i])); return p; }), n = pts.length; for (let r = 0; r < s.soft; r++) { const q = pts.map(p => p.clone()); for (let i = 1; i < n - 1; i++) pts[i].copy(q[i - 1]).add(q[i + 1]).multiplyScalar(0.25).addScaledVector(q[i], 0.5); }
         for (let i = 0; i < n; i++) { d.subVectors(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]).normalize(); for (let e = 0; e < 2; e++) { const j = (s.at + i * 2 + e) * 3; pts[i].toArray(X, j); d.toArray(D, j); } }
       }
       g.attributes.position.needsUpdate = g.attributes.aDir.needsUpdate = true;
