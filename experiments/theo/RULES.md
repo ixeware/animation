@@ -122,7 +122,7 @@ node render.mjs --ep <серия> --workers 4 --q "part=hook" --out hook.mp4    
 node render.mjs --ep <серия> --cues && python3 episodes/<серия>/sound.py                      # метки всей серии и сведение
 python3 tools/finish.py <серия>                                                              # файл для YouTube
 # длинная серия: части рендерятся по одной в f_<часть>.mp4, исправленные планы в patches/<часть>_<первый кадр>.mp4
-node render.mjs --ep <серия> --q "part=half2" --from 17.36667 --to 18.5 --out patches/half2_521.mp4
+node render.mjs --ep <серия> --q "part=half2" --unchecked --patch 521-555,983-1057        # сколько угодно планов одной части за раз, в кадрах части
 python3 tools/join.py <серия> --src build/<серия> --crf 20 --light 25 --keep <папка> --fit 505  # склейка, звук, лёгкая копия, 1080p одним файлом
 ```
 

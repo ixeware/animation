@@ -98,7 +98,7 @@ class Sim {
     const S = SIM, same = this.key === S.key; if (this.h) this.h.body.update();
     if (same && this.f === S.i) { this.x.set(this._x); this.v.set(this._v); this.g0.set(this._g); this.step(S.rate / 30, this.sub); return; }
     if (same && this.f === S.i - 1) { this._x.set(this.x); this._v.set(this.v); this.g0.set(this.g1); this._g.set(this.g0); this.f = S.i; this.step(S.rate / 30, this.sub); return; }
-    this.key = S.key; this.f = S.i; this.goals(this.g1); this.g0.set(this.g1); this.x.set(this.g1); this.v.fill(0); this.start?.(); const w = S.wind; for (let i = 0; i < (this.rest0 ?? 46); i++) { this.solve(1 / 45, 1, i < 34 ? 0.86 : 0.95); } this._x.set(this.x); this._v.set(this.v); this._g.set(this.g1);
+    this.key = S.key; this.f = S.i; this.goals(this.g1); this.g0.set(this.g1); this.x.set(this.g1); this.v.fill(0); this.start?.(); const w = S.wind; const n0 = this.rest0 ?? 46; this.shake?.('start'); for (let i = 0; i < n0; i++) { this.solve(1 / 45, 1, i < 34 ? 0.86 : 0.95); if (i >= n0 - 24) this.shake?.(1 / (i - n0 + 25)); } this._x.set(this.x); this._v.set(this.v); this._g.set(this.g1);
   }
   step(dt, n) { this.goals(this.g1); const h = Math.max(dt, 1e-4) / n; for (let s = 1; s <= n; s++) this.solve(h, s / n, 1); }
   solve(h, u, keep) {
@@ -162,11 +162,31 @@ export class Cloth extends Sim {
     const { cols, rows, mu, mv, p, closed } = this; let r = closed ? ((u % 1) + 1) % 1 * mu : clamp(u) * mu, i = Math.min(closed ? cols - 1 : cols - 2, Math.floor(r)), fu = r - i; const s = clamp(this.cutAt ? v / this.cutAt[i] : v) * mv, j = Math.min(rows - 2, Math.floor(s)), fv = s - j; const i1 = closed ? (i + 1) % cols : i + 1, a = (j * cols + i) * 3, b = (j * cols + i1) * 3, c = a + cols * 3, d = b + cols * 3, w = [(1 - fu) * (1 - fv), fu * (1 - fv), (1 - fu) * fv, fu * fv];
     return out.set(p[a] * w[0] + p[b] * w[1] + p[c] * w[2] + p[d] * w[3], p[a + 1] * w[0] + p[b + 1] * w[1] + p[c + 1] * w[2] + p[d + 1] * w[3], p[a + 2] * w[0] + p[b + 2] * w[1] + p[c + 2] * w[2] + p[d + 2] * w[3]);
   }
+  // A fold caught in a deep squat, between belly, thigh and shin, never comes to rest in the solver: it leaps to and fro from frame to frame. So the cloth is drawn behind the solver
+  // when its nodes tremble (go to and fro, seen from the body), the more the worse they do. A cloth that swings, flies or falls goes one way for a while and is drawn as it is.
+  // sk: q where the nodes were drawn last, l where the solver had them last, d their mean step, e its mean length, w how much of the way they go in a frame
+  shake(mean) {      // 'start'; in the warm-up: the weight of this step in the mean; then once a frame
+    const { x, g1, N } = this, A = (this.sk ||= { q: new Float64Array(N * 3), l: new Float64Array(N * 3), d: new Float64Array(N * 3), e: new Float64Array(N), w: 1, f: -9, key: null, was: null }), { q, l, d, e } = A;
+    if (mean === 'start') { for (const c of [q, l, d, e]) c.fill(0); A.w = 1; return; }
+    const r = mean || 0.3; for (let i = 0; i < N; i++) {
+      const j = i * 3, a = x[j] - g1[j], b = x[j + 1] - g1[j + 1], c = x[j + 2] - g1[j + 2], u = a - l[j], v = b - l[j + 1], w = c - l[j + 2]; l[j] = a; l[j + 1] = b; l[j + 2] = c;
+      if (mean) { q[j] += (a - q[j]) * mean; q[j + 1] += (b - q[j + 1]) * mean; q[j + 2] += (c - q[j + 2]) * mean; } if (mean === 1) continue;
+      d[j] += (u - d[j]) * r; d[j + 1] += (v - d[j + 1]) * r; d[j + 2] += (w - d[j + 2]) * r; e[i] += (Math.sqrt(u * u + v * v + w * w) - e[i]) * r;
+    }
+  }
+  still() {      // -> the nodes to draw
+    const S = SIM, A = this.sk, { x, g1, N } = this, { q, d, e } = A, K = ['q', 'l', 'd', 'e'], first = A.key !== S.key;
+    if (!first && A.f === S.i) { A.w = A.was.w; for (const k of K) A[k].set(A.was[k]); } else { A.was ||= Object.fromEntries(K.map(k => [k, new Float64Array(A[k].length)])); A.was.w = A.w; for (const k of K) A.was[k].set(A[k]); }      // a second call in a frame begins where the first one did
+    A.key = S.key; A.f = S.i; if (!first) this.shake();
+    const J = (this.sj ||= new Float64Array(N)); for (let i = 0; i < N; i++) { const j = i * 3; J[i] = e[i] - Math.sqrt(d[j] * d[j] + d[j + 1] * d[j + 1] + d[j + 2] * d[j + 2]); }
+    const t = J.sort()[Math.floor(N * 0.88)] / (this.h ? this.h.k * this.h.body.s : 1), w = lerp(1, 0.04, smooth(clamp((t - 0.006) / 0.02))); A.w = w < A.w ? w : Math.min(w, A.w + 0.06); if (A.w === 1) { for (let j = 0; j < N * 3; j++) q[j] = x[j] - g1[j]; return x; }
+    const X = (this.xs ||= new Float64Array(N * 3)); for (let j = 0; j < N * 3; j++) { q[j] += (x[j] - g1[j] - q[j]) * A.w; X[j] = g1[j] + q[j]; } return X;
+  }
   normals() {
     const { p, nn, cols, rows, closed } = this, sg = this.o.flip ? -1 : 1; for (let j = 0; j < rows; j++) { const j0 = Math.max(0, j - 1) * cols, j1 = Math.min(rows - 1, j + 1) * cols; for (let i = 0; i < cols; i++) { const i0 = closed ? (i + cols - 1) % cols : Math.max(0, i - 1), i1 = closed ? (i + 1) % cols : Math.min(cols - 1, i + 1), a = (j * cols + i0) * 3, b = (j * cols + i1) * 3, c = (j0 + i) * 3, d = (j1 + i) * 3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[d] - p[c], vy = p[d + 1] - p[c + 1], vz = p[d + 2] - p[c + 2]; let x = vy * uz - vz * uy, y = vz * ux - vx * uz, z = vx * uy - vy * ux; const l = sg / (Math.sqrt(x * x + y * y + z * z) || 1), m = (j * cols + i) * 3; nn[m] = x * l; nn[m + 1] = y * l; nn[m + 2] = z * l; } }
   }
   update() {
-    this.advance(); const { ID, WT, M, x, p, nn, pos, nor, sn, th, cols, rows, closed } = this, sc = this.h.body.s; for (let m = 0; m < M; m++) { let a = 0, b = 0, c = 0; for (let q = m * 16, e = q + 16; q < e; q++) { const w = WT[q]; if (w === 0) continue; const j = ID[q] * 3; a += x[j] * w; b += x[j + 1] * w; c += x[j + 2] * w; } p[m * 3] = a; p[m * 3 + 1] = b; p[m * 3 + 2] = c; }
+    this.advance(); const x = this.still(), { ID, WT, M, p, nn, pos, nor, sn, th, cols, rows, closed } = this, sc = this.h.body.s; for (let m = 0; m < M; m++) { let a = 0, b = 0, c = 0; for (let q = m * 16, e = q + 16; q < e; q++) { const w = WT[q]; if (w === 0) continue; const j = ID[q] * 3; a += x[j] * w; b += x[j + 1] * w; c += x[j + 2] * w; } p[m * 3] = a; p[m * 3 + 1] = b; p[m * 3 + 2] = c; }
     this.normals(); if (this.o.fold) { const f = this.fd; for (let m = 0; m < M; m++) { const e = f[m] * sc, j = m * 3; p[j] += nn[j] * e; p[j + 1] += nn[j + 1] * e; p[j + 2] += nn[j + 2] * e; } if (!this.wr) this.normals(); } if (this.wr) { wrapPush(p, M, this.wf, this.wr.c, this.wr.m * 0.8 * sc, null, null); this.normals(); }
     const t = th * sc, M3 = M * 3; for (let j = 0; j < M3; j++) { pos[j] = p[j]; pos[j + M3] = p[j] - nn[j] * t; nor[j] = nn[j]; nor[j + M3] = -nn[j]; sn[j] = nn[j]; sn[j + M3] = -nn[j]; }
     // the outline runs round the edges: their normals lean outwards

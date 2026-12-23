@@ -15,7 +15,7 @@ again, so parts can be encoded while others are still being rendered (--only enc
 no file above 500 MiB.  --check only counts the frames.
 A change after delivery: --src may also be the folder of the encoded parts (<part>.mp4, delivered as master/). A part without
 patches goes into the film as it is, a part with patches is encoded anew; what is bt709 already is not converted twice.
-A repaired shot:  node render.mjs --ep <ep> --q part=half2 --from 17.36667 --to 18.5 --out patches/half2_521.mp4
+Repaired shots:  node render.mjs --ep <ep> --q part=half2 --unchecked --patch 521-555,983-1057   (frames of the part)
 (one render at a time in one tree: two of them take each other's part files)
 """
 import json, subprocess, sys, tempfile

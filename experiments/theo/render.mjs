@@ -5,6 +5,8 @@
 //   node render.mjs --check [--per 2] [--pick 3,4] [--from 0 --to 10] -> build/<ep>/check: the frame check that every render needs
 //   node render.mjs --check-ok --note "what was looked at"            -> sign the check off (after looking at its pictures)
 //   node render.mjs [--from 0 --to 10] [--out video.mp4] -> silent video + cues.json   (--cues: only cues.json)
+//   node render.mjs --q part=night --patch 804-823,1426-1453 -> repaired shots of one part, in its frames, the last one not included -> patches/night_804.mp4 …
+//                          (the pages are opened once for all of them; tools/join.py lays them over the part)
 //                   refuses to start until the shots it renders are checked and signed off; --unchecked for a draft
 // Common: --ep ep01_save_point  --workers 4  --q k=v,k=v (extra query flags for the page)  --cols 4  --cell 480
 import { createRequire } from 'node:module';
@@ -62,6 +64,13 @@ const shot = async (page, t, f, quality = 95) => {
   await page.evaluate(([t, f]) => window.renderFrame(t, f), [t, f]);
   return page.screenshot({ type: 'jpeg', quality, clip: { x: 0, y: 0, width: W, height: H } });
 };
+// frames a … b-1 into a video; draw(f) -> a JPEG
+async function encode(a, b, out, draw) {
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (let f = a; f < b; f++) { const buf = await draw(f); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); }
+  ff.stdin.end(); await new Promise(r => ff.on('close', r));
+}
 // labelled contact sheet with ImageMagick
 function sheet(files, labels, out, cols, cell) {
   const a = [];
@@ -215,6 +224,22 @@ try {
     checkOk();
   } else if (opt('check')) {
     await check();
+  } else if (typeof opt('patch') === 'string') {
+    const part = new URLSearchParams(extra).get('part') || EP, dir = path.join(BUILD, 'patches'), t0 = Date.now(), work = [], runs = opt('patch').split(',').map(q => q.split('-').map(Number)); fs.mkdirSync(dir, { recursive: true });
+    if (!opt('unchecked')) { console.error('A repaired shot is a draft until somebody has looked at it: add --unchecked and look at it afterwards.'); process.exit(2); }
+    for (const [a, b] of runs) { const n = Math.max(1, Math.round((b - a) / 40)); for (let i = 0; i < n; i++) work.push({ a: a + Math.round((b - a) * i / n), b: a + Math.round((b - a) * (i + 1) / n), run: a, out: path.join(BUILD, `.patch_${part}_${a}_${String(i).padStart(2, '0')}.mp4`) }); }
+    const left = new Map(runs.map(([a]) => [a, work.filter(w => w.run === a)])); let next = 0, done = 0; const all = work.reduce((n, w) => n + w.b - w.a, 0);
+    await Promise.all([...Array(Math.min(N, work.length))].map(async () => {
+      let { browser, page } = await openPage();
+      for (let w; (w = work[next++]);) {
+        await encode(w.a, w.b, w.out, async f => { for (let attempt = 0; ; attempt++) { try { return await shot(page, f / FPS, f, 97); } catch (e) { if (attempt >= 2) throw e; console.error(`[render] frame ${f}: ${String(e.message).split('\n')[0]} -> new page, again`); try { await browser.close(); } catch {} ({ browser, page } = await openPage()); } } });
+        w.done = true; done += w.b - w.a; const L = left.get(w.run); if (!L.every(q => q.done) || L.joined) continue; L.joined = true;
+        const list = path.join(BUILD, `.patch_${part}_${w.run}.txt`), out = path.join(dir, `${part}_${w.run}.mp4`); fs.writeFileSync(list, L.map(q => `file '${q.out.split(path.sep).join('/')}'`).join('\n'));
+        execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', out + '.tmp.mp4']); fs.renameSync(out + '.tmp.mp4', out); for (const q of [list, ...L.map(q => q.out)]) fs.unlinkSync(q);
+        console.log(`${path.basename(out)}  ${L.at(-1).b - L[0].a} frames   ${done}/${all}, ${((Date.now() - t0) / done).toFixed(0)} ms/frame`);
+      }
+      await browser.close();
+    }));
   } else {
     const first = await openPage();
     const info = await first.page.evaluate('({ duration: window.DURATION, cues: window.CUES || [], shots: window.SHOTS || [] })');
@@ -238,19 +263,13 @@ try {
       for (;;) {
         const i = next++, a = f0 + i * per, b = Math.min(f1, a + per), out = path.join(BUILD, `part${String(i).padStart(2, '0')}.mp4`);
         if (a >= b) break;
-        const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
-          '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
-        for (let f = a; f < b; f++) {
-          let buf;
+        await encode(a, b, out, async f => {
           // a crashed page is replaced and the frame rendered again: every frame is drawn from its time alone (the check's O probe)
           for (let attempt = 0; ; attempt++) {
-            try { buf = await shot(page, f / FPS, f, 97); break; }
+            try { const buf = await shot(page, f / FPS, f, 97); if (++done % 60 === 0) console.log(`${done}/${f1 - f0} frames, ${((Date.now() - t0) / done).toFixed(0)} ms/frame`); return buf; }
             catch (e) { if (attempt >= 2) throw e; console.error(`[render] frame ${f}: ${String(e.message).split('\n')[0]} -> new page, again`); try { await browser.close(); } catch {} ({ browser, page } = await openPage()); }
           }
-          if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
-          if (++done % 60 === 0) console.log(`${done}/${f1 - f0} frames, ${((Date.now() - t0) / done).toFixed(0)} ms/frame`);
-        }
-        ff.stdin.end(); await new Promise(r => ff.on('close', r));
+        });
         parts[i] = out;
       }
       await browser.close();
