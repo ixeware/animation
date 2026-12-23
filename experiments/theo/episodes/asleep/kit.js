@@ -12,6 +12,8 @@ export const smooth = x => smooth0(clamp(x)), V = (x = 0, y = 0, z = 0) => new T
 export { THREE, D, put, act, aim, num, plus, mixP, ring, decay, ez, alive, MV, EX, fit, lay, mir, THEO, SIM, W, H, FPS, clamp, lerp, DEG, srand, noise1, overshoot };
 // a smooth line through all points (for the pen)
 export const spl = (P, n = 7, closed = false) => { const at = i => (closed ? P[(i + P.length) % P.length] : P[clamp(i, 0, P.length - 1)]), out = [], m = closed ? P.length : P.length - 1; for (let i = 0; i < m; i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2); for (let j = 0; j < n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t; out.push([0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3))); } } out.push(closed ? out[0].slice() : P[P.length - 1].slice()); return out; };
+// a picture from assets/ on a canvas, for what stands in somebody's eye (reflect.js makes them): await pic('eye_boy', ['#8A82C8', 0.5]) darkens it with a colour
+export const pic = (name, tint = null) => new Promise(ok => { const m = new Image(), q = document.createElement('canvas'), g = q.getContext('2d'); q.width = 400; q.height = 560; m.onload = () => { g.drawImage(m, 0, 0, 400, 560); if (tint) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = tint[1]; g.fillStyle = tint[0]; g.fillRect(0, 0, 400, 560); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } ok(q); }; m.onerror = () => { console.error('no picture ' + name); ok(q); }; m.src = new URL(`./assets/${name}.jpg`, import.meta.url).href; });
 export const dirOf = yaw => [Math.sin(yaw * DEG), Math.cos(yaw * DEG)];
 
 export function actors(K, P) {

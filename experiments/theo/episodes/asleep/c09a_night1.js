@@ -1,5 +1,5 @@
 // IX · Two a.m., second part: down the stairs in the beat of the drum, five washing machines in the air, a white cloud at the baker's, a street lamp for a bat, and the first blow in ten years.
-import { page, doodle, pinch, smooth, V, D, THREE, put, aim, num, mixP, mir, decay, ez, alive, MV, EX, THEO, SIM, W, H, clamp, lerp, DEG, srand, overshoot, noise1, BOW } from './kit.js';
+import { page, pic, doodle, pinch, smooth, V, D, THREE, put, aim, num, mixP, mir, decay, ez, alive, MV, EX, THEO, SIM, W, H, clamp, lerp, DEG, srand, overshoot, noise1, BOW } from './kit.js';
 import { piece } from '../../engine/mk/gear.js';
 import { makeSock, thing } from '../../engine/mk/wash.js';
 import { makeDrops } from './ringprops.js';
@@ -103,7 +103,7 @@ export default async (K, Q) => {
   // ---- a100 · for the first time he has to guess -------------------------------------------------------------------------------------------------------------------------------------------------
   const cv = (w, h, fn) => { const q = document.createElement('canvas'); q.width = w; q.height = h; fn(q.getContext('2d'), w, h); return q; }, img = name => new Promise(ok => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = new URL('./assets/' + name, import.meta.url).href; });
   // two shut lids: all that Noon can read
-  const LIDS = cv(400, 560, (g, w, h) => { g.fillStyle = '#EDE6FA'; g.fillRect(0, 0, w, h); g.fillStyle = '#17121F'; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, 120); for (let i = 0; i < 6; i++) { g.lineTo(w - 34 - i * 66, 176 + (i % 2) * 26); g.lineTo(w - 66 - i * 66, 104); } g.fill(); g.strokeStyle = '#17121F'; g.lineCap = 'round'; for (const m of [-1, 1]) { g.lineWidth = 17; g.beginPath(); g.moveTo(w / 2 + m * 40, 236); g.lineTo(w / 2 + m * 128, 226); g.stroke(); g.lineWidth = 15; g.beginPath(); g.moveTo(w / 2 + m * 38, 300); g.quadraticCurveTo(w / 2 + m * 82, 344, w / 2 + m * 128, 296); g.stroke(); } g.lineWidth = 12; g.beginPath(); g.moveTo(176, 420); g.quadraticCurveTo(200, 436, 228, 418); g.stroke(); });
+  const LIDS = await pic('eye_sleep', ['#8C86D2', 0.45]);
   const NOTHING = cv(400, 560, (g, w, h) => { g.fillStyle = '#1E2A4A'; g.fillRect(0, 0, w, h); g.fillStyle = '#DDE8F6'; g.font = '420px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', w / 2, h / 2 + 16); });
   { const [a, b, d] = cuts('a100', 0, "They're", "He's", 'end'), rd = 1.5, base = { scene: K.worlds.void.scene, bg: '#EDBE97', glow: null, vig: [0.4, '#1E1030'], blur: 0 };
     const eyes = Q.eyes;
