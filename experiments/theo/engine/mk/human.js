@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { cel, hullMat, hull, SHADOW_LAYER, rgb } from './cel.js';
 import { Strokes, inkMat, taper } from './ink.js';
+import { SIM } from './soft.js';
 import { clamp, lerp, DEG } from '../util.js';
 
 const Q = THREE.Quaternion, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -81,6 +82,15 @@ export class Rig {
     const qH = eul(P.hipRot || [0, 0, 0]), qC = eul(P.chest || [0, 0, 0]);
     this.hips.set(...P.hip); set('hips', qH); set('spine', qH.clone().slerp(qC, 0.33)); set('spine1', qH.clone().slerp(qC, 0.66)); set('chest', qC);
     const qHd = qC.clone().multiply(eul(P.head || [0, 0, 0])); set('head', qHd); set('neck', qC.clone().slerp(qHd, 0.45));
+    // legs first: an arm has to know where the thighs are
+    for (const S of ['L', 'R']) {
+      const s = S === 'L' ? 1 : -1;
+      const il = i['th' + S], Hj = off[il].clone().applyQuaternion(qH).add(this.hips), A = V(...(P['foot' + S] || [s * 0.1, this.dim.ankle, 0])), fr = P['footRot' + S] || [0, 0, 0];
+      const kp = V(...(P['knee' + S] || [Math.sin(fr[1] * DEG) * 0.6 + s * 0.05, 0.1, 1])), K = V(), An = V(); const sl = P['stretchLeg' + S] || 1; this.stretch['sh' + S] = this.stretch['foot' + S] = sl; ik(Hj, A, this.dim.thigh * sl, this.dim.shin * sl, kp, K, An);
+      const th = K.clone().sub(Hj), sh = An.clone().sub(K); let hx = V().crossVectors(th, sh); if (hx.lengthSq() < 1e-7 * this.k) hx.crossVectors(kp, th); hx.normalize(); const ref = V(1, 0, 0).applyQuaternion(qH); if (hx.dot(ref) < 0 && hx.dot(V().crossVectors(kp, th)) < 0) hx.negate();
+      set('th' + S, basisQ(th, hx).multiply(this.rest['th' + S])); set('sh' + S, basisQ(sh, hx).multiply(this.rest['sh' + S]));
+      const qf2 = _q2.setFromEuler(_e.set(fr[0] * DEG, fr[1] * DEG, fr[2] * DEG, 'YXZ')).clone(); set('foot' + S, qf2); set('toe' + S, qf2.clone().multiply(eul([-(P['toe' + S] ?? 0), 0, 0])));
+    }
     this.fk();
     for (const S of ['L', 'R']) {
       const s = S === 'L' ? 1 : -1, ic = i['clav' + S], iu = i['ua' + S], tgt = _tg[S].set(...(P['hand' + S] || [s * 0.3, 0.8, 0.1]));
@@ -92,18 +102,14 @@ export class Rig {
       this.P[ic].copy(off[ic]).applyQuaternion(qC).add(this.P[i.chest]); const Sh = off[iu].clone().applyQuaternion(R[ic]).add(this.P[ic]);
       const st = P['stretch' + S] || 1; this.stretch['ua2' + S] = this.stretch['fa' + S] = this.stretch['fa2' + S] = this.stretch['hand' + S] = st;
       const pole = V(...(P['elbow' + S] || [s * 0.35, -0.45, -1])), E = V(), Wr = V(); ik(Sh, tgt, this.dim.ua * st, this.dim.fa * st, pole, E, Wr);
+      const fd = P['fingers' + S] ? V(...P['fingers' + S]) : Wr.clone().sub(E), pn = P['palm' + S] ? V(...P['palm' + S]) : V(-s, 0, 0.15);
+      if (SIM.free && SIM.free(this, S, Sh, E, Wr, fd, pn, P)) ik(Sh, Wr, this.dim.ua * st, this.dim.fa * st, E.clone().sub(Sh), E, Wr);      // moved out of bodies (touch.js)
       const u = E.clone().sub(Sh), f = Wr.clone().sub(E), nn = V().crossVectors(u, f); if (nn.lengthSq() < 1e-9) nn.crossVectors(u, pole); nn.normalize();
       const qu = basisQ(u, nn).multiply(this.rest['ua' + S]), qf = basisQ(f, nn).multiply(this.rest['fa' + S]);
       // half of the upper arm's twist against the shoulder is taken by its first half
       const qs = swing(this.rest['uaDir' + S].clone().applyQuaternion(R[ic]), u).multiply(R[ic]); set('ua' + S, qs.clone().slerp(qu, 0.5)); set('ua2' + S, qu); set('fa' + S, qf);
-      const fd = P['fingers' + S] ? V(...P['fingers' + S]) : f.clone(), pn = P['palm' + S] ? V(...P['palm' + S]) : V(-s, 0, 0.15); const qh = basisQ(fd, pn).multiply(this.rest['hand' + S]); set('hand' + S, qh); set('fa2' + S, twist(qf, qh, f, 0.55));
-      this.fingers(S, P['curl' + S] ?? 0.2, P['thumb' + S], P['spread' + S] ?? 0, qh);
-      // leg
-      const il = i['th' + S], Hj = off[il].clone().applyQuaternion(qH).add(this.hips), A = V(...(P['foot' + S] || [s * 0.1, this.dim.ankle, 0])), fr = P['footRot' + S] || [0, 0, 0];
-      const kp = V(...(P['knee' + S] || [Math.sin(fr[1] * DEG) * 0.6 + s * 0.05, 0.1, 1])), K = V(), An = V(); const sl = P['stretchLeg' + S] || 1; this.stretch['sh' + S] = this.stretch['foot' + S] = sl; ik(Hj, A, this.dim.thigh * sl, this.dim.shin * sl, kp, K, An);
-      const th = K.clone().sub(Hj), sh = An.clone().sub(K); let hx = V().crossVectors(th, sh); if (hx.lengthSq() < 1e-7 * this.k) hx.crossVectors(kp, th); hx.normalize(); const ref = V(1, 0, 0).applyQuaternion(qH); if (hx.dot(ref) < 0 && hx.dot(V().crossVectors(kp, th)) < 0) hx.negate();
-      set('th' + S, basisQ(th, hx).multiply(this.rest['th' + S])); set('sh' + S, basisQ(sh, hx).multiply(this.rest['sh' + S]));
-      const qf2 = _q2.setFromEuler(_e.set(fr[0] * DEG, fr[1] * DEG, fr[2] * DEG, 'YXZ')).clone(); set('foot' + S, qf2); set('toe' + S, qf2.clone().multiply(eul([-(P['toe' + S] ?? 0), 0, 0])));
+      const qh = basisQ(fd, pn).multiply(this.rest['hand' + S]); set('hand' + S, qh); set('fa2' + S, twist(qf, qh, f, 0.55));
+      this.fingers(S, P['curl' + S] ?? 0.2, P['thumb' + S], P['spread' + S] ?? 0, qh); if (SIM.free) { SIM.rest(this, S, P, qh, Wr); if (S === 'L') this.fk(); }
     }
     return this.fk();
   }
@@ -134,10 +140,11 @@ function ik(S, T, a, b, pole, E, W) {
 function twist(qa, qb, axis, k) { const d = qb.clone().multiply(qa.clone().invert()), ax = _c.copy(axis).normalize(); const p = d.x * ax.x + d.y * ax.y + d.z * ax.z, tw = new Q(ax.x * p, ax.y * p, ax.z * p, d.w); if (tw.lengthSq() < 1e-9) return qa.clone(); tw.normalize(); if (tw.w < 0) tw.set(-tw.x, -tw.y, -tw.z, -tw.w); return new Q().slerp(tw, k).multiply(qa); }
 
 // ---- a person ------------------------------------------------------------------------------------------------------------------------------
+export const EVERYBODY = [];      // all figures of the film: touch.js looks whether they pass through each other
 export class Human {
   // o: k (size), mats: { part: cel() options | material }, outline: { w, min, max, color } | false, hide: [parts], soften: { part: n }
   constructor(asset, o = {}) {
-    this.asset = asset; this.k = o.k ?? 1; this.rig = new Rig(asset, this.k); this.root = new THREE.Group(); this.o = o; this.meshes = {}; this.hulls = {}; this.flex = [];
+    this.asset = asset; this.k = o.k ?? 1; this.rig = new Rig(asset, this.k); this.rig.human = this; this.root = new THREE.Group(); this.o = o; this.meshes = {}; this.hulls = {}; this.flex = []; this.id = EVERYBODY.push(this);
     this.bones = asset.bones.map(b => { const n = new THREE.Bone(); n.name = b.n; n.matrixAutoUpdate = false; n.matrixWorldAutoUpdate = false; return n; });
     this.skeleton = new THREE.Skeleton(this.bones, this.rig.H.map(h => new THREE.Matrix4().makeTranslation(-h.x, -h.y, -h.z)));
     this.outline = o.outline === false ? null : hullMat({ w: 0.0075, min: 1.4, max: 14, color: '#14101C', ...(o.outline || {}), wattr: true, smooth: true });
@@ -179,7 +186,7 @@ export class Human {
     this.root.updateMatrixWorld(true); const W = this.root.matrixWorld, { P, R } = this.rig, one = V(1, 1, 1);
     for (let i = 0; i < this.bones.length; i++) { const s = this.rig.sc[i]; _m.compose(P[i], R[i], s === 1 ? one : V(s, s, s)); this.bones[i].matrixWorld.multiplyMatrices(W, _m); }
     this.posed = true; for (const [i, g] of this.flex) { g.matrix.compose(P[i], R[i], one); g.updateMatrixWorld(true); }
-    this.skeleton.update(); for (const c of this.soft || []) c.update(); return this;      // cloth and hair (engine/mk/soft.js) take their next step
+    this.on = SIM.tick; this.skeleton.update(); if (!SIM.frozen && !SIM.bare) for (const c of this.soft || []) c.update(); return this;      // cloth and hair (engine/mk/soft.js) take their next step
   }
   at(n, out = V()) { return out.copy(this.rig.P[this.rig.i[n]]).applyMatrix4(this.root.matrixWorld); }      // a joint in the world
 }

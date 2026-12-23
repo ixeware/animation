@@ -11,7 +11,7 @@ import { Strokes, inkMat } from './ink.js';
 import { clamp, lerp, smooth, noise1, srand } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), I4 = new THREE.Matrix4();
-export const SIM = { key: '', i: 0, rate: 1, t: 0, wind: [0, 0, 0], gust: 0, floor: 0, push: [], solids: [], g: 9.8 };
+export const SIM = { key: '', i: 0, rate: 1, t: 0, wind: [0, 0, 0], gust: 0, floor: 0, push: [], solids: [], g: 9.8, tick: 0, frozen: false, bare: false, raw: false, near: null, free: null };      // tick: one more with every run of a shot's function; frozen, bare: cloth stays as it is; near, free, raw: touch.js
 export const simReset = () => { SIM.rate = 1; SIM.wind = [0, 0, 0]; SIM.gust = 0; SIM.floor = 0; SIM.push = []; SIM.solids = []; SIM.g = 9.8; };
 
 // ---- what cloth and hair lie on: limbs as cones, the trunk as oval slices, the skull as an egg, all measured on the skin --------------------------------------
@@ -80,6 +80,9 @@ function wrapPush(X, n, D, caps, m, hit, hold) {
 export const block = (x0, x1, top, z0, z1, depth = 0.4) => ({ n: 'block', type: 3, w: new Float64Array([x0, x1, top, z0, z1, depth]) });
 export const ball = (p, r) => ({ n: 'ball', type: 0, w: new Float64Array([p[0], p[1], p[2], 0, 1e-6, 0, 1e-9, r, r]) });
 
+// the volumes of other figures (SIM.near, touch.js) that this figure's cloth may come to
+const others = (h, near) => { const me = near.find(x => x.h === h), L = []; if (!me) return null; for (const o of near) { if (o.h === h) continue; const m = 0.45; if (o.lo[0] > me.hi[0] + m || o.hi[0] < me.lo[0] - m || o.lo[1] > me.hi[1] + m || o.hi[1] < me.lo[1] - m || o.lo[2] > me.hi[2] + m || o.hi[2] < me.lo[2] - m) continue; L.push(...o.c); } return L.length ? L : null; };
+
 // ---- the solver: nodes with a place in the rest pose, links with a length -----------------------------------------------------------------------------------
 class Sim {
   // rest: [x, y, z]*N in the figure's rest pose (metres); bind: per node [[bone, weight], ...]; hold: per node 1 pinned .. 0 free (pull to its bound place); on: names of body parts that push it
@@ -95,7 +98,7 @@ class Sim {
   }
   // one call per frame; a second call in the same frame repeats it with the newer pose
   advance() {
-    const S = SIM, same = this.key === S.key; if (this.h) this.h.body.update();
+    const S = SIM, same = this.key === S.key; if (this.h) this.h.body.update(); this.ot = this.h && S.near && this.keep !== false ? others(this.h, S.near) : null;
     if (same && this.f === S.i) { this.x.set(this._x); this.v.set(this._v); this.g0.set(this._g); this.step(S.rate / 30, this.sub); return; }
     if (same && this.f === S.i - 1) { this._x.set(this.x); this._v.set(this.v); this.g0.set(this.g1); this._g.set(this.g0); this.f = S.i; this.step(S.rate / 30, this.sub); return; }
     this.key = S.key; this.f = S.i; this.goals(this.g1); this.g0.set(this.g1); this.x.set(this.g1); this.v.fill(0); this.start?.(); const w = S.wind; const n0 = this.rest0 ?? 46; this.shake?.('start'); for (let i = 0; i < n0; i++) { this.solve(1 / 45, 1, i < 34 ? 0.86 : 0.95); if (i >= n0 - 24) this.shake?.(1 / (i - n0 + 25)); } this._x.set(this.x); this._v.set(this.v); this._g.set(this.g1);
@@ -111,13 +114,13 @@ class Sim {
       x[j] += v[j] * h; x[j + 1] += v[j + 1] * h; x[j + 2] += v[j + 2] * h; if (H > 0) { const e = 1 - Math.pow(1 - H, h * 60); x[j] += (gx - x[j]) * e; x[j + 1] += (gy - x[j + 1]) * e; x[j + 2] += (gz - x[j + 2]) * e; }
       if (reach) { const R = reach[i] * sc, dx = x[j] - gx, dy = x[j + 1] - gy, dz = x[j + 2] - gz, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > R) { const q = R / d; x[j] = gx + dx * q; x[j + 1] = gy + dy * q; x[j + 2] = gz + dz * q; } }
     }
-    const { a, b, l, s, n } = L, cs = this.on, B = this.h ? this.h.body.by : null, fl = S.floor + 0.006, mg = this.margin;
+    const { a, b, l, s, n } = L, OT = this.ot, cs = this.on, B = this.h ? this.h.body.by : null, fl = S.floor + 0.006, mg = this.margin;
     for (let it = 0; it < this.iter; it++) {
       for (let q = 0; q < n; q++) {
         const i = a[q] * 3, j = b[q] * 3, dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9, w0 = hold[a[q]] >= 1 ? 0 : 1, w1 = hold[b[q]] >= 1 ? 0 : 1, w = w0 + w1; if (!w) continue; const len = l[q] * sc; let k = s[q]; if (k < 0) { if (d <= len) continue; k = -k; }      // a negative stiffness only keeps it from stretching
         const e = (d - len) / d * k / w; x[i] += dx * e * w0; x[i + 1] += dy * e * w0; x[i + 2] += dz * e * w0; x[j] -= dx * e * w1; x[j + 1] -= dy * e * w1; x[j + 2] -= dz * e * w1;
       }
-      if (it % 2 === 0 || it === this.iter - 1) { const W = this.wr; if (W) { W.hit.fill(0); wrapPush(x, N, W.D, W.c, W.m * sc, W.hit, hold); } for (let i = 0; i < N; i++) { if (hold[i] >= 1) continue; const j = i * 3; let hit = W ? W.hit[i] === 1 : false; if (B) for (const c of cs) if (push(x, j, B[c], mg * sc)) hit = true; for (const c of S.solids) if (push(x, j, c, mg)) hit = true; if (x[j + 1] < fl) { x[j + 1] = fl; hit = true; } if (hit) { o[j] += (x[j] - o[j]) * 0.35; o[j + 1] += (x[j + 1] - o[j + 1]) * 0.35; o[j + 2] += (x[j + 2] - o[j + 2]) * 0.35; } } }
+      if (it % 2 === 0 || it === this.iter - 1) { const W = this.wr; if (W) { W.hit.fill(0); wrapPush(x, N, W.D, W.c, W.m * sc, W.hit, hold); } for (let i = 0; i < N; i++) { if (hold[i] >= 1) continue; const j = i * 3; let hit = W ? W.hit[i] === 1 : false; if (B) for (const c of cs) if (push(x, j, B[c], mg * sc)) hit = true; for (const c of S.solids) if (push(x, j, c, mg)) hit = true; if (OT) for (const c of OT) if (push(x, j, c, mg + c.pad)) hit = true; if (x[j + 1] < fl) { x[j + 1] = fl; hit = true; } if (hit) { o[j] += (x[j] - o[j]) * 0.35; o[j + 1] += (x[j + 1] - o[j + 1]) * 0.35; o[j + 2] += (x[j + 2] - o[j + 2]) * 0.35; } } }
     }
     const q = 1 / h; for (let j = 0; j < N * 3; j++) { let w = (x[j] - o[j]) * q; if (w > 40) w = 40; else if (w < -40) w = -40; v[j] = w; }
   }

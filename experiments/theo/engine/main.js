@@ -101,4 +101,4 @@ window.shotLocs = () => { const ids = new Map(); return (film.shots || []).map(s
 window.S = S;      // for render.mjs --eval
 // --eval "scanShots((s, t) => ...)": set up the middle frame of every shot (no render) and collect what fn returns, e.g. which shots show a prop
 window.scanShots = fn => (film.shots || []).map(s => { const t = (s.t0 + s.t1) / 2; return film.frame(t, Math.round(t * FPS)).blank ? null : fn(s, t); }).filter(x => x != null);
-window.renderFrame = renderFrame; window.READY = true;
+window.film = film; window.renderFrame = renderFrame; window.READY = true;

@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { LIGHT, OWNED } from './cel.js';
 import { SIM, simReset } from './soft.js';
+import { remember } from './touch.js';
 import { project } from '../stage.js';
 import { FPS, clamp } from '../util.js';
 
@@ -32,7 +33,9 @@ export function makeReel({ S, M, timing = {}, script = null, post = {} }) {
   K.again = (name, dur, s, { from = 0, speed = 1, view } = {}) => K.shot(name, dur, c => { const lt = from + c.lt * speed, q = { ...c, lt, i: Math.round(lt * FPS), dur: s.dur, u: clamp(lt / Math.max(1e-6, s.dur - 1 / FPS)), left: s.dur - lt, s }, r = s.fn(q) || {}; return view ? { ...r, ...(view(c, q, r) || {}) } : r; }, { w: s.w, ...(s.sim === undefined ? {} : { sim: s.sim }) });
   K.cue = (t, name, o = {}) => cues.push({ t, name, ...o }); K.now = () => n / FPS; K.px = (p, c = cam) => project(p.isVector3 ? p : new THREE.Vector3(...p), c); K.mode = m => LIGHT.uMode.value.set(m, 0.055, 0.3, 0);
   const POST = { near: 0.06, far: 700, focus: 3, blur: 0, range: 0.1, glow: [0.3, 0.93], vig: [0.18, '#3A1E30'], ...post }, last = { n: -1, i: -1 };
-  const run = (s, i) => { const lt = i / FPS, c = { t: (s.f0 + i) / FPS, f: s.f0 + i, lt, i, dur: s.dur, u: clamp(lt / Math.max(1e-6, s.dur - 1 / FPS)), left: s.dur - lt, s }, w = worlds[s.w]; simReset(); SIM.key = s.n + s.name; SIM.i = i; SIM.t = c.t; K.t = c.t; K.mode(0); M.sunDepth = undefined; for (const T of OWNED) T.lightFrom(null); OWNED.clear(); K.c = c; w?.reset?.(c); const r = s.fn(c) || {}; w?.end?.(c, r); return [c, r, w]; };
+  const once = (s, i) => { const lt = i / FPS, c = { t: (s.f0 + i) / FPS, f: s.f0 + i, lt, i, dur: s.dur, u: clamp(lt / Math.max(1e-6, s.dur - 1 / FPS)), left: s.dur - lt, s }, w = worlds[s.w]; simReset(); SIM.tick++; SIM.key = s.n + s.name; SIM.i = i; SIM.t = c.t; K.t = c.t; K.mode(0); M.sunDepth = undefined; for (const T of OWNED) T.lightFrom(null); OWNED.clear(); K.c = c; w?.reset?.(c); const r = s.fn(c) || {}; w?.end?.(c, r); return [c, r, w]; };
+  // every frame twice: where does everybody stand? then for good, with arms and cloth that keep off the others (touch.js)
+  const run = (s, i) => { SIM.near = SIM.free = null; if (s.touch === false || SIM.raw) return once(s, i); const dry = SIM.dry; SIM.frozen = SIM.dry = true; const [, r, w] = once(s, i); SIM.frozen = false; SIM.dry = dry; const sc = r.scene || w?.scene; if (sc && !r.blank) { remember(sc); SIM.free = SIM.solver; } const q = once(s, i); SIM.free = null; return q; };
   const frame = (t, f) => {
     const fr = Math.max(0, Math.min(n - 1, f ?? Math.round(t * FPS))), s = shots.find(x => fr >= x.f0 && fr < x.f0 + Math.round(x.dur * FPS)) || shots[shots.length - 1], i = fr - s.f0, from = s.sim === false ? i : last.n === s.n && last.i <= i ? last.i + 1 : 0;
     SIM.dry = true; for (let j = from; j < i; j++) run(s, j); SIM.dry = false; const [c, r, w] = run(s, i); last.n = s.n; last.i = i; if (r.blank) return r; const sc = r.scene || w.scene; M.use?.(sc); const m = LIGHT.uMode.value.x;
