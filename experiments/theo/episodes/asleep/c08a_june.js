@@ -1,6 +1,7 @@
 // VIII, days four to six: a wolf who can be told to sit, a hand that never lets go, a ball that comes back
 import { page, doodle, spl, smooth, V, D, put, mixP, decay, ez, alive, aim, MV, EX, W, H as HH, clamp, lerp, DEG, overshoot, fit } from './kit.js';
 import { makeIron } from '../../engine/mk/wash.js';
+import { makeSweep, makeCot, makeRattle, makeStrap } from '../../engine/mk/bench.js';
 import { makeDoor, makeBiscuit } from '../../engine/mk/trial.js';
 
 export default async (K, Q) => {
@@ -37,16 +38,15 @@ export default async (K, Q) => {
   { const [a, b, d] = cuts('a083', 0, 'June', "It's", 'end'), F = CH.five, I = makeIron(), DOOR = makeDoor({ s: -1 }), c1 = 0.95, b1 = 1.12, o1 = 0.95, on = 0.78, cl = 0.6, ey = 0.46, D5 = { day: 5, patch: true };
     const door = (yaw, dy = 0) => { P.on(DOOR); const p = F.at('f21L').clone().lerp(F.at('f31L'), 0.5); return DOOR.at([p.x, p.y + dy, p.z], { yaw }); }, HOLD = { ...MV.stand, chest: [-4, 0, 0], head: [4, 0, 0], handL: [0.4, 0.86, 0.16], elbowL: [1, -0.2, -0.4], palmL: [0, -0.4, 1], fingersL: [0.2, -1, 0.2], curlL: 0.92, handR: [-0.38, 0.92, 0.12], elbowR: [-1, -0.1, -0.4], curlR: 1, footL: [0.2, 0.071, 0.03], footR: [-0.2, 0.071, 0] };
     shot('card5', c1, c => card(c, 'five', [['five', 0.05, 10, { ...MV.stand, chest: [-4, 10, 0], head: [2, -6, 0], handL: [0.38, 0.88, 0.05], elbowL: [1, -0.1, -0.4], curlL: 1, handR: [-0.3, 1.3, 0.42], elbowR: [-1, -0.7, 0], palmR: [0.2, 0.1, 1], fingersR: [0, 1, 0], curlR: 1, footL: [0.2, 0.071, 0.03], footR: [-0.2, 0.071, 0] }, { ...EX.stern, grim: 0.6 }]], { day: 'DAY 5', look: [0, 1.36, 0], from: [0.25, 0.9, 5.0], to: [0.05, 1.0, 4.4] }), { w: 'void' }).say('a083', 0.04).cue(0, 'card_slam');
-    // the same rattle
-    const rattle = (q, P2, fill, x, y, s, r) => { q.save(); q.translate(x, y); q.rotate(r); q.scale(s, s); P2([[0, 40], [0, 0], [0, -60]], 13, '#8A5A3C', 3); fill('#F2B43C', D.arc(0, -104, 46, 46, 0, 6.3)); P2(D.arc(0, -104, 46, 46, 0, 6.4), 9, ink, 4); P2([[-44, -104], [0, -92], [44, -104]], 8, red, 5); q.restore(); };
-    shot('baby5', b1, paper((q, c, P2, fill) => {
-      const k = ez('io', clamp((c.lt - 0.38) / 0.26)), sh = 0.16 * Math.sin(c.lt * 26), Z = (col, pts, w = 11, sd = 7) => { const S = spl(pts, 10, true); fill(col, S); P2(S, w, ink, sd, { a: 0, b: 0 }); }, SK = '#E9B48E'; q.save(); q.translate(-1420 * k, 0);
-      // one year old
-      Z('#FFFFFF', [[620, 960], [640, 700], [760, 640], [960, 640], [1080, 700], [1100, 960]], 12, 2); Z(SK, [[1010, 760], [1130, 700], [1230, 640], [1270, 690], [1180, 800], [1060, 860]], 11, 4); rattle(q, P2, fill, 1276, 650, 1.5, 0.35 + sh); Z(SK, [[1210, 610], [1300, 590], [1330, 660], [1290, 720], [1220, 700]], 11, 5); Z(SK, [[860, 240], [1010, 290], [1060, 430], [1010, 580], [860, 640], [710, 580], [660, 430], [710, 290]], 13, 1); P2([[740, 390], [800, 410], [838, 440]], 18, ink, 8); P2([[980, 390], [920, 410], [882, 440]], 18, ink, 9); for (const x of [792, 928]) { fill(ink, D.arc(x, 470, 15, 19, 0, 6.3)); } P2([[800, 566], [860, 546], [920, 566]], 12, ink, 10); P2([[850, 246], [868, 206], [900, 214]], 9, ink, 11); txt(q, 'AGE 1', 430, 330, 150, blue);
-      // forty years later
-      Z('#7E5238', [[2020, 1110], [2010, 700], [2120, 560], [2330, 500], [2560, 500], [2770, 560], [2880, 700], [2870, 1110]], 13, 12); Z(SK, [[2800, 680], [2930, 560], [3010, 420], [3070, 450], [3040, 620], [2900, 800]], 12, 14); rattle(q, P2, fill, 3040, 400, 1.1, 0.3 + sh); Z(SK, [[2980, 360], [3070, 340], [3110, 410], [3080, 480], [2990, 470]], 12, 15); Z(SK, [[2445, 170], [2560, 200], [2600, 320], [2570, 450], [2445, 500], [2320, 450], [2290, 320], [2330, 200]], 13, 16); P2([[2350, 300], [2400, 316], [2430, 340]], 17, ink, 17); P2([[2540, 300], [2490, 316], [2460, 340]], 17, ink, 18); for (const x of [2392, 2498]) fill(ink, D.arc(x, 366, 12, 15, 0, 6.3)); P2([[2396, 446], [2445, 430], [2494, 446]], 11, ink, 19); txt(q, 'AGE 40', 1900, 330, 150, blue); q.restore();
-      if (c.lt > 0.72) { const u = clamp((c.lt - 0.72) / 0.22), rx = 3046 - 1420 * k, ry = 300; D.pen(q, D.arc(rx, ry, 150, 170, -1.2, 5.4), { w: 15, color: red, seed: D.boil(c.f, 4) + 3, upto: u, lo: 0.4 }); } 
-    }), { w: 'void' }).cue(0, 'rattle').cue(0.4, 'whoosh_small').cue(0.72, 'marker');
+    // the same rattle, thirty-nine years apart
+    const SW = makeSweep(), COT = makeCot(), R1 = makeRattle(), R2 = makeRattle(), STR = makeStrap(), { AV, VO, XV } = Q;
+    shot('baby5', b1, c => {
+      const k = ez('io', clamp((c.lt - 0.38) / 0.24)), sh = Math.sin(c.lt * 26), one = k < 0.5, X2 = 7; VO.on(SW); SW.light(K.M); K.M.sun({ center: [one ? 0.1 : X2, 1.1, 0], size: 1.7 });
+      if (one) { VO.on(COT); VO.on(R1); COT.at([0, 0, 0], { yaw: -16 }).arm(-8 + 15 * sh, 0.03 * Math.abs(sh)); const p = COT.fist(); R1.at([p.x, p.y, p.z], { roll: -14 + 26 * Math.sin(c.lt * 26 + 0.5), yaw: -16, k: 1.25 }); }
+      else { VO.on(R2); VO.on(STR); champ(c, 'five', { x: X2, z: 0, yaw: -8 }, { ...HOLD, handL: [0.34, 1.34, 0.36], elbowL: [1, -0.6, 0], palmL: [-0.5, 0, 0.85], fingersL: [-0.7, 0.2, -0.4], curlL: 1, handR: [-0.3, 1.2 + 0.02 * sh, 0.46], elbowR: [-1, -0.7, 0], palmR: [1, 0, 0.35], fingersR: [0.3, 0.15, 1], curlR: 1, head: [6, 12, 3 * Math.sin(c.lt * 13)] }, { ...EX.stern, grim: 0.5, gaze: [14, -12] }, { on: VO, wind: 1.6 * (1 - k), windDir: [1, 0, 0] }); R2.in(F, 'R', { k: 1.7, lean: 14 * Math.sin(c.lt * 26 + 0.5) }); STR.in(F, 'L', { k: 1.5 }); }
+      const hy = 1.9, a1 = [0.75, 1.32, 2.5, 0.05, 1.0, 0.1, 34, -3], a2 = [X2 - 0.25, hy - 0.05, 3.3, X2 - 0.06, hy - 0.2, 0.1, 34, 2]; aim(cam, a1, a2, k, { t: c.t }); const hold = one ? null : K.px(F.at('handR').clone().add(V(0, 0.1, 0)));
+      return { scene: K.worlds.void.scene, bg: '#F6EACF', glow: null, vig: [0.3, '#8A5A3C'], focus: 2.6, blur: 0, smear: [-150 * Math.sin(k * Math.PI), 0], overlay: g => { if (one) txt(g, 'AGE 1', 420, 250, 200, blue, {}); else { txt(g, 'AGE 40', 420, 900, 200, blue, {}); if (c.lt > 0.72) D.pen(g, D.arc(hold[0], hold[1], 190, 210, -1.2, 5.4), { w: 17, color: red, seed: D.boil(c.f, 4) + 3, upto: clamp((c.lt - 0.72) / 0.2), lo: 0.4 }); } } };
+    }, { w: 'void', sim: false }).cue(0, 'rattle').cue(0.4, 'whoosh_small').cue(0.72, 'marker');
     // he came in by a door. He still has it
     K.in('hall'); shot('door5', a - c1 - b1, c => {
       const k = ez('io', c.u); hall('still', D5); champ(c, 'five', { x: -0.3, z: 0, yaw: 6 }, { ...HOLD, head: [4 + 3 * Math.sin(c.lt * 2), 16 * smooth((c.lt - 0.55) / 0.2), 0] }, { ...EX.stern, browUpL: 0.6, gaze: [22 * smooth((c.lt - 0.5) / 0.14), -6] }); door(0); P.sun(0, 1.4, 0, 3); aim(cam, [0.5, 0.42, 3.9, 0.3, 0.9, 0, 46, 4], [0.36, 0.7, 4.3, 0.28, 1.34, 0, 40, 0], k, { t: c.t }); return { focus: 4, blur: 2, range: 1.2 };
