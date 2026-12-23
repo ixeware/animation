@@ -77,7 +77,7 @@ export async function makeTheo(o = {}) {
   // ---- pen: the strokes on arms, hands, neck, cloth ----------------------------------------------------------------------------------------
   refine(A, { name: 'arms', levels: o.fine ?? 1 });
   const sf = new Surf(A, 'arms'), L = new Layer(A, 'arms', { surf: sf, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } });
-  for (const S of ['L', 'R']) { handInk(L, sf, A, S, { ink: C.line, dark: C.night, w: 1.25 }); if (!o.kid) armInk(L, sf, A, S, { ink: C.line, dark: C.line, w: 1.15, veins: 0, sign: '#4A3B82' }); }
+  for (const S of ['L', 'R']) { handInk(L, sf, A, S, { ink: C.line, dark: C.night, w: 1.25 }); if (!o.kid) armInk(L, sf, A, S, { ink: C.line, dark: C.line, w: 1.15, veins: 0, sign: o.strain ? '#4A3B82' : null }); }
   for (const s of [-1, 1]) { const q = [], w = []; for (let i = 0; i <= 6; i++) { const u = i / 6; q.push(sf.front(s * lerp(0.012, 0.085, u) * k, cl + lerp(-0.006, 0.012, Math.sin(u * 1.9)) * k)); w.push(sf.front(s * lerp(0.006, 0.03, u) * k, lerp(cl + 0.004 * k, yCut - 0.02 * k, u))); } L.line(q, { w: 3, color: C.line, press: taper(0.35, 0.5, 0.1) }); L.line(w, { w: 2.4, color: C.line, press: taper(0.2, 0.7, 0.1) }); }
   if (pj) toeInk(A, L, sf, { ink: C.night, line: C.line });
   L.done(); T.lines = L; T.surf = sf;
