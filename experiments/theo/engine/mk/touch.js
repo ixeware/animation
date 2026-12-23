@@ -57,6 +57,7 @@ export function touching(scene, { min = 0.02, self = true, floor = false } = {})
 // its own chest, head, thighs) gives way: the elbow turns out, then the wrist comes off the surface. Cloth and hair keep off the others too (SIM.near).
 //   In a pose:  holdL / holdR: true   the wrist stays where it is (a grip), only the elbow gives way
 //               freeL / freeR / free: false   leave this arm alone;   a shot with { touch: false }: nobody gives way in it
+//   human.twin = 'name'    figures that stand in one another on purpose (one man with six arms) do not get out of each other's way
 export const remember = scene => (SIM.near = present(scene).map(h => { const v = place(volumes(h)); return { h, lo: v.lo.slice(), hi: v.hi.slice(), M: h.root.matrixWorld.clone(), c: v.B.c.map(c => ({ n: c.n, type: c.type, pad: (c.pad || 0) * v.B.s, soft: c.soft || 0, w: Float64Array.from(c.w) })) }; }));
 const LIMB = /^(ua|fa|th|sh|foot|neck|clav)/, MINE = ['hips', 'spine', 'spine1', 'chest', 'head', 'neck', 'thL', 'thR', 'shL', 'shR'], ITER = 26;
 const A0 = V(), e0 = V(), w0 = V(), k0 = V(), e = V(), w = V(), K = V(), F0 = V(), p = V(), N = V(), n1 = V(), tmp = V(), qM = new THREE.Quaternion(), qI = new THREE.Quaternion(), qT = new THREE.Quaternion(), Mi = new THREE.Matrix4();
@@ -72,7 +73,7 @@ function free(rig, S, Sh, E, W, fd, pn, P) {
   // what may be in the way: [volume, for the upper arm, for the forearm, for the hand, how much of it may be overlapped]
   MINE_.clear(); const O = [], reach = LU + LF + LH * 2, mine = MINE; for (const n of mine) { const c = by[n]; if (c) O.push([own(c, s), /^(hips|spine)/.test(n) ? 0.8 : 0, 1, 1, tol + (n === 'head' ? (c.soft || 0) : 0)]); }
   if (S === 'R') for (const n of ['uaL', 'faL']) { const c = by[n]; O.push([{ type: 0, w: c.w, pad: (c.pad || 0) * s }, 0, 1, 1, tol * 1.4]); }
-  for (const o of near) { if (o.h === h || o.lo[0] > A0.x + reach || o.hi[0] < A0.x - reach || o.lo[1] > A0.y + reach || o.hi[1] < A0.y - reach || o.lo[2] > A0.z + reach || o.hi[2] < A0.z - reach) continue; for (const c of o.c) { const limb = LIMB.test(c.n); O.push([c, 1, 1, limb && curl > 0.3 ? 0 : 1, tol + c.soft]); } }
+  for (const o of near) { if (o.h === h || (h.twin && o.h.twin === h.twin) || o.lo[0] > A0.x + reach || o.hi[0] < A0.x - reach || o.lo[1] > A0.y + reach || o.hi[1] < A0.y - reach || o.lo[2] > A0.z + reach || o.hi[2] < A0.z - reach) continue; for (const c of o.c) { const limb = LIMB.test(c.n); O.push([c, 1, 1, limb && curl > 0.3 ? 0 : 1, tol + c.soft]); } }
   way = { h, k, M: me.M, O: fix ? O.filter(o => o[3] && MINE_.has(o[0])) : O };
   const run = (rel, dry) => {
     let worst = 0; for (let g = 0; g < 3; g++) { const [a, b, T] = seg[g]; for (const o of O) { const on = o[1 + g]; if (!on) continue; let any = 0; n1.set(0, 0, 0); for (const q of T) { if (g === 0 && on < 1 && q[0] < on) continue; p.copy(a).lerp(b, q[0]); if (q[0] > 1) p.copy(a).addScaledVector(tmp.copy(b).sub(a), q[0]); const d = q[1] - o[4] - gap(o[0], p.x, p.y, p.z, N); q[2] = d > 0 && d < 5 ? d : 0; if (!q[2]) continue; q[3] ||= V(); q[3].copy(N); n1.addScaledVector(N, d); any = Math.max(any, d); }
