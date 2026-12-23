@@ -23,6 +23,14 @@ export function boneWeight(human, names, part = 'skin') {
 }
 export function cut(human, gone, part = 'skin') { const g = human.meshes[part].geometry, P = restOf(g), I = (triOf(g), g.index.array), T = [], p = V(), G = new Uint8Array(P.length / 3); for (let v = 0; v < G.length; v++) G[v] = gone(v, p.fromArray(P, v * 3)) ? 1 : 0; for (let t = 0; t < I.length; t += 3) if (!(G[I[t]] && G[I[t + 1]] && G[I[t + 2]])) T.push(I[t], I[t + 1], I[t + 2]); g.setIndex(T); return G; }
 
+// two layers of cloth: what lies `rings` rows inside the edges of the upper one goes from the lower one, nobody sees it there and in a strong pose it would come through.  under(T.h, 'tee', 'jacket')
+export function under(human, low, top, rings = 2) {
+  const at = (name) => { const g = human.meshes[name].geometry; return { g, S: g.userData.body, I: (triOf(g), g.index.array) }; }, A = at(top), B = at(low), R = restOf(human.meshes.skin.geometry), key = v => Math.round(R[v * 3] * 5e4) + '_' + Math.round(R[v * 3 + 1] * 5e4) + '_' + Math.round(R[v * 3 + 2] * 5e4);
+  const nb = new Map(), link = (a, b) => (nb.get(a) || nb.set(a, new Set()).get(a)).add(b); for (let t = 0; t < A.I.length; t += 3) for (let q = 0; q < 3; q++) { const a = A.I[t + q], b = A.I[t + (q + 1) % 3]; link(a, b); link(b, a); }
+  const near = new Set(); let front = human.meshes[top].userData.loops.flatMap(l => l.v); front.forEach(v => near.add(v)); for (let r = 0; r < rings; r++) { const next = []; for (const v of front) for (const j of nb.get(v) || []) if (!near.has(j)) { near.add(j); next.push(j); } front = next; }
+  const deep = new Set(); for (const v of nb.keys()) if (!near.has(v)) deep.add(key(A.S[v])); for (const v of near) deep.delete(key(A.S[v])); cut(human, v => deep.has(key(B.S[v])), low);
+}
+
 export function skinned(human, name, { pos, F, S, mat, outline, soften = 2, field = null, bi: BI, bw: BW, rest = pos, smoothN = null }) {
   const nv = S.length, G = new THREE.BufferGeometry(), bi = new Uint8Array(nv * 4), bw = new Uint8Array(nv * 4); for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) { bi[i * 4 + k] = BI[S[i] * 4 + k]; bw[i * 4 + k] = BW[S[i] * 4 + k]; }
   const n1 = weldNormals(pos, F), at = (n, a, k) => G.setAttribute(n, new THREE.BufferAttribute(a, k)); at('position', pos, 3); at('aSN', smoothN ? weldNormals(pos, F, smoothN) : n1, 3); at('normal', soften ? weldNormals(pos, F, soften) : n1, 3); at('uv', new Float32Array(nv * 2), 2); at('aW', new Float32Array(nv).fill(1), 1); at('aR', Float32Array.from(rest), 3); at('aF', field || new Float32Array(nv * 2), 2);
@@ -73,6 +81,7 @@ export function garment(human, { name, keep, off = () => 0.012, smooth = 6, mat,
   if (seam && A) { const X = Array.from(pos), B = Array.from(A), more = new Map(), twin = v => { let j = more.get(v); if (j === undefined) { j = X.length / 3; more.set(v, j); for (let k = 0; k < 3; k++) X.push(X[v * 3 + k]); B.push(B[v * 2], B[v * 2 + 1] + seam); S.push(S[v]); if (SW !== S) SW.push(SW[v]); } return j; }; for (let t = 0; t < F.length; t += 3) { const y = [0, 1, 2].map(q => A[F[t + q] * 2 + 1]), hi = Math.max(...y); if (hi - Math.min(...y) > seam / 2) for (let q = 0; q < 3; q++) if (hi - y[q] > seam / 2) F[t + q] = twin(F[t + q]); } pos = Float32Array.from(X); A = Float32Array.from(B); }
   if (globalThis.o_dbg) console.log('garment', name, m, 'loops', loops.map(L => L.length + '@' + L.reduce((a, v) => a.add(p.fromArray(Y, v * 3)), V()).divideScalar(L.length).toArray().map(x => x.toFixed(3)).join(',')).join(' | '));
   const mesh = skinned(human, name, { pos, F, S: SW, mat, outline, soften, field: A, bi: BI, bw: BW });
+  mesh.geometry.userData.body = S;      // the vertex of the body that each point lies over
   mesh.userData.loops = loops.map(L => ({ v: L, c: L.reduce((a, v) => a.add(p.fromArray(Y, v * 3)), V()).divideScalar(L.length), pts: L.map(v => V().fromArray(Y, v * 3)), nor: L.map(v => V().fromArray(N1, v * 3)), out: L.map(v => out(v)), src: L.map(v => src[v]) }));
   // the skin below: gone where all corners of a triangle lie well inside
   if (hide) { const deep = new Uint8Array(n0); for (const v of T) if (!on[id[v]]) deep[v] = 1; const cur = g0.index.array, keepT = []; for (let t = 0; t < cur.length; t += 3) if (!(deep[cur[t]] && deep[cur[t + 1]] && deep[cur[t + 2]])) keepT.push(cur[t], cur[t + 1], cur[t + 2]); g0.setIndex(keepT); }
@@ -97,9 +106,10 @@ export function refine(human, { from = 'skin', name = 'fine', keep = null, level
 }
 
 // a band along an open edge. loop: one of mesh.userData.loops (or a function that finds it: c => score); sec: its section, [along the cloth beyond the edge, out of it] (m), closed
-export function trim(human, mesh, loop, { name, sec, mat, outline = null, soft = 6, even = 3, step = 0.012, dir = null, soften = 1, shape = null, from = 'skin' } = {}) {
+// (even: rounds of smoothing; true to the edge with corners: tight)
+export function trim(human, mesh, loop, { name, sec, mat, outline = null, soft = 6, even = 3, tight = false, step = 0.012, dir = null, soften = 1, shape = null, from = 'skin' } = {}) {
   const Ls = mesh.userData.loops; if (typeof loop === 'function') loop = Ls.slice().sort((a, b) => loop(b.c, b) - loop(a.c, a))[0]; let P = loop.pts.map(p => p.clone()), N = loop.nor.map(p => p.clone()), D = loop.out.map(p => p.clone().normalize()), src = loop.v, n = P.length;      // (it moves with the edge it lies on)
-  for (let r = 0; r < even; r++) { const q = P.map(p => p.clone()); for (let i = 0; i < n; i++) P[i].copy(q[(i + 1) % n]).add(q[(i + n - 1) % n]).multiplyScalar(0.25).addScaledVector(q[i], 0.5); }
+  for (let r = 0; r < even; r++) { const q = P.map(p => p.clone()), f = tight && r % 2 ? -0.53 : 0.5; for (let i = 0; i < n; i++) P[i].copy(q[(i + 1) % n]).add(q[(i + n - 1) % n]).multiplyScalar(0.5 * f).addScaledVector(q[i], 1 - f); }
   for (let r = 0; r < soft; r++) for (const A of [N, D]) { const q = A.map(p => p.clone()); for (let i = 0; i < n; i++) A[i].copy(q[(i + 1) % n]).add(q[(i + n - 1) % n]).addScaledVector(q[i], 1.2).normalize(); }
   // even steps along the loop, so that ribs and corners are regular
   const L = [0]; for (let i = 0; i < n; i++) L.push(L[i] + P[i].distanceTo(P[(i + 1) % n])); const len = L[n], m = Math.max(12, Math.round(len / step)), Pp = [], S = [], F = [], pos = [], fld = [], sc = sec.length; let j = 0;

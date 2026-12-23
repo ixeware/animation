@@ -57,7 +57,7 @@ export class Hair {
     return (this.last = R);
   }
   // a shaved side: the scalp in another tone up to a clean line with a thin border
-  stubble({ line, color = '#7A5A58', shade = null, w = 1.2, ticks = 0, tickC = null } = {}) { const mat = cel({ color, shade: shade || hexOf(mulc(color, '#A08CB8')), at: this.o.at, side: THREE.DoubleSide, bias: -3 }); return this.cap({ line, t: 0.0018, lift: 1, mat, outline: false, outlineW: w, ticks, tickC }); }
+  stubble({ line, color = '#7A5A58', shade = null, w = 1.2, ticks = 0, tickC = null } = {}) { const mat = cel({ color, shade: shade || hexOf(mulc(color, '#A08CB8')), at: this.o.at, side: THREE.DoubleSide, bias: -3 }); return this.cap({ line, t: 0.0026, lift: 1, mat, outline: false, outlineW: w, ticks, tickC, even: 0 }); }      // (even: 0: smoothing would sink so thin a layer into the scalp)
   // a stroke over points of a shell
   pen(q, { w = 1, color = this.o.ink, press = null, lift = 0.0006 } = {}) { const H = q.map(x => x.h), off = q.map(x => { const o = x.p.clone().sub(x.h.p); o.addScaledVector(o.clone().normalize(), lift * this.k); return o.toArray(); }); this.L.line(H, { w, color, press, off }); return this; }
   // flat on top, square sides (a block of hair), its upper edge cut in notches
