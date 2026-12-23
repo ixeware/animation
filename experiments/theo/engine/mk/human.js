@@ -154,10 +154,16 @@ export class Human {
       const S = new Strokes(), v = i => V(p.pos[i * 3], p.pos[i * 3 + 1], p.pos[i * 3 + 2]).multiplyScalar(this.k), b = i => ({ i: Array.from(p.bi.slice(i * 4, i * 4 + 4)), w: Array.from(p.bw.slice(i * 4, i * 4 + 4), x => x / 255) }); for (const [a, c] of q.edges) S.add([v(a), v(c)], { bone: [b(a), b(c)], color: (o.outline || {}).color || '#14101C' }); if (!S.empty) this.strokes(S, { w: 0.0022 * this.k, min: 0.7, max: 8, fade: 0.8 });
     }
   }
+  // 0 on the body, 1 on hands and fingers, in between over the wrist: seen from near a hand gets a thinner outline than the figure (HVS in cel.js).  P: rest positions, bi / bw: bones and shares (of 255)
+  handInk(P, bi, bw) {
+    const n = P.length / 3, Hd = new Float32Array(n), R = this.rig, side = R.names.map(b => /^(hand|fa|f\d\d)/.test(b) ? (b.endsWith('L') ? 1 : 2) : 0), p = V(), W = ['L', 'R'].map(S => { const w = R.H[R.i['hand' + S]]; return { w, d: w.clone().sub(R.H[R.i['fa' + S]]).normalize() }; });
+    for (let v = 0; v < n; v++) { const s = [0, 0, 0]; for (let j = 0; j < 4; j++) s[side[bi[v * 4 + j]]] += bw[v * 4 + j]; const q = s[1] > 128 ? 0 : s[2] > 128 ? 1 : -1; if (q < 0) continue; const x = clamp((p.fromArray(P, v * 3).sub(W[q].w).dot(W[q].d) + 0.07 * this.k) / (0.08 * this.k)); Hd[v] = x * x * (3 - 2 * x); }
+    return Hd;
+  }
   geometry(p, { soften = 0, pos = null, tri = null } = {}) {
     const g = new THREE.BufferGeometry(), P = pos || Float32Array.from(p.pos, x => x * this.k), T = tri || p.tri; g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const N = weldNormals(P, T);
     g.setAttribute('aSN', new THREE.BufferAttribute(N, 3)); g.setAttribute('normal', new THREE.BufferAttribute(soften ? weldNormals(P, T, soften) : N, 3)); if (p.uv) g.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2)); else g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.nv * 2), 2));
-    g.setAttribute('aW', new THREE.BufferAttribute(new Float32Array(p.nv).fill(1), 1)); g.setAttribute('aR', new THREE.BufferAttribute(Float32Array.from(P), 3)); g.setAttribute('aF', new THREE.BufferAttribute(new Float32Array(p.nv * 2), 2)); g.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(p.bi, 4)); g.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(p.bw, 4, true)); g.setIndex(new THREE.BufferAttribute(T, 1)); return g;
+    g.setAttribute('aW', new THREE.BufferAttribute(new Float32Array(p.nv).fill(1), 1)); g.setAttribute('aHd', new THREE.BufferAttribute(this.handInk(P, p.bi, p.bw), 1)); g.setAttribute('aR', new THREE.BufferAttribute(Float32Array.from(P), 3)); g.setAttribute('aF', new THREE.BufferAttribute(new Float32Array(p.nv * 2), 2)); g.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(p.bi, 4)); g.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(p.bw, 4, true)); g.setIndex(new THREE.BufferAttribute(T, 1)); return g;
   }
   // a garment in flat colours: a vertex on the border of two colours is there twice; the borders come back as strokes
   coloured(p, pal) {

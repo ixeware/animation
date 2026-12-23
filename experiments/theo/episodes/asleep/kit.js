@@ -48,6 +48,8 @@ export function actors(K, P) {
   // hands that really touch: jobs [{ S: 'R', bone: 'f13R', to: T => place }]; the wrists are moved until the bones lie there. Gives the pose for show()
   A.reach = (T, at, pose, jobs, n = 3) => { const q = { ...pose }, h = {}; for (let i = 0; i < n; i++) { put(T, at, fit(T)(q)); for (const j of jobs) { const w = h[j.S] || (h[j.S] = T.at('hand' + j.S).clone()); w.add(j.to(T).clone().sub(T.at(j.bone))); q['hand' + j.S + 'w'] = w.toArray(); } } return q; };
   // a finger on the lips, two hands over the mouth: places in front of the face (up, out in metres from the tip of the nose)
+  // the pads of thumb and index finger at a point of the world: gives the pose for A.show
+  A.pinch = (T, at, pose, S, to, n = 4) => { const q = { ...pose }, w = 'hand' + S + 'w'; for (let i = 0; i < n; i++) { put(T, at, fit(T)(q)); q[w] = (q[w] ? V(...q[w]) : T.at('hand' + S).clone()).add(to.clone().sub(pinch(T, S))).toArray(); } return q; };
   A.face = (T, up = 0, out = 0, side = 0) => A.nose(T).add(V(side, up, out).applyQuaternion(A.turned(T)));
   A.turned = (T, bone = 'head') => { const r = (T.h || T).rig; return T.root.quaternion.clone().multiply(r.R[r.i[bone]]); };
   // Noon: the light falls on him from straight above, by day and by night, and there is no shadow under him; k: as big as the one who looks is afraid

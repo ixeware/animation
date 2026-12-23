@@ -223,7 +223,7 @@ const HVS = /* glsl */`
     attribute vec3 aSN;
   #endif
   #ifdef WATTR
-    attribute float aW;
+    attribute float aW; attribute float aHd;
   #endif
   ${VERT_WORLD}
   void main() {
@@ -236,7 +236,8 @@ const HVS = /* glsl */`
     vec4 mv = viewMatrix * wp; float px = uPx * max( -mv.z, 0.01 );
     float w = clamp( uW.x, uW.y * px, uW.z * px );
     #ifdef WATTR
-      w *= aW; mv.xyz += normalize( mv.xyz ) * 0.014 * step( aW, 0.0005 );      // no outline at all: it lies behind the surface, or it would flicker through folded cloth
+      mv.xyz += normalize( mv.xyz ) * 0.014 * step( aW, 0.0005 ); w *= aW;      // no outline at all: it lies behind the surface, or it would flicker through folded cloth
+      float nr = aHd * ( 1.0 - smoothstep( 0.0005, 0.0011, px ) ); w *= 1.0 - 0.5 * nr; mv.xyz += normalize( mv.xyz ) * ( 2.0 * w + 0.0015 ) * nr;      // a hand from near: a thin line, and the shell of one finger does not come out through the crease of the next
     #endif
     w *= 0.88 + 0.24 * sin( dot( wp.xyz, vec3( 5.1, 3.7, 4.3 ) ) ) * 0.5;      // a pen's pressure: the line swells and thins a little
     vec3 vn = normalize( mat3( viewMatrix ) * wn );

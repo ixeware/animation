@@ -41,10 +41,10 @@ export function tousle(T, K, { H, fem = false, sd = 1, seed = 14, L = 1, line = 
   if (fringe) for (const [a, e, l, d, x] of [[4 * sd, 57, 0.125, [0.75 * sd, -0.4, 0.8], 1.15], [-9 * sd, 57, 0.115, [-0.55 * sd, -0.55, 0.85], 1.0], [18, 54, 0.12, [0.8, -0.45, 0.6], 1.1], [-20, 54, 0.12, [-0.8, -0.45, 0.6], 1.1], [36, 44, 0.115, [0.5, -0.85, 0.35], 1], [-36, 44, 0.115, [-0.5, -0.85, 0.35], 1], [54, 28, 0.1, [0.2, -1, 0.2], 0.9], [-54, 28, 0.1, [-0.2, -1, 0.2], 0.9]]) R.push([a, e, l * L * (fem ? 1.15 : 1), d, x]);
   if (tail) for (const s of [-1, 1]) R.push([s * 112, -12, 0.15 * L, [s * 0.15, -1, 0.15], 0.8], [s * 130, -20, 0.16 * L, [s * 0.1, -1, 0], 0.8]);
   const o = { w, t: 0.013, color: H[0], shade: H[1], strand: [line, 2, 0.1], n: 6, seg: 12, weight: 0.5, drag: 6, wide: false, outline: HO };
-  T.locks1 = mane(T, K, { ...o, roots: R, wave: [curl, 0.7], hold: [0.97, 0.7], comb: { out: 0.1, fall: 0.055, lift: 0.011, rise: 0.016, flip, flipAt: 0.5 }, seed: seed + 2, prof: u => Math.pow(1 - u, 0.8) * (0.72 + 0.62 * Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.12))) });
+  T.locks1 = mane(T, K, { ...o, roots: R, wave: [curl, 0.7], hold: [0.97, 0.7], comb: { out: 0.1, fall: 0.055, lift: 0.011, rise: 0.016, flip, flipAt: 0.5 }, seed: seed + 2, prof: u => Math.min(1, 0.12 + 7 * u) * Math.pow(1 - u, 0.8) * (0.72 + 0.62 * Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.12))) });      // (narrow at the root: when the head lies back the hairline is bare, and a lock cut off square looks like torn paper)
   // a few that stand up on the crown
   const r = srand(seed + 5), Q = []; for (let i = 0; i < 9; i++) { const a = -165 + i * 40 + 14 * r(), e = 50 + 34 * r(); Q.push([a, e, (0.06 + 0.04 * r()) * L, [Math.sin(a * DEG) * 0.9 + sd * 0.3, 0.25 + 0.4 * r(), Math.cos(a * DEG) * 0.8], 0.85 + 0.3 * r()]); }
-  T.locks2 = mane(T, K, { ...o, roots: Q, wave: [curl, 0.6], hold: [0.95, 0.7], comb: { out: 0.55, grav: 0.13 + 0.1 * (1 - up), lift: 0.02, rise: 0.012 }, seed: seed + 3, prof: u => Math.pow(1 - u, 0.8) * (0.8 + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.1))) });
+  T.locks2 = mane(T, K, { ...o, roots: Q, wave: [curl, 0.6], hold: [0.95, 0.7], comb: { out: 0.55, grav: 0.13 + 0.1 * (1 - up), lift: 0.02, rise: 0.012 }, seed: seed + 3, prof: u => Math.min(1, 0.2 + 7 * u) * Math.pow(1 - u, 0.8) * (0.8 + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.1))) });
 }
 
 // ---- II: twins in white tailcoats, one voice, two crescent blades ------------------------------------------------------------------------------------------------------------
