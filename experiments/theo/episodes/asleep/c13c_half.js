@@ -7,7 +7,7 @@ import { tray } from '../../engine/mk/gear.js';
 import { warpOn, BOWL, DENT } from '../../engine/mk/warp.js';
 
 export default async K => {
-  const E = await ringOf(K); E.withGirl(); const { P, T, A, B, X, G, N, CH, cam } = E, { shot, cuts, word } = K, HOLE = makeHole(), TR = tray({ k: 1.0 }), Y = E.Y, RA = 14.2; K.in('arena');
+  const E = await ringOf(K); E.withGirl(); const { P, T, A, B, X, G, N, CH, cam } = E, { shot, cuts, word } = K, HOLE = makeHole(E.A), TR = tray({ k: 1.0 }), Y = E.Y, RA = 14.2; K.in('arena');
   // the stands can be bent (the fight runs below the rows, at the end they fold like a fan), his face can be dented
   for (const g of A.group.children) if (g !== A.sky && g !== A.floor.group && g.geometry?.type !== 'RingGeometry') warpOn(g, 2); warpOn(N, 1); BOWL(null); DENT(null);
   const SUN = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(1, 0.985, 0.9, THREE.NoColorSpace), depthWrite: false, toneMapped: false })); SUN.frustumCulled = false; SUN.renderOrder = -8;

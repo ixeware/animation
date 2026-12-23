@@ -9,7 +9,7 @@ import { makeHole, makeSwitch, makeBattery, makeContract, makeGate } from './rin
 
 const Z = [0, 0, 0], TXT = doodle.txt, { ink, red } = doodle;
 export default async K => {
-  const VO = await K.place('void'), AV = actors(K, VO), E = await ringOf(K), { P, T, A, B, X, G, N, CH, cam } = E, { shot, cuts, word } = K, FR = await mended(K), F = await makeFist({ k: 9.5 }), HOLE = makeHole(), SW = makeSwitch(), BAT = makeBattery(), DEAL = makeContract(), GATE = makeGate(); F.group = F.root; E.HOLE = HOLE;
+  const VO = await K.place('void'), AV = actors(K, VO), E = await ringOf(K), { P, T, A, B, X, G, N, CH, cam } = E, { shot, cuts, word } = K, FR = await mended(K), F = await makeFist({ k: 9.5 }), HOLE = makeHole(E.A), SW = makeSwitch(), BAT = makeBattery(), DEAL = makeContract(), GATE = makeGate(); F.group = F.root; E.HOLE = HOLE;
   const crate = { group: new THREE.Group() }; { const b = builder(crate.group, { lw: 0.006 }), m = mat('#A8714A', '#5C3A3C'), m2 = mat('#BC8557', '#6A4440'); b.box(0.62, 0.46, 0.46, 0, 0.23, 0, m, { hull: 0.007 }); for (const y of [0.05, 0.41]) for (const z of [-0.236, 0.236]) b.box(0.66, 0.08, 0.02, 0, y, z, m2, { hull: 0.004 }); for (const x of [-0.29, 0.29]) for (const z of [-0.24, 0.24]) b.box(0.08, 0.46, 0.02, x, 0.23, z, m2, { hull: 0.004 }); b.done(); }
   const noon = (c, at, pose, face, k = 1.2, o = {}) => G.noon(c, N, at, pose, face, { k, wind: 0.4, ...o });
   const eyes = (c, lid, o = {}) => P.bed(c, { ...TS.back, head: [12, -8, 0] }, { ...AWAKE, ...o, lid }, { breath: 0.4 }), HEADC = () => T.skull.getWorldPosition(V());
