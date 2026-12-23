@@ -5,7 +5,7 @@
 //   const L = new Layer(human);  L.line([hits], { w, press, color });  L.strip(top hits, bottom hits, { color });  L.done()
 // After human.morph(...) the layer follows (human calls layer.follow()).
 import * as THREE from 'three';
-import { cel, rgb, LIGHT } from './cel.js';
+import { cel, rgb, hexOf, LIGHT } from './cel.js';
 import { inkMat } from './ink.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -85,7 +85,9 @@ export class Layer {
         R.forEach((row, r) => row.forEach((h, i) => { this.ph.push([h, s.lift]); const b = bone(h); BI.push(...b.i); BW.push(...b.w); C.push(s.c.x, s.c.y, s.c.z); if (r < R.length - 1 && i < m - 1) { const a = base + r * m + i; I.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); } })); base += R.length * m;
       }
       const G = new THREE.BufferGeometry(), f = (n, a, k) => G.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); f('position', new Float32Array(base * 3), 3); f('normal', new Float32Array(base * 3), 3); f('uv', new Float32Array(base * 2), 2); f('aCol', C, 3); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(BI, 4)); f('skinWeight', BW, 4); G.setIndex(I);
-      this.fill = new THREE.SkinnedMesh(G, cel({ color: '#ffffff', vcol: true, side: THREE.DoubleSide, flat, shadow, bias: -2, ...(this.o.cel || {}) })); this._add(this.fill, 2);
+      // a patch goes into shade the way the thing under it does: brows and blush on a warm face stay warm
+      const U = !flat && this.me.material?.uniforms, shade = U?.uShade?.value.w > 0 ? hexOf(new THREE.Vector3(...['x', 'y', 'z'].map(a => U.uShade.value[a] / Math.max(0.05, U.uColor.value[a])))) : undefined;
+      this.fill = new THREE.SkinnedMesh(G, cel({ color: '#ffffff', vcol: true, side: THREE.DoubleSide, flat, shadow, shade, bias: -2, ...(this.o.cel || {}) })); this._add(this.fill, 2);
     }
     this.follow(); return this;
   }

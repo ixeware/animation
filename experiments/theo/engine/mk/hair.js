@@ -11,7 +11,8 @@ import { taper, inkMat, Strokes } from './ink.js';
 import { clamp, lerp, DEG, srand } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const knots = (k, x) => { if (x <= k[0][0]) return k[0][1]; for (let i = 1; i < k.length; i++) if (x <= k[i][0]) { const u = (x - k[i - 1][0]) / (k[i][0] - k[i - 1][0] || 1); return lerp(k[i - 1][1], k[i][1], u); } return k[k.length - 1][1]; };
+// a height for every direction: a soft line through the given places, no corners between them
+const knots = (k, x) => { const n = k.length; if (x <= k[0][0]) return k[0][1]; if (x >= k[n - 1][0]) return k[n - 1][1]; let i = 1; while (x > k[i][0]) i++; const S = j => (k[j + 1][1] - k[j][1]) / (k[j + 1][0] - k[j][0] || 1), m = j => { if (j <= 0) return 0; if (j >= n - 1) return 0; const a = S(j - 1), b = S(j); return a * b <= 0 ? 0 : 2 * a * b / (a + b); }, h = k[i][0] - k[i - 1][0] || 1, u = (x - k[i - 1][0]) / h, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * k[i - 1][1] + (u3 - 2 * u2 + u) * h * m(i - 1) + (3 * u2 - 2 * u3) * k[i][1] + (u3 - u2) * h * m(i); };
 
 export class Hair {
   constructor(face, o = {}) {
@@ -36,7 +37,7 @@ export class Hair {
   }
 
   // a cap of hair. line: the hairline (az, el), mirrored; t: thickness (m) or (az, el, v) => m; top: { y } cuts it flat; jag: teeth along the hairline
-  cap({ line, t = 0.012, crown = null, n = 72, rows = 13, jag = 0, jagN = 26, shape = null, lift = 0.7, ticks = 26, tickC = null, tickW = 0.9, outlineW = 0, mat = this.mat, outline = true } = {}) {
+  cap({ line, t = 0.012, crown = null, n = 72, rows = 13, jag = 0, jagN = 26, shape = null, lift = 0.7, ticks = 26, tickC = null, tickW = 0.9, outlineW = 0, mat = this.mat, outline = true, even = 3, combed = 0, combC = null, combW = 1 } = {}) {
     const k = this.k, R = [], tk = typeof t === 'function' ? t : () => t; const el0 = az => { const a = Math.abs(((az + 540) % 360) - 180); return knots(line, a) + (jag ? jag * (Math.abs(((az / 360 * jagN) % 1 + 1) % 1 - 0.5) * 2 - 0.5) : 0); };
     for (let r = -1; r <= rows; r++) {
       const v = Math.max(0, r) / rows, row = []; for (let c = 0; c < n; c++) {
@@ -45,7 +46,11 @@ export class Hair {
       }
       R.push(row);
     }
+    // the scalp is made of flat pieces: the hair over it is not
+    if (!shape) for (let it = 0; it < even; it++) { const Q = R.map(row => row.map(q => q.p.clone())); for (let r = 1; r < R.length - 1; r++) for (let c = 0; c < n; c++) { const p = Q[r][(c + 1) % n].clone().add(Q[r][(c + n - 1) % n]); if (r > 1) p.add(Q[r - 1][c]).add(Q[r + 1][c]).multiplyScalar(0.25); else p.multiplyScalar(0.5); if (r > 1 || !jag) R[r][c].p.copy(Q[r][c]).lerp(p, 0.6); } }
     this.shell(R, { loop: true, mat, outline });
+    // combed back: long lines from the hairline up
+    for (let i = 0; i < combed; i++) { const c = Math.floor((i + 0.2 + 0.6 * this.r()) / combed * n) % n, r0 = this.r() < 0.6 ? 1 : 1 + Math.floor(this.r() * rows * 0.45), r1 = Math.min(rows - 1, r0 + 3 + Math.floor(this.r() * (rows * 0.75))), q = []; for (let r = r0; r <= r1; r++) q.push(R[r][c]); if (q.length > 2) this.pen(q, { w: combW * (0.6 + 0.8 * this.r()), color: combC || this.o.ink, press: taper(0.25, 0.6, 0.05) }); }
     // the hairline once more as a pen line, ticks that grow from it
     if (outlineW) { const e = []; for (let c = 0; c <= n; c++) e.push(R[1][c % n]); this.pen(e.map(q => q), { w: outlineW }); }
     for (let i = 0; i < ticks; i++) { const c = Math.floor(this.r() * n), r0 = 1 + Math.floor(this.r() * (rows * 0.55)), l = 2 + Math.floor(this.r() * 3), q = []; for (let j = 0; j <= l; j++) q.push(R[Math.min(rows, r0 + j)][c]); this.pen(q, { w: tickW * (0.6 + 0.8 * this.r()), color: tickC || (i % 3 ? this.o.ink : this.o.hi || this.o.ink), press: taper(0.4, 0.6, 0.05) }); }

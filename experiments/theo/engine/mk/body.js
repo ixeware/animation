@@ -32,9 +32,12 @@ export function skinned(human, name, { pos, F, S, mat, outline, soften = 2, fiel
 }
 
 // keep(v, p): is this vertex under the cloth; off(v, p): how far the cloth stands off (m); hem: 0 leaves the edge open
-export function garment(human, { name, keep, off = () => 0.012, smooth = 6, mat, outline = null, hem = 1, inset = 0.02, hide = true, field = null, soften = 2, bulge = null, stiff = 0.55, edge = 0, from = 'skin' } = {}) {
-  const g0 = human.meshes[from].geometry, P0 = restOf(g0), I0 = triOf(g0), n0 = P0.length / 3, K = new Uint8Array(n0), p = V(), offA = typeof off === 'function' ? off : () => off;
-  for (let v = 0; v < n0; v++) K[v] = keep(v, p.fromArray(P0, v * 3)) ? 1 : 0;
+export function garment(human, { name, keep, off = () => 0.012, smooth = 6, mat, outline = null, hem = 1, inset = 0.02, hide = true, field = null, soften = 2, bulge = null, stiff = 0.55, edge = 0, from = 'skin', snap = true } = {}) {
+  const g0 = human.meshes[from].geometry, R0 = restOf(g0), I0 = triOf(g0), n0 = R0.length / 3, K = new Uint8Array(n0), p = V(), offA = typeof off === 'function' ? off : () => off;
+  for (let v = 0; v < n0; v++) K[v] = keep(v, p.fromArray(R0, v * 3)) ? 1 : 0;
+  // the edge of the cloth lies on the line that keep() draws, not on the teeth of the triangles under it: the corners nearest to the line are moved onto it
+  const P0 = Float32Array.from(R0); if (snap) { const at = new Map(), a = V(), b = V(), K0 = K.slice(), pin = v => Math.round(R0[v * 3] * 5e4) + '_' + Math.round(R0[v * 3 + 1] * 5e4) + '_' + Math.round(R0[v * 3 + 2] * 5e4), same = new Map(), seen = new Set(); for (let t = 0; t < I0.length; t += 3) for (let q = 0; q < 3; q++) { const u = I0[t + q], w = I0[t + (q + 1) % 3]; if (K0[u] === K0[w]) continue; const i = K0[u] ? u : w, o = K0[u] ? w : u; a.fromArray(R0, i * 3); b.fromArray(R0, o * 3); if (keep(i, p.copy(b))) continue; let lo = 0, hi = 1; for (let r = 0; r < 9; r++) { const m = (lo + hi) / 2; if (keep(i, p.copy(a).lerp(b, m))) lo = m; else hi = m; } const v = lo < 0.5 ? i : o, k = pin(v), e = pin(i) + '|' + pin(o); if (!same.has(k)) same.set(k, new Set()); same.get(k).add(v); if (seen.has(e)) continue; seen.add(e); const c = at.get(k) || at.set(k, { p: V(), n: 0 }).get(k); c.p.add(p.copy(a).lerp(b, lo)); c.n++; }
+    for (const [k, c] of at) { c.p.multiplyScalar(1 / c.n); for (const v of same.get(k)) c.p.toArray(P0, v * 3); } if (at.size) for (let v = 0; v < n0; v++) if (!K[v] && at.has(pin(v))) { K[v] = 1; at.get(pin(v)).p.toArray(P0, v * 3); } }
   const T = []; for (let t = 0; t < I0.length; t += 3) if (K[I0[t]] && K[I0[t + 1]] && K[I0[t + 2]]) T.push(I0[t], I0[t + 1], I0[t + 2]);
   // the skin is split along its uv seams: one vertex per place
   const key = new Map(), id = new Int32Array(n0).fill(-1), src = [], X = []; for (const v of T) { if (id[v] >= 0) continue; const k = Math.round(P0[v * 3] * 5e4) + '_' + Math.round(P0[v * 3 + 1] * 5e4) + '_' + Math.round(P0[v * 3 + 2] * 5e4); let j = key.get(k); if (j === undefined) { j = src.length; key.set(k, j); src.push(v); X.push(P0[v * 3], P0[v * 3 + 1], P0[v * 3 + 2]); } id[v] = j; }
