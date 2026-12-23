@@ -9,7 +9,7 @@ export async function makeNoon(o = {}) {
   const C = { ...NC, ...(o.C || {}) }, k = o.k ?? 0.96, T = await person('noon', { k, C, wide: o.wide, face: { ink: '#4A1F18', dark: '#1D1014', iris: '#C98A2E', ring: '#5A3014', brow: { h: 1.25, arch: 1.15, tail: 0.5, color: '#E9E4F0', line: 1.3, y: 1 }, lid: { w: 1.5, wing: 0.9, low: 0.8 }, lines: { fold: 0.9, cheek: 0.35, cleft: 1 }, crow: 0.9, nose: { side: 1, w: 1.15, shade: '#D79E7C' }, mouth: { w: 1.1 }, eyeGrow: 1.0, irisSize: 0.92, ...(o.face || {}) } });
   muscles(T, { legs: 1, back: 0, nip: 1, w: 1.6 }).done();
   T.robe = robe(T, { color: C.robe, shade: C.robeS, gold: C.gold, goldS: C.goldS, mask: laurel(), pitch: 0.5, band: 0.084, v: { w: 0.118 }, kilt: { color: C.kilt, shade: C.kiltS }, sash: { color: C.sash, shade: C.sashS } });
-  pants(T, { name: 'under', top: T.y.waist - 0.06 * k, low: T.y.knee - 0.16 * k, puff: [0.006, 0.03, 0.03], color: C.kilt, shade: C.kiltS, folds: 0 });
+  pants(T, { name: 'under', top: T.y.hip - 0.005 * k, low: T.y.knee - 0.16 * k, puff: [0.006, 0.03, 0.03], color: C.kilt, shade: C.kiltS, folds: 0 });
  hands(T, { w: 1.2 }); barefoot(T);
   // white waves: parted over the brow, over the ears, curling up at the ends
   const K = T.hair = new Hair(T.F, { color: C.hair, shade: C.hairS, hi: '#FFFFFF', ink: C.ink, w: 0.0032 }), line = [[0, 44], [30, 40], [52, 26], [66, 6], [78, -2], [88, 8], [100, 14], [118, 0], [140, -16], [180, -26]]; K.cap({ line, t: 0.012, ticks: 0 }); K.done();
