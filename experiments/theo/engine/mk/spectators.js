@@ -1,5 +1,6 @@
 // The far crowd: thousands of small pictures of people (assets/mk/crowd_atlas.png, drawn by episodes/crowdatlas from the people of crowd.js), one quad each,
 // turned to the camera. Columns are people, rows are what they do.
+// The top 2 % of a picture is cut off: the shoes of the row above in the atlas begin there.
 //   const P = await makeSpectators(seats);  P.set({ t, feel: 'hum', feel2: 'shock', mix: 0..1, sway, bob })      mix: how many of them have gone over to feel2;  hole: [x, y, z, r] nobody sits there
 import * as THREE from 'three';
 import { LIGHT, rgb } from './cel.js';
@@ -15,7 +16,7 @@ const VS = /* glsl */`attribute vec4 aAt; attribute vec4 aWho; attribute vec2 aS
     #endif
     float ph = aWho.y, on = step( ph, uFeel.z * 1.001 ) * step( 0.0001, uFeel.z ), row = mix( uFeel.x, uFeel.y, on );
     vec4 mv0 = viewMatrix * modelMatrix * vec4( c, 1.0 ); vec3 R = vec3( viewMatrix[ 0 ][ 0 ], viewMatrix[ 1 ][ 0 ], viewMatrix[ 2 ][ 0 ] ), U = vec3( viewMatrix[ 0 ][ 1 ], viewMatrix[ 1 ][ 1 ], viewMatrix[ 2 ][ 1 ] ); vec3 up = normalize( mix( up0, U, clamp( ( 0.75 - U.y ) * 1.6, 0.0, 0.75 ) ) ); vec3 side = normalize( vec3( R.x, 0.0, R.z ) + 1e-5 );
-    float w = ${(ATLAS.cw / ATLAS.px).toFixed(3)} * aWho.w, h = ${(ATLAS.ch / ATLAS.px).toFixed(3)} * aWho.w, y = uv.y; vec3 p = c + side * ( position.x * w + uMove.x * y * y * sin( uTime * 2.6 + aAt.w ) ) + up * y * h; p.y += uMove.y * abs( sin( uTime * 9.0 + ph * 40.0 ) ) + uMove.z * max( 0.0, sin( uTime * 5.0 - aAt.w * 3.0 ) );
+    float w = ${(ATLAS.cw / ATLAS.px).toFixed(3)} * aWho.w, h = ${(ATLAS.ch / ATLAS.px).toFixed(3)} * aWho.w, y = uv.y * 0.98; vec3 p = c + side * ( position.x * w + uMove.x * y * y * sin( uTime * 2.6 + aAt.w ) ) + up * y * h; p.y += uMove.y * abs( sin( uTime * 9.0 + ph * 40.0 ) ) + uMove.z * max( 0.0, sin( uTime * 5.0 - aAt.w * 3.0 ) );
     vU = vec2( ( aWho.x + 0.5 + ( uv.x - 0.5 ) * ( ph > 0.5 ? -1.0 : 1.0 ) ) / ${ATLAS.cols.toFixed(1)}, 1.0 - ( row + 1.0 - y ) / ${ATLAS.rows.toFixed(1)} ); vT = mix( vec3( 1.0 ), 0.86 + 0.28 * fract( vec3( aWho.z * 7.1, aWho.z * 13.7, aWho.z * 5.3 ) ), 0.8 * smoothstep( 6.0, 20.0, -mv0.z ) ); float lid = 0.0; for ( int i = 0; i < 12; i ++ ) if ( float( i ) == aSec.x ) lid = uLid[ i ]; vT *= mix( vec3( 1.0 ), vec3( 0.6, 0.53, 0.74 ), lid * aSec.y );
     if ( uHole.w > 0.0 && distance( c, uHole.xyz ) < uHole.w ) p = vec3( 0.0, -999.0, 0.0 );      // empty seats round a place
     vec4 mv = viewMatrix * modelMatrix * vec4( p, 1.0 ); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
