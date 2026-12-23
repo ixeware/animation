@@ -22,9 +22,9 @@ export const COL = { white: '#F3F0F8', shade: '#A29FC2', ink: '#0F0C16', line: '
 // night clothes: charcoal with one wide orange stripe across the chest
 export const PJ = { jacket: '#43424F', jacketS: '#27253A', stripe: '#F28A1E', stripeS: '#A94F2C', trim: '#43424F', trimS: '#27253A', pants: '#3B3A47', pantsS: '#232134' };
 export async function makeTheo(o = {}) {
-  const pj = o.wear === 'pajamas', C = { ...COL, ...(pj ? PJ : {}), ...(o.colors || {}) }, k = o.k ?? 0.93, R = o.R ?? 0.176, D0 = await loadHuman(o.asset || 'theo'), yV = D0.bones[D0.byName.clavL].h.y * k - 0.15 * k,
+  const pj = o.wear === 'pajamas', C = { ...COL, ...(pj ? PJ : {}), ...(o.colors || {}) }, k = o.k ?? 0.93, R = o.R ?? 0.176, D0 = await loadHuman(o.asset || 'theo'), yV = D0.bones[D0.byName.clavL].h.y * k - 0.15 * k, yB = D0.bones[D0.byName.thL].h.y * k + 0.02 * k,      // yB: where the jacket ends; when he bends, the body under its hem shows in the colour of the trousers, not white
     // the neck under the ball is always in its shadow, whatever shines: a cast shadow is ragged there, a lamp draws a strip
-    A = new Human(D0, { k, mats: { skin: { color: C.white, shade: C.shade, at: 0.02, dye: `if ( abs( R.x ) < ${f4(0.1 * k)} && R.y > ${f4(yV)} ) dark = 2.0;` } }, soften: { skin: 3 }, outline: { w: 0.0042, min: 1.3, max: 14, color: C.ink } });
+    A = new Human(D0, { k, mats: { skin: { color: C.white, shade: C.shade, at: 0.02, dye: `if ( abs( R.x ) < ${f4(0.1 * k)} && R.y > ${f4(yV)} ) dark = 2.0; if ( abs( R.x ) < ${f4(0.2 * k)} && abs( R.y - ${f4(yB)} ) < ${f4(0.12 * k)} ) { base = vec3( ${rgb(C.pants).toArray().map(f4)} ); own = vec3( ${rgb(C.pantsS).toArray().map(f4)} ); }` } }, soften: { skin: 3 }, outline: { w: 0.0042, min: 1.3, max: 14, color: C.ink } });
   const r = A.rig, H = n => r.H[r.i[n]], P0 = A.meshes.skin.geometry.attributes.position.array.slice(), T = { h: A, rig: r, root: A.root, k, R, C };
   A.meshes.skin.geometry.userData.rest = P0;
 
