@@ -155,6 +155,13 @@ export class Cloth extends Sim {
     const mt = o.mat.isMaterial ? o.mat : cel({ ...o.mat, dye: (o.lining ? `if ( F.x > 1.5 ) { base = vec3( ${g3(o.lining[0])} ); own = vec3( ${g3(o.lining[1])} ); } else { ${o.mat.dye || ''} }` : o.mat.dye || '') || undefined }), me = (this.mesh = worldMesh(new THREE.Mesh(G, mt))); me.layers.enable(SHADOW_LAYER); this.h.root.add(me);
     const ol = h.outline; if (o.outline !== false && ol) worldMesh(hull(me, { mat: hullMat({ w: 0.0042, min: 1.4, max: 16, ...(h.o.outline || {}), ...(o.outline || {}), smooth: true, wattr: true }) })); if (o.wide) worldMesh(hull(me, { mat: o.wide }));
   }
+  // From now on it goes round these limbs, without names no more. For a wide sleeve on an arm that is flung about: its nodes stand far apart and let a thin forearm through.
+  // Set it before the figure is posed in every frame of the shot and take it off after, the other shots keep their sleeves as they were
+  hug(names, m = 0.012) {
+    if (!names) { if (this.hg) { this.wr = null; this.on = this.hg.off; } return this; }
+    if (!this.hg) { const { M, uv, o, on } = this, R = new Float32Array(M * 3); for (let i = 0; i < M; i++) R.set(o.at(uv[i * 2], uv[i * 2 + 1]), i * 3); this.wrapOn(names, m); this.hg = { off: on, on: this.on, wr: this.wr, wf: wrapDirs(R, M, this.wr.c, this.h.k) }; }
+    this.wr = this.hg.wr; this.wf = this.hg.wf; this.on = this.hg.on; return this;
+  }
   // pen strokes that lie on the cloth: pts [[u, v], ...]; done() once after the last one
   pen(pts, st = {}) { (this.st ||= []).push({ pts, st }); return this; }
   ink(o = {}) { const S = new Strokes(); this.sp = []; for (const { pts, st } of this.st || []) { S.add(pts.map((q, i) => V(i * 0.01, 0, 0)), st); this.sp.push(...pts); } if (S.empty) return this; const g = S.geometry(); this.pg = g; const m = worldMesh(new THREE.Mesh(g, inkMat({ w: 0.001 * this.h.k, min: 0.8, max: 40, fade: 0.8, ...o }))); m.renderOrder = 2; this.h.root.add(m); this.pm = m; return this; }
