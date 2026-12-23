@@ -169,7 +169,7 @@ export class Human {
   attach(name, obj) { const i = this.rig.i[name], g = new THREE.Group(); g.matrixAutoUpdate = false; g.add(obj); this.root.add(g); this.flex.push([i, g]); if (this.posed) { g.matrix.compose(this.rig.P[i], this.rig.R[i], V(1, 1, 1)); g.matrixWorldNeedsUpdate = true; g.updateWorldMatrix(true, true); } return g; }      // (made in the middle of a film: at its place at once)
   morph(w) {      // { name: weight }: expression targets on the skin
     const me = this.meshes.skin; if (!me) return; const key = JSON.stringify(w); if (key === this._mk) return; this._mk = key; const p = this.asset.parts.find(x => x.name === 'skin'), P = me.geometry.attributes.position.array, k = this.k;
-    for (let i = 0; i < P.length; i++) P[i] = p.pos[i] * k;
+    for (let i = 0; i < P.length; i++) P[i] = p.pos[i] * k; this.thin?.(P);      // thin: slim() in wear.js
     for (const m of this.asset.morphs) { const v = w[m.n] || 0; if (!v) continue; for (let j = 0; j < m.i.length; j++) { const q = m.i[j] * 3; P[q] += m.d[j * 3] * v * k; P[q + 1] += m.d[j * 3 + 1] * v * k; P[q + 2] += m.d[j * 3 + 2] * v * k; } }
     if (this.face && this.face.cav) this.face.squeeze(P);
     me.geometry.attributes.position.needsUpdate = true; for (const l of this.layers || []) if (l.part === 'skin') l.follow();

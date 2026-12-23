@@ -147,6 +147,20 @@ export function sleeves(T, { from = 0.4, to = 1.92, w = [0.024, 0.17], drop = 0.
     if (lines) { const r = srand(seed * 5 + (S === 'L' ? 0 : 9)), C = lineC || dark(sh, '#A098BC'); for (let i = 0; i < lines; i++) { const u0 = (i + r()) / lines, v0 = 0.12 + 0.35 * r(), v1 = Math.min(0.97, v0 + 0.3 + 0.4 * r()), q = []; for (let j = 0; j <= 8; j++) q.push([u0 + 0.05 * Math.sin(j * 0.5 + i), lerp(v0, v1, j / 8)]); c.pen(q, { w: lerp(2.6, 5, r()), color: C, press: taper(0.1, 0.8, 0.05) }); } c.ink(); }
   } return out;
 }
+// what a robe covers is thinner than it was measured, so that a sharp elbow or a bent back does not come through the cloth, which is held off by the measured body
+// arm: how thin at the elbow (0..1), from: where along the arm it begins (0 shoulder, 1 elbow), from the middle of the forearm on it is as it was; back: how far the back and the shoulders go in (m)
+// sleeves: { L, R } cloths from sleeves(): an elbow that a sleeve has slid off is as thick as ever, looked up in every frame
+export function slim(T, { arm = 0.35, from = 0.6, back = 0.014, sleeves = null } = {}) {
+  const A = T.h, g = A.meshes.skin.geometry, P = g.attributes.position, N = g.attributes.aSN, B = [], E = { L: [], R: [] }, w = { L: 1, R: 1 }, p = V(), c = V(), n = V(), { y, k } = T, note = (l, v, q) => { if (Math.abs(q.x) + Math.abs(q.y) + Math.abs(q.z) > 1e-5) l.push(v * 3, q.x, q.y, q.z); };
+  for (let v = 0; v < P.count; v++) { p.fromBufferAttribute(P, v); const a = T.w.arm[v], t = a > 0.3 ? T.along(p) : 0; if (T.w.neck[v] > 0.2 || p.y < y.hip) continue;
+    n.fromBufferAttribute(N, v); note(B, v, n.multiplyScalar(-back * k * (a > 0.3 && t > 0.1 ? 1 - smooth(clamp((t - from) / 0.25)) : smooth(clamp((0.1 - n.z) / 0.3)) * smooth(clamp((y.cl - 0.05 * k - p.y) / (0.06 * k))))));
+    if (a > 0.6 && t > from) { const S = p.x > 0 ? 'L' : 'R', X = T.AX[S]; if (t < 1) c.copy(X.a).addScaledVector(X.u, t * X.L); else c.copy(X.e).addScaledVector(X.uf, (t - 1) * X.Lf); note(E[S], v, c.sub(p).multiplyScalar((1 - arm) * smooth(clamp((t - from) / 0.25)) * (1 - smooth(clamp((t - 1.3) / 0.4))))); } }
+  const add = (l, q, X) => { if (q) for (let i = 0; i < l.length; i += 4) { const v = l[i]; X[v] += l[i + 1] * q; X[v + 1] += l[i + 2] * q; X[v + 2] += l[i + 3] * q; } };
+  A.thin = X => { add(B, 1, X); add(E.L, w.L, X); add(E.R, w.R, X); }; A.thin(P.array); P.needsUpdate = true; if (!sleeves) return T;
+  // the middle of the sleeve's hem beyond the elbow, along the forearm: covered
+  (A.soft ||= []).push({ update() { for (const S of ['L', 'R']) { const s = sleeves[S]; if (!s) continue; c.set(0, 0, 0); for (let i = (s.rows - 1) * s.cols * 3; i < s.M * 3; i += 3) { c.x += s.p[i]; c.y += s.p[i + 1]; c.z += s.p[i + 2]; } c.multiplyScalar(1 / s.cols); A.at('fa' + S, p); A.at('hand' + S, n).sub(p);
+    const q = Math.round(32 * smooth(clamp((c.sub(p).dot(n) / n.lengthSq() - 0.05) / 0.25))) / 32; if (q === w[S]) continue; add(E[S], q - w[S], P.array); w[S] = q; P.needsUpdate = true; } } }); return T;
+}
 // a robe that crosses at the sash: the upper part grown from the body, wide sleeves, an open skirt over a closed one, a band along the edge
 // band: width of the embroidered edge (m), mask: its pattern (R leaves, G ribs), pitch: length of a tile as a share of the band; v: { w: half width of the opening at the collar }; kilt, sash: { color, shade }
 export function robe(T, { color = '#F2EEF6', shade = null, gold = '#E2A83C', goldS = '#9C6540', mask = null, pitch = 0.5, band = 0.08, bandC = null, v = {}, waist = null, hem = 0.07, kilt = null, kiltHem = 0.2, sash = null, sleeve = {}, skirtO = {}, gap = [9, 20], r1 = [0.4, 0.36], line = null, upDye = '', skDye = '', slDye = '', off = [0.014, 0.018, 0.014], from = 0.34, seed = 3, hemGold = 0.028, open = 0.62, piping = 0.008 } = {}) {
@@ -159,11 +173,13 @@ export function robe(T, { color = '#F2EEF6', shade = null, gold = '#E2A83C', gol
   edgeField(up, (c, l) => l.pts.length * (Math.max(...l.pts.map(p => p.y)) > y.cl ? 1 : 0.01) * (Math.abs(c.x) < 0.06 * k ? 1 : 0.01), { reach: band * k * 1.6, keep: p => p.y > yv - 0.01 * k }); T.yv = yv;
   if (piping) trim(A, up, (c, l) => l.pts.length * (Math.max(...l.pts.map(p => p.y)) > y.cl ? 1 : 0.01) * (Math.abs(c.x) < 0.06 * k ? 1 : 0.01), { name: 'piping', sec: roundSec(-0.007 * k, piping * k, -0.006 * k, 0.007 * k, 4), mat: cel({ color: gold, shade: goldS, at: 0.05 }), soft: 14, even: 24, step: 0.016 });
   const S = sleeves(T, { from, color, shade: sh, mask, seed: seed + 2, bag: 0.3, w: [0.017, 0.15], tuck: 0.012, dye: `float hm = band( F.y, ${f4(1 - hemGold * 1.3)}, 1.01 ); base = mix( base, ${vec(gold)}, hm ); own = mix( own, ${vec(goldS)}, hm ); ${slDye}`, ...sleeve });
-  if (kilt) T.kilt = skirt(T, { name: 'kilt', y0: wst - 0.01 * k, y1: kiltHem * k, r0: 0.012, r1: [r1[0] * 0.72, r1[1] * 0.74], nu: 14, nv: 6, margin: 0.012, seed: seed + 1, color: kilt.color, shade: kilt.shade, dye: kilt.dye, mask: kilt.mask, lines: 7, ...(kilt.o || {}) });
+  // its thin outline lies a little behind it: in a wide stance the two layers touch, and the shell of the far one shows through in stripes
+  if (kilt) T.kilt = skirt(T, { name: 'kilt', y0: wst - 0.01 * k, y1: kiltHem * k, r0: 0.012, r1: [r1[0] * 0.72, r1[1] * 0.74], nu: 14, nv: 6, margin: 0.012, seed: seed + 1, color: kilt.color, shade: kilt.shade, dye: kilt.dye, mask: kilt.mask, lines: 7, outline: { push: 0.07 * k }, ...(kilt.o || {}) });
   // the band runs down both front edges of the skirt: its width as a share of the hem's length there
   const bu = `( ${f4(band * k)} / mix( ${f4(0.95 * k)}, ${f4((r1[0] + r1[1]) * Math.PI * 0.92 * k)}, F.y ) )`; const Sk = skirt(T, { y0: wst - 0.005 * k, y1: hem * k, r0: 0.02, r1, gap, margin: 0.03, color, shade: sh, seed, mask, dye: `float ed = min( F.x, 1.0 - F.x ) / ${bu}, on = 1.0 - stepAA( 1.0, ed, 0.0 ), pt = 0.0; ${pat('ed', `- F.y * ${f4((wst - hem * k) / (tile * k))}`)} float e2 = band( ed, 0.93, 1.0 ) + ( 1.0 - stepAA( 0.07, ed, 0.0 ) ), hm = band( F.y, ${f4(1 - hemGold)}, 1.01 );
       float gd = clamp( max( max( pt * on, e2 ), hm ), 0.0, 1.0 ); ${edge('on')} float e1 = pen( ( ed - 1.0 ) * ${f4(band * k)}, 0.0024 ); base = mix( base, ${vec(ln)}, e1 * 0.9 ); own = mix( own, ${vec(ln)}, e1 * 0.9 ); ${skDye}`, ...skirtO });
   if (sash) T.ends = girdle(T, { at: wst, ...sash });
+  slim(T, { from: from + 0.26, sleeves: S });
   return { up, sleeves: S, skirt: Sk, kilt: T.kilt };
 }
 // a taut band round the trunk: y: [low, high] (m), off: how far it stands off, prof(v): more of that along its height (0 low .. 1 high), t: thickness; its field is [angle, height in m / k from the middle]
