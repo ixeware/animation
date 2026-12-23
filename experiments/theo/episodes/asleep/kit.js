@@ -1,5 +1,6 @@
 // What all chapters of episode 3 share: figures in a place, stairs, somebody on somebody's arm, a count, small hands on small things.
 //   const { show, hug, stairs } = actors(K, P);   show(c, T, { x, z, yaw }, pose, face, { wind, tone })
+import { paintNote } from '../../engine/mk/notes.js';
 import * as THREE from 'three';
 import * as D from '../../engine/mk/draw2d.js';
 import { put, act, aim, num, plus, mixP, ring, decay, ez, alive } from '../../engine/mk/act.js';
@@ -57,8 +58,8 @@ export const BOW = { ...MV.stand, hip: [0, 0.82, -0.08], hipRot: [18, 0, 0], che
 // a blade in the fist (foil): which way the hand has to look for the blade to point along B, its edge up U; world: keys that end in w
 export const blade = (B, U = [0, 1, 0], S = 'R', w = 'w') => { const b = V(...B).normalize(), u = V(...U).addScaledVector(b, -V(...U).dot(b)).normalize(), f = b.clone().multiplyScalar(0.766).addScaledVector(u, -0.643), s = b.clone().multiplyScalar(0.643).addScaledVector(u, 0.766), p = V().crossVectors(s, f); return { ['fingers' + S + w]: f.toArray(), ['palm' + S + w]: p.toArray() }; };
 export const tipOf = T => { const g = T.gear.foil.userData.grip.children[0]; g.updateWorldMatrix(true, false); return g.localToWorld(V(...(g.userData.tip || g.children[0].userData.tip))); };
-// notes of a song: kind 1 one, 2 two with a beam
-export const note = (g, x, y, s, rot = 0, kind = 1, col = '#FFF6DC', a = 1) => { g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.globalAlpha = a; g.lineJoin = 'round'; const P = () => { for (const q of kind === 2 ? [0, 84] : [0]) { g.beginPath(); g.ellipse(q, -q * 0.12, 27, 19, -0.45, 0, 7); g.fill(); if (g.st) g.stroke(); g.beginPath(); g.rect(q + 18, -118 - q * 0.12, 9, 114); g.fill(); if (g.st) g.stroke(); } g.beginPath(); if (kind === 2) { g.moveTo(18, -118); g.lineTo(111, -129); g.lineTo(111, -103); g.lineTo(18, -92); } else { g.moveTo(22, -118); g.quadraticCurveTo(34, -84, 62, -74); g.quadraticCurveTo(70, -56, 56, -34); g.quadraticCurveTo(58, -58, 26, -72); } g.closePath(); g.fill(); if (g.st) g.stroke(); }; g.st = true; g.lineWidth = 16; g.strokeStyle = '#1C1220'; g.fillStyle = '#1C1220'; P(); g.st = false; g.fillStyle = col; P(); g.restore(); };
+// notes of a song, modelled (engine/mk/notes.js): kind 1 one, 2 two with a beam; they turn as they swing
+export const note = (g, x, y, s, rot = 0, kind = 1, col = '#FFF6DC', a = 1) => paintNote(g, x, y, s, { rot, yaw: 26 + rot * 95, pitch: 12, kind, col, a });
 // a woven tag sewn into clothes, with a size on it
 export const tag = (g, x, y, text, k = 1, rot = 0, col = '#C8352E') => { if (k <= 0) return; g.save(); g.translate(x, y); g.rotate(rot); g.scale(k, k); g.fillStyle = 'rgba(20,12,30,0.45)'; g.fillRect(-122, -84, 260, 184); g.fillStyle = '#FFF8EA'; g.strokeStyle = '#1C1220'; g.lineWidth = 9; g.beginPath(); g.rect(-134, -96, 260, 184); g.fill(); g.stroke(); g.setLineDash([15, 11]); g.lineWidth = 5; g.strokeStyle = '#A89AB8'; g.strokeRect(-118, -80, 228, 152); g.setLineDash([]); g.font = '132px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(text, -4, 2); g.restore(); };
 // a hand and what it holds, close: fingers round a small flat thing between the thumb and the pointing finger. Returns the point between their tips
