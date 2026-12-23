@@ -262,7 +262,7 @@ def bake(D, s, RW):
 
 def write(path, D, s, RW, morphs):
     P, H, TL, parts, floor, reg = bake(D, s, RW)
-    head = {'name': s['name'], 'spec': {k: v for k, v in s.items() if k not in ('targets',)}, 'bones': [], 'parts': [], 'morphs': []}; blob = b''
+    head = {'name': s['name'], 'spec': {k: v for k, v in s.items() if k not in ('targets', 'morphs')}, 'bones': [], 'parts': [], 'morphs': []}; blob = b''
     def put(a):
         nonlocal blob
         while len(blob) % 4: blob += b'\0'
@@ -316,7 +316,7 @@ def main():
     base = spec.get('base', {})
     for s in spec['people']:
         if o.only and s['name'] not in o.only.split(','): continue
-        s = {**base, **s, **({'say': 1} if o.say else {})}; ex = s.get('exprRace', 'caucasian'); morphs = {k: {n.replace('RACE', ex): w for n, w in v.items()} for k, v in spec.get('morphs', {}).items()} if s.get('face', True) else {}
+        s = {**base, **s, **({'say': 1} if o.say else {})}; ex = s.get('exprRace', 'caucasian'); morphs = {k: {n.replace('RACE', ex): w for n, w in v.items()} for k, v in {**spec.get('morphs', {}), **s.get('morphs', {})}.items()} if s.get('face', True) else {}
         nv, size = write(os.path.join(o.out, s['name'] + '.bin'), D, s, RW, morphs); print(f"{s['name']}: {nv} vertices, {size // 1024} KB")
 
 
