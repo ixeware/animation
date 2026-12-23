@@ -1,10 +1,11 @@
 // VI · The robe: the only quiet room of the first half. A man without a shadow, the same pictures three times, ten quarters in a jar of their own.
-import { hoursDial, actors, pic, pinch, page, doodle, lightsOut, smooth, V, D, THREE, aim, num, mixP, decay, ez, MV, EX, THEO, W, H, clamp, lerp, DEG, srand, overshoot } from './kit.js';
+import { actors, pic, pinch, page, doodle, lightsOut, smooth, V, D, THREE, aim, num, mixP, decay, ez, MV, EX, THEO, W, H, clamp, lerp, DEG, srand, overshoot } from './kit.js';
 import { makeCoin, makeFoldedRobe } from '../../engine/mk/wash.js';
 import { makePeg, makeBoard, chalk } from '../../engine/mk/yard.js';
 import { piece } from '../../engine/mk/gear.js';
 import { cel } from '../../engine/mk/cel.js';
 import { makeSweep, makeHelix } from '../../engine/mk/bench.js';
+import { makeHours } from '../../engine/mk/dials.js';
 
 export default async K => {
   const VO = await K.place('void'), P = await K.place('laundry'), { L, X } = P, cam = K.cam, { shot, word, cuts } = K, A = actors(K, P), AV = actors(K, VO), T7 = await K.cast('theo6'), T11 = await K.cast('theo11'), T = await K.cast('theo'), J = await K.cast('june'), N = await K.cast('noon');
@@ -40,8 +41,13 @@ export default async K => {
     }).cue(0, 'room_tone'); }
 
   // ---- a066 · four hours --------------------------------------------------------------------------------------------------------------------------------------------------------------
-  { const [a, b, d] = cuts('a066', 0, "It's", "He's", 'end'), paper = { scene: K.worlds.void.scene, bg: '#F4E8CE', glow: null, vig: null, blur: 0 };
-    shot('four', a, c => ({ ...paper, overlay: g => page(g, c, q => { const s = word('a066', 'four'); hoursDial(q, 560, 480, 300, 8, '#7E90C4', 'YOU', ez('out3', clamp((c.lt - 0.1) / 0.4)), 3); hoursDial(q, 1360, 480, 300, 4, '#E2A83C', 'NOON', ez('out3', clamp((c.lt - s) / 0.4)), 9); if (c.lt > s + 0.55) { const k = clamp((c.lt - s - 0.55) / 0.25); D.pen(q, Array.from({ length: 31 }, (_, i) => { const u = i / 30 * 6.6 - 1.2; return [1430 + 190 * Math.cos(u), 330 + 170 * Math.sin(u)]; }), { w: 13, color: red, seed: 5, upto: k, a: 0.05, b: 0.1 }); } }, { z0: 1, z1: 1.07, r0: -1.2, r1: 0.6 }) }), { w: 'void' }).say('a066', 0.05).cue(0.1, 'pencil').cue(word('a066', 'four'), 'pencil').cue(word('a066', 'four') + 0.55, 'marker');
+  { const [a, b, d] = cuts('a066', 0, "It's", "He's", 'end');
+    const SW4 = makeSweep({ back: -1.1, r: 0.8 }), HY = makeHours(), HN = makeHours({ col: ['#E9AE3E', '#A2663A'] });
+    shot('four', a, c => {
+      const s = word('a066', 'four'), k1 = ez('out3', clamp((c.lt - 0.1) / 0.45)), k2 = ez('out3', clamp((c.lt - s) / 0.35)), u = ez('io', c.u), hop = 0.05 * decay(Math.max(0, c.lt - s), 9) * Math.sin(Math.max(0, c.lt - s) * 34); VO.on(SW4); VO.on(HY); VO.on(HN); SW4.light(K.M, { key: [-0.55, 0.72, 0.6] }); HY.at([-0.76, 0.7, -0.1], { yaw: 9, pitch: -7 }).set(8 * k1); HN.at([0.76, 0.7 + Math.abs(hop), -0.1], { yaw: -9, pitch: -7, roll: 40 * hop }).set(4 * k2); K.M.sun({ center: [0, 0.6, 0], size: 2.0 });
+      aim(cam, [-0.62, 1.0, 3.25, -0.05, 0.6, 0, 40, -4], [0.36, 0.86, 2.8, 0.06, 0.6, 0, 40, 1], u, { t: c.t }); const nm = (g, H, t) => { const [x, y] = K.px(H.world(0, -0.86, 0.1)); txt(g, t, x, y, 96, ink, { line: '#FFF8E8', lw: 0.12 }); }, lab = (g, H, t, k, z) => { if (k > 0.55) { const [x, y] = K.px(H.mid()); txt(g, t, x, y, z * overshoot(clamp((k - 0.55) / 0.45), 1.6), '#FFF8E8', { line: ink, lw: 0.16 }); } };
+      return { scene: K.worlds.void.scene, bg: '#F6EACF', glow: null, vig: [0.3, '#8A5A3C'], focus: 3, blur: 0, overlay: g => { nm(g, HY, 'YOU'); nm(g, HN, 'NOON'); lab(g, HY, '8 H', k1, 128); lab(g, HN, '4 H', k2, 108); if (c.lt > s + 0.55) { const [x, y] = K.px(HN.mid(0.5)); D.pen(g, Array.from({ length: 31 }, (_, i) => { const w = i / 30 * 6.6 - 1.2; return [x + 186 * Math.cos(w), y + 160 * Math.sin(w)]; }), { w: 15, color: red, seed: 5 + D.boil(c.f, 6), upto: clamp((c.lt - s - 0.55) / 0.25), a: 0.05, b: 0.1 }); } } };
+    }, { w: 'void', sim: false }).say('a066', 0.05).cue(0.1, 'pencil').cue(word('a066', 'four'), 'pencil').cue(word('a066', 'four') + 0.55, 'marker');
     const SW = makeSweep({ back: -3 }), DNA = makeHelix(); shot('gene', b, c => {
       const sc = word('a066', 'secret') - word('a066', "It's"), k = clamp((c.lt - 0.45) / 0.3); VO.on(SW); VO.on(DNA); SW.light(K.M, { key: [-0.45, 0.72, 0.52] }); DNA.at([0, 1.32, 0], { yaw: -7, roll: 3 }).turn(0.4 + c.lt * 1.9); K.M.sun({ center: [0, 1.0, 0], size: 3.4 }); const u = ez('io', c.u); aim(cam, [-0.9, 1.7, 5.2, -0.1, 1.3, 0, 34, -5], [0.12, 1.42, 3.7, 0.1, 1.3, 0, 34, 1], u, { t: c.t }); const m = DNA.mid(DNA.gold), q0 = K.px(m), q1 = K.px(m.clone().add(V(0, DNA.r, 0))), R = Math.abs(q1[1] - q0[1]) * 1.16;
       return { scene: K.worlds.void.scene, bg: '#F6EACF', glow: null, vig: [0.3, '#8A5A3C'], focus: lerp(5.2, 3.7, u), blur: 0, overlay: g => { if (k > 0) D.pen(g, Array.from({ length: 41 }, (_, i) => { const a = i / 40 * 6.7 - 1.4; return [q0[0] + 0.42 * R * Math.cos(a), q0[1] + R * Math.sin(a)]; }), { w: 15, color: red, seed: 5, upto: ez('out3', k), a: 0.05, b: 0.1 }); if (c.lt > 0.8) { const v = ez('out3', clamp((c.lt - 0.8) / 0.2)); D.pen(g, [[q0[0] + 330, q0[1] - R - 40], [q0[0] + 190, q0[1] - R - 20], [q0[0] + 0.36 * R, q0[1] - 0.8 * R]], { w: 11, color: red, seed: 6, upto: v }); txt(g, 'ONE LETTER OFF', Math.min(q0[0] + 560, 1440), q0[1] - R - 90, 92 * v, red); }

@@ -1,6 +1,8 @@
 // XIV · After Noon. What is left of him: a robe without a man, a hole in a clock, a hand that moves again. Then the people who are still standing; the shop is in c14b_after.js.
-import { actors, page, doodle, lightsOut, hoursDial, smooth, V, D, THREE, put, aim, num, mixP, decay, ez, alive, MV, EX, THEO, SIM, W, H, clamp, lerp, DEG, srand, overshoot, fit } from './kit.js';
+import { actors, page, doodle, lightsOut, smooth, V, D, THREE, put, aim, num, mixP, decay, ez, alive, MV, EX, THEO, SIM, W, H, clamp, lerp, DEG, srand, overshoot, fit } from './kit.js';
 import { ringOf, mended } from './c12_ring.js';
+import { makeSweep } from '../../engine/mk/bench.js';
+import { makeHours } from '../../engine/mk/dials.js';
 import { makeCountry } from '../../engine/mk/country.js';
 import { warpOn, BOWL, DENT } from '../../engine/mk/warp.js';
 import { makeBreach } from '../../engine/mk/town.js';
@@ -9,7 +11,7 @@ import { emptyRobe, makeClockroom, makeDove, makeRowPlate, makePit } from '../..
 const HOLE = [0.9, -0.95];      // where he went through the dial, in metres from its middle
 
 export default async K => {
-  const VO = await K.place('void'), PH = await K.place('home'), { T: TN, Y0 } = PH, XH = PH.X, AH = actors(K, PH), E = await ringOf(K); E.withGirl(); const { P, T, A, X, G, N, CH, cam } = E, { shot, cuts, word } = K, { ink, red } = doodle;
+  const VO = await K.place('void'), PH = await K.place('home'), { T: TN, Y0 } = PH, XH = PH.X, AH = actors(K, PH), E = await ringOf(K); E.withGirl(); const { P, T, A, X, G, N, CH, cam } = E, { shot, cuts, word } = K, { ink, red, txt } = doodle;
   // the stands stay as the blow has left them, the country is behind them
   for (const g of A.group.children) if (g !== A.sky && g !== A.floor.group && g.geometry?.type !== 'RingGeometry') warpOn(g, 2); warpOn(N, 1); BOWL(null); DENT(null);
   const GR = A.group.children.find(g => g.geometry?.type === 'RingGeometry'), L = makeCountry(), BR = await mended(K, ['brick']);
@@ -98,11 +100,13 @@ export default async K => {
 
   // ---- a200 · making up for it -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   { const [a, b] = cuts('a200', 0, 'now-0.04', 'end'), wf = word('a200', 'four'), wm = word('a200', 'making') - 0.02, paper = { scene: K.worlds.void.scene, bg: '#F4E8CE', glow: null, vig: null, blur: 0 }, PIT = makePit({ r: 1.0, depth: 3.7 }), DV = [makeDove(), makeDove({ col: ['#E9E4F0', '#9A90B8'] })];
-    shot('four14', a, c => ({ ...paper, overlay: g => page(g, c, q => {
-      const k = ez('out3', clamp((c.lt - 0.14) / 0.34)), s = c.lt - wm, u = s > 0 ? ez('io', clamp(s / (a - wm - 0.12))) : 0, h = lerp(4, 24, u); hoursDial(q, 960, 470, 360, h, '#E2A83C', 'NOON', k, 9, { label: Math.round(h) + ' H', big: lerp(104, 210, u) });
-      if (c.lt > wf && u < 0.3) { const v = clamp((c.lt - wf) / 0.24); q.save(); q.globalAlpha = 1 - clamp(u / 0.16); D.pen(q, Array.from({ length: 31 }, (_, i) => { const w = i / 30 * 6.6 - 1.2; return [1046 + 222 * Math.cos(w), 296 + 196 * Math.sin(w)]; }), { w: 13, color: red, seed: 5 + D.boil(c.f, 6), upto: v, a: 0.05, b: 0.1 }); q.restore(); }
-      if (u > 0.98) { const z = overshoot(clamp((c.lt - a + 0.14) / 0.12), 1.6); D.brushText(q, '+20', 1560, 330, 190, { font: 'Marker', fill: red, line: '#F4E8CE', lw: 0.1, dry: 0, rot: -0.12, scale: z }); }
-    }, { z0: 1.0, z1: 1.08, r0: -1.0, r1: 0.6 }) }), { w: 'void' }).say('a200', 0.05).cue(0.14, 'pencil').cue(wf, 'marker').cue(wm, 'clock_whir');
+    const SW14 = makeSweep({ back: -1.1, r: 0.8 }), HN = makeHours({ col: ['#E9AE3E', '#A2663A'] });
+    shot('four14', a, c => {
+      const k = ez('out3', clamp((c.lt - 0.14) / 0.34)), s = c.lt - wm, u = s > 0 ? ez('io', clamp(s / (a - wm - 0.12))) : 0, h = lerp(4, 24, u), e = decay(Math.max(0, c.lt - a + 0.14), 8) * (c.lt > a - 0.14), v = ez('io', c.u); VO.on(SW14); VO.on(HN); SW14.light(K.M, { key: [-0.55, 0.72, 0.6] }); HN.at([0, 0.7, -0.1], { yaw: lerp(12, -10, v), pitch: -7, roll: 1.4 * Math.sin(c.lt * 30) * u * (1 - u) * 4 }).set(h * k); K.M.sun({ center: [0, 0.6, 0], size: 1.5 }); aim(cam, [-0.66, 1.08, 2.5, 0, 0.66, 0, 38, -4], [0.42, 0.8, 1.98, 0.05, 0.68, 0, 38, 2], v, { t: c.t, shake: 0.03 * e });
+      return { scene: K.worlds.void.scene, bg: '#F6EACF', glow: null, vig: [0.3, '#8A5A3C'], focus: 2.3, blur: 0, overlay: g => { const [nx, ny] = K.px(HN.world(0, -0.86, 0.1)); txt(g, 'NOON', nx, Math.min(ny, H - 74), 104, ink, { line: '#FFF8E8', lw: 0.12 }); const [x, y] = K.px(HN.mid()); if (k > 0.55) txt(g, Math.round(h) + ' H', x, y, lerp(120, 220, u) * overshoot(clamp((k - 0.55) / 0.45), 1.6), '#FFF8E8', { line: ink, lw: 0.16 });
+        if (c.lt > wf && u < 0.3) { g.save(); g.globalAlpha = 1 - clamp(u / 0.16); D.pen(g, Array.from({ length: 31 }, (_, i) => { const w = i / 30 * 6.6 - 1.2; return [x + 214 * Math.cos(w), y + 186 * Math.sin(w)]; }), { w: 15, color: red, seed: 5 + D.boil(c.f, 6), upto: clamp((c.lt - wf) / 0.24), a: 0.05, b: 0.1 }); g.restore(); }
+        if (u > 0.98) D.brushText(g, '+20', W * 0.81, H * 0.27, 210, { font: 'Marker', fill: red, line: '#FFF8E8', lw: 0.1, dry: 0, rot: -0.12, scale: overshoot(clamp((c.lt - a + 0.14) / 0.12), 1.6) }); } };
+    }, { w: 'void', sim: false }).say('a200', 0.05).cue(0.14, 'pencil').cue(wf, 'marker').cue(wm, 'clock_whir');
     // where he lies now. Two doves look in. The lights go out
     shot('pit14', b, c => {
       const t = c.lt, px = 64, pz = -92, sh = ez('io', clamp((t - (b - 1.02)) / 0.6)), k = lerp(0.1, 0.52, sh) + 0.12 * Math.max(0, Math.sin(Math.PI * clamp((t - 0.24) / 0.3))); after(c.t, { haze: {}, key: [-0.4, 0.8, 0.3] }); P.on(PIT.group); PIT.at([px, 0, pz], {}); DV.forEach((d0, i) => { P.on(d0.group); const a = i ? 218 : 158, e = PIT.edge(a), n = Math.max(0, Math.sin(c.t * (5 + i) + i * 2)); d0.at([px + e.x * 0.98, 0.155, pz + e.z * 0.98], { yaw: Math.atan2(-e.x, -e.z) / DEG, pitch: 20, k: 1.15 }).look((i ? 24 : -20) * Math.sin(c.t * 2.2 + i), 44 + 8 * n, (i ? -14 : 12) * Math.sin(c.t * 1.6 + 1)).flap(null); });
