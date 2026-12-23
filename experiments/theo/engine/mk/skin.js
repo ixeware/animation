@@ -96,7 +96,9 @@ export class Layer {
       const I = [], C = [], BI = [], BW = []; let base = 0; this.ph = [];
       for (const s of this.sp) {
         const R = s.rowsH || Array.from({ length: s.rows + 1 }, (_, r) => s.A.map((a, i) => this._mid(a, s.B[i], r / s.rows))), m = R[0].length; s.at = base;
-        R.forEach((row, r) => row.forEach((h, i) => { this.ph.push([h, s.lift]); const b = bone(h); BI.push(...b.i); BW.push(...b.w); C.push(s.c.x, s.c.y, s.c.z); if (r < R.length - 1 && i < m - 1) { const a = base + r * m + i; I.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); } })); base += R.length * m;
+        // mirrored strips (the brow over the right eye) run the other way round: their front must look away from the skin too, else light and rim are reckoned from behind
+        let out = 0; for (let r = 0; r < R.length - 1; r++) for (let i = 0; i < m - 1; i++) { const h = R[r][i], u = R[r + 1][i], v = R[r][i + 1]; if (h.p && u.p && v.p && h.n) out += u.p.clone().sub(h.p).cross(v.p.clone().sub(h.p)).dot(h.n); }
+        R.forEach((row, r) => row.forEach((h, i) => { this.ph.push([h, s.lift]); const b = bone(h); BI.push(...b.i); BW.push(...b.w); C.push(s.c.x, s.c.y, s.c.z); if (r < R.length - 1 && i < m - 1) { const a = base + r * m + i; if (out < 0) I.push(a, a + 1, a + m, a + 1, a + m + 1, a + m); else I.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); } })); base += R.length * m;
       }
       const G = new THREE.BufferGeometry(), f = (n, a, k) => G.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); f('position', new Float32Array(base * 3), 3); f('normal', new Float32Array(base * 3), 3); f('uv', new Float32Array(base * 2), 2); f('aCol', C, 3); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(BI, 4)); f('skinWeight', BW, 4); G.setIndex(I);
       // a patch goes into shade the way the thing under it does: brows and blush on a warm face stay warm
