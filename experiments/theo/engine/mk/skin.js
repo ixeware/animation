@@ -10,6 +10,12 @@ import { inkMat } from './ink.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
+// the point of a triangle nearest to p: [share of b, share of c, distance squared]
+function nearTri(p, P, a, b, c) {
+  const ax = P[a], ay = P[a + 1], az = P[a + 2], ux = P[b] - ax, uy = P[b + 1] - ay, uz = P[b + 2] - az, vx = P[c] - ax, vy = P[c + 1] - ay, vz = P[c + 2] - az, x = p.x - ax, y = p.y - ay, z = p.z - az, d1 = ux * x + uy * y + uz * z, d2 = vx * x + vy * y + vz * z, uu = ux * ux + uy * uy + uz * uz, uv = ux * vx + uy * vy + uz * vz, vv = vx * vx + vy * vy + vz * vz; let s, t; const D = uu * vv - uv * uv;
+  s = vv * d1 - uv * d2; t = uu * d2 - uv * d1; if (D > 1e-18 && s >= 0 && t >= 0 && s + t <= D) { s /= D; t /= D; } else { const e = (n, m) => Math.max(0, Math.min(1, m > 1e-18 ? n / m : 0)), L = [[e(d1, uu), 0], [0, e(d2, vv)]], w = e((d2 - d1) + uu - uv, uu - 2 * uv + vv); L.push([1 - w, w]); let bd = 1e18; for (const [i, j] of L) { const q = (x - ux * i - vx * j) ** 2 + (y - uy * i - vy * j) ** 2 + (z - uz * i - vz * j) ** 2; if (q < bd) { bd = q; s = i; t = j; } } }
+  return [s, t, (x - ux * s - vx * t) ** 2 + (y - uy * s - vy * t) ** 2 + (z - uz * s - vz * t) ** 2];
+}
 export class Surf {
   // part: name of a mesh of the human; keep(i, pos): which vertices count (null: all)
   constructor(human, part = 'skin', keep = null) {
@@ -44,6 +50,13 @@ export class Surf {
   back(x, y) { return this.axis(2, -1, x, y); }
   left(y, z) { return this.axis(0, 1, y, z); }      // from +X (his left)
   right(y, z) { return this.axis(0, -1, y, z); }
+  // the nearest place of the surface to a point: { ...hit, d } or null beyond r (m)
+  near(p, r = 0.15) {
+    const h = 0.03, P = this.pos, key = (i, j, k) => (i + 512) * 1048576 + (j + 512) * 1024 + (k + 512); if (!this.c3) { const M = this.c3 = new Map(); for (let q = 0; q < this.t.length; q += 3) { const v = [this.t[q] * 3, this.t[q + 1] * 3, this.t[q + 2] * 3], lo = [0, 1, 2].map(a => Math.floor(Math.min(...v.map(i => P[i + a])) / h)), hi = [0, 1, 2].map(a => Math.floor(Math.max(...v.map(i => P[i + a])) / h)); for (let i = lo[0]; i <= hi[0]; i++) for (let j = lo[1]; j <= hi[1]; j++) for (let k = lo[2]; k <= hi[2]; k++) { const x = key(i, j, k), l = M.get(x); if (l) l.push(q); else M.set(x, [q]); } } }
+    const c = [p.x, p.y, p.z].map(v => Math.floor(v / h)), R = Math.ceil(r / h) + 1; let best = null, bd = r * r;
+    for (let m = 0; m <= R; m++) { if (best && bd <= ((m - 1) * h) ** 2) break; for (let i = -m; i <= m; i++) for (let j = -m; j <= m; j++) for (let k = -m; k <= m; k++) { if (Math.max(Math.abs(i), Math.abs(j), Math.abs(k)) !== m) continue; const l = this.c3.get(key(c[0] + i, c[1] + j, c[2] + k)); if (!l) continue; for (const q of l) { const e = nearTri(p, P, this.t[q] * 3, this.t[q + 1] * 3, this.t[q + 2] * 3); if (e[2] < bd) { bd = e[2]; best = [q, e[0], e[1]]; } } } }
+    return best ? Object.assign(this.hit(...best), { d: Math.sqrt(bd) }) : null;
+  }
   // any direction: nearest hit from o along d
   ray(o, d) {
     const P = this.pos, a = V(), b = V(), c = V(), e1 = V(), e2 = V(), h = V(), s = V(), q = V(); let best = null, bt = 1e9;

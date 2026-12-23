@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { person, pants, top, boots, hands, muscles, V, f4, vec, Hair } from '../wear.js';
 import { fix, tank } from '../tailor.js';
+import { under } from '../body.js';
 import { piece, merge, box } from '../gear.js';
 import { makeExtra } from '../crowd.js';
 import { lerp, clamp, smooth } from '../../util.js';
@@ -19,14 +20,15 @@ export function cap({ r = [0.09, 0.106], h = 0.098, front = ['#F8EFDC', '#A99CBC
 
 export async function makeTrucker(o = {}) {
   const C = { skin: '#F0BE9C', shade: '#B8806C', ink: '#20151A', line: '#B0705A', dark: '#5C302C', ...(o.C || {}) }, k = o.k ?? 0.98, S = ['#5E8F62', '#2F5250'], Y = '#F2C95A', Vt = ['#D08A3E', '#7E4A44'], P = ['#5674A8', '#2F3C70'], H = ['#A89A92', '#675C70'];
-  const T = await person('trucker', { k, C, wide: o.wide, face: { rest: { browUp: 0.2, slit: 0.15 }, ink: '#4A2A24', dark: '#1A0F10', iris: '#5A7A9A', ring: '#22304A', brow: { h: 1.25, in: 1.0, tail: 0.55, arch: 0.7, tilt: 0.2, color: '#8A7C78', line: 0.7 }, lid: { w: 1.1, wing: 0.2, low: 0.6 }, lines: { fold: 0.8, fore: 1 }, nose: { side: 1, w: 1.25, shade: '#D8927C' }, mouth: { w: 1.05 }, irisSize: 0.92, eyeGrow: 1.04, ...(o.face || {}) } });
+  const T = await person('trucker', { k, C, wide: o.wide, face: { rest: { browUp: 0.2, slit: 0.15 }, ink: '#4A2A24', dark: '#1A0F10', iris: '#5A7A9A', ring: '#22304A', brow: { h: 1.25, in: 1.0, tail: 0.55, arch: 0.7, tilt: 0.2, color: '#8A7C78', line: 0.7 }, lid: { w: 1.1, wing: 0.2, low: 0.6 }, lines: { fold: 0.8, fore: 1 }, nose: { side: 1, w: 1.25, shade: '#D8927C' }, mouth: { w: 1.05 }, irisSize: 0.92, eyeGrow: 0.985, ...(o.face || {}) } });
   const { y } = T; hands(T, { w: 1.2 }); muscles(T, { chest: 0, abs: 0, obl: 0, back: 0, collar: 0, arms: 0.7, veins: 0.3, legs: 0, navel: 0 }).done();
   const plaid = `float a = band( fract( R.x * 11.0 + 0.5 ), 0.26, 0.74 ), b = band( fract( R.y * 11.0 ), 0.26, 0.74 ), s = a * 0.5 + b * 0.5; base = mix( base, ${vec('#2F5E52')}, s ); own = mix( own, ${vec('#1C3340')}, s ); float l = max( pen( fract( R.x * 11.0 + 0.5 ) - 0.12, 0.05 ), pen( fract( R.y * 11.0 ) - 0.12, 0.05 ) ); base = mix( base, ${vec(Y)}, l * 0.85 ); own = mix( own, ${vec('#9A7A5A')}, l * 0.85 );`;
-  top(T, { name: 'shirt', sleeve: 1.25, hem: y.hip + 0.03 * k, neck: { w: 0.056, v: 0.075, back: 0.034, pow: 0.9 }, off: [0.01, 0.014, 0.013], color: S[0], shade: S[1], smoothN: 10, dye: plaid, cuffs: { h: 0.05, t: 0.013, color: S[0], shade: S[1] }, collar: { h: 0.034, t: 0.006, color: S[0], shade: S[1], dir: [0, 0.35, 1] } });
+  top(T, { name: 'shirt', sleeve: 1.25, hem: y.hip + 0.03 * k, neck: { w: 0.056, v: 0.075, back: 0.034, pow: 0.9 }, off: [0.01, 0.014, 0.013], color: S[0], shade: S[1], smoothN: 10, dye: plaid, cuffs: { h: 0.05, t: 0.013, color: S[0], shade: S[1] }, collar: { h: 0.034, t: 0.006, color: S[0], shade: S[1] } });
   pants(T, { top: y.hip + 0.07 * k, low: y.ank + 0.01 * k, puff: [0.012, 0.03, 0.036], color: P[0], shade: P[1], folds: 1.4, smoothN: 14, cuff: { h: 0.03, t: 0.009, color: '#8FA8CE', shade: '#5A6A9C' } }); boots(T, { color: '#8A5A38', shade: '#4A2C30', sole: '#241A1C', off: 0.014 });
   T.vest = tank(T, { name: 'vest', hem: y.hip + 0.05 * k, scoop: [0.13, 0.03], strap: [0.055, 0.15], arm: 0.17, off: 0.03, open: q => k * lerp(0.05, 0.075, smooth(clamp((q - y.waist) / (0.3 * k)))), color: Vt[0], shade: Vt[1], dye: `float r = fract( R.y * 15.0 ), l = pen( r - 0.5, 0.075 ); base = mix( base, own, l ); dark = max( dark, band( r, 0.5, 0.68 ) );`, bands: [{ pick: (c, l) => l.pts.length, h: 0.012, t: 0.007, color: '#8E5A38', shade: '#4E2E34' }] });
+  under(T.h, 'shirt', 'vest'); under(T.h, 'pants', 'shirt', 1);
   const K = T.hair = new Hair(T.F, { color: H[0], shade: H[1], hi: '#D8CCC4', ink: C.ink, w: 0.003 }), line = [[0, 50], [30, 46], [52, 30], [66, 8], [76, -8], [86, 6], [100, 8], [120, -6], [140, -18], [180, -26]]; K.cap({ line, t: 0.009, ticks: 20, tickC: H[1] }); K.moustache({ w: 1.75, h: 11.5, t: 9, drop: 15, curl: 0 }); K.done();
-  { const b = K.hit(90, 26).p, f = K.hit(0, 40).p, r = K.hit(180, 14).p, zc = (f.z + r.z) / 2, g = cap({ r: [Math.abs(b.x) * 1.09, (f.z - r.z) / 2 * 1.08], h: 0.108 * k, badge: '#E0A84A', tip: 0.5 }); g.rotation.x = 0.13; const w = new THREE.Group(); w.add(g); T.gear = { cap: fix(T, 'head', w, V(0, f.y - 0.002 * k, zc)) }; } T.capOn = on => { T.gear.cap.visible = !!on; return T; };
+  { const b = K.hit(90, 26).p, f = K.hit(0, 40).p, r = K.hit(180, 14).p, zc = (f.z + r.z) / 2, g = cap({ r: [Math.abs(b.x) * 1.09, (f.z - r.z) / 2 * 1.115], h: 0.108 * k, badge: '#E0A84A', tip: 0.5 }); g.rotation.x = 0.13; const w = new THREE.Group(); w.add(g); T.gear = { cap: fix(T, 'head', w, V(0, f.y - 0.002 * k, zc)) }; } T.capOn = on => { T.gear.cap.visible = !!on; return T; };
   return T.done();
 }
 

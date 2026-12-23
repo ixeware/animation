@@ -238,7 +238,7 @@ const g3 = c => { const n = parseInt(String(c).slice(1), 16); return [(n >> 16) 
 
 // ---- locks of hair, beards, tails, ribbons -----------------------------------------------------------------------------------------------------------------------------
 export class Locks extends Sim {
-  // list: { p: [Vector3 | [x, y, z], ...] the lock from its root in the rest pose (metres), w, t: half width and half thickness (m), up: the side it shows (vector), prof: u => share of the width, wave: [m, turns, phase], hold: [root, tip], bone }
+  // list: { p: [Vector3 | [x, y, z], ...] the lock from its root in the rest pose (metres), w, t: half width and half thickness (m), up: the side it shows (vector), prof: u => share of the width, wave: [m, turns, phase, u => share of it], hold: [root, tip], bone }
   // o: n (nodes), seg (rings), m (points round), mat, on, hold: [root, tip], bend, dye
   constructor(human, list, o = {}) {
     super(); this.o = o = { n: 7, seg: 12, m: 6, hold: [0.35, 0.0], on: ['head', 'neck', 'chest', 'spine1', 'spine', 'clavL', 'clavR'], ...o }; const k = human.k, n = o.n, rest = [], bind = [], hold = [], L = linkSet(); this.list = list;
@@ -262,7 +262,7 @@ export class Locks extends Sim {
       for (let i = 0; i < R; i++) {
         const { a, w, d } = cw[i], u = i / seg; c.set(0, 0, 0); T.set(0, 0, 0); for (let e = 0; e < 4; e++) { const j = a + e - 1, k0 = j < 0 ? 0 : j > n - 1 ? n - 1 : j; let X = x[(b + k0) * 3], Y = x[(b + k0) * 3 + 1], Z = x[(b + k0) * 3 + 2]; if (j < 0) { X = 2 * X - x[(b + 1) * 3]; Y = 2 * Y - x[(b + 1) * 3 + 1]; Z = 2 * Z - x[(b + 1) * 3 + 2]; } else if (j > n - 1) { X = 2 * X - x[(b + n - 2) * 3]; Y = 2 * Y - x[(b + n - 2) * 3 + 1]; Z = 2 * Z - x[(b + n - 2) * 3 + 2]; } c.x += X * w[e]; c.y += Y * w[e]; c.z += Z * w[e]; T.x += X * d[e]; T.y += Y * d[e]; T.z += Z * d[e]; }
         T.normalize(); U.addScaledVector(T, -U.dot(T)); if (U.lengthSq() < 1e-6) U.set(0, 0, 1).addScaledVector(T, -T.z); U.normalize(); Sd.crossVectors(T, U); const pr = Math.max(0.02, l.prof(u)) * sc; let W = l.w * pr, H = l.t * pr;
-        if (l.wave) { const f = l.wave[0] * sc * smooth(clamp(u * 2.2)), a1 = Math.PI * 2 * l.wave[1] * u + (l.wave[2] || 0); c.addScaledVector(Sd, f * Math.sin(a1)).addScaledVector(U, f * 0.5 * Math.cos(a1 * 1.1)); }
+        if (l.wave) { const f = l.wave[0] * sc * smooth(clamp(u * 2.2)) * (l.wave[3] ? l.wave[3](u) : 1), a1 = Math.PI * 2 * l.wave[1] * u + (l.wave[2] || 0); c.addScaledVector(Sd, f * Math.sin(a1)).addScaledVector(U, f * 0.5 * Math.cos(a1 * 1.1)); }
         for (let e = 0; e < m; e++) { const an = e / m * Math.PI * 2, C = Math.cos(an), S = Math.sin(an), v = ((q * R + i) * m + e) * 3; pos[v] = c.x + Sd.x * C * W + U.x * S * H; pos[v + 1] = c.y + Sd.y * C * W + U.y * S * H; pos[v + 2] = c.z + Sd.z * C * W + U.z * S * H; const nx = Sd.x * C * H + U.x * S * W, ny = Sd.y * C * H + U.y * S * W, nz = Sd.z * C * H + U.z * S * W, L = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nor[v] = nx * L; nor[v + 1] = ny * L; nor[v + 2] = nz * L; }
       }
     });
