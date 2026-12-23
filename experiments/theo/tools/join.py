@@ -11,6 +11,8 @@ encoding and get the sound of build/<ep>/mix.wav, moov atom in front.
 --light also makes <out>_light.mp4, 1280x720 at that quality, to look at on a phone.  --parts makes an excerpt with the sound of
 that place.  --keep holds the encoded parts there: a part whose render and patches are older than its encoding is not encoded
 again, so parts can be encoded while others are still being rendered (--only encodes and does not join).
+If only patches are newer than the encoding, just the groups of pictures under them are encoded again and spliced in, the rest is
+copied bit by bit: a dozen repaired shots cost a minute, not the whole part.
 --fit 505 also makes <out>_1080p.mp4, the whole film in two passes and at most so many megabytes: the project's folder takes
 no file above 500 MiB.  --check only counts the frames.
 A change after delivery: --src may also be the folder of the encoded parts (<part>.mp4, delivered as master/). A part without
@@ -18,9 +20,10 @@ patches goes into the film as it is, a part with patches is encoded anew; what i
 Repaired shots:  node render.mjs --ep <ep> --q part=half2 --unchecked --patch 521-555,983-1057   (frames of the part)
 (one render at a time in one tree: two of them take each other's part files)
 """
-import json, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile, time
 from pathlib import Path
-FPS = 30; HERE = Path(__file__).resolve().parent.parent
+FPS = 30; HERE = Path(__file__).resolve().parent.parent; NOW = time.time()
+SMALL = 'scale=1280:720:flags=lanczos'
 TAG = ['-color_range', 'tv', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709']
 
 
@@ -40,16 +43,49 @@ def right(p):                                                                  #
 def x264(crf, preset, top): return ['-c:v', 'libx264', '-preset', preset, '-crf', crf, '-maxrate', f'{top}k', '-bufsize', f'{top * 2}k', '-profile:v', 'high', '-bf', '2', '-g', 2 * FPS, '-flags', '+cgop', '-x264-params', 'stitchable=1', '-r', FPS, *TAG]
 
 
+# the picture of one part (or of its frames a-b) with the repaired shots laid over it: inputs and filters, the last one is called [in…]
+def picture(src, patches, span=None):
+    to = 'colormatrix=bt601:bt709,'; a, b = span or (0, 1 << 30); start = lambda q: int(q.stem.split('_')[-1]); at = lambda f: ['-ss', f'{(f - 0.5) / FPS:.6f}'] if f > 0 else []
+    L = [q for q in patches if start(q) < b and start(q) + frames(q) > a]; own = [right(q) for q in [src, *L]]; mixed = any(own); c = lambda i: to if mixed and not own[i] else ''
+    ins = [*at(a), '-i', src]; g = [f'[0:v]{c(0)}setpts=PTS-STARTPTS[in]']; cur = 'in'
+    for i, q in enumerate(L):
+        ins += [*at(a - start(q)), '-i', q]; g += [f'[{i + 1}:v]{c(i + 1)}setpts=PTS-STARTPTS+{max(0, start(q) - a)}/({FPS}*TB)[p{i}]', f'[{cur}][p{i}]overlay=eof_action=pass:repeatlast=0[v{i}]']; cur = f'v{i}'
+    return ins, g, f'[{cur}]{"" if mixed else to}format=yuv420p'
+
+
 # one part with its repaired shots -> out (and light): everything in one pass, the source is touched once
 def encode(src, patches, out, light, crf, lcrf, preset):
-    to = 'colormatrix=bt601:bt709,'; own = [right(q) for q in [src, *patches]]; mixed = any(own); c = lambda i: to if mixed and not own[i] else ''
-    ins = ['-i', src]; g = [f'[0:v]{c(0)}null[in]']; cur = 'in'
-    for i, q in enumerate(patches):
-        ins += ['-i', q]; g += [f'[{i + 1}:v]{c(i + 1)}setpts=PTS-STARTPTS+{int(q.stem.split("_")[-1])}/({FPS}*TB)[p{i}]', f'[{cur}][p{i}]overlay=eof_action=pass:repeatlast=0[v{i}]']; cur = f'v{i}'
-    g.append(f'[{cur}]{"" if mixed else to}format=yuv420p' + (',split[a][b];[b]scale=1280:720:flags=lanczos[c]' if light else '[a]'))
+    ins, g, last = picture(src, patches); g.append(last + (f',split[a][b];[b]{SMALL}[c]' if light else '[a]'))
     tmp = out.with_suffix('.tmp.mp4'); two = ['-map', '[c]', *x264(lcrf, preset, 9000), light.with_suffix('.tmp.mp4')] if light else []
-    run('ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(g), '-map', '[a]', *x264(crf, preset, 24000), tmp, *two); tmp.replace(out)
-    if light: light.with_suffix('.tmp.mp4').replace(light)
+    run('ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(g), '-map', '[a]', *x264(crf, preset, 24000), tmp, *two)
+    for q in [out] + ([light] if light else []): q.with_suffix('.tmp.mp4').replace(q); os.utime(q, (NOW, NOW))    # as old as the list of patches: one made meanwhile is newer
+
+
+# frames where a closed group of pictures starts: an encoded part can be cut there without another encoding
+def keys(p):
+    q = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'packet=pts_time,flags', '-of', 'csv=p=0', str(p)], capture_output=True, text=True, check=True).stdout.split()
+    return sorted(round(float(l.split(',')[0]) * FPS) for l in q if 'K' in l.split(',')[1])
+
+
+# an encoded part got new patches: only the groups of pictures under them are encoded again, the rest is copied
+def splice(src, patches, out, small, args, want):
+    K = [*keys(out), want]; R = []
+    for a, n in sorted((int(q.stem.split('_')[-1]), frames(q)) for q in patches if q.stat().st_mtime > out.stat().st_mtime):
+        a, b = max(k for k in K if k <= a), min(k for k in K if k >= min(a + n, want))
+        if R and a <= R[-1][1]: R[-1][1] = max(b, R[-1][1])
+        else: R.append([a, b])
+    cuts = sorted({x for r in R for x in r} - {0, want}); edges = [0, *cuts, want]
+    with tempfile.TemporaryDirectory(prefix='splice_', dir=out.parent) as d:
+        L = [Path(d) / f'k{i:03d}.mp4' for i in range(len(edges) - 1)]
+        if cuts: run('ffmpeg', '-v', 'error', '-y', '-i', out, '-an', '-c', 'copy', '-f', 'segment', '-segment_frames', ','.join(map(str, cuts)), '-reset_timestamps', '1', f'{d}/k%03d.mp4')
+        for f, a, b in zip(L, edges, edges[1:]):
+            if [a, b] in R: ins, g, last = picture(src, patches, (a, b)); run('ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join([*g, last + (f',{SMALL}' if small else '') + '[a]']), '-map', '[a]', *args, '-frames:v', b - a, f)
+            if frames(f) != b - a: sys.exit(f'{out.name}: {frames(f)} frames instead of {a}-{b}')
+        (Path(d) / 'list.txt').write_text(''.join(f"file '{f}'\n" for f in L)); tmp = out.with_suffix('.tmp.mp4')
+        run('ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', Path(d) / 'list.txt', '-c', 'copy', tmp)
+        if frames(tmp) != want: sys.exit(f'{out.name}: {frames(tmp)} frames, {want} wanted')
+        tmp.replace(out); os.utime(out, (NOW, NOW))
+    print(f'{out.name}: encoded again {", ".join(f"{a}-{b}" for a, b in R)}', flush=True)
 
 
 # the whole film as one file of at most so many megabytes
@@ -82,6 +118,10 @@ def main():
             if l and not (l.exists() and l.stat().st_mtime > new): run('ffmpeg', '-v', 'error', '-y', '-i', f, '-an', '-vf', 'scale=1280:720:flags=lanczos,format=yuv420p', *x264(lcrf, opt('--preset', 'medium'), 9000), l.with_suffix('.tmp.mp4')); l.with_suffix('.tmp.mp4').replace(l)
             continue
         if all(q is None or (q.exists() and q.stat().st_mtime > new) for q in (o, l)): continue
+        if all(q is None or (q.exists() and q.stat().st_mtime > f.stat().st_mtime) for q in (o, l)):              # the render is the same, only patches are new
+            for q, small, args in [(o, False, x264(opt('--crf', '20'), opt('--preset', 'medium'), 24000)), (l, True, x264(lcrf, opt('--preset', 'medium'), 9000))]:
+                if q and q.stat().st_mtime <= new: splice(f, L, q, small, args, want)
+            continue
         encode(f, L, o, l, opt('--crf', '20'), lcrf, opt('--preset', 'medium')); n = frames(o); print(f'{p}: encoded, {n} frames, {o.stat().st_size / 1e6:.0f} MB', flush=True)
         if n != want: sys.exit(f'{p}: {want} frames wanted')
     if '--only' in a: return
