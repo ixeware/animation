@@ -2,6 +2,9 @@
 //   node render.mjs --ep asleep --q part=reflect --stills 0.5,1.5,2.5,3.5,4.5,5.5,6.5,7.5 --dir reflect      then  python3 episodes/asleep/make_reflect.py
 import { actors, V, D, aim, MV, EX, THEO, W, H, DEG } from './kit.js';
 import { loadBones, skeletonOf, glass } from '../../engine/mk/bones.js';
+import { makePhone } from '../../engine/mk/siege.js';
+import { loadHuman } from '../../engine/mk/human.js';
+import { refineHands } from '../../engine/mk/refine.js';
 
 export default async K => {
   const VO = await K.place('void'), P = await K.place('laundry'), { L } = P, cam = K.cam, A = actors(K, P), AV = actors(K, VO), T = await K.cast('theo'), N = await K.cast('noon'), B = await K.cast('boxer'), at7 = L.dryer(7).at, base = { scene: K.worlds.void.scene, glow: null, vig: null, blur: 0 };
@@ -25,5 +28,12 @@ export default async K => {
   // a fist on its way, and the smile behind it
   const PS = await K.place('street'), AS = actors(K, PS), BR = await K.cast('brick');
   K.shot('fist', 1, c => { PS.light('day', { key: [-0.3, 0.7, 0.5] }); AS.show(c, BR, { x: 12.0, y: 0.16, z: 6, yaw: -90 }, { ...MV.stand, hip: [0, 0.81, 0], hipRot: [0, -20, 0], chest: [4, -22, 0], head: [6, 40, 4], handR: [-0.2, 1.44, 0.46], elbowR: [-1, -0.45, 0.1], palmR: [0.5, -0.4, 0.4], fingersR: [0.05, 0.6, 0.8], curlR: 1, shrugR: 12, handL: [0.27, 0.86, 0.03], curlL: 0.6, footL: [0.16, 0.071, 0.1], footR: [-0.15, 0.071, -0.13] }, { ...EX.smug, gaze: [0, -8] }); const h = BR.at('head'), f = BR.at('f21R'); PS.sun(h.x, h.y - 0.1, h.z, 1.3); const p = [h.x - 1.5, h.y - 0.06, 6.02, h.x, h.y + 0.11, (h.z + f.z) / 2, 31, 0]; aim(cam, p, p, 0, { sway: 0 }); return { focus: 1.4, blur: 3, range: 0.7 }; }, { w: 'street', sim: false });
+  // two hands with a phone, seen by the one who films: once with a black and once with a white screen. What differs between the two is the window (assets/hands.png)
+  refineHands(await loadHuman('c5'), 2); const FM = await K.cast('tourist'), PF = makePhone({ w: 0.0991, h: 0.158 }), VAR = [[0.1, -0.064, -0.048, -1, -0.15, 0, 0.93, 0.1]];
+  for (const [name, col] of [['handsB', '#000000'], ['handsW', '#FFFFFF']]) K.shot(name, 1, c => {
+    const v = VAR[0], Y = 1.62, S = V(0, Y, 0); K.M.light({ key: [0.25, 0.6, 0.75], lit: '#D9D0F2', shade: '#6A5EA6', rim: 0, fog: 0, bg: '#17122A' }); VO.on(PF); PF.draw(g => { g.fillStyle = col; g.fillRect(0, 0, 1080, 2160); }); PF.at(S.toArray(), { roll: 90, k: 1 });
+    const hand = (n, x) => ({ [`hand${n}w`]: [x * v[0], Y + v[1], v[2]], [`palm${n}w`]: [x * v[3], 0, v[4]], [`fingers${n}w`]: [x * v[5], v[6], -0.25], [`elbow${n}w`]: [x, -0.9, 0.2], [`curl${n}`]: [v[7], 0.45, 0.45, 0.5, 0.5] }); AV.show(c, FM, { x: 0, z: 0.37, yaw: 180 }, { ...MV.stand, ...hand('L', -1), ...hand('R', 1) }, EX.calm); K.M.sun({ center: S.toArray(), size: 0.5 });
+    const p = [0, Y, 0.22 + 0.0064, 0, Y, 0, 27.3, 0]; aim(cam, p, p, 0, { sway: 0 }); return { ...base, bg: '#17122A', focus: 0.3 };
+  }, { w: 'void', sim: false });
   void DEG;
 };

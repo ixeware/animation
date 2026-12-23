@@ -11,8 +11,8 @@ import { srand, DEG } from '../util.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D2 = THREE.DoubleSide;
 const slab = (w, h, r) => { const s = new THREE.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); return s; };
 
-export function makePhone({ case: cs = ['#3A3650', '#1C1930'] } = {}) {
-  const G = new THREE.Group(), w = 0.078, h = 0.158, d = 0.0085; piece(G, extr(slab(w, h, 0.012), d, 0.0016, 2, 10), cs, { w: 0.0022, max: 10 });
+export function makePhone({ case: cs = ['#3A3650', '#1C1930'], w = 0.078, h = 0.158 } = {}) {
+  const G = new THREE.Group(), d = 0.0085; piece(G, extr(slab(w, h, 0.012), d, 0.0016, 2, 10), cs, { w: 0.0022, max: 10 });
   const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 2160; const g = cv.getContext('2d'), t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; const sg = new THREE.ShapeGeometry(slab(w - 0.007, h - 0.007, 0.0095), 10), p = sg.attributes.position, u = sg.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / (w - 0.007) + 0.5, p.getY(i) / (h - 0.007) + 0.5);
   const m = new THREE.Mesh(sg, cel({ color: '#ffffff', map: t, flat: true, glow: 1 })); m.position.z = d / 2 + 0.0022; G.add(m); piece(G, merge([box(0.017, 0.017, 0.003, [-0.022, 0.058, -d / 2 - 0.0022]), box(0.017, 0.017, 0.003, [-0.002, 0.058, -d / 2 - 0.0022])]), ['#5A5574', '#2A2640'], { w: 0.0014, max: 6 });
   const P = thing(G); P.screen = m; P.draw = f => { g.save(); f(g); g.restore(); t.needsUpdate = true; return P; }; P.w = w; P.h = h; return P;
