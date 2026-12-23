@@ -1,5 +1,5 @@
 // VIII, second half: nobody laughs any more. Day seven, the blind swordsman and a pair of slippers; day eight, a girl of eight. Days nine to eleven and the jar are in c08b_june2.js and c08b_june3.js
-import { page, doodle, spl, smooth, V, D, THREE, put, mixP, mir, decay, ez, alive, aim, MV, EX, THEO, W, H as HH, clamp, lerp, DEG, overshoot, fit } from './kit.js';
+import { page, pic, doodle, spl, smooth, V, D, THREE, put, mixP, mir, decay, ez, alive, aim, MV, EX, THEO, W, H as HH, clamp, lerp, DEG, overshoot, fit } from './kit.js';
 import { makeSlippers, makePhotos, makePopcorn } from '../../engine/mk/trial.js';
 import { katana } from '../../engine/mk/gear.js';
 import { thing } from '../../engine/mk/wash.js';
@@ -77,7 +77,7 @@ export default async K => {
       const k = ez('io', clamp((c.lt - 0.3) / 0.14)); hall('still', D8); champ(c, 'eight', { ...GP, yaw: -76 }, null, { ...EX.stern, gaze: [0, 10] }, { arm: true }); june(c, JP, { ...Q.WAIT, head: [lerp(-6, 24, k), lerp(30 * Math.sin(c.lt * 15), 0, k), 0] }, { ...EX.calm, browUp: 0.8, gaze: [0, lerp(0, -14, k)] }); P.sun(0, 0.9, 0, 2); aim(cam, [0.1, 1.3, 3.1, -0.02, 1.06, 0, 43, 2], [0.02, 1.06, 2.9, -0.02, 0.98, 0, 43, 0], ez('io', c.u), { t: c.t }); return { focus: 2.9, blur: 2.6, range: 0.7 };
     }).cue(0.32, 'neck_creak');
     // one a year
-    const PH = makePhotos(), STOP = [0, 0.42, 0.74, 0.98, 1.17, 1.32, 1.45, 1.62]; shot('wall8y', w8, c => {
+    const PH = makePhotos({ pics: await Promise.all([0, 1, 2, 3, 4, 5, 6].map(i => pic('girl_' + i))) }), STOP = [0, 0.42, 0.74, 0.98, 1.17, 1.32, 1.45, 1.62]; shot('wall8y', w8, c => {
       let i = 0; while (i < 7 && c.lt >= STOP[i + 1]) i++; const s = c.lt - STOP[i], mv = i === 0 ? 0 : 1 - ez('out', clamp(s / (i === 7 ? 0.24 : 0.12))), x = (i - mv) * PH.DX; VO.on(PH.group); PH.group.position.set(0, 1.4, 0); K.M.light({ key: [-0.45, 0.6, 0.66], lit: '#FFF6E2', shade: '#A48CBC', fog: 0, bg: '#EBDAB6' }); K.M.sun({ center: [x, 1.4, 0], size: 1.4 }); const zz = i === 7 ? lerp(1.55, 1.3, c.u) : 1.5; aim(cam, [x + 0.06, 1.37, zz, x + 0.01, 1.355, 0, 32, i % 2 ? 1.6 : -1.6], [x + 0.06, 1.37, zz, x + 0.01, 1.355, 0, 32, i % 2 ? 1.6 : -1.6], 0, { t: c.t, shake: 0.008 * decay(s, 10) }); return { focus: 1.5, blur: 0, bg: '#EBDAB6', glow: null, vig: [0.35, '#2A1220'], smear: [70 * mv, 0], flash: i > 0 && s < 0.034 ? ['#FFF6E2', 0.5] : null };
     }, { w: 'void' }).cue(0, 'photo_click').cue(0.42, 'photo_click').cue(0.74, 'photo_click').cue(0.98, 'photo_click').cue(1.17, 'photo_click').cue(1.32, 'photo_click').cue(1.45, 'photo_click').cue(1.62, 'photo_stop');
     // the hammer is already up when an old woman bends down to her

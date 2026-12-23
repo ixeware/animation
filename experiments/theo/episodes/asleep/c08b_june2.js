@@ -1,6 +1,8 @@
 // VIII, days nine and ten: a man who always gets up before the count of ten, and a man whose shoelaces are further away from his eyes than anybody's. Then c08b_june3.js
 import { page, doodle, spl, smooth, V, D, put, mixP, decay, ez, alive, aim, MV, EX, W, H as HH, clamp, lerp, DEG, overshoot, fit } from './kit.js';
 import { makeCrossword, makePencil, makeLaces } from '../../engine/mk/trial.js';
+import { makeSweep, makeGraves } from '../../engine/mk/bench.js';
+import { makeMob } from '../../engine/mk/yard.js';
 
 const xyz = p => [p.x, p.y, p.z];
 export default async (K, Q) => {
@@ -17,14 +19,14 @@ export default async (K, Q) => {
   const plank = (c, x, u, face = DEAD, pose = STIFF, o = {}) => champ(c, 'nine9', { x, y: 0.12 * u, z: 0, yaw: -90, pitch: -86 * u }, pose, face, o);
   { const [a, b, d, e, f] = cuts('a088', 0, 'died', 'He', 'June', 'sits', 'end'), c1 = 0.86, gr = a + b - c1, fl = 1.02, ri = d - fl - 0.18, po = 0.18 + e, cr = 1.0, si = 0.68, tn = f - si - cr;
     shot('card9', c1, c => card(c, 'nine9', [['nine9', 0, -8, null, { ...EX.bored, browIn: 0.8 }]], { day: 'DAY 9', look: [0, 1.02, 0] }), { w: 'void' }).say('a088', 0.04).cue(0, 'card_slam');
-    // eight little graves
-    shot('graves9', gr, paper((g, c, pen, fill) => {
-      const S = 236, y0 = 880; pen([[-60, y0 + 12], [500, y0 + 2], [1200, y0 + 14], [2000, y0]], 12, ink, 2); for (let i = 0; i < 8; i++) {
-        const x = 134 + i * S, t0 = 0.06 + i * 0.125, s = c.lt - t0; if (s < 0) continue; const k = overshoot(clamp(s / 0.12)), h = 380 * k, w = 92, r = 0.05 * Math.sin(i * 2.4), top = y0 - h, q = (u, v) => [x + u + r * (y0 - v), v]; fill(i % 2 ? '#C9C3D2' : '#BDB6C9', [q(-w, y0), q(-w, top + w), ...D.arc(0, 0, w, w, Math.PI, Math.PI * 2, 14).map(p => q(p[0], top + w + p[1])), q(w, y0)]); pen([q(-w, y0), q(-w, top + w), ...D.arc(0, 0, w, w, Math.PI, Math.PI * 2, 14).map(p => q(p[0], top + w + p[1])), q(w, y0)], 11, ink, 3 + i); txt(g, 'IX', x + r * 190, y0 - 0.62 * h, 104, ink, { scale: k });  g.fillStyle = '#7FA06A'; g.beginPath(); for (const u of [-70, -30, 30, 72]) { g.moveTo(x + u - 11, y0 + 4); g.lineTo(x + u + 4, y0 - 30 - 8 * (i % 3)); g.lineTo(x + u + 13, y0 + 4); } g.fill();
-        // and out comes the hand
-        const h2 = overshoot(clamp((s - 0.2) / 0.13)); if (h2 > 0) { const hx = x + 52, hy = y0 - 176 * h2; fill('#8A7A5C', D.arc(hx, y0 + 6, 58, 22, Math.PI, Math.PI * 2)); pen(D.arc(hx, y0 + 6, 58, 22, Math.PI, Math.PI * 2), 8, ink, 20 + i); fill('#B9C2B0', [[hx - 22, y0], [hx - 19, hy + 34], [hx + 19, hy + 34], [hx + 22, y0]]); pen([[hx - 22, y0], [hx - 19, hy + 34]], 9, ink, 30 + i); pen([[hx + 22, y0], [hx + 19, hy + 34]], 9, ink, 31 + i); for (const [a1, l] of [[-0.95, 52], [-0.42, 74], [-0.04, 82], [0.34, 74], [0.78, 56]]) { const p = [hx + Math.sin(a1) * 16, hy + 26 - Math.cos(a1) * 6], q2 = [hx + Math.sin(a1) * (16 + l), hy + 26 - Math.cos(a1) * l]; pen([p, q2], 26, ink, 40 + i, { lo: 0.9 }); pen([p, q2], 13, '#B9C2B0', 40 + i, { lo: 0.9 }); } fill('#B9C2B0', D.arc(hx, hy + 28, 24, 22, 0, 6.3)); } }
-      const n = Math.min(8, 1 + Math.floor((c.lt - 0.26) / 0.125)); if (n > 0) txt(g, n + '×', 960, 250, 290, red, { scale: 1 + 0.16 * decay(((c.lt - 0.26) % 0.125 + 0.125) % 0.125, 26) });
-    }), { w: 'void' }).cue(0.1, 'marker').cue(0.3, 'pop_row');
+    // eight gravestones with the same name, and out of every grave an arm
+    const SW = makeSweep(), GV = makeGraves({ n: 8, text: 'IX' }), ARM = await makeMob({ who: ['c8'], poses: ['grave'], max: 8, skin: { c8: ['#E9D8CC', '#A48C98'] }, pal: { c8: { outfit: Array(9).fill('#6E635E') } } }), XV = VO.X;
+    shot('graves9', gr, c => {
+      VO.on(SW); VO.on(GV); VO.on(ARM); SW.light(K.M, { key: [-0.55, 0.68, 0.5] }); K.M.sun({ center: [0, 0.4, 0.2], size: 4.2 }); ARM.begin(); let last = -1; for (let i = 0; i < 8; i++) {
+        const t0 = 0.05 + i * 0.125, s = c.lt - t0, h = c.lt - t0 - 0.19, p = GV.at[i], x = p.x + 0.06 * Math.sin(i * 3), z = p.z + 0.36, kh = overshoot(clamp(h / 0.12)), yw = 26 * Math.sin(i * 1.7) + 9 * Math.sin(c.lt * 17 + i) * decay(h, 2) * (h > 0), a = yw * DEG; GV.stone(i, s > 0 ? overshoot(clamp(s / 0.12)) : 0); if (h > 0) { last = i; ARM.put(0, 'grave', { x: x + 0.2 * Math.cos(a) - 0.04 * Math.sin(a), y: lerp(-2.25, -1.58, Math.min(kh, 1.08)), z: z - 0.2 * Math.sin(a) - 0.04 * Math.cos(a), yaw: yw, roll: 0 }); XV.shards(h, { kind: 'rock', at: [x, 0.05, z], n: 13, size: [0.016, 0.06], dir: [0, 1, 0.2], spread: 0.8, speed: [0.8, 2.6], up: [1.2, 3.4], floor: 0.02, seed: 5 + i }).dust(h, { at: [x, 0.04, z], n: 5, r: [0.04, 0.12], speed: [0.3, 1.4], life: 0.4, flat: 0.7, pal: 'cream', seed: 9 + i }); } }
+      ARM.end(); aim(cam, [-2.2, 0.8, 3.3, -1.7, 0.6, 0, 40, -4], [0.12, 1.0, 5.45, 0.02, 0.82, 0, 40, 1], ez('io', c.u), { t: c.t, shake: 0.012 }); const s = (c.lt - 0.24) % 0.125;
+      return { scene: K.worlds.void.scene, bg: '#F6EACF', glow: null, vig: [0.3, '#8A5A3C'], focus: 5, blur: 0, overlay: g => { if (last >= 0) txt(g, last + 1 + '×', 960, 240, 290, red, { scale: 1 + 0.16 * (last < 7 ? decay(s, 26) : decay(c.lt - 0.24 - 0.875, 26)) }); } };
+    }, { w: 'void', sim: false }).cue(0.1, 'marker').cue(0.3, 'pop_row');
     // seven, eight
     K.in('hall'); shot('flat9', fl, c => {
       const n1 = 0.1, n2 = 0.6, tw = c.lt > 0.72 ? 0.5 * Math.sin(c.lt * 60) : 0; hall('still', D9); plank(c, 0.7, 1, { ...DEAD, close: 0.96 }, { ...STIFF, handL: [0.3, 0.8, -0.02], palmL: [0, 0, 1], fingersL: [0.1, -1, 0], curlL: 0.25 + 0.2 * Math.max(0, tw) }); june(c, { x: -0.55, z: 0.05, yaw: 86 }, { ...Q.WAIT, head: [18, 0, 0] }, { ...EX.calm, browUp: 0.4, gaze: [0, -14] }); if (c.lt < 0.5) X.dust(c.lt + 0.12, { at: [1.5, 0.03, 0.2], n: 11, r: [0.05, 0.16], speed: [0.8, 2.4], life: 0.6, flat: 1, pal: 'cream', seed: 5 }); P.sun(0.7, 0.6, 0, 2.4); aim(cam, [0.4, 1.35, 3.9, 0.78, 0.62, 0, 40, -2], [0.45, 1.2, 3.5, 0.8, 0.6, 0, 40, 0], c.u, { t: c.t }); return { focus: 3.5, blur: 2, range: 0.9, overlay: g => { if (c.lt < n2) count(g, 7, c.lt - n1); else count(g, 8, c.lt - n2); } };
