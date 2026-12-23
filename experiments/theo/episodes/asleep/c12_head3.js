@@ -125,7 +125,7 @@ export default async (K, { E, F, HOLE, noon, HANDS }) => {
 
   // ---- a159 · he undoes it with one punch ---------------------------------------------------------------------------------------------------------------------------------------------------------
   { const [a] = cuts('a159', 0, 'end'); shot('inwall', a, c => {
-    E.inHole(c); X.motes({ at: HOLE.w(0, 1.6, 1.2).toArray(), size: [3, 2.4, 2.4], n: 60, t: c.t, r: [0.004, 0.012] }); const S = E.stage(6.5, 21.6), s = c.lt - 0.75; X.shards(s, { kind: 'timber', at: HOLE.w(0.5, 2.3, 0.5).toArray(), n: 3, size: [0.2, 0.5], speed: [0.2, 0.6], up: [0, 0.4], seed: 8 }); aim(cam, S.cam([1.5, 0.9, 4.3, 0, 1.3, 0], 42, 3), S.cam([0.9, 0.95, 2.9, 0, 1.16, 0], 40, 0), ez('io', c.u), { t: c.t }); P.sun(...S.p(0, 1.2, 1), 3.4);
+    E.inHole(c); X.motes({ at: HOLE.w(0, 1.6, 1.2).toArray(), box: [3, 2.4, 2.4], n: 50, t: c.t, size: 0.012 }); const S = E.stage(6.5, 21.6), s = c.lt - 0.75; X.shards(s, { kind: 'timber', at: HOLE.w(0.5, 2.3, 0.5).toArray(), n: 3, size: [0.2, 0.5], speed: [0.2, 0.6], up: [0, 0.4], seed: 8 }); aim(cam, S.cam([1.5, 0.9, 4.3, 0, 1.3, 0], 42, 3), S.cam([0.9, 0.95, 2.9, 0, 1.16, 0], 40, 0), ez('io', c.u), { t: c.t }); P.sun(...S.p(0, 1.2, 1), 3.4);
     return { focus: 3.6, blur: 1.5, range: 0.8, overlay: g => { for (let i = 0; i < 2; i++) { const t = c.lt - a + 1.35 - i * 0.5; if (t < 0) continue; const q = K.px(HOLE.w(-0.1 + 0.16 * Math.sin(t * 3 + i), 1.75 + 0.4 * t, 0.7)), z = (70 + 60 * t) * smooth(t * 6); D.brushText(g, 'z', q[0], q[1], z, { font: 'Marker', fill: '#FFF6DC', line: '#1C1220', lw: 0.16, dry: 0, rot: 0.2 * Math.sin(t * 2), seed: 3 }); } } };
   }).say('a159', 0).cue(0.75, 'last_board').cue(a - 1.35, 'snore'); }
 };

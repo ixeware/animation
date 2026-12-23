@@ -74,7 +74,7 @@ export async function makeGoran(o = {}) {
   // the outer line of the whole figure
   const wide = { w: o.wide ?? 0.0095, min: 2.4, max: 36, color: C.ink, push: 0.3 }, wm = hullMat({ ...wide, smooth: true, wattr: true }), wp = hullMat(wide); T.wide = [wm, wp];
   for (const n of Object.keys(A.meshes)) { const m = A.meshes[n]; if (m.geometry.attributes.aSN) hull(m, { mat: wm }); }
-  A.root.traverse(m => { if (m.isMesh && !m.userData.hull && m.layers.isEnabled(SHADOW_LAYER) && !Object.values(A.meshes).includes(m) && !m.geometry.attributes.aW) (T.extra ||= []).push(m); }); for (const m of T.extra || []) hull(m, { mat: wp });
+  A.root.traverse(m => { if (m.isMesh && !m.userData.hull && m.layers.isEnabled(SHADOW_LAYER) && !Object.values(A.meshes).includes(m) && (m.userData.shoe || !m.geometry.attributes.aW)) (T.extra ||= []).push(m); }); for (const m of T.extra || []) hull(m, { mat: m.userData.shoe ? wm : wp });
   Object.assign(T, { pose(P) { r.solve(P); for (const S of ['L', 'R']) T.gap[S].visible = shut(P['curl' + S]); return T; }, apply() { A.apply(); return T; }, at: (n, v) => A.at(n, v) });
   return T;
 }

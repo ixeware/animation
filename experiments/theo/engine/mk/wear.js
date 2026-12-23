@@ -11,7 +11,7 @@ import { Surf, Layer, curve2 } from './skin.js';
 import { Face } from './face.js';
 import { Hair } from './hair.js';
 import { garment, trim, skinned, cut, under, refine, boneWeight, handInk, fistInk, shut, armInk, limb, limbLine, roundSec, toeInk } from './body.js';
-import { sneakers } from './theo.js';
+import { sneakers, footInk } from './theo.js';
 import { Cloth, Locks } from './soft.js';
 import { taper, Strokes } from './ink.js';
 import { lerp, clamp, smooth, DEG, srand, noise1 } from '../util.js';
@@ -41,8 +41,8 @@ export async function person(name, o = {}) {
 }
 // the thick outer line of the whole figure, once everything is on
 function finish(T) {
-  const A = T.h; if (T.o.wide !== 0) { for (const n of Object.keys(A.meshes)) { const m = A.meshes[n]; if (m.geometry.attributes.aSN) hull(m, { mat: T.wm }); }
-    A.root.traverse(m => { if (m.isMesh && !m.userData.hull && !m.userData.soft && m.layers.isEnabled(SHADOW_LAYER) && !Object.values(A.meshes).includes(m) && !m.geometry.attributes.aW && !m.userData.nowide) T.extra.push(m); }); for (const m of T.extra) hull(m, { mat: T.wp }); }
+  const A = T.h; footInk(A, 'skin', T.k); if (T.o.wide !== 0) { for (const n of Object.keys(A.meshes)) { const m = A.meshes[n]; if (m.geometry.attributes.aSN) hull(m, { mat: T.wm }); }
+    A.root.traverse(m => { if (m.isMesh && !m.userData.hull && !m.userData.soft && m.layers.isEnabled(SHADOW_LAYER) && !Object.values(A.meshes).includes(m) && (m.userData.shoe || !m.geometry.attributes.aW) && !m.userData.nowide) T.extra.push(m); }); for (const m of T.extra) hull(m, { mat: m.userData.shoe ? T.wm : T.wp }); }
   return T;
 }
 const soft = (T, c) => { c.mesh.userData.soft = true; (T.cloth ||= []).push(c); return c; };
