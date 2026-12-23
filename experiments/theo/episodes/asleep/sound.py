@@ -5,6 +5,7 @@
     python3 episodes/asleep/sound.py voice sfx air       these stems (build/asleep/stem_<name>.npy, float32, the whole film)
     python3 episodes/asleep/sound.py music [piece ...]   the score, or only these pieces of it (build/asleep/music/<piece>.npy); pieces are in score*.py
     python3 episodes/asleep/sound.py mix                 everything together at -14 LUFS -> build/asleep/mix.wav
+    python3 episodes/asleep/sound.py master              only the last step of it: the gain and the limiter (true peaks under -1.3 dB)
     python3 episodes/asleep/sound.py bit 120 150         only this stretch, at the gain of the last whole mix -> build/asleep/bit.wav
 
 The scheme: the hum of the mains (60, 120, 240, 360 Hz) runs under every scene to the power cut of chapter XII and the music stands in its key; a blow = air + a body
@@ -159,7 +160,8 @@ def bus(i, n):                                                                 #
     st = {}; bq = S.sos('band', [280, 4200], 1); hq = S.sos('high', 24)          # under a voice everything steps back, and the middle of it, where the words are, twice
     for k, x, m in (('sfx', fx, 0.4), ('music', mu, 0.52), ('air', ar, 0.45)): x = x - m * d * signal.sosfiltfilt(bq, x, axis=0); st[k] = signal.sosfiltfilt(hq, x, axis=0)[i - a:i - a + n]
     st['voice'] = v[i - a:i - a + n]; return sum(st.values()), st
-def limit(x, ceil=db(-1.4), look=0.004): peak = np.max(np.abs(x), 1); n = ns(look); need = np.minimum(1, ceil / np.maximum(maximum_filter1d(peak, 2 * n + 1), 1e-9)); g = uniform_filter1d(need, n); return x * np.minimum(g, need)[:, None]
+def true(x): return np.abs(signal.resample_poly(x, 4, 1, axis=0)).max(1).reshape(-1, 4).max(1)             # the peaks between the samples too: a phone and an encoder see those
+def limit(x, ceil=db(-1.4), look=0.004): peak = true(x); n = ns(look); need = np.minimum(1, ceil / np.maximum(maximum_filter1d(peak, 2 * n + 1), 1e-9)); g = uniform_filter1d(need, n); return x * np.minimum(g, need)[:, None]
 def kweight(x): y = signal.lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585], x, axis=0); return signal.lfilter([1.0, -2.0, 1.0], [1, -1.99004745483398, 0.99007225036621], y, axis=0)
 def loud(blocks): z = np.asarray(blocks); l = -0.691 + 10 * np.log10(z + 1e-12); z = z[l > -70]; rel = -0.691 + 10 * np.log10(np.mean(z)) - 10; z = z[-0.691 + 10 * np.log10(z + 1e-12) > rel]; return float(-0.691 + 10 * np.log10(np.mean(z)))
 def steps(x): y = kweight(x); h = ns(0.1); m = len(y) // h; e = np.sum(np.mean(y[:m * h].reshape(m, h, 2) ** 2, 1), 1); return e                      # energy of every 0.1 s
@@ -169,18 +171,19 @@ def mix():
     pre = np.lib.format.open_memmap(B / 'pre.npy', mode='w+', dtype=np.float32, shape=(N, 2)); lev = {}
     with Pool(2) as P:
         for q in P.imap(chunk, range(0, N, CH)): [lev.setdefault(k, []).append(v) for k, v in q.items()]
-    pre = np.load(B / 'pre.npy', mmap_mode='r+')
-    k = ns(0.3); pre[-k:] *= np.linspace(1, 0, k, dtype=np.float32)[:, None]; g = -14 - loud(blocks(np.concatenate([steps(np.array(pre[i:i + CH], float)) for i in range(0, N, CH)])))
+    np.save(B / 'levels.npy', {k: np.concatenate(v) for k, v in lev.items()}, allow_pickle=True); k = ns(0.3); pre = np.load(B / 'pre.npy', mmap_mode='r+'); pre[-k:] *= np.linspace(1, 0, k, dtype=np.float32)[:, None]; pre.flush(); master()
+def master():                                                                  # the last step alone, from pre.npy: the gain, the limiter, the file
+    pre = np.load(B / 'pre.npy', mmap_mode='r'); g = -14 - loud(blocks(np.concatenate([steps(np.array(pre[i:i + CH], float)) for i in range(0, N, CH)])))
     for _ in range(4):                                                         # one gain for the whole film, then the limiter, until the number holds
         e = []; tp = 0
         for i in range(0, N, CH):
-            a = max(0, i - 4800); x = limit(np.array(pre[a:i + CH + 4800], float) * db(g))[i - a:i - a + CH]; e.append(steps(x)); tp = max(tp, float(np.max(np.abs(x))))
+            a = max(0, i - 4800); x = limit(np.array(pre[a:i + CH + 4800], float) * db(g))[i - a:i - a + CH]; e.append(steps(x)); tp = max(tp, float(true(x).max()))
         now = loud(blocks(np.concatenate(e)))
         if abs(now + 14) < 0.05: break
         g += -14 - now
     (B / 'gain.json').write_text(json.dumps(dict(gain=g))); w = __import__('wave').open(str(B / 'mix.wav'), 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); over = 0
     for i in range(0, N, CH): a = max(0, i - 4800); y = np.array(pre[a:i + CH + 4800], float) * db(g); x = limit(y)[i - a:i - a + CH]; over += int(np.sum(np.max(np.abs(y[i - a:i - a + CH]), 1) > db(-1.4))); w.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
-    w.close(); print(f'{DUR:.2f} s: {now:.1f} LUFS, peak {20 * np.log10(tp):.1f} dB, gain {g:+.1f} dB, limited {100 * over / N:.2f} %'); np.save(B / 'levels.npy', {k: np.concatenate(v) for k, v in lev.items()}, allow_pickle=True)
+    w.close(); print(f'{DUR:.2f} s: {now:.1f} LUFS, true peak {20 * np.log10(tp):.1f} dB, gain {g:+.1f} dB, limited {100 * over / N:.2f} %')
 def bit(a, z):                                                                 # a stretch as it stands in the film, with a table of its levels
     p = B / 'gain.json'; g = json.loads(p.read_text())['gain'] if p.exists() else 4.0; i = ns(a); x, st = bus(i, min(N - i, ns(z - a))); y = limit(x * db(g)); S.write(B / 'bit.wav', y); [S.write(B / f'bit_{k}.wav', v * db(g)) for k, v in st.items()]
     if '-q' in sys.argv: return
@@ -190,7 +193,7 @@ def main():
     a = sys.argv[1:] or ['voice', 'sfx', 'air', 'hum', 'music', 'mix']
     if 'bit' in a: return bit(float(a[1]), float(a[2]))
     if a[0] == 'music': return music(a[1:])
-    for n in a: t = time.time(); (dict(voice=voice, sfx=sfx, air=air, hum=hum, music=lambda: music([]), mix=mix)[n])(); print(n, round(time.time() - t, 1), 's')
+    for n in a: t = time.time(); (dict(voice=voice, sfx=sfx, air=air, hum=hum, music=lambda: music([]), mix=mix, master=master)[n])(); print(n, round(time.time() - t, 1), 's')
 
 
 if __name__ == '__main__': main()
