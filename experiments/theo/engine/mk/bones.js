@@ -90,6 +90,16 @@ export function skeletonOf(T, BX, { dim = 0, pal = {} } = {}) {
   const jawM = new M4(), A = new M4(), B = new M4(), C = new M4(), one = V(1, 1, 1), SK = { T, scene, all, scale: b, cutY: -0.056 }; let jawA = 0;
   const world = i => new M4().compose(rig.P[i], rig.R[i], one).multiply(A.makeTranslation(-rig.H[i].x, -rig.H[i].y, -rig.H[i].z));
   SK.jaw = deg => { jawA = deg; return SK; };
+  // the lower jaw broken on both sides: the chin hangs with its teeth, the two branches stay in their joints, pushed inwards      k 0..1; SK.gap(1 | -1) = the break of the left / right side in the world
+  let jawB = null; const splitJaw = g0 => {
+    const g = g0.clone(), P = g.attributes.position, I = Array.from(g.index.array), n = P.count, id = Int32Array.from({ length: n }, (_, i) => i), root = i => { while (id[i] !== i) i = id[i] = id[id[i]]; return i; }, cut = (x, y, z) => (0.53 * Math.abs(x) - 0.85 * z + 0.0299 + 0.0016 * Math.sin(y * 640 + 1) + 0.0008 * Math.sin(y * 1700 + 40 * x) < 0 ? 0 : Math.sign(x)); for (let i = 0; i < I.length; i += 3) { const a = root(I[i]); id[root(I[i + 1])] = a; id[root(I[i + 2])] = a; }
+    const C = new Map(); for (let i = 0; i < n; i++) { const r = root(i), q = C.get(r) || [0, 0, 0, 0]; q[0] += P.getX(i); q[1] += P.getY(i); q[2] += P.getZ(i); q[3]++; C.set(r, q); } const teeth = C.size > 6, S = Int8Array.from({ length: n }, (_, i) => { const q = C.get(root(i)); return teeth ? cut(q[0] / q[3], q[1] / q[3], q[2] / q[3]) : cut(P.getX(i), P.getY(i), P.getZ(i)); }), J = []; for (let i = 0; i < I.length; i += 3) if (S[I[i]] === S[I[i + 1]] && S[I[i]] === S[I[i + 2]]) J.push(I[i], I[i + 1], I[i + 2]); g.setIndex(J); return { g, S, p0: P.array.slice() };
+  };
+  SK.breakJaw = (k, { drop = 0.013, push = 0.007, tilt = 9 } = {}) => {
+    if (!jawB && k > 0) jawB = jawE.map(e => ({ e, ...splitJaw(e.m[0].geometry), g0: e.m[0].geometry, mt: e.m[0].material, open: paintOf({ dim, pal, open: true }).face })); for (const b of jawB || []) {
+      const on = k > 0, P = b.g.attributes.position, c = Math.cos(tilt * k * DEG), q = Math.sin(tilt * k * DEG); if (on) { for (let i = 0; i < P.count; i++) { const x = b.p0[i * 3], y = b.p0[i * 3 + 1], z = b.p0[i * 3 + 2], s = b.S[i]; if (!s) { const v = y + 0.09, w = z - 0.05; P.setXYZ(i, x, -0.09 + v * c - w * q - drop * k, 0.05 + v * q + w * c - 0.3 * drop * k); } else P.setXYZ(i, x - s * push * k * clamp(z / 0.06), y + 0.004 * k * clamp(z / 0.06), z); } P.needsUpdate = true; }
+      b.e.m.forEach(m => { m.geometry = on ? b.g : b.g0; }); b.e.m[0].material = on ? b.open : b.mt; } return SK; };
+  SK.gap = s => SK.at('jaw', null, V(s * 0.0335, -0.088, 0.058));
   // the arm broken under its ball: k 0..1, off = how far the shaft has gone (world), turn = radians about the view
   SK.crack = (L, o) => { const a = arm[L]; a.o = o && o.k > 0 ? o : null; const on = !!a.o; a.hi.paint.own.uCut.value.set(on ? 1 : 0, SK.cutY, 1); a.lo.paint.own.uCut.value.set(1, on ? SK.cutY : -9, on ? -1 : -1); a.lo.m.forEach(m => { m.visible = on; }); return SK; };
   // one rib in two: side, n = which one from the top (0 .. 11), k 0..1, at = where between the spine (0) and the breastbone (1); SK.broken(side) the place of the break in the world
