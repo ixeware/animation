@@ -4,6 +4,7 @@ AFTER = {47: 6.0, 171: 1.2, 655: 1.0, 1101: 1.0}                              # 
 q = F.Q
 HARD = {'hook': q('hook', 'buzzer'), 'hook_hum': q('hook', 'buzzer'), 'iron_d': q('iron', 'buzzer'), 'night_k': q('night2', 'buzzer'), 'night_n': q('night2', 'thump'), 'head_a': q('head', 'silence'), 'head_e': q('head', 'silence_all'), 'head_f': q('head', 'BIG_punch'),
         'head_g': F.PARTS['half1'][0], 'half_ink': q('half1', 'dead_air', 1), 'half_hum': q('half1', 'dead_air', 1), 'last_b': q('half3', 'buzzer'), 'last_d': q('half3', 'silence_all'), 'night_e': q('night', 'hum_dies')}      # pieces that end in nothing at all: not even their hall is left
+DUCK = dict(a202=-7, a091=-6, a177=-6, a032=-5, a179=-5, a144=-3, a184=-3, a021=-2, a084=-2, a199=-2, a129=-2, a188=-2)      # measured with a speech index: these lines stood out less than the worst line of the approved minute
 def load(M):
     fix, more, V, W, SH = M.fix, M.MORE, F.V, F.W, F.SH
     fix('shift3', 'fall_wave pile_on burst', g=-4); fix('shift3', 'crowd_roar', g=-3)
@@ -12,7 +13,7 @@ def load(M):
 def AIR(M):                                                                    # (time, dB) on top of the level of the place
     P = F.PARTS; b = q('hook', 'buzzer'); o = [(0, 0), (b, 0), (b + .02, -16), (P['hook'][1] - .3, -16), (P['hook'][1], 0)]
     m, k = q('june', 'mute'), F.SH('june', 'slap3'); o += [(m - .4, 0), (m, -26), (k, -26), (k + .3, 0)]; m = q('june2', 'silence', 0); o += [(m - .1, 0), (m + .2, -12), (F.SH('june2', 'card8') - .1, -14), (F.SH('june2', 'card8') + .4, 0)]
-    m = q('night2', 'thump'); o += [(m - .2, 0), (m, -10), (q('night2', 'silence') - .1, -10), (q('night2', 'silence') + .1, -40), (P['night2'][1] - .1, -40), (P['siege'][0] + .4, 0)]
+    m = q('night2', 'thump'); o += [(m - .2, 0), (m, -10), (q('night2', 'silence') - .1, -10), (q('night2', 'silence') + .1, -17), (P['night2'][1] - .1, -17), (P['siege'][0] + .4, 0)]
     m = q('head', 'power_down'); o += [(m, 0), (q('head', 'silence'), -60), (F.SH('head', 'battery') - .05, -60), (F.SH('head', 'battery') + .2, -8), (F.SH('head', 'breath') - .2, -5), (F.SH('head', 'breath') + .4, -20), (F.SH('head', 'rule'), -18), (F.SH('head', 'rule') + .5, 0), (F.SH('head', 'glance'), -3), (q('head', 'silence_all') - .01, -6), (q('head', 'silence_all'), -80), (F.SH('head', 'drop') - .1, -80), (F.SH('head', 'drop') + .4, -16), (F.SH('head', 'rise'), -12), (F.SH('head', 'windup'), 0), (q('head', 'BIG_punch') + .1, 0), (q('head', 'BIG_punch') + .3, -20), (F.SH('head', 'dropped'), -10)]
     a = P['half1'][0]; o += [(a - .02, -10), (a, -80), (a + 1.7, -80), (a + 2.4, -24), (q('half1', 'hum_one'), -24), (q('half1', 'hum_stadium') - .3, -18), (q('half1', 'hum_stadium') + 1, -8), (q('half1', 'dead_air', 1) - .02, -4), (q('half1', 'dead_air', 1), -40), (q('half1', 'dead_air', 1) + .9, -40), (q('half1', 'dead_air', 1) + 1.0, 0)]
     a, z = F.SH('half2', 'seven_meet'), F.SH('half2', 'seven_hanger'); o += [(a - .1, 0), (a + .4, -22), (q('half2', 'silence_ring'), -22), (q('half2', 'silence_ring') + .1, -70), (q('half2', 'iai'), -70), (z, -10), (z + .5, 0)]

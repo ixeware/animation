@@ -100,7 +100,6 @@ def runs(key):                                                                # 
 def air():
     out = stem('air', True); A = airs()
     for a, z, w in runs(lambda s: s['w']):
-        if AIR[w] <= -60: continue
         x = A[w]; i, j = ns(max(0, a - 0.06)), min(N, ns(z + 0.06)); y = x[(np.arange(j - i) + i) % len(x)]; out[i:j] += fade(y, 0.12, 0.12) * np.float32(db(AIR[w]))
     P = fixes.AIR(sys.modules[__name__]); step = 480; g = np.repeat(db(lines_(P, np.arange(0, N, step) / SR)), step)[:N].astype(np.float32)
     for i in range(0, N, CH): out[i:i + CH] *= g[i:i + CH, None]
@@ -146,8 +145,17 @@ def envelope(x, att=0.03, rel=0.35):                                          # 
     for i, v in enumerate(e): y = v + (y - v) * (ka if v > y else kr); o[i] = y
     return np.interp(np.arange(len(x)), np.arange(len(o)) * h, o).astype(np.float32)
 MUSIC = -4.0                                                                   # one fader for the whole score, dB
+REF = 6.5                                                                      # about what the whole film is raised by at the end: levels below are meant as they are heard, in LUFS
+def tame(x, d, quiet, spoken, ratio):                                          # what is louder than a ceiling is pressed; under a voice the ceiling is lower.  Measured in the approved minute: blows no louder than -8 LUFS over a second, -13 under a voice
+    h = 480; m = len(x) // h; y = kweight(x); e = uniform_filter1d(np.sum(y[:m * h].reshape(m, h, 2) ** 2, (1, 2)) / h, 40); l = -0.691 + 10 * np.log10(e + 1e-12) + REF; over = np.maximum(0, l - (quiet + (spoken - quiet) * d[:m * h:h, 0])); g = uniform_filter1d(-over * (1 - 1 / ratio), 9)
+    return x * db(np.interp(np.arange(len(x)), np.arange(m) * h + h / 2, g))[:, None]
 def bus(i, n):                                                                 # voice, and everything else under it
     pad_ = ns(1.0); a = max(0, i - pad_); z = min(N, i + n + pad_); v = np.array(stem('voice')[a:z], float); d = envelope(v.mean(1))[:, None]; fx = np.array(stem('sfx')[a:z], float) * (1 - 0.3 * d); ar = np.array(stem('air')[a:z], float) * (1 - 0.35 * d) + np.array(stem('hum')[a:z], float); mu = score_bus(a, z - a).astype(float) * db(MUSIC) * (1 - 0.42 * d)
+    fx = tame(fx, d, -12.0, -17.0, 2.2); mu = tame(mu, d, -14.0, -24.0, 2.0); e = np.zeros(z - a); t = np.arange(z - a)
+    for k, g in fixes.DUCK.items():                                            # lines that were hard to make out: everything else steps back by hand
+        i0, i1 = ns(V(k) - 0.12) - a, ns(VE(k) + 0.1) - a
+        if i1 > 0 and i0 < z - a: e += g * np.clip(np.minimum((t - i0) / ns(0.12), (i1 - t) / ns(0.2)), 0, 1)
+    if np.any(e): u = db(e)[:, None]; fx, mu, ar = fx * u, mu * u, ar * u
     st = {}; bq = S.sos('band', [280, 4200], 1); hq = S.sos('high', 24)          # under a voice everything steps back, and the middle of it, where the words are, twice
     for k, x, m in (('sfx', fx, 0.4), ('music', mu, 0.52), ('air', ar, 0.45)): x = x - m * d * signal.sosfiltfilt(bq, x, axis=0); st[k] = signal.sosfiltfilt(hq, x, axis=0)[i - a:i - a + n]
     st['voice'] = v[i - a:i - a + n]; return sum(st.values()), st
@@ -156,11 +164,12 @@ def kweight(x): y = signal.lfilter([1.53512485958697, -2.69169618940638, 1.19839
 def loud(blocks): z = np.asarray(blocks); l = -0.691 + 10 * np.log10(z + 1e-12); z = z[l > -70]; rel = -0.691 + 10 * np.log10(np.mean(z)) - 10; z = z[-0.691 + 10 * np.log10(z + 1e-12) > rel]; return float(-0.691 + 10 * np.log10(np.mean(z)))
 def steps(x): y = kweight(x); h = ns(0.1); m = len(y) // h; e = np.sum(np.mean(y[:m * h].reshape(m, h, 2) ** 2, 1), 1); return e                      # energy of every 0.1 s
 def blocks(e): return np.convolve(e, np.ones(4) / 4, 'valid')
+def chunk(i): n = min(CH, N - i); x, st = bus(i, n); np.load(B / 'pre.npy', mmap_mode='r+')[i:i + n] = x.astype(np.float32); return {k: steps(v) if n > SR else np.zeros(1) for k, v in st.items()}
 def mix():
     pre = np.lib.format.open_memmap(B / 'pre.npy', mode='w+', dtype=np.float32, shape=(N, 2)); lev = {}
-    for i in range(0, N, CH):
-        n = min(CH, N - i); x, st = bus(i, n); pre[i:i + n] = x.astype(np.float32)
-        for k, v in st.items(): lev.setdefault(k, []).append(steps(v) if n > SR else np.zeros(1))
+    with Pool(2) as P:
+        for q in P.imap(chunk, range(0, N, CH)): [lev.setdefault(k, []).append(v) for k, v in q.items()]
+    pre = np.load(B / 'pre.npy', mmap_mode='r+')
     k = ns(0.3); pre[-k:] *= np.linspace(1, 0, k, dtype=np.float32)[:, None]; g = -14 - loud(blocks(np.concatenate([steps(np.array(pre[i:i + CH], float)) for i in range(0, N, CH)])))
     for _ in range(4):                                                         # one gain for the whole film, then the limiter, until the number holds
         e = []; tp = 0
