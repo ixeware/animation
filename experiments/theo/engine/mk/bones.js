@@ -2,7 +2,7 @@
 // (assets/mk/bones.bin) and hang on the joints of the figure, so they take every pose. They are painted by a small stage of their own on glass (a transparent picture), because the
 // big one may be in the white-on-black mode while the bones stay modelled in light and shade.
 //   const BX = await loadBones(), SK = skeletonOf(N, BX), XR = glass();
-//   in a shot, after the figure is posed and the camera set:   SK.jaw(18); SK.crack('R', { k: 1, off: V(...) });   overlay: g => XR.draw(g, cam, [SK], { far: [1.2, 2.0] })
+//   in a shot, after the figure is posed and the camera set:   SK.jaw(18); SK.crack('R', { k: 1, off: V(...) }); SK.snap('L', 5, { k: 1 });   overlay: g => XR.draw(g, cam, [SK], { far: [1.2, 2.0] })
 import * as THREE from 'three';
 import { W, H, clamp, lerp, DEG, srand } from '../util.js';
 
@@ -60,7 +60,7 @@ export function skeletonOf(T, BX, { dim = 0, pal = {} } = {}) {
   add('cranium', 'head', skull); add('upper', 'head', skull); for (const q of ['jaw', 'lower']) jawE.push(add(q, 'head', skull));
   // cage of ribs: the first joint a little above the collar bones, the column leaning forward at its top
   const cx = S.cw * 0.745 / 0.139, cy = b, cz = (S.cf - S.cb - 0.05 * b) / 0.182, y1 = yc + 0.044 * cy, z0 = S.cb + 0.02 * b + 0.087 * cz, bend = y => 0.02 * b * clamp((y - (y1 - 0.2 * b)) / (0.2 * b)) ** 2, bent = g0 => { const g = g0.clone(), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + bend(y1 + p.getY(i) * cy) / cz); return g; }, ribs = bent(BX.P.ribs), soft = bent(BX.P.cartilage), cage = s => col(V(s * cx, 0, 0), V(0, cy, 0), V(0, 0, cz), V(0, y1, z0));
-  for (const s of [1, -1]) { add('ribs', 'chest', cage(s), { geo: ribs }); add('cartilage', 'chest', cage(s), { geo: soft, paint: SOFT }); }
+  const CG = {}; for (const s of [1, -1]) { CG[s > 0 ? 'L' : 'R'] = add('ribs', 'chest', cage(s), { geo: ribs, paint: paintOf({ dim, pal, open: true }) }); add('cartilage', 'chest', cage(s), { geo: soft, paint: SOFT }); }
   const lean = 15.1 * DEG; { const y = y1 - 0.044 * cy; add('sternum', 'chest', new M4().makeTranslation(0, y, z0 + 0.034 * cz + bend(y)).multiply(new M4().makeScale(b * 1.12, cy, cz * 0.95)).multiply(new M4().makeRotationX(-lean))); }
   // the column: five in the small of the back, twelve that carry ribs, seven in the neck
   const vert = (p, q, bone, s, o = {}) => { const up = sub(q, p).normalize(), z = V(0, 0, 1).addScaledVector(up, -up.z).normalize(), x = V().crossVectors(up, z), len = q.distanceTo(p); add('vertebra', bone, col(mul(x, s * b), mul(up, len / 0.0262), mul(z, s * b), mixV(p, q, 0.5)), o); };
@@ -92,6 +92,18 @@ export function skeletonOf(T, BX, { dim = 0, pal = {} } = {}) {
   SK.jaw = deg => { jawA = deg; return SK; };
   // the arm broken under its ball: k 0..1, off = how far the shaft has gone (world), turn = radians about the view
   SK.crack = (L, o) => { const a = arm[L]; a.o = o && o.k > 0 ? o : null; const on = !!a.o; a.hi.paint.own.uCut.value.set(on ? 1 : 0, SK.cutY, 1); a.lo.paint.own.uCut.value.set(1, on ? SK.cutY : -9, on ? -1 : -1); a.lo.m.forEach(m => { m.visible = on; }); return SK; };
+  // one rib in two: side, n = which one from the top (0 .. 11), k 0..1, at = where between the spine (0) and the breastbone (1); SK.broken(side) the place of the break in the world
+  SK.snap = (L, n, { k = 1, at = 0.6, out = 0.012, up = 0.011 } = {}) => {
+    const e = CG[L]; let S = e.snap; if (!S || S.n !== n || S.at !== at) {
+      const g = ribs.clone(), P = g.attributes.position, I = Array.from(ribs.index.array), id = Int32Array.from({ length: P.count }, (_, i) => i), root = i => { while (id[i] !== i) i = id[i] = id[id[i]]; return i; }, M = new Map(); for (let i = 0; i < I.length; i += 3) { const a = root(I[i]); id[root(I[i + 1])] = a; id[root(I[i + 2])] = a; }
+      for (let i = 0; i < P.count; i++) { const r = root(i), q = M.get(r) || { v: [], y: 0 }; q.v.push(i); q.y += P.getY(i); M.set(r, q); } const R = [...M.values()].filter(q => q.v.length > 60).sort((a, b) => b.y / b.v.length - a.y / a.v.length)[n], u = new Map(), u0 = new Map(); let lo = 9, hi = -9; for (const i of R.v) { const a = Math.atan2(P.getZ(i), Math.abs(P.getX(i)) + 1e-4); u.set(i, a); lo = Math.min(lo, a); hi = Math.max(hi, a); } for (const i of R.v) { const q = (u.get(i) - lo) / (hi - lo); u0.set(i, q); u.set(i, q + 0.02 * Math.sin(P.getY(i) * 900) + 0.012 * Math.sin(P.getX(i) * 1500)); }
+      const c = V(); let m = 0; for (const i of R.v) if (Math.abs(u.get(i) - at) < 0.03) { c.x += P.getX(i); c.y += P.getY(i); c.z += P.getZ(i); m++; } c.divideScalar(m || 1); const J = []; for (let i = 0; i < I.length; i += 3) { const q = [u.get(I[i]), u.get(I[i + 1]), u.get(I[i + 2])]; if (q[0] !== undefined && Math.min(...q) < at && Math.max(...q) >= at) continue; J.push(I[i], I[i + 1], I[i + 2]); } g.setIndex(J); S = e.snap = { n, at, g, c, L: R.v.map(i => [i, u0.get(i), u.get(i) < at, P.getX(i), P.getY(i), P.getZ(i)]) };
+    }
+    const P = S.g.attributes.position; for (const [i, u, back, x, y, z] of S.L) { const f = back ? -0.55 * clamp(u / at) ** 2 : clamp((1 - u) / (1 - at)) ** 1.5, q = Math.hypot(x, z) || 1; P.setXYZ(i, x + f * k * out * x / q, y + f * k * up, z + f * k * out * z / q); } P.needsUpdate = true; const on = k > 0; e.m.forEach(m => { m.geometry = on ? S.g : ribs; }); return SK;
+  };
+  SK.broken = L => { SK.update(); return CG[L].snap.c.clone().applyMatrix4(CG[L].m[0].matrixWorld); };
+  // move a group of bones by a matrix in the world, e.g. a forearm out of its joint: SK.part((name, joint) => /^(fa|hand|f\d\d)R$/.test(joint), M)
+  SK.part = (f, M) => { for (const e of all) if (f(e.name, h.asset.bones[e.i].n)) e.extra = M; return SK; };
   SK.at = (name, L, p) => { SK.update(); const e = name === 'skull' ? all[0] : name === 'cut' ? arm[L].hi : name === 'cutLow' ? arm[L].lo : all.find(q => q.name === name); return p.clone().applyMatrix4(e.m[0].matrixWorld); };
   SK.show = f => { for (const e of all) { const v = f(e.name, h.asset.bones[e.i].n); e.m.forEach(m => { m.visible = v; }); } return SK; };
   SK.update = () => {
@@ -99,7 +111,7 @@ export function skeletonOf(T, BX, { dim = 0, pal = {} } = {}) {
     for (const L of ['L', 'R']) { const fi = rig.i['fa' + L], x = rig.rest['sp' + L].clone().applyQuaternion(rig.R[rig.i['hand' + L]]).applyQuaternion(rig.R[fi].clone().invert()), F = wrist[L].FM.elements, d = (i, v) => { const q = V(F[i], F[i + 1], F[i + 2]).normalize(); return q.dot(v); }; let a = Math.atan2(-d(8, x), d(0, x)); if (a > 1.2) a -= 2 * Math.PI; FA[L].own.uTwist.value = a || 1e-5; }
     for (const e of all) {
       const m = (W0[e.i] ||= world(e.i)).clone(); if (e.w > 0) { const q = (W0[e.j] ||= world(e.j)).elements; for (let i = 0; i < 16; i++) m.elements[i] = lerp(m.elements[i], q[i], e.w); }
-      const w = e.m[0].matrixWorld.multiplyMatrices(R0, m).multiply(e.local); if (jawE.includes(e)) w.multiply(jawM);
+      const w = e.m[0].matrixWorld.multiplyMatrices(R0, m).multiply(e.local); if (jawE.includes(e)) w.multiply(jawM); if (e.extra) w.premultiply(e.extra);
       if (e.name === 'humerus') { const L = e === arm.L.lo ? 'L' : e === arm.R.lo ? 'R' : null, o = L && arm[L].o; if (o) { const el = V(0, -0.3035, 0).applyMatrix4(w), up = V(0, SK.cutY, 0).applyMatrix4(w), to = up.clone().add(o.off), q = new Q().setFromUnitVectors(sub(up, el).normalize(), sub(to, el).normalize()), s = o.slide || 0; w.premultiply(new M4().makeTranslation(-el.x, -el.y, -el.z)).premultiply(new M4().makeRotationFromQuaternion(q)).premultiply(new M4().makeTranslation(el.x, el.y, el.z)); const ax = sub(el, to).normalize().multiplyScalar(s); w.premultiply(new M4().makeTranslation(ax.x, ax.y, ax.z)); } }
       e.m[1].matrixWorld.copy(w);
     }
