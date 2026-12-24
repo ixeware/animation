@@ -66,7 +66,7 @@ async function twin(name, sd, o = {}) {
   T.gear = {}; for (const s of [1, -1]) { const S = s > 0 ? 'L' : 'R', a = T.J('ua' + S), E = epaulette({ k: k * 1.02, w: 0.115, d: 0.098 }); E.rotation.y = s > 0 ? 0 : Math.PI; const g = new THREE.Group(); g.add(E); g.rotation.z = -s * 0.32; fix(T, 'clav' + S, g, a.clone().add(V(s * 0.012 * k, 0.062 * k, -0.004 * k))); }
   const K = T.hair = new Hair(T.F, { color: H[0], shade: H[1], hi: '#FFFFFF', ink: C.ink, w: 0.003 }), line = [[0, 46], [30, 42], [52, 28], [66, 8], [78, 0], [90, 10], [104, 12], [120, 0], [140, -16], [180, -28]]; K.cap({ line, t: 0.01, ticks: 0 }); K.done();
   tousle(T, K, { H, fem, sd, seed: fem ? 21 : 14 });
-  const S = sd > 0 ? 'R' : 'L', bl = sickle({ k: 1.12 }); T.gear.sickle = hold(T, S, bl, { turn: 0 }); T.gear.blade = bl; T.bladeSide = S; return T.done();
+  const S = sd > 0 ? 'R' : 'L', bl = sickle({ k: 1.12 }); T.gear.sickle = hold(T, S, bl, { r: 0.016 }); T.gear.blade = bl; T.bladeSide = S; return T.done();
 }
 export const makeTwoA = o => twin('twoa', 1, o), makeTwoB = o => twin('twob', -1, o);
 
@@ -190,7 +190,7 @@ export async function makeSeven(o = {}) {
     T.blind.geometry.computeBoundingBox(); const bz = V(0, T.F.L.ey + rise(180) * k, T.blind.geometry.boundingBox.min.z); { const g = new THREE.Group(); piece(g, sph(1, [0, 0, 0], [0.017, 0.02, 0.0095]), WH, { w: 0.0024, max: 8 }); g.scale.setScalar(k); fix(T, 'head', g, bz.clone().add(V(0, 0, -0.002 * k))); } for (const s of [-1, 1]) { const c = strip(T, { p: [s * 0.01, bz.y / k - 0.008, bz.z / k - 0.006], w: [0.02, 0.036], len: s > 0 ? 0.3 : 0.24, bone: 'head', dir: [0, 0, -1], color: WH[0], shade: WH[1], tilt: s * 9, on: ['neck', 'chest', 'clavL', 'clavR'], margin: 0.03, lines: 1, drag: 2 }); (T.tails ||= []).push(c); } }
   T.gear = {}; { const w = V(0.15 * k, y.waist + 0.0 * k, 0.06 * k), g = new THREE.Group(); const sc = katana({ k, bare: false, sheath: true }); g.add(sc); g.rotation.set(-1.95, 0, -0.22); T.gear.worn = fix(T, 'hips', g, w); g.rotation.set(-1.95, 0, -0.22); T.gear.wornG = g; }
   // the bare sword in the right hand: T.draw(1) shows it and leaves the empty sheath at the hip
-  T.gear.sword = katana({ k }); const hs = hold(T, 'R', T.gear.sword, { slide: 0.07 }); hs.visible = false; T.gear.hand = hs; T.draw = on => { hs.visible = !!on; const s = T.gear.wornG.children[0]; s.children.forEach((m, i) => { m.visible = !(on && i >= s.children.length - 2); }); return T; }; return T.done();
+  T.gear.sword = katana({ k }); const hs = hold(T, 'R', T.gear.sword, { slide: 0.07, r: 0.0155 * k }); hs.visible = false; T.gear.hand = hs; T.draw = on => { hs.visible = !!on; const s = T.gear.wornG.children[0]; s.children.forEach((m, i) => { m.visible = !(on && i >= s.children.length - 2); }); return T; }; return T.done();
 }
 
 // ---- VIII: a girl of eight and a hammer of stone. She is always dressed: the cloth is part of the figure --------------------------------------------------------------------------------------

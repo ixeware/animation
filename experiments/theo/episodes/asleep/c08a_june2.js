@@ -32,7 +32,7 @@ export default async (K, Q) => {
   }, { w: 'void', sim: false }).cue(0.1, 'marker').cue(0.6, 'marker');
   // her smile takes a little longer to understand
   K.in('hall'); shot('face6', fc, c => {
-    const k = smooth((c.lt - 0.16) / 0.2); hall('still', { ...D6, hole6: 1 }); S.swing([10, 3.2, 0.4], { sag: 0.0 }); champ(c, 'six', { x: 0, z: 0, yaw: 40 }, { ...throwP, chest: [4, 10, 0], head: [-6, -26, 0], handL: [0.24, 1.12, 0.5] }, { ...EX.smug, smile: lerp(1.1, -0.3, k), teeth: lerp(0.8, 0, k), browUp: 1.2 * k, wide: 1 * k, slit: lerp(0.4, 0, k), iris: lerp(1, 0.7, k), gaze: [lerp(-14, 26, k), 2] }); const h = S.at('head'); P.sun(h.x, h.y, h.z, 1); aim(cam, [0.0, h.y - 0.02, 1.35, 0.03, h.y - 0.02, 0, 36, 3], [0.02, h.y, 1.06, 0.03, h.y - 0.01, 0, 35, 0], c.u, { t: c.t }); return { focus: 1.05, blur: 4, range: 0.4 };
+    const k = smooth((c.lt - 0.16) / 0.2); hall('still', { ...D6, hole6: 1 }); S.swing([10, 3.2, 0.4], { sag: 0.0 }); champ(c, 'six', { x: 0, z: 0, yaw: 40 }, { ...throwP, chest: [4, 10, 0], head: [-6, -26, 0], handL: [0.24, 1.12, 0.5], handR: [-0.32, 0.82, 0.14], elbowR: [-1, 0.1, -0.5] }, { ...EX.smug, smile: lerp(1.1, -0.3, k), teeth: lerp(0.8, 0, k), browUp: 1.2 * k, wide: 1 * k, slit: lerp(0.4, 0, k), iris: lerp(1, 0.7, k), gaze: [lerp(-14, 26, k), 2] }); const h = S.at('head'); P.sun(h.x, h.y, h.z, 1); aim(cam, [0.0, h.y - 0.02, 1.35, 0.03, h.y - 0.02, 0, 36, 3], [0.02, h.y, 1.06, 0.03, h.y - 0.01, 0, 35, 0], c.u, { t: c.t }); return { focus: 1.05, blur: 4, range: 0.4 };
   }).cue(0.2, 'chain_taut');
   // eleven fifty-eight and ... now
   shot('watch6', wt, c => {

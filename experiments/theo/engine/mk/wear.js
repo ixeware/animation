@@ -29,7 +29,7 @@ export async function person(name, o = {}) {
   const ax = S => { const a = J('ua' + S), e = J('fa' + S), w = J('hand' + S); return { a, e, w, L: a.distanceTo(e), u: e.clone().sub(a).normalize(), Lf: e.distanceTo(w), uf: w.clone().sub(e).normalize() }; }; T.AX = { L: ax('L'), R: ax('R') };
   T.along = p => { const q = T.AX[p.x > 0 ? 'L' : 'R'], t = p.clone().sub(q.a).dot(q.u) / q.L; return t < 0.9 ? t : Math.max(t, 1 + p.clone().sub(q.e).dot(q.uf) / q.Lf); };      // 0 shoulder, 1 elbow, 2 wrist
   T.shin = p => clamp((T.y.knee - p.y) / (T.y.knee - T.y.ank), -2, 2);
-  T.wide = { w: o.wide ?? 0.009, min: 2.3, max: 36, color: C.ink, push: 0.26 }; T.wm = hullMat({ ...T.wide, smooth: true, wattr: true }); T.wp = hullMat(T.wide);
+  T.wide = { w: o.wide ?? 0.009, min: 2.3, max: 36, color: C.ink, push: 0.26 }; T.wm = hullMat({ ...T.wide, smooth: true, wattr: true }); T.wp = hullMat({ ...T.wide, smooth: true });      // (welded normals: the thick outline of a hard-edged thing stays closed at its corners)
   if (o.face !== false) T.F = new Face(A, { ink: '#3B1812', dark: '#170C0F', iris: '#5E3A22', ring: '#1E0F0A', eyeGrow: 0.95, glint: 0.9, pupil: 1.2, ...(o.face || {}) });
   // a box that stands for the size of the figure
   { const P = asset.parts.find(p => p.name === 'skin').pos; let t = 0; for (let i = 1; i < P.length; i += 3) t = Math.max(t, P[i]); T.tall = t * k; }

@@ -269,7 +269,7 @@ export function smoothNormals(g, eps = 1e4) {
 }
 // add an outline to a mesh (plain, instanced or skinned): a second mesh with the same geometry
 export function hull(mesh, o = {}) {
-  const smooth = o.smooth ?? false; if (smooth && !mesh.geometry.attributes.aSN) smoothNormals(mesh.geometry);
+  const smooth = o.smooth ?? false; if ((smooth || o.mat?.defines?.SMOOTHN) && !mesh.geometry.attributes.aSN) smoothNormals(mesh.geometry);
   const mat = o.mat || hullMat({ ...o, smooth });
   let h;
   if (mesh.isSkinnedMesh) { h = new THREE.SkinnedMesh(mesh.geometry, mat); h.bindMode = mesh.bindMode; h.bind(mesh.skeleton, mesh.bindMatrix); }

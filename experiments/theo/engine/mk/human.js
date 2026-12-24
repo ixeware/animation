@@ -109,7 +109,8 @@ export class Rig {
       // half of the upper arm's twist against the shoulder is taken by its first half
       const qs = swing(this.rest['uaDir' + S].clone().applyQuaternion(R[ic]), u).multiply(R[ic]); set('ua' + S, qs.clone().slerp(qu, 0.5)); set('ua2' + S, qu); set('fa' + S, qf);
       const qh = basisQ(fd, pn).multiply(this.rest['hand' + S]); set('hand' + S, qh); set('fa2' + S, twist(qf, qh, f, 0.55));
-      this.fingers(S, P['curl' + S] ?? 0.2, P['thumb' + S], P['spread' + S] ?? 0, qh); if (SIM.free) { SIM.rest(this, S, P, qh, Wr); if (S === 'L') this.fk(); }
+      let cu = P['curl' + S] ?? 0.2; if (this.held && !Array.isArray(cu)) cu = this.held[S].find(q => q.on())?.curl || cu;      // round the handle that lies in this hand (gear.js hold)
+      this.fingers(S, cu, P['thumb' + S], P['spread' + S] ?? 0, qh); if (SIM.free) { SIM.rest(this, S, P, qh, Wr); if (S === 'L') this.fk(); }
     }
     return this.fk();
   }
