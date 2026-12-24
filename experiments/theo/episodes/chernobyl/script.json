@@ -1,0 +1,95 @@
+{
+ "title": "CHERNOBYL, 10 years",
+ "note": "The first two chapters of episode 4 (0 and I). The whole script: project files, episodes/ep04_chernobyl/script.md.",
+ "lines": [
+  {
+   "id": "a001",
+   "by": "nar",
+   "text": "Forty tanks are aiming at you. You're having breakfast.",
+   "quiet_after": 1,
+   "chapter": "0 · Breakfast"
+  },
+  {
+   "id": "a002",
+   "by": "nar",
+   "text": "That's a Ferris wheel. That's one finger. They fire.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a003",
+   "by": "nar",
+   "text": "You don't put down the fork.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a004",
+   "by": "nar",
+   "text": "You're ninety percent radiation. The other ten percent is still hungry.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a005",
+   "by": "nar",
+   "text": "Ten years ago you were zero percent, and it was your first night at work."
+  },
+  {
+   "id": "a006",
+   "by": "nar",
+   "text": "April twenty-sixth, 1986. One twenty-three in the morning. The Chernobyl power plant is running a safety test.",
+   "chapter": "I · 1:23"
+  },
+  {
+   "id": "a007",
+   "by": "nar",
+   "text": "Somebody presses the button that shuts everything down."
+  },
+  {
+   "id": "a008",
+   "by": "nar",
+   "text": "That's the button that sets it off.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a009",
+   "by": "nar",
+   "text": "The lid on that reactor weighs a thousand tons. It flips like a coin.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a010",
+   "by": "nar",
+   "text": "The air above it glows blue. Everybody runs.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a011",
+   "by": "nar",
+   "text": "You run the wrong way.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a012",
+   "by": "nar",
+   "text": "There's a man under a beam. You carry him out.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a013",
+   "by": "nar",
+   "text": "There's a woman at the telephones. You carry her out.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a014",
+   "by": "nar",
+   "text": "There's a boy your age who can't stop shaking. You carry him, too.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a015",
+   "by": "nar",
+   "text": "You've had this job for eighty-three minutes.",
+   "quiet_after": 0.5
+  }
+ ]
+}

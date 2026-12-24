@@ -1,6 +1,8 @@
 // Theo in the drawn look: a slim muscular body under the ball of a head. The charcoal track jacket with the orange stripe has its
 // sleeves pushed up, so the white forearms and hands show; short black spikes, heavy lids, white sneakers with an orange sole.
 //   const T = await makeTheo();  scene.add(T.root);   { wear: 'pajamas', asset: 'theo6' | 'theo11', k, R } dresses him for the night, or makes him younger
+//   { wear: 'tank', asset: 'theo90' } his body after ten years in the Zone: a torn orange tank top, bare arms, veins that shine (T.veins.set({ grow, k, wave }), engine/mk/veins.js)
+//   { wear: 'whites' } the first night at work: white jacket, trousers and cap, the orange top under them;  T.capOn(false) takes the cap off
 //    T.pose({...});  T.face(THEO.smirk);  T.apply(t, { wind })
 import * as THREE from 'three';
 import { Human, loadHuman, eul, weldNormals } from './human.js';
@@ -12,6 +14,8 @@ import { taper, Strokes, inkMat } from './ink.js';
 import { FaceDecal, decalGeo } from '../faces.js';
 import { drawTheoFace, THEO } from '../../world/theo.js';
 import { tube, bez } from '../geo.js';
+import { makeVeins, ROADS } from './veins.js';
+import { tornTank, CAP } from './rags.js';
 import { lerp, clamp, smooth, DEG, noise1 } from '../util.js';
 
 export { THEO };
@@ -21,15 +25,18 @@ export const COL = { white: '#F3F0F8', shade: '#A29FC2', ink: '#0F0C16', line: '
 
 // night clothes: charcoal with one wide orange stripe across the chest
 export const PJ = { jacket: '#43424F', jacketS: '#27253A', stripe: '#F28A1E', stripeS: '#A94F2C', trim: '#43424F', trimS: '#27253A', pants: '#3B3A47', pantsS: '#232134' };
+// after ten years: an orange tank top in rags, black trousers;  the first night: the white suit of the station
+export const TK = { white: '#E9E2EE', shade: '#A098BD', line: '#8C7FA8', jacket: '#F9760F', jacketS: '#B4431A', trim: '#D95A12', trimS: '#8E3417', pants: '#2B2934', pantsS: '#17151F', stripe: '#F28A1E' };
+export const WH = { jacket: '#F1EFF7', jacketS: '#A9A5C6', trim: '#F1EFF7', trimS: '#A9A5C6', pants: '#ECEAF4', pantsS: '#A29EC0', shoe: '#F1EFF6', sole: '#D9D5E4', soleS: '#8F8AA8', fold: '#8F8AB2' };
 export async function makeTheo(o = {}) {
-  const pj = o.wear === 'pajamas', C = { ...COL, ...(pj ? PJ : {}), ...(o.colors || {}) }, k = o.k ?? 0.93, R = o.R ?? 0.176, D0 = await loadHuman(o.asset || 'theo'), yV = D0.bones[D0.byName.clavL].h.y * k - 0.15 * k, yB = D0.bones[D0.byName.thL].h.y * k + 0.02 * k,      // yB: where the jacket ends; when he bends, the body under its hem shows in the colour of the trousers, not white
+  const tk = o.wear === 'tank', wh = o.wear === 'whites', pj = o.wear === 'pajamas' || wh, C = { ...COL, ...(tk ? TK : wh ? WH : pj ? PJ : {}), ...(o.colors || {}) }, k = o.k ?? 0.93, R = o.R ?? 0.176, D0 = await loadHuman(o.asset || (tk ? 'theo90' : 'theo')), yV = D0.bones[D0.byName.clavL].h.y * k - (tk ? -0.055 : 0.15) * k, yB = D0.bones[D0.byName.thL].h.y * k + (tk ? -0.07 : 0.02) * k,      // yB: where the jacket ends; when he bends, the body under its hem shows in the colour of the trousers, not white
     // the neck under the ball is always in its shadow, whatever shines: a cast shadow is ragged there, a lamp draws a strip
-    A = new Human(D0, { k, mats: { skin: { color: C.white, shade: C.shade, at: 0.02, dye: `if ( abs( R.x ) < ${f4(0.1 * k)} && R.y > ${f4(yV)} ) dark = 2.0; if ( abs( R.x ) < ${f4(0.2 * k)} && abs( R.y - ${f4(yB)} ) < ${f4(0.12 * k)} ) { base = vec3( ${rgb(C.pants).toArray().map(f4)} ); own = vec3( ${rgb(C.pantsS).toArray().map(f4)} ); }` } }, soften: { skin: 3 }, outline: { w: 0.0042, min: 1.3, max: 14, color: C.ink } });
+    A = new Human(D0, { k, mats: { skin: { color: C.white, shade: C.shade, at: 0.02, dye: `if ( abs( R.x ) < ${f4(0.1 * k)} && R.y > ${f4(yV)} ) dark = 2.0; if ( abs( R.x ) < ${f4(0.2 * k)} && abs( R.y - ${f4(yB)} ) < ${f4(0.12 * k)} ) { base = vec3( ${rgb(C.pants).toArray().map(f4)} ); own = vec3( ${rgb(C.pantsS).toArray().map(f4)} ); }${wh ? ` if ( abs( R.x ) < ${f4(0.16 * k)} && R.y < ${f4(D0.bones[D0.byName.clavL].h.y * k - 0.012 * k)} && R.y > ${f4(yB + 0.12 * k)} ) { float e = length( vec2( R.x / ${f4(0.07 * k)}, ( R.y - ${f4(D0.bones[D0.byName.clavL].h.y * k + 0.01 * k)} ) / ${f4(0.05 * k)} ) ) - 1.0; if ( e > 0.0 || R.z < 0.0 ) { base = vec3( ${rgb('#F9760F').toArray().map(f4)} ); own = vec3( ${rgb('#B4431A').toArray().map(f4)} ); dark = 0.0; } float l = pen( e * ${f4(0.05 * k)}, 0.0028 ); base = mix( base, vec3( 0.06, 0.05, 0.09 ), l ); own = mix( own, vec3( 0.06, 0.05, 0.09 ), l ); }` : ''}`, ...(tk ? { shine: [0.972, 1, 0.12, 1.1] } : {}) } }, soften: { skin: 3 }, outline: { w: 0.0042, min: 1.3, max: 14, color: C.ink } });
   const r = A.rig, H = n => r.H[r.i[n]], P0 = A.meshes.skin.geometry.attributes.position.array.slice(), T = { h: A, rig: r, root: A.root, k, R, C };
   A.meshes.skin.geometry.userData.rest = P0;
 
   // ---- a ball instead of the head: jaw and skull are drawn together into it, so that the neck runs into the ball ------------------------
-  const nk = H('neck'), hd = H('head'), wHead = boneWeight(A, ['head']), yCut = lerp(nk.y, hd.y, 0.72), center = V(0, yCut + R * 0.93, lerp(nk.z, hd.z, 0.7) + 0.012); T.center = center.clone();
+  const nk = H('neck'), hd = H('head'), wHead = boneWeight(A, ['head']), yCut = lerp(nk.y, hd.y, tk ? 0.2 : 0.72), center = V(0, yCut + R * 0.93, lerp(nk.z, hd.z, 0.7) + 0.012); T.center = center.clone();
   { const X = A.meshes.skin.geometry.attributes.position.array, zc = lerp(nk.z, hd.z, 0.6); for (let v = 0; v < wHead.length; v++) { const w = smooth(wHead[v]); if (!w) continue; const j = v * 3; X[j] *= 1 - 0.42 * w; X[j + 1] += (0.03 * k + (center.y - X[j + 1]) * 0.35) * w; X[j + 2] = lerp(X[j + 2], zc, 0.55 * w); } P0.set(X); const g = A.meshes.skin.geometry, I = g.index.array; g.attributes.normal.array.set(weldNormals(X, I, 3)); g.attributes.aSN.array.set(weldNormals(X, I)); g.attributes.aR.array.set(X); }
   cut(A, (v, p) => p.distanceTo(center) < R * 0.86);
   { const B = (A.body = new Body(A)), h = B.by.head; h.a.copy(center); h.r.set(R, R, R); }      // what a blanket lies on
@@ -37,12 +44,14 @@ export async function makeTheo(o = {}) {
   // ---- jacket ------------------------------------------------------------------------------------------------------------------------------
   const FN = [1, 2, 3, 4, 5].flatMap(f => [1, 2, 3].map(j => `f${f}${j}`)), wArm = boneWeight(A, ['ua', 'ua2', 'fa', 'fa2', 'hand', ...FN]), wFa = boneWeight(A, ['fa', 'fa2', 'hand']), wLeg = boneWeight(A, ['th', 'sh', 'foot', 'toe']), wNeck = boneWeight(A, ['neck', 'head']); const axis = S => { const a = H('ua' + S), e = H('fa' + S), w = H('hand' + S); return { a, e, w, L: a.distanceTo(e), u: e.clone().sub(a).normalize(), Lf: e.distanceTo(w), uf: w.clone().sub(e).normalize() }; }, AX = { L: axis('L'), R: axis('R') };
   const along = p => { const q = AX[p.x > 0 ? 'L' : 'R'], t = p.clone().sub(q.a).dot(q.u) / q.L; if (t < 0.9) return t; return Math.max(t, 1 + p.clone().sub(q.e).dot(q.uf) / q.Lf); };      // 0 shoulder, 1 elbow, 2 wrist
-  const hipY = H('thL').y, chest = H('chest').y, shY = H('uaL').y, hem = hipY + 0.02 * k, sleeve = o.sleeve ?? (pj ? 1.16 : 1.28), cl = H('clavL').y;
+  const hipY = H('thL').y, chest = H('chest').y, shY = H('uaL').y, hem = hipY + 0.02 * k, sleeve = o.sleeve ?? (wh ? 1.9 : pj ? 1.16 : 1.28), cl = H('clavL').y;
+  // what the wardrobe (wear.js, tailor.js) asks of a person
+  Object.assign(T, { name: 'theo', o, J: H, AX, along, y: { cl, ch: H('chest').y, sh: H('uaL').y, hip: hipY, knee: H('shL').y, ank: H('footL').y, neck: H('neck').y, head: H('head').y, waist: lerp(hipY, cl, 0.34) }, w: { arm: wArm, fa: wFa, leg: wLeg, neck: wNeck, hand: boneWeight(A, ['hand', ...FN]), foot: boneWeight(A, ['foot', 'toe']) }, gaps: [], tall: center.y + R }); T.C.skin = C.white; T.C.dark = C.night; T.wp = T.wm = null;
   const vneck = p => (p.z > 0 ? (cl + 0.012 * k) - 0.115 * k * clamp(1 - Math.abs(p.x) / (0.075 * k)) : cl + 0.04 * k);
   const inJacket = (v, p) => (wArm[v] > 0.4 ? along(p) < sleeve : p.y > hem && wNeck[v] < 0.62 && !(p.z > 0 && Math.abs(p.x) < 0.078 * k && p.y > vneck(p)));
   const st = pj ? [lerp(chest, shY, -0.12), lerp(chest, shY, 0.5)] : [lerp(chest, shY, 0.12), lerp(chest, shY, 0.58)], sl = [0.3, 0.62], v3 = c => `vec3( ${rgb(c).toArray().map(f4)} )`;
-  const dyeJ = pj ? `float arm = stepAA( 0.5, F.x, 0.0 ), yy = R.y, st = band( yy, ${f4(st[0])}, ${f4(st[1])} ) * ( 1.0 - arm ); vec3 k0 = ${v3(C.ink)}; base = mix( base, ${v3(C.stripe)}, st ); own = mix( own, ${v3(C.stripeS)}, st );
-    float e = max( pen( yy - ${f4(st[0])}, 0.0028 ), pen( yy - ${f4(st[1])}, 0.0028 ) ) * ( 1.0 - arm ), fr = step( 0.0, R.z ) * ( 1.0 - arm ), below = 1.0 - stepAA( ${f4(cl - 0.1 * k)}, yy, 0.0 );
+  const dyeJ = pj ? `float arm = stepAA( 0.5, F.x, 0.0 ), yy = R.y, st = band( yy, ${f4(st[0])}, ${f4(st[1])} ) * ( 1.0 - arm ); vec3 k0 = ${v3(C.ink)}; ${wh ? 'st = 0.0;' : ''} base = mix( base, ${v3(C.stripe)}, st ); own = mix( own, ${v3(C.stripeS)}, st );
+    float e = ${wh ? '0.0 * ' : ''}max( pen( yy - ${f4(st[0])}, 0.0028 ), pen( yy - ${f4(st[1])}, 0.0028 ) ) * ( 1.0 - arm ), fr = step( 0.0, R.z ) * ( 1.0 - arm ), below = 1.0 - stepAA( ${f4(cl - 0.1 * k)}, yy, 0.0 );
     e = max( e, pen( R.x - ${f4(0.017 * k)}, 0.003 ) * fr * below ); e = max( e, pen( yy - ${f4(hem + 0.014 * k)}, 0.0014 ) * ( 1.0 - arm ) * step( 0.35, fract( ( R.x + R.z ) * 90.0 ) ) * 0.8 );
     float bq = ( yy - ${f4(hem + 0.05 * k)} ) / ${f4((cl - 0.12 * k - hem - 0.05 * k) / 4)}, by = ( fract( bq + 0.5 ) - 0.5 ) * ${f4((cl - 0.12 * k - hem - 0.05 * k) / 4)}, bd = length( vec2( R.x, by ) ), bt = ( 1.0 - stepAA( ${f4(0.0088 * k)}, bd, 0.0 ) ) * fr * step( -0.4, bq ) * step( bq, 4.4 ), br = pen( bd - ${f4(0.0088 * k)}, 0.0022 ) * fr * step( -0.4, bq ) * step( bq, 4.4 ), bh = ( 1.0 - stepAA( 0.0014, length( vec2( abs( R.x ) - 0.0026, by ) ), 0.0 ) ) * fr;
     base = mix( base, k0, e ); own = mix( own, k0, e ); base = mix( base, vec3( 0.93, 0.89, 0.86 ), bt ); own = mix( own, vec3( 0.62, 0.56, 0.68 ), bt ); br = max( br, bh * bt ); base = mix( base, k0, br ); own = mix( own, k0, br );` : `float arm = stepAA( 0.5, F.x, 0.0 ); float yy = R.y;
@@ -52,39 +61,43 @@ export async function makeTheo(o = {}) {
     float e = max( max( pen( yy - ${f4(st[0])}, 0.0028 ), pen( yy - ${f4(st[1])}, 0.0028 ) ) * ( 1.0 - arm ), max( pen( ( F.y - ${sl[0]} ) * ${f4(AX.L.L)}, 0.0028 ), pen( ( F.y - ${sl[1]} ) * ${f4(AX.L.L)}, 0.0028 ) ) * arm );
     float zip = R.z > 0.0 ? pen( R.x, 0.0042 ) * ( 1.0 - arm ) : 0.0, tz = abs( fract( yy * 95.0 ) - 0.5 ), zt = R.z > 0.0 ? band( abs( R.x ), 0.0, 0.0046 ) * step( tz, 0.22 ) * ( 1.0 - arm ) : 0.0;
     e = max( e, zip ); base = mix( base, k0, e ); own = mix( own, k0, e ); base = mix( base, vec3( 0.62, 0.6, 0.7 ), zt * 0.9 ); own = mix( own, vec3( 0.4, 0.38, 0.5 ), zt * 0.9 );`;
-  const jacket = garment(A, { name: 'jacket', keep: inJacket, smooth: 12, soften: 14, off: (v, p) => k * (wArm[v] > 0.4 ? lerp(0.012, 0.019, clamp(along(p) / 1.2)) : lerp(0.016, 0.026, clamp((shY - p.y) / (shY - hem)))), field: (v, p) => [wArm[v], along(p)], mat: { color: C.jacket, shade: C.jacketS, dye: dyeJ, at: 0.06 } });
+  const jacket = tk ? tornTank(T, { color: C.jacket, shade: C.jacketS, ink: C.ink }) : garment(A, { name: 'jacket', keep: inJacket, smooth: 12, soften: 14, off: (v, p) => k * (wArm[v] > 0.4 ? lerp(0.012, 0.019, clamp(along(p) / 1.2)) : lerp(0.016, 0.026, clamp((shY - p.y) / (shY - hem)))), field: (v, p) => [wArm[v], along(p)], mat: { color: C.jacket, shade: C.jacketS, dye: dyeJ, at: 0.06 } });
   const M = { trim: cel({ color: C.trim, shade: C.trimS, at: 0.05, dye: `float q = abs( fract( F.x / 0.0095 ) - 0.5 ); float l = ( 1.0 - smoothstep( 0.06, 0.14, q ) ) * ( 1.0 - smoothstep( 0.0035, 0.007, fwidth( F.x ) ) ); base = mix( base, base * 0.45, l ); own = mix( own, own * 0.5, l );` }) };
   // the collar of a pyjama shirt stands up a little, folds and falls, longer towards its two points
   if (pj) { const cm = cel({ color: C.jacket, shade: C.jacketS, at: 0.06 }); trim(A, jacket, (c, l) => c.y + (Math.abs(c.x) < 0.05 ? 1 : 0), { name: 'collar', sec: [[-0.01, -0.004], [0.012, -0.003], [0.02, 0.003], [0.016, 0.011], [-0.018, 0.024], [-0.022, 0.019], [0.006, 0.007], [-0.006, 0.004]].map(q => [q[0] * k, q[1] * k]), mat: cm, soft: 10, even: 8, shape: (a, u, c, s, i) => { const f = smooth(clamp(1 - Math.abs(c.x) / (0.055 * k))) * (c.z > 0 ? 1 : 0), low = smooth(clamp((cl - 0.03 * k - c.y) / (0.05 * k))); return i === 4 || i === 5 ? [a * (1 + 1.5 * f * (1 - low)) * (1 - 0.6 * low), u * (1 - 0.5 * low)] : [a * (1 - 0.4 * low), u]; } });
     for (const S of ['L', 'R']) { trim(A, jacket, c => (S === 'L' ? c.x : -c.x), { name: 'cuff' + S, sec: roundSec(-0.052 * k, 0.012 * k, -0.008 * k, 0.019 * k, 5), mat: cel({ color: C.jacket, shade: C.jacketS, at: 0.06, dye: `float q = pen( F.y - 0.62, 0.012 ) + pen( F.y - 0.8, 0.012 ); base = mix( base, own * 0.6, q ); own = mix( own, own * 0.6, q );` }), soft: 12, even: 8 }); } }
-  else { trim(A, jacket, (c, l) => c.y + (Math.abs(c.x) < 0.05 ? 1 : 0), { name: 'collar', sec: roundSec(-0.012 * k, 0.03 * k, -0.007 * k, 0.007 * k), mat: M.trim, shape: (a, u, c) => [a * lerp(1.05, 0.55, clamp((cl + 0.02 * k - c.y) / (0.09 * k)) * (c.z > 0 ? 1 : 0)), u] });
+  else if (!tk) { trim(A, jacket, (c, l) => c.y + (Math.abs(c.x) < 0.05 ? 1 : 0), { name: 'collar', sec: roundSec(-0.012 * k, 0.03 * k, -0.007 * k, 0.007 * k), mat: M.trim, shape: (a, u, c) => [a * lerp(1.05, 0.55, clamp((cl + 0.02 * k - c.y) / (0.09 * k)) * (c.z > 0 ? 1 : 0)), u] });
   trim(A, jacket, (c, l) => -c.y + (Math.abs(c.x) < 0.05 ? 1 : 0), { name: 'hem', sec: roundSec(-0.004 * k, 0.05 * k, -0.012 * k, 0.004 * k), mat: M.trim, soft: 12, even: 6 });
   for (const S of ['L', 'R']) trim(A, jacket, c => (S === 'L' ? c.x : -c.x), { name: 'cuff' + S, sec: roundSec(-0.03 * k, 0.014 * k, -0.007 * k, 0.012 * k, 5), mat: M.trim, soft: 10, even: 6 }); }
 
   // ---- trousers ----------------------------------------------------------------------------------------------------------------------------
   const ank = H('footL').y, legT = p => clamp((hipY - p.y) / (hipY - ank));
   const dyeP = `float sd = abs( R.z - ${f4(H('thL').z)} ); vec3 k0 = vec3( ${rgb(C.ink).toArray().map(f4)} ); float side = step( ${f4(H('thL').x + 0.02 * k)}, abs( R.x ) ), below = 1.0 - stepAA( ${f4(hipY - 0.02 * k)}, R.y, 0.0 ); float s = ( 1.0 - stepAA( 0.0085, sd, 0.0 ) ) * side * below; vec3 oc = vec3( ${rgb(C.stripe).toArray().map(f4)} ), os = vec3( ${rgb(C.stripeS).toArray().map(f4)} ); base = mix( base, oc, s ); own = mix( own, os, s ); float e = pen( sd - 0.0085, 0.0024 ) * side * below; base = mix( base, k0, e ); own = mix( own, k0, e );`;
-  const pants = garment(A, { name: 'pants', keep: (v, p) => p.y < hem + 0.03 * k && p.y > ank + (pj ? 0.012 : 0.028) * k && wArm[v] < 0.3, smooth: 14, soften: 3, off: (v, p) => k * (pj ? 0.004 + 0.012 * smooth(clamp(legT(p) * 1.4)) : 0) * smooth(clamp((hem - 0.03 * k - p.y) / (0.09 * k))) + k * lerp(0.012, 0.024, Math.sin(Math.PI * Math.min(1, legT(p) * 0.62 + 0.18))) * lerp(0.12, 1, smooth(clamp((hem - 0.03 * k - p.y) / (0.09 * k)))), mat: { color: C.pants, shade: C.pantsS, dye: pj ? '' : dyeP, at: 0.06 } });
+  const pants = garment(A, { name: 'pants', keep: (v, p) => p.y < hem + (tk ? 0.055 : 0.03) * k && p.y > ank + (pj ? 0.012 : 0.028) * k && wArm[v] < 0.3, smooth: 14, soften: 3, off: (v, p) => k * (pj ? 0.004 + 0.012 * smooth(clamp(legT(p) * 1.4)) : 0) * smooth(clamp((hem - 0.03 * k - p.y) / (0.09 * k))) + k * lerp(0.012, 0.024, Math.sin(Math.PI * Math.min(1, legT(p) * 0.62 + 0.18))) * lerp(0.12, 1, smooth(clamp((hem - 0.03 * k - p.y) / (0.09 * k)))), mat: { color: C.pants, shade: C.pantsS, dye: pj || tk ? '' : dyeP, at: 0.06 } });
+  if (tk) T.belt = trim(A, pants, (c, l) => (Math.abs(c.x) < 0.05 ? 1 : 0) + c.y, { name: 'belt', sec: roundSec(-0.034 * k, 0.012 * k, -0.004 * k, 0.012 * k), mat: cel({ color: '#4A3A38', shade: '#2A2028', at: 0.05 }), soft: 14, even: 8 });
   { const g = pants.geometry, P = g.userData.rest, N = g.attributes.normal.array, n = P.length / 3, tx = H('thL').x, B = { L: [], R: [] }; for (let v = 0; v < n; v++) { const x = P[v * 3], S = x > 0 ? 'L' : 'R', d = V(Math.abs(x), P[v * 3 + 1], P[v * 3 + 2]).sub(V(tx + 0.045 * k, hipY - 0.105 * k, 0.03 * k)), q = Math.hypot(d.x * 0.8, d.y * 0.82, d.z) / (0.092 * k); if (q < 1) B[S].push([v, smooth(1 - q)]); } let was = '';
     T.shrink = () => { for (const S of ['L', 'R']) { const w = lerp(1, 0.42, clamp((T.pk?.[S] ?? 0) * 1.3)), ih = r.i['hand' + S]; r.sc[ih] = w; for (const f of FN) { const i = r.i[f + S]; r.sc[i] = w; if (w < 1) r.P[i].sub(r.P[ih]).multiplyScalar(w).add(r.P[ih]); } } };
     // l, r: 0 out .. 1 the hand is inside
     T.pocket = (l = 1, q = l) => { const key = l.toFixed(3) + '|' + q.toFixed(3); T.pk = A.pk = { L: l, R: q }; if (key === was) return T; was = key; const X = g.attributes.position.array; for (const [S, w] of [['L', l], ['R', q]]) for (const [v, e] of B[S]) for (let c = 0; c < 3; c++) X[v * 3 + c] = P[v * 3 + c] + N[v * 3 + c] * 0.026 * k * e * w; g.attributes.position.needsUpdate = true; for (const l of A.layers || []) if (l.part === 'pants') l.follow?.(); return T; }; }
-  if (!pj) for (const S of ['L', 'R']) trim(A, pants, c => (S === 'L' ? c.x : -c.x) - c.y, { name: 'ankle' + S, sec: roundSec(-0.03 * k, 0.012 * k, -0.012 * k, 0.004 * k), mat: M.trim, soft: 10, even: 6 });
+  if (!pj && !tk) for (const S of ['L', 'R']) trim(A, pants, c => (S === 'L' ? c.x : -c.x) - c.y, { name: 'ankle' + S, sec: roundSec(-0.03 * k, 0.012 * k, -0.012 * k, 0.004 * k), mat: M.trim, soft: 10, even: 6 });
 
   // ---- sneakers ----------------------------------------------------------------------------------------------------------------------------
-  if (!pj) sneakers(A, { C, k });
+  if (!pj || wh) sneakers(A, { C, k });
 
   // ---- pen: the strokes on arms, hands, neck, cloth ----------------------------------------------------------------------------------------
   // where the collar stands round it the neck is a little thinner: a head that turns does not push it through the cloth
-  { const z0 = H('neck').z; for (let i = 0; i < P0.length; i += 3) { const x = P0[i], y = P0[i + 1], z = P0[i + 2] - z0, q = Math.hypot(x, z), s = y < cl - 0.17 * k ? 0 : 0.012 * k * smooth(clamp((cl + 0.088 * k - y) / (0.035 * k))) * smooth(clamp((0.12 * k - Math.abs(x)) / (0.03 * k))); if (s <= 0 || q < 1e-4) continue; const m = Math.max(0.3, 1 - s / q); P0[i] = x * m; P0[i + 2] = z0 + z * m; } }
+  { const z0 = H('neck').z; for (let i = 0; i < P0.length; i += 3) { const x = P0[i], y = P0[i + 1], z = P0[i + 2] - z0, q = Math.hypot(x, z), s = tk || y < cl - 0.17 * k ? 0 : 0.012 * k * smooth(clamp((cl + 0.088 * k - y) / (0.035 * k))) * smooth(clamp((0.12 * k - Math.abs(x)) / (0.03 * k))); if (s <= 0 || q < 1e-4) continue; const m = Math.max(0.3, 1 - s / q); P0[i] = x * m; P0[i + 2] = z0 + z * m; } }
   refine(A, { name: 'arms', levels: o.fine ?? 1 });
   const sf = new Surf(A, 'arms'), L = new Layer(A, 'arms', { surf: sf, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } });
-  for (const S of ['L', 'R']) { handInk(L, sf, A, S, { ink: C.line, dark: C.night, w: 1.25 }); if (!o.kid) armInk(L, sf, A, S, { ink: C.line, dark: C.line, w: 1.15, veins: 0, sign: o.strain ? '#4A3B82' : null }); }
+  for (const S of ['L', 'R']) { handInk(L, sf, A, S, { ink: C.line, dark: C.night, w: 1.25 }); if (!o.kid) armInk(L, sf, A, S, { ink: C.line, dark: tk ? '#54456E' : C.line, w: tk ? 1.6 : 1.15, upper: tk ? 1 : 0, veins: 0, sign: o.strain ? '#4A3B82' : null }); }
   for (const s of [-1, 1]) { const q = [], w = []; for (let i = 0; i <= 6; i++) { const u = i / 6; q.push(sf.front(s * lerp(0.012, 0.085, u) * k, cl + lerp(-0.006, 0.012, Math.sin(u * 1.9)) * k)); w.push(sf.front(s * lerp(0.006, 0.03, u) * k, lerp(cl + 0.004 * k, yCut - 0.02 * k, u))); } L.line(q, { w: 3, color: C.line, press: taper(0.35, 0.5, 0.1) }); L.line(w, { w: 2.4, color: C.line, press: taper(0.2, 0.7, 0.1) }); }
-  if (pj) toeInk(A, L, sf, { ink: C.night, line: C.line });
+  if (tk) bulk(T, L, sf);
+  if (pj && !wh) toeInk(A, L, sf, { ink: C.night, line: C.line });
   L.done(); T.lines = L; T.surf = sf;
   T.gap = {}; for (const S of ['L', 'R']) { const g = T.gap[S] = new Layer(A, 'arms', { surf: sf, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }); fistInk(g, sf, A, S, { ink: C.night, w: 1.12, back: 0.24, from: 0.36, press: taper(0.9, 0.12, 0.02), side: 0 }).done(); }
-  folds(A, C, k, { AX, hem, hipY, shY, st });
+  folds(A, C, k, { AX, hem, hipY, shY, st, tank: tk, dk: C.fold });
+  if (tk) { const g = A.meshes.arms.geometry, P = g.userData.rest, w = g.attributes.aW; if (w) { for (let v = 0; v < P.length / 3; v++) { const d = Math.hypot(Math.abs(P[v * 3]) - 0.25 * k, P[v * 3 + 1] - (cl - 0.15 * k), P[v * 3 + 2] * 0.7) / (0.1 * k); if (d < 1) w.array[v] *= 0.15 + 0.85 * smooth(clamp((d - 0.55) / 0.45)); } w.needsUpdate = true; }
+    T.veins = makeVeins(T, { part: 'arms', surf: sf, roads: ROADS(T), size: 1.2, ...(o.veins || {}) }); }
 
   // ---- head ---------------------------------------------------------------------------------------------------------------------------------
   const head = new THREE.Group(); head.position.copy(center).sub(hd); const skull = new THREE.Group(); skull.scale.setScalar(R); head.add(skull); A.attach('head', head); T.skull = skull; T.headG = head;
@@ -99,7 +112,8 @@ export async function makeTheo(o = {}) {
     T.dent = (dir = null, depth = 0, size = 0.9, flat = 0.12) => { const key = depth < 0.001 ? '' : [...dir, depth, size, flat].map(x => x.toFixed(3)).join(); if (key === was) return T; was = key; sh.needsUpdate = true; if (!key) { sh.array.fill(0); for (const { g, P, N } of Gs) { g.attributes.position.array.set(P); g.attributes.position.needsUpdate = true; if (N) { g.attributes.normal.array.set(N); g.attributes.normal.needsUpdate = true; } } return T; }
       d.set(...dir).normalize(); const c0 = Math.cos(size); for (const { g, P, N } of Gs) { const X = g.attributes.position.array; for (let i = 0; i < X.length; i += 3) { p.fromArray(P, i); const L = p.length() || 1, a = p.dot(d) / L, w = smooth(clamp((a - c0) / (1 - c0))), an = Math.acos(clamp(a, -1, 1)); if (g === headGeo) sh.array[i / 3] = clamp((w - 0.16) / 0.28) * clamp(depth * 8 - 0.6); const rim = Math.exp(-Math.pow((an - size * 1.02) / 0.34, 2)); q.copy(p).addScaledVector(d, -p.dot(d) * flat * depth); q.addScaledVector(p, 0.1 * flat * 4 * depth * (1 - a * a)); q.addScaledVector(d, -depth * 0.62 * w).addScaledVector(p, 0.13 * depth * rim); if (g === T.spikes.cap) q.addScaledVector(p, 0.08 * depth * Math.max(w, rim)); q.toArray(X, i); } g.attributes.position.needsUpdate = true; if (N) { const n = weldNormals(X, g.index.array); g.attributes.normal.array.set(n); g.attributes.normal.needsUpdate = true; } } return T; }; }
 
-  if (pj) footInk(A, 'arms', k);
+  if (wh) T.cap = CAP(T, skull, { C, R });
+  if (pj && !wh) footInk(A, 'arms', k);
   // the outer line: a second, wider hull far behind everything, so that only the silhouette of the whole figure gets the thick line
   const wide = { w: o.wide ?? 0.0105, min: 2.6, max: 40, color: C.ink, push: 0.22 }, wm = hullMat({ ...wide, smooth: true, wattr: true }), wp = hullMat(wide); T.wide = [wm, wp];
   for (const n of Object.keys(A.meshes)) { const m = A.meshes[n]; if (m.geometry.attributes.aSN) hull(m, { mat: wm }); } T.extra = []; A.root.traverse(m => { if (m.isMesh && !m.userData.hull && m.layers.isEnabled(SHADOW_LAYER) && !Object.values(A.meshes).includes(m)) T.extra.push(m); }); for (const m of T.extra) hull(m, { mat: m.userData.shoe ? wm : wp });
@@ -122,6 +136,17 @@ export async function makeTheo(o = {}) {
   });
   ownLight(T, () => [A.root]);
   return T;
+}
+
+// pen on the heavy body: the furrows between its muscles (traced when the body was baked: tools/human/mh.py, swell), collar bones, the middle of the chest and of the belly, the spine
+function bulk(T, L, sf) {
+  const { k, y } = T, sx = T.J('uaL').x, cl = y.cl, c1 = '#4A3C63', c2 = '#8C7FA8', ln = (back, pts, w, c = c1, p = taper(0.22, 0.45, 0.05)) => { const cv = new THREE.CatmullRomCurve3(pts.map(q => V(q[0], q[1], 0))).getPoints(14), H = cv.map(q => (back ? sf.back(q.x, q.y) : sf.front(q.x, q.y))); if (H.filter(Boolean).length > 5) L.line(H, { w, color: c, press: p, soft: 2 }); };
+  for (const c of T.h.asset.creases || []) {
+    const q = c.filter(p => p[1] * k > y.hip); if (q.length < 5) continue; let a = 0, b = q.length - 1; while (a < b && q[a][3] < 0.1) a++; while (b > a && q[b][3] < 0.1) b--; if (b - a < 4) continue; const P = q.slice(a, b + 1), m = P.reduce((s, p) => s + p[3], 0) / P.length; if (m < 0.13 || Math.max(...P.map(p => p[3])) < 0.24) continue;
+    const H = P.map(p => sf.near(V(p[0], p[1], p[2]).multiplyScalar(k), 0.04 * k)), n = P.length; if (H.filter(Boolean).length < n) continue; const fold = p => clamp((p[3] - 0.04) / 0.4); L.line(H, { w: lerp(4.4, 8.2, clamp(m / 0.55)), color: c1, soft: 2, press: P.map((p, i) => Math.max(0.05, Math.pow(Math.sin(Math.PI * clamp((i + 0.35) / (n - 0.3))), 0.45)) * lerp(0.35, 1, fold(p))) });
+  }
+  for (const s of [-1, 1]) { const x = v => s * v * sx; ln(0, [[x(0.1), cl + 0.0 * k], [x(0.42), cl + 0.012 * k], [x(0.74), cl + 0.03 * k]], 4.2, c2); ln(1, [[x(0.05), cl - 0.02 * k], [x(0.035), cl - 0.18 * k], [x(0.045), cl - 0.36 * k]], 4.4); }
+  ln(0, [[0, cl - 0.06 * k], [0, cl - 0.12 * k], [0, cl - 0.17 * k]], 5); ln(0, [[0, cl - 0.24 * k], [0, cl - 0.33 * k], [0, cl - 0.42 * k]], 4.4);
 }
 
 // the cap of hair (its rim cut into teeth) and its spikes, in head units
@@ -177,23 +202,23 @@ export function footInk(A, name, k = 1) {
 }
 
 // folds of the jacket and the trousers: dark tapered wedges where cloth gathers
-function folds(A, C, k, { AX, hem, hipY, shY, st }) {
-  const J = new Surf(A, 'jacket'), Lj = new Layer(A, 'jacket', { surf: J, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }), dk = '#15142A', x = 0.001 * k;
+function folds(A, C, k, { AX, hem, hipY, shY, st, tank = false, dk = '#15142A' }) {
+  const J = new Surf(A, 'jacket'), Lj = new Layer(A, 'jacket', { surf: J, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }), x = 0.001 * k;
   const ln = (S, L, pts, w, c = dk, p = taper(0.12, 0.7, 0.05)) => { const cv = new THREE.CatmullRomCurve3(pts.map(q => V(q[0], q[1], 0))).getPoints(12); L.line(cv.map(q => (pts.back ? S.back(q.x, q.y) : S.front(q.x, q.y))), { w, color: c, press: p, soft: 2 }); };
-  for (const s of [-1, 1]) for (const back of [false, true]) {
+  if (!tank) for (const s of [-1, 1]) for (const back of [false, true]) {
     const q = a => { a.back = back; return a; }, W = 118 * x;
     ln(J, Lj, q([[s * (W + 6 * x), st[0] - 6 * x], [s * (W - 26 * x), st[0] - 24 * x], [s * (W - 62 * x), st[0] - 28 * x]]), 6); ln(J, Lj, q([[s * (W + 2 * x), st[0] - 44 * x], [s * (W - 20 * x), st[0] - 56 * x], [s * (W - 46 * x), st[0] - 56 * x]]), 5);
     ln(J, Lj, q([[s * (W - 4 * x), hem + 22 * x], [s * (W - 30 * x), hem + 40 * x], [s * (W - 66 * x), hem + 42 * x]]), 6); ln(J, Lj, q([[s * (W - 44 * x), hem + 10 * x], [s * (W - 56 * x), hem + 26 * x], [s * (W - 72 * x), hem + 34 * x]]), 4);
   }
-  for (const S of ['L', 'R']) for (const [a, b, c, w] of [[[1.05, 20], [0.94, 55], [0.9, 95], 6], [[1.05, -20], [0.9, -50], [0.84, -80], 5], [[0.96, 100], [0.8, 130], [0.72, 150], 5], [[0.1, 90], [0.02, 60], [-0.04, 40], 4]]) { const q = []; for (let i = 0; i <= 10; i++) { const u = i / 10, m = u < 0.5 ? [lerp(a[0], b[0], u * 2), lerp(a[1], b[1], u * 2)] : [lerp(b[0], c[0], u * 2 - 1), lerp(b[1], c[1], u * 2 - 1)]; q.push(m[0] > 1 ? limb(J, A, 'fa' + S, (m[0] - 1), m[1]) : limb(J, A, 'ua' + S, m[0], m[1])); } Lj.line(q, { w, color: dk, press: taper(0.12, 0.7, 0.05), soft: 2 }); }
-  Lj.done();
-  const Pn = new Surf(A, 'pants'), Lp = new Layer(A, 'pants', { surf: Pn, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }), pk = '#0F0E1C'; const kn = A.rig.H[A.rig.i.shL].y, tx = A.rig.H[A.rig.i.thL].x, ay = A.rig.H[A.rig.i.footL].y;
+  if (!tank) for (const S of ['L', 'R']) for (const [a, b, c, w] of [[[1.05, 20], [0.94, 55], [0.9, 95], 6], [[1.05, -20], [0.9, -50], [0.84, -80], 5], [[0.96, 100], [0.8, 130], [0.72, 150], 5], [[0.1, 90], [0.02, 60], [-0.04, 40], 4]]) { const q = []; for (let i = 0; i <= 10; i++) { const u = i / 10, m = u < 0.5 ? [lerp(a[0], b[0], u * 2), lerp(a[1], b[1], u * 2)] : [lerp(b[0], c[0], u * 2 - 1), lerp(b[1], c[1], u * 2 - 1)]; q.push(m[0] > 1 ? limb(J, A, 'fa' + S, (m[0] - 1), m[1]) : limb(J, A, 'ua' + S, m[0], m[1])); } Lj.line(q, { w, color: dk, press: taper(0.12, 0.7, 0.05), soft: 2 }); }
+  if (!tank) Lj.done();
+  const Pn = new Surf(A, 'pants'), Lp = new Layer(A, 'pants', { surf: Pn, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }), pk = C.fold || '#0F0E1C'; const kn = A.rig.H[A.rig.i.shL].y, tx = A.rig.H[A.rig.i.thL].x, ay = A.rig.H[A.rig.i.footL].y;
   for (const s of [-1, 1]) for (const back of [false, true]) {
     const q = a => { a.back = back; return a; }, X = s * tx;
     ln(Pn, Lp, q([[s * 8 * x, hipY - 60 * x], [s * 40 * x, hipY - 44 * x], [s * 86 * x, hipY - 22 * x]]), 6, pk); ln(Pn, Lp, q([[s * 12 * x, hipY - 84 * x], [s * 44 * x, hipY - 82 * x], [s * 78 * x, hipY - 66 * x]]), 4.5, pk);
     ln(Pn, Lp, q([[X + s * 52 * x, kn + 26 * x], [X + s * 20 * x, kn + 10 * x], [X - s * 14 * x, kn + 12 * x]]), 5, pk); ln(Pn, Lp, q([[X - s * 50 * x, kn - 8 * x], [X - s * 18 * x, kn - 22 * x], [X + s * 14 * x, kn - 18 * x]]), 5, pk);
     ln(Pn, Lp, q([[X + s * 44 * x, ay + 74 * x], [X + s * 14 * x, ay + 58 * x], [X - s * 18 * x, ay + 62 * x]]), 5, pk); ln(Pn, Lp, q([[X - s * 42 * x, ay + 112 * x], [X - s * 14 * x, ay + 94 * x], [X + s * 12 * x, ay + 98 * x]]), 4, pk);
   }
-  for (const s of [-1, 1]) { const q = []; for (let i = 0; i <= 8; i++) { const u = i / 8, a = lerp(26, 92, u) * DEG, y = lerp(hipY - 0.004 * k, hipY - 0.112 * k, Math.pow(u, 1.25)), d = V(s * Math.sin(a), 0, Math.cos(a)); q.push(Pn.ray(V(s * tx * 0.9, y, 0.004 * k).addScaledVector(d, 0.2 * k), d.negate())); } const ok = q.filter(Boolean); if (ok.length > 4) { Lp.line(ok, { w: 7.5, color: '#4A4E78', press: () => 1, soft: 2 }); Lp.line(ok.map(e => ({ ...e })), { w: 3, color: pk, press: () => 1, pull: 0.004, soft: 2 }); } }
+  for (const s of [-1, 1]) { const q = []; for (let i = 0; i <= 8; i++) { const u = i / 8, a = lerp(26, 92, u) * DEG, y = lerp(hipY - 0.004 * k, hipY - 0.112 * k, Math.pow(u, 1.25)), d = V(s * Math.sin(a), 0, Math.cos(a)); q.push(Pn.ray(V(s * tx * 0.9, y, 0.004 * k).addScaledVector(d, 0.2 * k), d.negate())); } const ok = q.filter(Boolean); if (ok.length > 4) { Lp.line(ok, { w: C.fold ? 0.01 : 7.5, color: '#4A4E78', press: () => 1, soft: 2 }); Lp.line(ok.map(e => ({ ...e })), { w: 3, color: pk, press: () => 1, pull: 0.004, soft: 2 }); } }
   Lp.done();
 }

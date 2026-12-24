@@ -78,7 +78,8 @@ export class Layer {
   // a patch between two lines of hits (same length); color or colours along it
   strip(a, b, { color = '#2B2526', lift = 0.0006, rows = 2, tag = null } = {}) { const A = [], B = []; for (let i = 0; i < a.length; i++) if (a[i] && b[i]) { A.push(a[i]); B.push(b[i]); } if (A.length > 1) this.sp.push({ A, B, c: rgb(color), lift, rows, tag }); return this; }
   // a patch given by rows of hits
-  patch(rows, { color = '#2B2526', lift = 0.0006, tag = null } = {}) { this.sp.push({ rowsH: rows, c: rgb(color), lift, tag }); return this; }
+  // (field: the same rows of [x, y], for a paint with a dye of its own: F in cel())
+  patch(rows, { color = '#2B2526', lift = 0.0006, tag = null, field = null } = {}) { this.sp.push({ rowsH: rows, c: rgb(color), lift, tag, field }); return this; }
   done({ flat = false, shadow = 1 } = {}) {
     const g = this.me.geometry, bi = g.attributes.skinIndex.array, bw = g.attributes.skinWeight.array;
     const bone = h => { const m = new Map(); for (let q = 0; q < h.i.length; q++) for (let k = 0; k < 4; k++) { const w = h.w[q] * bw[h.i[q] * 4 + k]; if (w > 0) m.set(bi[h.i[q] * 4 + k], (m.get(bi[h.i[q] * 4 + k]) || 0) + w); } const e = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), s = e.reduce((a, x) => a + x[1], 0) || 1; while (e.length < 4) e.push([0, 0]); return { i: e.map(x => x[0]), w: e.map(x => x[1] / s) }; };
@@ -93,14 +94,14 @@ export class Layer {
       this.lines = new THREE.SkinnedMesh(G, inkMat({ w: 0.001, min: 0.7, max: 30, fade: 0.85, ...(this.o.ink || {}) })); this._add(this.lines, 3);
     }
     if (this.sp.length) {
-      const I = [], C = [], BI = [], BW = []; let base = 0; this.ph = [];
+      const I = [], C = [], BI = [], BW = [], FD = []; let base = 0; this.ph = []; const fielded = this.sp.some(s => s.field);
       for (const s of this.sp) {
         const R = s.rowsH || Array.from({ length: s.rows + 1 }, (_, r) => s.A.map((a, i) => this._mid(a, s.B[i], r / s.rows))), m = R[0].length; s.at = base;
         // mirrored strips (the brow over the right eye) run the other way round: their front must look away from the skin too, else light and rim are reckoned from behind
         let out = 0; for (let r = 0; r < R.length - 1; r++) for (let i = 0; i < m - 1; i++) { const h = R[r][i], u = R[r + 1][i], v = R[r][i + 1]; if (h.p && u.p && v.p && h.n) out += u.p.clone().sub(h.p).cross(v.p.clone().sub(h.p)).dot(h.n); }
-        R.forEach((row, r) => row.forEach((h, i) => { this.ph.push([h, s.lift]); const b = bone(h); BI.push(...b.i); BW.push(...b.w); C.push(s.c.x, s.c.y, s.c.z); if (r < R.length - 1 && i < m - 1) { const a = base + r * m + i; if (out < 0) I.push(a, a + 1, a + m, a + 1, a + m + 1, a + m); else I.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); } })); base += R.length * m;
+        R.forEach((row, r) => row.forEach((h, i) => { this.ph.push([h, s.lift]); const b = bone(h); BI.push(...b.i); BW.push(...b.w); C.push(s.c.x, s.c.y, s.c.z); if (fielded) FD.push(...(s.field ? s.field[r][i] : [0, 0])); if (r < R.length - 1 && i < m - 1) { const a = base + r * m + i; if (out < 0) I.push(a, a + 1, a + m, a + 1, a + m + 1, a + m); else I.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); } })); base += R.length * m;
       }
-      const G = new THREE.BufferGeometry(), f = (n, a, k) => G.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); f('position', new Float32Array(base * 3), 3); f('normal', new Float32Array(base * 3), 3); f('uv', new Float32Array(base * 2), 2); f('aCol', C, 3); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(BI, 4)); f('skinWeight', BW, 4); G.setIndex(I);
+      const G = new THREE.BufferGeometry(), f = (n, a, k) => G.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); f('position', new Float32Array(base * 3), 3); f('normal', new Float32Array(base * 3), 3); f('uv', new Float32Array(base * 2), 2); f('aCol', C, 3); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(BI, 4)); f('skinWeight', BW, 4); G.setIndex(I); if (fielded) { f('aF', FD, 2); f('aR', new Float32Array(base * 3), 3); this.ph.forEach(([h], i) => { G.attributes.aR.array.set([h.p.x, h.p.y, h.p.z], i * 3); }); }
       // a patch goes into shade the way the thing under it does: brows and blush on a warm face stay warm
       const U = !flat && this.me.material?.uniforms, shade = U?.uShade?.value.w > 0 ? hexOf(new THREE.Vector3(...['x', 'y', 'z'].map(a => U.uShade.value[a] / Math.max(0.05, U.uColor.value[a])))) : undefined;
       this.fill = new THREE.SkinnedMesh(G, cel({ color: '#ffffff', vcol: true, side: THREE.DoubleSide, flat, shadow, shade, bias: -2, ...(this.o.cel || {}) })); this._add(this.fill, 2);

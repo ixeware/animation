@@ -181,6 +181,81 @@ def tris(quads):
     return np.array(t, np.int64)
 
 
+# ---- muscles that no slider of the base mesh reaches: balls laid along the bones, the skin is pushed out onto them -----------
+def swell(D, P, H, TL, RW, muscles, soft=0.012, rounds=1):
+    """muscles: [{bone, t, r: [along, across (x), across (z)], off: [out, up, front]}], metres, one side is enough ('ua' means both arms).
+    Every point goes away from the bones it hangs on until it lies on the outermost ball; where two balls meet a crease stays.
+    Returns the new points and the creases: [[x, y, z, depth 0..1], ...] in metres, for the pen (engine/mk: figure.d.creases)."""
+    n = 13380; V = P[:n] * 0.1; W = RW[:n]; A = np.zeros_like(V); tot = np.zeros(n)
+    seg = [b for b in ['hips', 'spine', 'spine1', 'chest', 'neck'] + [x + S for S in 'LR' for x in ('clav', 'ua', 'ua2', 'fa', 'fa2', 'hand', 'th', 'sh')]]
+    for b in seg:
+        a, d = H[b] * 0.1, (TL[b] - H[b]) * 0.1; u = np.clip(((V - a) @ d) / (d @ d), 0, 1); w = W[:, BI[b]]; A += (a + u[:, None] * d) * w[:, None]; tot += w
+    ok = tot > 0.3; A[ok] /= tot[ok][:, None]; N = np.where(ok[:, None], V - A, 0); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+    q = D.a['faceVerts'].reshape(-1, 4).astype(np.int64); q = q[(q < n).all(1)]; e = np.unique(np.sort(np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]]]), 1), axis=0); e = e[e[:, 0] != e[:, 1]]
+    def even(X, k):
+        for _ in range(k):
+            s = np.zeros_like(X); c = np.zeros(n); np.add.at(s, e[:, 0], X[e[:, 1]]); np.add.at(s, e[:, 1], X[e[:, 0]]); np.add.at(c, e[:, 0], 1); np.add.at(c, e[:, 1], 1); c = np.maximum(c, 1).reshape((-1,) + (1,) * (X.ndim - 1)); X = 0.5 * X + 0.5 * s / c
+        return X
+    N = even(N, 5); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+    arm = {S: W[:, [BI[b + S] for b in ('clav', 'ua', 'ua2', 'fa', 'fa2')]].sum(1) for S in 'LR'}; leg = {S: W[:, [BI[b + S] for b in ('th', 'sh')]].sum(1) for S in 'LR'}; out = np.zeros((n, 0))
+    for m in muscles:
+        both = m['bone'] + 'L' in H
+        for S, sg in (('L', 1), ('R', -1)) if both or m['off'][0] else (('', 1),):
+            b = m['bone'] + S if both else m['bone']; a, d = H[b] * 0.1, (TL[b] - H[b]) * 0.1; L = np.linalg.norm(d); y = d / L if not m.get('up') else np.array([0, 1.0, 0]); c = a + d * m['t'] + np.array([m['off'][0] * sg, m['off'][1], m['off'][2]])
+            z = np.array([0, 0, 1.0]) - y * y[2]; z /= np.linalg.norm(z); x = np.cross(y, z); M = np.stack([y, x, z])      # rows: along, across, to the front
+            if m.get('roll'): g = np.radians(m['roll']) * sg; x, z = x * np.cos(g) + z * np.sin(g), z * np.cos(g) - x * np.sin(g); M = np.stack([y, x, z])
+            if m.get('tilt'): g = np.radians(m['tilt']) * sg; y, x = y * np.cos(g) + x * np.sin(g), x * np.cos(g) - y * np.sin(g); M = np.stack([y, x, z])
+            r = np.array(m['r']); p = ((V - c) @ M.T) / r; k = (N @ M.T) / r; qa = (k * k).sum(1); qb = (p * k).sum(1); qc = (p * p).sum(1) - 1; D2 = qb * qb - qa * qc; t = np.where(D2 > 0, (-qb + np.sqrt(np.maximum(D2, 0))) / np.maximum(qa, 1e-9), 0); near = np.where(D2 > 0, (-qb - np.sqrt(np.maximum(D2, 0))) / np.maximum(qa, 1e-9), 9)
+            own = arm[S] if m['bone'] in ('ua', 'fa', 'clav') else leg[S] if m['bone'] in ('th', 'sh') else 1 - W[:, [BI[x + s] for s in 'LR' for x in ('fa', 'fa2', 'hand')]].sum(1)
+            t = np.where(near < 0.015, np.clip(t, 0, 0.16), 0) * np.clip(own / m.get('edge', 0.3), 0, 1); out = np.concatenate([out, (t * m.get('k', 1))[:, None]], 1)
+    o = np.sort(out, 1)[:, ::-1]; a, b = o[:, 0], o[:, 1]; d = a + np.maximum(soft - (a - b), 0) ** 2 / (4 * soft) * np.clip(b / 0.004, 0, 1)      # the two outermost balls melt into each other a little
+    d = even(d, rounds); P = P.copy(); P[:n] = (V + N * d[:, None]) * 10; return P, creases(P[:n] * 0.1, q, out, V, N, muscles)
+
+
+def creases(X, quads, out, V, N, muscles, step=0.011):
+    """The lines in which two balls meet (or a ball and the body), as chains of points on the skin."""
+    tri = tris(quads); full = np.concatenate([np.full((len(out), 1), 1e-4), out], 1); lab = full.argmax(1); fn = np.cross(X[tri[:, 1]] - X[tri[:, 0]], X[tri[:, 2]] - X[tri[:, 0]]); nor = np.zeros_like(X)
+    for i in range(3): np.add.at(nor, tri[:, i], fn)
+    nor /= np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-9); pts, link, mid = {}, {}, 0
+    def cut(i, j, a, b):
+        k = (min(i, j), max(i, j)); f = lambda v: full[v, a] - full[v, b]
+        if k not in pts: u = f(i) / (f(i) - f(j) + 1e-12); u = min(1, max(0, u)); pts[k] = (X[i] * (1 - u) + X[j] * u, frozenset((a, b)))
+        return k
+    def join(a, b): link.setdefault(a, set()).add(b); link.setdefault(b, set()).add(a)
+    for t in tri[(lab[tri] != lab[tri[:, :1]]).any(1)]:
+        l = lab[t]; c = [cut(t[i], t[j], l[i], l[j]) for i, j in ((0, 1), (1, 2), (2, 0)) if l[i] != l[j]]
+        if len(c) == 2: join(*c)      # (three balls in one triangle: the lines end there)
+    seen, chains = set(), []
+    for a in sorted(link, key=lambda a: len(link[a])):
+        if a in seen: continue
+        L = [a]; seen.add(a)
+        while True:
+            nx = [b for b in link[L[-1]] if b not in seen and pts[b][1] == pts[a][1]]
+            if not nx: break
+            L.append(nx[0]); seen.add(nx[0])
+        if len(L) > 3: chains.append(L)
+    # how deep the furrow is: the angle of the skin a finger's breadth to its left and right
+    grid = {}; h = 0.02
+    for i, x in enumerate(X): grid.setdefault(tuple((x // h).astype(int)), []).append(i)
+    def near(p, r=0.026):
+        g = (p // h).astype(int); c = [i for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2) for dz in (-2, -1, 0, 1, 2) for i in grid.get((g[0] + dx, g[1] + dy, g[2] + dz), ())]; c = np.array(c, int); return c[np.linalg.norm(X[c] - p, axis=1) < r] if len(c) else c
+    res = []
+    for L in chains:
+        Q = np.array([pts[a][0] for a in L])
+        for _ in range(4): Q[1:-1] = Q[1:-1] * 0.5 + (Q[:-2] + Q[2:]) * 0.25
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))])
+        if s[-1] < 0.045: continue
+        m = max(4, int(s[-1] / step)); u = np.linspace(0, s[-1], m); Q = np.stack([np.interp(u, s, Q[:, i]) for i in range(3)], 1); dep = []
+        for i, p in enumerate(Q):
+            c = near(p); d = Q[min(m - 1, i + 1)] - Q[max(0, i - 1)]; d /= np.linalg.norm(d) + 1e-9
+            if len(c) < 4: dep.append(0); continue
+            nn = nor[c].mean(0); nn /= np.linalg.norm(nn) + 1e-9; sd = np.cross(d, nn); o = (X[c] - p) @ sd; l, r = c[o > 0.004], c[o < -0.004]
+            if not len(l) or not len(r): dep.append(0); continue
+            nl, nr = nor[l].mean(0), nor[r].mean(0); dep.append(max(0.0, float((nr - nl) @ sd)))      # > 0: the skin turns inwards here
+        dep = np.convolve(np.pad(dep, 2, 'edge'), np.ones(5) / 5, 'valid'); res.append([[round(float(x), 4) for x in p] + [round(float(e), 3)] for p, e in zip(Q, dep)])
+    return res
+
+
 # ---- bake one person -------------------------------------------------------------------------------------------------------
 class Part:      # triangles of one material: positions, weights, optional uv, optional morph deltas
     def __init__(self, name, P, W, tri, uv=None, src=None):
@@ -239,7 +314,7 @@ def compact(P, W, tri, extra=()):
 
 
 def bake(D, s, RW):
-    P = shape(D, s); H, TL = joints(D, P); parts = []; hide = np.zeros(len(P), bool); reg = D.a['regions']
+    P = shape(D, s); H, TL = joints(D, P); P, cr = swell(D, P, H, TL, RW, s['swell'], **s.get('swellOpt', {})) if s.get('swell') else (P, []); parts = []; hide = np.zeros(len(P), bool); reg = D.a['regions']
     floor = P[:13380, 1].min()
     cloth = []
     for item in s.get('wear', []):
@@ -257,12 +332,12 @@ def bake(D, s, RW):
     parts.append(Part('skin', P, RW, tris(fv)))
     for name, V, Wv, qs, uq, uv, o in cloth:
         parts.append(Part(name, V, Wv, tris(qs), src=(qs, uq, uv, o)))
-    return P, H, TL, parts, floor, reg
+    return P, H, TL, parts, floor, reg, [[[p[0], round(p[1] - floor * 0.1, 4), p[2], p[3]] for p in c] for c in cr]
 
 
 def write(path, D, s, RW, morphs):
-    P, H, TL, parts, floor, reg = bake(D, s, RW)
-    head = {'name': s['name'], 'spec': {k: v for k, v in s.items() if k not in ('targets', 'morphs')}, 'bones': [], 'parts': [], 'morphs': []}; blob = b''
+    P, H, TL, parts, floor, reg, cr = bake(D, s, RW)
+    head = {'name': s['name'], 'spec': {k: v for k, v in s.items() if k not in ('targets', 'morphs', 'swell')}, 'bones': [], 'parts': [], 'morphs': [], **({'creases': cr} if cr else {})}; blob = b''
     def put(a):
         nonlocal blob
         while len(blob) % 4: blob += b'\0'

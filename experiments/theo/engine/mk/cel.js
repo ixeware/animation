@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { WARP, WARP_GLSL, TEAR_GLSL } from './warp.js';
 
-export const SHADOW_LAYER = 3;
+export const SHADOW_LAYER = 3, GLOW_LAYER = 6;
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // '#rrggbb' | [r, g, b] -> display colour as a vector (no colour management: what is written is what is seen)
 export function rgb(c, out = v3()) {
@@ -71,6 +71,15 @@ const HERO_F = /* glsl */`
   #ifdef HERO
     flat varying float vPart; uniform vec4 uHero; uniform sampler2D uHeroZ;
     void heroMask( float d, float s ) { float z = texelFetch( uHeroZ, ivec2( gl_FragCoord.xy ), 0 ).x, e = uHero.y * uHero.z / ( uHero.z - z * ( uHero.z - uHero.y ) ); if ( d > e * 1.01 + 0.02 ) discard; gl_FragColor = vec4( s * vPart, d, 1.0, 1.0 ); }
+  #endif`;
+// what shines by itself (emit()): in the light pass of engine/mk/stage.js (uHero.x: 2, uHero.w: pixels of the finished scene per pixel of the pass) it is drawn alone, hidden by whatever stands before it; blurred, that is the glow round it
+const EMIT_F = /* glsl */`
+  #ifdef EMIT
+    uniform vec4 uEmit;
+    #ifndef HERO
+      uniform vec4 uHero; uniform sampler2D uHeroZ;
+    #endif
+    void emission( vec3 c, float d ) { float z = texelFetch( uHeroZ, ivec2( gl_FragCoord.xy * uHero.w ), 0 ).x, e = uHero.y * uHero.z / ( uHero.z - z * ( uHero.z - uHero.y ) ); if ( d > e * 1.012 + 0.03 || uEmit.a <= 0.0 ) discard; gl_FragColor = vec4( ( uEmit.r < 0.0 ? c : uEmit.rgb ) * uEmit.a, uEmit.a ); }
   #endif`;
 
 // world position and normal of the vertex, for plain, instanced and skinned meshes
@@ -169,10 +178,14 @@ const FS = /* glsl */`
   #endif
   ${TEAR_GLSL}
   ${HERO_F}
+  ${EMIT_F}
+  #ifdef SHINE
+    uniform vec4 uShine; uniform vec3 uShineC;
+  #endif
   void main() {
     tear();
     #ifdef HERO
-      if ( uHero.x > 0.5 ) { heroMask( vD, 1.0 ); return; }
+      if ( uHero.x > 0.5 && uHero.x < 1.5 ) { heroMask( vD, 1.0 ); return; }
     #endif
     #ifdef CAV      // aCol.x: 1 skin, 0 the inside of the mouth, with a hard edge between them
       float hole = 1.0 - stepAA( 0.5, vC.x, 0.02 ); vec3 base = uColor, own = uShade.rgb;
@@ -191,6 +204,9 @@ const FS = /* glsl */`
     float dark = 0.0;
     #ifdef DYE
       dye( base, own, dark, vR, vF );
+    #endif
+    #ifdef EMIT
+      if ( uHero.x > 1.5 ) { emission( base, vD ); return; }
     #endif
     float lit = 1.0;
     #ifndef FLAT
@@ -217,6 +233,9 @@ const FS = /* glsl */`
     #endif
     #ifndef FLAT
       vec3 v = normalize( cameraPosition - vW );
+      #ifdef SHINE      // the gloss of a wet or tight skin: a hard-edged spot of light on every bulge that faces half way between the key light and the eye
+        { float g = stepAA( uShine.x, dot( n, normalize( uKey * uShine.w + v ) ), 0.0006 ) * mix( uShine.z, 1.0, lit ); c = mix( c, uShineC, g * uShine.y ); }
+      #endif
       float rim = 0.0; if ( uRimK > 0.0 ) { vec3 rd = uRimP.xyz - vW; float rl = length( rd ); vec3 rn = uRimP.w > 0.0 ? rd / max( rl, 1e-4 ) : uRimDir;      // a lamp at a place (uRimP.w: how far it reaches) or a direction
         vec3 nr = n; if ( uRimS.w > 0.0 ) { vec3 bd = vW - uRimS.xyz; float bl = length( bd ); nr = normalize( mix( n, bd / max( bl, 1e-4 ), uRimS.w * ( 1.0 - smoothstep( 0.24, 0.34, bl ) ) ) ); }
         rim = stepAA( uRimAt.x, 1.0 - max( dot( n, v ), 0.0 ), 0.01 ) * stepAA( uRimAt.y, dot( nr, rn ), 0.01 ) * ( uRimP.w > 0.0 ? 1.0 - smoothstep( uRimP.w * 0.86, uRimP.w, rl ) : 1.0 ); }
@@ -236,7 +255,7 @@ const FS = /* glsl */`
 // (attribute aF); helpers pen(d, w), band(x, a, b); mask: a texture for mask(uv)), cast (takes the shadow of a ball: uniforms uCast, uCastD), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), key (its own direction of light), alpha, side
 export function cel(o = {}) {
   const defines = {};
-  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1; if (o.vown) defines.VOWN = 1; if (o.glow) defines.GLOW = 1; if (o.mask) defines.MASK = 1; if (o.cast) defines.CAST = 1;
+  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1; if (o.vown) defines.VOWN = 1; if (o.glow) defines.GLOW = 1; if (o.mask) defines.MASK = 1; if (o.cast) defines.CAST = 1; if (o.shine) defines.SHINE = 1;
   const s = o.shade ? rgb(o.shade) : v3(), r = o.rimAt || [0.45, 0.2];
   const m = new THREE.ShaderMaterial({
     defines, vertexShader: VS, fragmentShader: o.dye ? FS.replace('//DYE', `void dye( inout vec3 base, inout vec3 own, inout float dark, vec3 R, vec2 F ) { ${o.dye} }`) : FS, side: o.side ?? THREE.FrontSide, transparent: (o.alpha ?? 1) < 1 || !!o.transparent, depthWrite: o.depthWrite ?? true,
@@ -244,6 +263,7 @@ export function cel(o = {}) {
       uRimM: { value: new THREE.Vector4(o.rim ?? 1, r[0], r[1], o.rimMix ?? 0.35) }, uAlpha: { value: o.alpha ?? 1 }, uOver: { value: new THREE.Vector4(0, 0, 0, 0) }, uCav: { value: rgb(o.cav || '#43121A') },
       map: { value: o.map || null }, uMask: { value: o.mask || null }, uCast: { value: new THREE.Vector4(0, 0, 0, 0) }, uCastD: { value: v3(0, 1, 0) }, uMapT: { value: new THREE.Vector4(...(o.mapT || [1, 1, 0, 0])) } },
   });
+  if (o.shine) { m.uniforms.uShine = { value: new THREE.Vector4(...[0.985, 0.85, 0, 1].map((x, i) => o.shine[i] ?? x)) }; m.uniforms.uShineC = { value: rgb(o.shineC || '#FBF9FE') }; }      // shine: [how small the spot is, strength, share of it in the shade, how far towards the light]
   if (o.key) m.uniforms.uKey = { value: v3(...o.key).normalize() };      // a light of its own: folds of a white cloth are drawn the same way in every scene
   if (o.bias) { m.polygonOffset = true; m.polygonOffsetFactor = o.bias; m.polygonOffsetUnits = o.bias; }
   m.userData.cel = true; return m;
@@ -284,10 +304,13 @@ const HVS = /* glsl */`
     mv.xyz += vn * w; mv.xyz += normalize( mv.xyz ) * uW.w;
     vD = -mv.z; gl_Position = projectionMatrix * mv;
   }`;
-const HFS = /* glsl */`uniform vec3 uColor; uniform vec4 uOver; varying float vD; ${FOG} ${MODE} ${TEAR_GLSL} ${HERO_F}
+const HFS = /* glsl */`uniform vec3 uColor; uniform vec4 uOver; varying float vD; ${FOG} ${MODE} ${TEAR_GLSL} ${HERO_F} ${EMIT_F}
   void main() { tear();
   #ifdef HERO
-    if ( uHero.x > 0.5 ) { heroMask( vD, - 1.0 ); return; }
+    if ( uHero.x > 0.5 && uHero.x < 1.5 ) { heroMask( vD, - 1.0 ); return; }
+  #endif
+  #ifdef EMIT
+    if ( uHero.x > 1.5 ) { emission( uColor, vD ); return; }
   #endif
   vec3 c = mangaInk( air( uColor, vD ) ); gl_FragColor = vec4( mix( c, uOver.rgb, uOver.a ), 1.0 ); }`;
 // o: w (m), min, max (px), color, push (m: sinks the hull behind near neighbours, hides inner creases)
@@ -321,6 +344,14 @@ export function hull(mesh, o = {}) {
   else if (mesh.isInstancedMesh) { h = new THREE.InstancedMesh(mesh.geometry, mat, mesh.count); h.instanceMatrix = mesh.instanceMatrix; }
   else h = new THREE.Mesh(mesh.geometry, mat);
   h.frustumCulled = false; h.userData.hull = true; h.renderOrder = mesh.renderOrder; mesh.add(h); mesh.userData.hullMesh = h; return h;
+}
+
+// a thing that shines by itself: emit(mesh | group | material, { k: strength 0..1, color: null (its own) | '#hex' }). The glow round it is drawn by the light pass of stage.js (what a shot returns: aura: [close, wide]);
+// k may be changed in every frame: emit(thing, { k }) again, or thing.userData.emit.value.w
+export function emit(thing, { k = 1, color } = {}) {
+  const one = m => { if (!m?.uniforms) return null; const u = (m.uniforms.uEmit ||= { value: new THREE.Vector4(-1, 0, 0, 1) }); if (!m.defines.EMIT) { m.defines.EMIT = 1; m.needsUpdate = true; } if (color !== undefined) { if (color) { const c = rgb(color); u.value.set(c.x, c.y, c.z, u.value.w); } else u.value.x = -1; } u.value.w = k; return u; };
+  if (thing.isMaterial) return one(thing);
+  thing.traverse(m => { if (!m.isMesh || m.userData.hull !== thing.userData.hull && m.userData.hull) return; const u = [m.material].flat().map(one).find(Boolean); if (u) { m.layers.enable(GLOW_LAYER); m.userData.emit = u; } }); return thing;
 }
 
 // ---- shadow pass material -----------------------------------------------------------------------------------------------------------

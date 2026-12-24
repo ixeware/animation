@@ -19,7 +19,7 @@ export async function loadHuman(name, base = 'assets/mk/') {
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), o0 = 8 + n;
   const arr = ([o, len, t]) => { const A = AT[t], s = b.slice(o0 + o, o0 + o + len * A.BYTES_PER_ELEMENT); return new A(s); };
   const A = { name, spec: head.spec, bones: head.bones.map(x => ({ n: x.n, p: x.p, h: V(...x.h), t: V(...x.t) })), parts: head.parts.map(p => { const e = { name: p.name, nv: p.nv, pal: p.pal }; for (const k of ['pos', 'bi', 'bw', 'tri', 'src', 'uv', 'reg', 'cid']) if (p[k]) e[k] = arr(p[k]); return e; }), morphs: head.morphs.map(m => ({ n: m.n, i: arr(m.i), d: arr(m.d) })) };
-  A.eyes = head.eyes || null; A.byName = Object.fromEntries(A.bones.map((x, i) => [x.n, i])); cache.set(name, A); return A;
+  A.eyes = head.eyes || null; A.creases = head.creases || null; A.byName = Object.fromEntries(A.bones.map((x, i) => [x.n, i])); cache.set(name, A); return A;
 }
 
 // welded smooth normals (the vertices split at uv seams share one)

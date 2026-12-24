@@ -6,7 +6,7 @@
   needs numpy and pocketsphinx (its small English model comes with the package, nothing is sent anywhere) and ffmpeg with rubberband.
   - The times that ElevenLabs returns run up to 0.3 s late and keep pauses inside words, so every take is aligned again.
   - Of the takes of one line the livelier one without odd holes wins; episodes/<ep>/voice/picks.json overrides it:
-    { "voices": { "june": "june_carol" }, "takes": { "a184": "a184_nar_1" }, "tempo": { "nar": 1.1 }, "say": { "word": "P AH0 ..." } }
+    { "voices": { "june": "june_carol" }, "takes": { "a184": "a184_nar_1" }, "tempo": { "nar": 1.1 }, "pace": { "a003": 1.15 }, "say": { "word": "P AH0 ..." } }
   - Result: build/<ep>/voice/<line>.wav (48 kHz, the pace already applied) and episodes/<ep>/timings.json:
     lines: { id: { take, dur, words: [[word, from, to], ...] } }, seconds from the start of the wav.
 """
@@ -90,6 +90,7 @@ def main():
         if not c: continue
         r = next((x for x in c if x['name'] == (PK.get('takes') or {}).get(l['id'])), None) or min(c, key=cost); base = (PK.get('tempo') or {}).get(l['by'], tempo if l['by'] == 'nar' else 1.0)
         k = float(np.clip(base * (med[r['tag']][1] / r['rate']) ** 0.35, base - 0.05, base + 0.05)) if base > 1 and l['by'] == 'nar' and len(r['words']) > 3 else base      # slow lines a little more, quick ones a little less
+        k = (PK.get('pace') or {}).get(l['id'], k)      # one line on its own: short punchy ones want 1.12-1.18
         a = max(0, r['a'] - HEAD); z = (r['b'] - a) / k; f = os.path.join(OUT, l['id'] + '.wav')
         ff(['-i', 'pipe:0', '-af', f"atrim={a}:{r['b'] + TAIL * k},asetpts=PTS-STARTPTS,aresample=48000" + (f',rubberband=tempo={k:.4f}:transients=smooth:formant=preserved' if abs(k - 1) > 0.004 else '') + f",afade=t=in:d=0.01,afade=t=out:st={z + TAIL - 0.09:.3f}:d=0.09", '-ac', '1', '-c:a', 'pcm_s16le', f], audio[r['name']])
         out[l['id']] = dict(take=r['name'], tempo=round(k, 3), dur=round(z, 3), words=[[w, round(max(0, p - a) / k, 3), round((q - a) / k, 3)] for w, p, q in r['words']]); total += z
