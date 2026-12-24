@@ -10,6 +10,7 @@ export const xyz = v => [v.x, v.y, v.z];
 export async function siegeOf(K) {
   if (K.siegeKit) return K.siegeKit;
   const VO = await K.place('void'), PS = await K.place('street'), PL = await K.place('laundry'), P = await K.place('attic'), { R, B, X, ST, L } = P, cam = K.cam, T = await K.cast('theo'), N = await K.cast('noon'), CH = {}, C0 = V(0.15, 0, -0.03), TOP = 0.52; for (const n of NAMES) CH[n] = await K.cast(n);
+  N.tied = await K.cast('noon', { sleeve: { w: [0.017, 0.09], bag: 0.06, to: 1.32, drop: 0.55 } }, 'noonTied');
   const Q = { VO, PS, PL, P, R, B, X, ST, L, cam, T, N, CH, C0, TOP, A: actors(K, P), AS: actors(K, PS), AL: actors(K, PL), AV: actors(K, VO) };
   const rest = () => { CH.six.swing(null); CH.eight.wield(null); CH.eleven.serve(false); CH.seven.draw(0); CH.seven.over.mesh.visible = CH.six.gear.ball.visible = true; }; Q.rest = rest;
   for (const w of ['attic', 'street', 'laundry']) { const r0 = K.worlds[w].reset; K.worlds[w].reset = c => { r0(c); rest(); T.headG.visible = true; if (w !== 'attic') L.group.position.set(0, 0, 0); else B.group.visible = B.p1.visible = B.p2.visible = true; }; }
