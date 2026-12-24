@@ -50,6 +50,14 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
       }
       gl_FragColor = vec4( acc / tot, 1.0 );
     }`);
+  // forty points on a wide disc leave a thin line as a row of rings: what is far out of focus is gone over once more with a small brush
+  const softM = mat({ t: { value: null }, tC: { value: cocRT.texture }, uPx: { value: new THREE.Vector2(1 / W, 1 / H) } }, /* glsl */`
+    uniform sampler2D t; uniform sampler2D tC; uniform vec2 uPx; varying vec2 vUv;
+    void main() {
+      float r0 = abs( texture2D( tC, vUv ).a ); vec3 acc = texture2D( t, vUv ).rgb; float tot = 1.0; if ( r0 < 2.0 ) { gl_FragColor = vec4( acc, 1.0 ); return; }
+      for ( int i = 1; i <= 14; i ++ ) { float a = float( i ) * 2.39996323 + 1.1; vec2 q = vUv + vec2( cos( a ), sin( a ) ) * sqrt( float( i ) / 14.0 ) * r0 * 0.36 * uPx; float w = smoothstep( r0 * 0.35, r0 * 0.7, abs( texture2D( tC, q ).a ) ); acc += w * texture2D( t, q ).rgb; tot += w; }
+      gl_FragColor = vec4( acc / tot, 1.0 );
+    }`);
   const brightM = mat({ t: { value: null }, uThr: { value: 0.9 } }, `uniform sampler2D t; uniform float uThr; varying vec2 vUv; void main() { vec3 c = texture2D( t, vUv ).rgb; float l = max( c.r, max( c.g, c.b ) ); gl_FragColor = vec4( c * smoothstep( uThr, 1.0, l ), 1.0 ); }`);
   const blurM = mat({ t: { value: null }, uD: { value: new THREE.Vector2() } }, /* glsl */`uniform sampler2D t; uniform vec2 uD; varying vec2 vUv;
     void main() { vec3 c = vec3( 0.0 ); float w = 0.0; for ( int i = -8; i <= 8; i ++ ) { float f = float( i ), k = exp( - f * f / 24.0 ); c += texture2D( t, vUv + uD * f ).rgb * k; w += k; } gl_FragColor = vec4( c / w, 1.0 ); }`);
@@ -118,10 +126,10 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
     let cur = heroes ? hero.after(p, scene, sceneRT) : sceneRT;
     if ((p.blur ?? 0) > 0.05) {
       cocM.uniforms.d.value = sceneRT.depthTexture; cocM.uniforms.uNF.value.set(cam.near, cam.far); cocM.uniforms.uDof.value.set(p.focus ?? 5, p.blur, p.range ?? 0.06, p.nearGain ?? 1); draw(cocM, cur, cocRT);
-      draw(tileM, cocRT, t1); draw(spreadM, t1, t2); dofM.uniforms.uMax.value = p.blur; quad.material = dofM; r.setRenderTarget(dofRT); quad.render(r); cur = dofRT;
+      draw(tileM, cocRT, t1); draw(spreadM, t1, t2); dofM.uniforms.uMax.value = p.blur; quad.material = dofM; r.setRenderTarget(dofRT); quad.render(r); cur = dofRT; if (p.blur > 5) { draw(softM, dofRT, tmpRT); cur = tmpRT; }
     }
     if (p.smear || p.zoomBlur) {
-      const v = p.smear || [0, 0], z = p.zoomBlur || [0.5, 0.5, 0]; smearM.uniforms.uV.value.set(v[0] / W, v[1] / H, 0, 0); smearM.uniforms.uZ.value.set(z[0], z[1], z[2], heroes ? p.island ?? 0 : 0); smearM.uniforms.tM.value = hero.mask; draw(smearM, cur, tmpRT); cur = tmpRT;
+      const v = p.smear || [0, 0], z = p.zoomBlur || [0.5, 0.5, 0]; smearM.uniforms.uV.value.set(v[0] / W, v[1] / H, 0, 0); smearM.uniforms.uZ.value.set(z[0], z[1], z[2], heroes ? p.island ?? 0 : 0); smearM.uniforms.tM.value = hero.mask; const to = cur === tmpRT ? dofRT : tmpRT; draw(smearM, cur, to); cur = to;
     }
     if (p.notes) {
       noteRT ||= new THREE.WebGLRenderTarget(w, h, { ...byte, samples, depthBuffer: true }); LIGHT.uHero.value.set(0, cam.near, cam.far, 0); LIGHT.uHeroZ.value = sceneRT.depthTexture; r.setRenderTarget(noteRT); r.setClearColor(0x000000, 0); r.clear(); r.render(p.notes, cam); LIGHT.uHeroZ.value = null;

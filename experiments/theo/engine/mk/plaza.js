@@ -69,6 +69,8 @@ export function makePlaza({ seed = 8, flags = true, half = 14.4, back = -11.5 } 
     const d = V(), o = V(); P.update = (t = 0, wind = 1) => { F.forEach((f, i) => { const s = 0.5 + 0.35 * Math.sin(t * 3.1 + f.a.x * 0.5 + f.k * 4) * wind + 0.12 * Math.sin(t * 7.3 + f.k * 9); d.subVectors(f.b, f.a); o.set(-d.z, 0, d.x).normalize(); f.a.toArray(X, i * 9); f.b.toArray(X, i * 9 + 3); d.multiplyScalar(0.5).add(f.a); X[i * 9 + 6] = d.x + o.x * 0.62 * Math.sin(s); X[i * 9 + 7] = d.y - 0.62 * Math.cos(s); X[i * 9 + 8] = d.z + o.z * 0.62 * Math.sin(s); }); g.attributes.position.needsUpdate = true; g.computeVertexNormals(); return P; }; P.update(0); } else P.update = () => P;
   P.light = (M, o = {}) => M.light({ key: [-0.5, 0.68, 0.52], lit: '#ffffff', shade: '#A492C6', rim: 0, fog: { color: '#DCE6F4', from: 9, len: 46, k: 0.34 }, bg: '#CFE0F4', ...o });
   // people in the arches and on the steps, out of the way of the hero
-  P.places = (list, q = srand(4)) => list.map(([x, z, who, pose, feel, yaw = null], i) => ({ x, y: z < back + 1.2 ? (z < back + 0.75 ? 0.32 : 0.16) : 0, z, yaw: yaw ?? Math.atan2(-x, -z) / DEG, who, pose, feel, r: 0.3 + 0.4 * ((i * 0.37) % 1) }));
+  // a place on one of the two steps is moved to the middle of it, so that no toes stand in the next one
+  const onStep = z => (z < back + 0.95 ? [back + 0.5, 0.32] : z < back + 1.6 ? [back + 1.25, 0.16] : [Math.max(z, back + 1.85), 0]);
+  P.places = list => list.map(([x, z0, who, pose, feel, yaw = null], i) => [x, ...onStep(z0), who, pose, feel, yaw, i]).map(([x, z, y, who, pose, feel, yaw, i]) => ({ x, y, z, yaw: yaw ?? Math.atan2(-x, -z) / DEG, who, pose, feel, r: 0.3 + 0.4 * ((i * 0.37) % 1) }));
   return P;
 }

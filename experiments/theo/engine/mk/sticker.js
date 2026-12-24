@@ -51,7 +51,8 @@ export function sticker(M, T, o = {}) {
 }
 
 // a thing beside him that also stays sharp while the world runs (smear, zoomBlur with island) and keeps its colours when the rest sinks (hero.dim). Once, after it is built
-export function sharp(thing, on = true) { thing.traverse(m => { const mt = m.material; for (const q of [mt].flat()) { if (!q?.uniforms?.uHero || !(q.userData.cel || q.userData.hull)) continue; if (on) m.layers.enable(HERO_LAYER); else m.layers.disable(HERO_LAYER); if (q.defines.HERO) continue; q.defines.HERO = 1; q.uniforms.uPart = { value: -21 }; q.uniforms.uParts = { value: new Float32Array(72).fill(-21) }; q.needsUpdate = true; } }); return thing; }
+// (a part below nought gets no band of light)
+export function sharp(thing, on = true) { thing.traverse(m => { const mt = m.material; for (const q of [mt].flat()) { if (!q?.uniforms?.uHero || !(q.userData.cel || q.userData.hull)) continue; if (on) m.layers.enable(HERO_LAYER); else m.layers.disable(HERO_LAYER); if (q.defines.HERO) continue; q.defines.HERO = 1; const id = q.userData.hull ? 21 : -21; q.uniforms.uPart = { value: id }; q.uniforms.uParts = { value: new Float32Array(72).fill(id) }; q.needsUpdate = true; } }); return thing; }
 
 // ---- the passes; stage.js calls them ------------------------------------------------------------------------------------------------------------------------------
 export function heroStage({ r, cam, w, h, mat, quad }) {
