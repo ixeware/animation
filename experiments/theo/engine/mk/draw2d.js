@@ -70,6 +70,14 @@ export function paperBg(g, { tone = '#F4E8CE', line = 'rgba(120,150,170,0.22)', 
 // the air darkens from the corners: dull wedges, for dread
 export function dreadFrame(g, k, { seed = 1, color = '24,12,34' } = {}) { if (k <= 0.01) return; const v = g.createRadialGradient(W / 2, H * 0.48, H * 0.25, W / 2, H / 2, H * 1.02); v.addColorStop(0, `rgba(${color},0)`); v.addColorStop(1, `rgba(${color},${0.8 * k})`); g.fillStyle = v; g.fillRect(0, 0, W, H); wedges(g, W / 2, H * 0.48, { n: 40, r0: [0.62, 0.96], w: [0.2, 1], color: `rgb(${color})`, seed, alpha: 0.5 * k }); }
 
+// an old man's white brow over a drawn eye: one full shape, thick towards the nose, thin at its outer end, a violet shade along its lower edge. m: -1 its outer end is on the left, 1 on the right
+export function whiteBrow(g, cx, y, m, { s = 1, seed = 60, w = 456 } = {}) {
+  const N = 30, th = u => 27 * s * Math.sqrt(clamp(u / 0.09)) * (1 - 0.9 * Math.pow(u, 1.8)), c = u => [cx + m * (-0.52 + u) * w * s, y + (-56 * Math.sin(Math.PI * (0.1 + 0.8 * u)) + 40 * u) * s], up = [], lo = [], md = []; for (let i = 0; i <= N; i++) { const u = i / N, [a, b] = c(u), h = th(u); up.push([a, b - h]); lo.push([a, b + h]); md.push([a, b + 0.16 * h]); }
+  const fill = (A, B, f) => { g.fillStyle = f; g.beginPath(); A.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); [...B].reverse().forEach(p => g.lineTo(...p)); g.closePath(); g.fill(); }; fill(up, lo, '#F6F3FA'); fill(md, lo, '#C9C1E0');
+  for (const [u, l] of [[0.1, 0.13], [0.24, 0.15], [0.4, 0.15], [0.57, 0.14]]) { const [a, b] = c(u), [d, e] = c(u + l), h = th(u), h1 = th(u + l); pen(g, [[a, b + 0.55 * h], [(a + d) / 2, (b + e) / 2 - 0.05 * h], [d, e - 0.62 * h1]], { w: 6 * s, color: '#A096C4', seed: seed + u * 90, a: 0.3, b: 0.6, lo: 0.05, wob: 0.6 }); }
+  pen(g, up, { w: 9 * s, color: C2.ink, seed, a: 0.2, b: 0.35, lo: 0.2, wob: 0.6 }); pen(g, lo, { w: 9 * s, color: C2.ink, seed: seed + 1, a: 0.2, b: 0.35, lo: 0.2, wob: 0.6 });
+}
+
 // Both eyes over the whole frame, drawn flat: the light skin ends in one wavy edge between them, the lid is a black bow with pointed
 // ends, violet over it, a picture of what he sees in the iris. x, y, s: the eye on the left; the other one stands `gap` widths to the right.
 // o: open (0..1), ring (0..1: the light that wakes in the iris), refl (canvas: what he sees), look [x, y], glow, blush, brow

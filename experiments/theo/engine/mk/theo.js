@@ -83,7 +83,7 @@ export async function makeTheo(o = {}) {
   for (const s of [-1, 1]) { const q = [], w = []; for (let i = 0; i <= 6; i++) { const u = i / 6; q.push(sf.front(s * lerp(0.012, 0.085, u) * k, cl + lerp(-0.006, 0.012, Math.sin(u * 1.9)) * k)); w.push(sf.front(s * lerp(0.006, 0.03, u) * k, lerp(cl + 0.004 * k, yCut - 0.02 * k, u))); } L.line(q, { w: 3, color: C.line, press: taper(0.35, 0.5, 0.1) }); L.line(w, { w: 2.4, color: C.line, press: taper(0.2, 0.7, 0.1) }); }
   if (pj) toeInk(A, L, sf, { ink: C.night, line: C.line });
   L.done(); T.lines = L; T.surf = sf;
-  T.gap = {}; for (const S of ['L', 'R']) { const g = T.gap[S] = new Layer(A, 'arms', { surf: sf, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }); fistInk(g, sf, A, S, { ink: C.night, w: 1.7, back: 0.33, from: 0.3, press: taper(0.1, 0.05, 0.55), side: 0 }).done(); }
+  T.gap = {}; for (const S of ['L', 'R']) { const g = T.gap[S] = new Layer(A, 'arms', { surf: sf, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }); fistInk(g, sf, A, S, { ink: C.night, w: 1.12, back: 0.24, from: 0.36, press: taper(0.9, 0.12, 0.02), side: 0 }).done(); }
   folds(A, C, k, { AX, hem, hipY, shY, st });
 
   // ---- head ---------------------------------------------------------------------------------------------------------------------------------
@@ -143,7 +143,7 @@ function hairOf(skull, { C, R }) {
 }
 
 // a sneaker: a drawn block with a toe cap, laces, an orange sole; rigid on the foot, the toe part on the toe
-export function sneakers(A, { C, k, color = null, sole = null, soleS = null, size = 1 } = {}) {
+export function sneakers(A, { C, k, color = null, sole = null, soleS = null, size = 1, skinY = null } = {}) {
   const r = A.rig, mm = 0.001 * k * size, white = cel({ color: color || C.shoe, shade: C.shade, at: 0.05 }), so = cel({ color: sole || C.sole, shade: soleS || C.soleS, at: 0.05 });
   for (const S of ['L', 'R']) {
     const F = r.H[r.i['foot' + S]], To = r.H[r.i['toe' + S]], heel = F.z - 52 * mm, tipZ = To.z + 92 * mm, L = tipZ - heel, x0 = F.x, yaw = (To.x - F.x) * 0.5, outX = S === 'L' ? 1 : -1;
@@ -152,7 +152,7 @@ export function sneakers(A, { C, k, color = null, sole = null, soleS = null, siz
     const body = (y0, y1, grow, seg = 26, ns = 30) => { const p = [], id = []; for (let i = 0; i <= ns; i++) { const u = i / ns, z = heel + u * L, w = half(u) + grow, a0 = y0(u), a1 = y1(u); for (let j = 0; j < seg; j++) { const a = j / seg * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = 0.62, cx = Math.sign(c) * Math.pow(Math.abs(c), e), sy = Math.sign(s) * Math.pow(Math.abs(s), e); p.push(x0 + off(u) + cx * w * (s > 0 ? lerp(1, 0.74, sy) : 1), (a0 + a1) / 2 + sy * (a1 - a0) / 2, z + (i === 0 ? -grow : i === ns ? grow : 0)); } } for (let i = 0; i < ns; i++) for (let j = 0; j < seg; j++) { const a = i * seg + j, b = i * seg + (j + 1) % seg; id.push(a, a + seg, b, b, a + seg, b + seg); } for (const i of [0, ns]) { const c = p.length / 3; let x = 0, y = 0, z = 0; for (let j = 0; j < seg; j++) { x += p[(i * seg + j) * 3]; y += p[(i * seg + j) * 3 + 1]; z += p[(i * seg + j) * 3 + 2]; } p.push(x / seg, y / seg, z / seg + (i ? 3 : -3) * mm); for (let j = 0; j < seg; j++) { const a = i * seg + j, b = i * seg + (j + 1) % seg; if (i) id.push(a, c, b); else id.push(a, b, c); } } return { p, id }; };
     const mk = (d, mat, w) => { const g = new THREE.BufferGeometry(), n = d.p.length / 3, bi = [], bw = [], fi = r.i['foot' + S], ti = r.i['toe' + S], tz = To.z - 4 * mm; for (let i = 0; i < n; i++) { const t = smooth(clamp((d.p[i * 3 + 2] - tz + 14 * mm) / (28 * mm))); bi.push(fi, ti, 0, 0); bw.push(1 - t, t, 0, 0); } g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(bi, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(bw, 4)); g.setIndex(d.id); g.computeVertexNormals(); let nn = 0; { const N = g.attributes.normal; for (let i = 0; i < N.count; i++) nn += N.getX(i) * (d.p[i * 3] - x0 - off(clamp((d.p[i * 3 + 2] - heel) / L))); } if (nn < 0) { for (let t = 0; t < d.id.length; t += 3) { const x = d.id[t + 1]; d.id[t + 1] = d.id[t + 2]; d.id[t + 2] = x; } g.setIndex(d.id); g.computeVertexNormals(); }
       // the line gets thin towards the ground: cut off by the floor at full width it ended in black ticks at the heel and the toe
-      g.setAttribute('aSN', g.attributes.normal.clone()); g.setAttribute('aW', new THREE.BufferAttribute(Float32Array.from({ length: n }, (_, i) => lerp(0.2, 1, smooth(clamp((d.p[i * 3 + 1] - 3 * mm) / (84 * mm))))), 1));
+      g.setAttribute('aSN', g.attributes.normal.clone()); g.setAttribute('aW', new THREE.BufferAttribute(Float32Array.from({ length: n }, (_, i) => { const u = clamp((d.p[i * 3 + 2] - heel) / L); return lerp(0.2, 1, smooth(clamp((d.p[i * 3 + 1] - 3 * mm) / (84 * mm)))) * (skinY && u < 0.5 ? lerp(1, 0.12, smooth(clamp((d.p[i * 3 + 1] / top(u) - 0.62) / 0.3))) : 1); }), 1));      // in a boot the collar of the shoe lies on the ankle piece: no line of its own there
       const m = new THREE.SkinnedMesh(g, mat); m.bind(A.skeleton, new THREE.Matrix4()); m.frustumCulled = false; m.userData.shoe = true; m.layers.enable(SHADOW_LAYER); A.root.add(m); hull(m, { mat: hullMat({ w, min: 1.6, max: 20, color: C.ink, smooth: true, wattr: true }) }); return m; };
     mk(body(u => sTop(u) - 6 * mm, top, 0), white, 0.0045); mk(body(u => 0, sTop, 5 * mm), so, 0.0045);
     // pen: toe cap, laces, the seam of the heel
@@ -162,7 +162,7 @@ export function sneakers(A, { C, k, color = null, sole = null, soleS = null, siz
     ln(Array.from({ length: 6 }, (_, i) => on(0.2 + 0.03 * i / 5, Math.PI * lerp(0.96, 0.62, i / 5))), { w: 0.9, color: C.ink, press: taper(0.1, 0.4, 0.2) }); ln(Array.from({ length: 6 }, (_, i) => on(0.2 + 0.03 * i / 5, Math.PI * lerp(0.04, 0.38, i / 5))), { w: 0.9, color: C.ink, press: taper(0.1, 0.4, 0.2) });
     A.strokes(St, { w: 0.0026, min: 0.9, max: 14, fade: 0.8 });
   }
-  cut(A, (v, p) => p.y < r.H[r.i.footL].y + 0.02 * k && Math.abs(p.x) > 0.01);
+  cut(A, (v, p) => p.y < (skinY ?? r.H[r.i.footL].y + 0.02 * k) && Math.abs(p.x) > 0.01);
 }
 
 // bare feet: the outline gets thin round the toes and towards the ground, or it stands between them like claws
