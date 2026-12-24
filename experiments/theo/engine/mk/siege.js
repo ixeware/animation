@@ -45,10 +45,10 @@ export function makeMop() {
   piece(S, merge(L), ['#F2ECDC', '#A79AB6'], { w: 0.003, max: 9 }); const M = thing(G); M.pole = S; M.lean = (x = 0, z = 0) => { S.rotation.set(x * DEG, 0, z * DEG); return M; }; return M;
 }
 
-// the buzzer of number seven: a black tin box with a grille and two loose wires
-export function makeBuzzer() {
+// the buzzer of number seven: a black tin box with a grille and two loose wires (hang: they come out below and hang down)
+export function makeBuzzer({ hang = false } = {}) {
   const G = new THREE.Group(), K = 0.05; piece(G, extr(slab(0.13, 0.1, 0.012), 0.045, 0.003, 2, 8).translate(0, 0, 0.026), ['#4A4560', '#201C34'], { w: 0.003, max: 11 }); piece(G, lathe([[0.0, 0], [0.034, 0], [0.036, 0.006], [0.03, 0.01], [0, 0.012]], 30).rotateX(Math.PI / 2).translate(-0.02, 0, K), GOLD, { w: 0.0024, max: 9 }); for (let i = 0; i < 4; i++) piece(G, box(0.028, 0.006, 0.004, [0.036, -0.022 + i * 0.015, K + 0.002]), ['#1A1626', '#0E0B18'], { w: 0.001, max: 4 });
-  for (const [s, c] of [[-1, ['#D8402F', '#7A1E2E']], [1, ['#F0C24A', '#8E6A3A']]]) { const q = new THREE.CatmullRomCurve3([V(s * 0.02, 0.03, 0.01), V(s * 0.05, 0.075, -0.01), V(s * 0.02, 0.12, 0.02), V(s * 0.075, 0.155, 0.0)]); piece(G, new THREE.TubeGeometry(q, 24, 0.0036, 7), c, { w: 0.0016, max: 7 }); piece(G, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(s * 0.075, 0.155, 0), V(s * 0.085, 0.166, 0.002), V(s * 0.093, 0.178, 0)]), 8, 0.0016, 6), ['#E8A858', '#9A5A3A'], { w: 0.001, max: 5 }); } return thing(G);
+  for (const [s, c] of [[-1, ['#D8402F', '#7A1E2E']], [1, ['#F0C24A', '#8E6A3A']]]) { const y = hang ? -1 : 1, x = hang && s > 0 ? -0.3 : s, q = new THREE.CatmullRomCurve3([V(s * 0.02, y * 0.03, 0.01), V(x * 0.05, y * 0.075, -0.01), V(x * 0.02, y * 0.12, 0.02), V(x * 0.075, y * 0.155, 0.0)]); piece(G, new THREE.TubeGeometry(q, 24, 0.0036, 7), c, { w: 0.0016, max: 7 }); piece(G, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(x * 0.075, y * 0.155, 0), V(x * 0.085, y * 0.166, 0.002), V(x * 0.093, y * 0.178, 0)]), 8, 0.0016, 6), ['#E8A858', '#9A5A3A'], { w: 0.001, max: 5 }); } return thing(G);
 }
 
 export function makeDriver() { const G = new THREE.Group(); piece(G, lathe([[0, -0.052], [0.013, -0.05], [0.0165, -0.03], [0.0125, 0.0], [0.0165, 0.03], [0.012, 0.046], [0.007, 0.052], [0, 0.052]], 20), ['#C8352E', '#6E1A2E'], { w: 0.0026, max: 9 }); piece(G, merge([cyl(0.0042, 0.0042, 0.05, 0.15, 10), box(0.011, 0.018, 0.0024, [0, 0.156, 0])]), STEEL, { w: 0.0018, max: 7 }); return thing(G); }
