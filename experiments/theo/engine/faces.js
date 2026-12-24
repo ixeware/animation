@@ -18,11 +18,14 @@ export class FaceDecal {
   }
   update(E) {
     const key = JSON.stringify(E); if (key === this.last) return; this.last = key;
-    const g = this.g, S = this.size / (2 * this.ext);
+    // E.zoom [x, y, half]: all the pixels go to one place of the face (an eye that fills the frame)
+    const [cx, cy, half] = E.zoom || [0, 0, this.ext], k = this.ext / half; this.tex.repeat.set(k, k); this.tex.offset.set((half - this.ext - cx) / (2 * half), (half - this.ext - cy) / (2 * half));
+    const g = this.g, S = this.size / (2 * half);
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.size, this.size);
-    g.setTransform(S, 0, 0, -S, this.size / 2, this.size / 2);
+    g.setTransform(S, 0, 0, -S, this.size / 2 - cx * S, this.size / 2 + cy * S);
     g.lineCap = 'round'; g.lineJoin = 'round';
     this.draw(g, E);
+    if (E.zoom) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.size, 3); g.clearRect(0, this.size - 3, this.size, 3); g.clearRect(0, 0, 3, this.size); g.clearRect(this.size - 3, 0, 3, this.size); }
     this.tex.needsUpdate = true;
   }
 }

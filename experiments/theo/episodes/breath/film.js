@@ -11,7 +11,7 @@ import { track, step, gaze, blinks } from '../../engine/mk/motion.js';
 import { makeNotes, face, Strokes, taper } from '../../engine/mk/explain.js';
 import { elephant } from '../../engine/mk/sculpt.js';
 import { makeWrecker } from '../../engine/mk/metal.js';
-import { makeBlades, makeInkStar, makeSlabs, cloudWall, lenses, mangaLines, sparks } from '../../engine/mk/blast.js';
+import { makeBlades, makeInkStar, makeSlabs, cloudWall, lenses, makeInkRays, sparks } from '../../engine/mk/blast.js';
 import { makePlaza } from '../../engine/mk/plaza.js';
 import { makeCrowd } from '../../engine/mk/crowd.js';
 import { makeFx } from '../../engine/mk/fx.js';
@@ -21,7 +21,7 @@ import { put, alive, plus, TP } from '../../engine/mk/act.js';
 import { clamp, lerp, smooth, noise1, srand, FPS, W, H } from '../../engine/util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), up = (t, a, b) => clamp((t - a) / (b - a)), ease = u => smooth(clamp(u));
-// the cuts stand on the beats of the music (163.6 a minute): the blow is the ninth beat, the fall of the ball the sixteenth
+// the cuts stand on the beats of the music (163.6 a minute): the eye is the eighth beat, the blow comes half a beat later than one expects
 const BEAT = 22 / 60;
 export async function build(S, timing, q) {
   const M = mkStage(S), K = makeReel({ S, M, timing, post: { blur: 0 } }), cam = S.camera, T = await makeTheo(), sc = new THREE.Scene(), P = makePlaza(), N = makeNotes(), X = makeFx({ puffs: 900, shards: 260, rings: 4, cam });
@@ -31,7 +31,7 @@ export async function build(S, timing, q) {
   const spots = [[-9.6, -10.6, 0], [-6.3, -10.7, 1], [-3.3, -9.9, 2], [3.2, -10.7, 3], [6.2, -10, 4], [9.5, -10.6, 5], [12.6, -5.6, 6], [13.2, -1.8, 7], [12.7, 2.6, 1], [-12.8, -5, 3], [13, 6.4, 0]];
   C.seat('watch', P.places(spots.map(([x, z, w], i) => [x, z, w, ['stand', 'mouth', 'stand', 'head', 'stand'][i % 5], ['awe', 'shock', 'calm', 'shock', 'awe'][i % 5]]))); C.seat('after', P.places(spots.map(([x, z, w], i) => [x, z, w, ['head', 'mouth', 'head'][i % 3], ['shock', 'awe', 'shock'][i % 3]]))); C.seat('duck', P.places(spots.map(([x, z, w], i) => [x, z, w, ['shield', 'duck', 'head', 'shield'][i % 4], ['wince', 'wince', 'shock', 'fear'][i % 4]])));
   // ---- the kit of the blow ---------------------------------------------------------------------------------------------------------------------------
-  const BL = makeBlades({ n: 30 }), IK = makeInkStar({ r: 3.4 }), SL = makeSlabs({ r: 2.0, n: 15, big: 0.8, color: '#F0E0C8', gap: [1.45, 0.62] }); sc.add(BL.mesh, IK, SL);
+  const BL = makeBlades({ n: 30 }), RY = makeInkRays(), IK = makeInkStar({ r: 3.4 }), SL = makeSlabs({ r: 2.0, n: 15, big: 0.8, color: '#F0E0C8', gap: [1.45, 0.62] }); sc.add(BL.mesh, RY, IK, SL);
   // ---- drawings beside the action ---------------------------------------------------------------------------------------------------------------------
   const el = elephant({ gather: 0 }), eg = [el.body, el.head, ...el.tusks, ...el.ears].map(g => new THREE.Mesh(g)); el.hinge.forEach((h, i) => { const m = eg[4 + i]; m.position.set(...h); m.rotation.set(0, (i ? -1 : 1) * 0.7, 0.1); });
   const ELE = N.ghost(eg, { w: 0.05, min: 3, max: 12, fill: 0.16 }), W5 = N.word('5', { size: 0.4 }), WT = N.word('TONS', { size: 0.4 }), WM = N.word('40 MPH', { size: 0.62 }), WAY = N.pipe({ r: 0.085 }), F1 = N.pipe({ r: 0.042, xray: true }), F2 = N.pipe({ r: 0.042, xray: true, order: 7 });
@@ -48,7 +48,7 @@ export async function build(S, timing, q) {
   // the arc the ball will take, from `left` seconds before the blow to his head
   const arc = (from, to = 0.045, n = 9) => { T.headAt(HEAD); return Array.from({ length: n }, (_, i) => { const a = -A0 * Math.sin(w0 * lerp(from, to, i / (n - 1))); return [HEAD.x - 0.62 + L * Math.sin(a) + 0.02, HEAD.y - 0.02 + L * (1 - Math.cos(a)), HEAD.z - 0.1]; }); };
   K.world('square', { scene: sc, reset: c => {
-    P.light(M); M.sun({ center: [0, 1, 0], size: 6 }); P.update(c.t); N.begin(); X.begin(); C.show('watch'); B.reset(); B.group.visible = true; T.root.visible = true; T.pocket(1); T.dent(); T.cast(); T.stick.dir = null; T.stick.halo(0); P.show().clouds(); BL.mesh.visible = false; IK.userData.set(0); SL.userData.set(-1);
+    P.light(M); M.sun({ center: [0, 1, 0], size: 6 }); P.update(c.t); N.begin(); X.begin(); C.show('watch'); B.reset(); B.group.visible = true; T.root.visible = true; T.pocket(1); T.dent(); T.cast(); T.stick.dir = null; T.stick.halo(0); P.show().clouds(); P.group.visible = C.group.visible = true; BL.mesh.visible = RY.visible = false; IK.userData.set(0); SL.userData.set(-1);
   }, end: () => X.end() }); K.in('square');
   const theo = (c, Pose, E, o = {}) => { put(T, { yaw: 0 }, alive(Pose, c.t, { k: 0.5 })); T.face({ ...THEO.deadpan, ...E }).apply(c.t, o); return T; }, calm = TP.pocket;
 
@@ -69,7 +69,7 @@ export async function build(S, timing, q) {
     theo(c, calm, {}); const left = lerp(0.86, 0.2, c.lt / c.dur); swing(left); P.show({ left: false }); const b = B.center().clone(), v = c.lt; T.stick.halo(0.008);
     M.sun({ center: [b.x * 0.4, 1.5, 0], size: 9 }); const cx = b.x - lerp(2.5, 2.9, v / c.dur), cy = b.y + lerp(0.95, 0.75, v / c.dur), tg = V(0, 1.2, 0).lerp(b, 0.62); film(cam, c, [cx, cy, 1.55, tg.x, tg.y, tg.z, 43, 0], { creep: 0.03, roll: lerp(-5, 1, ease(v / c.dur)), seed: 5 });
     WAY.show(arc(left - 0.03), 0, ease(up(v, 0, 0.26)), { heads: 1 }); face(WM, cam, { roll: -4, yaw: 20 }).show(v - 0.1, { each: 0.03 }); const x = V().setFromMatrixColumn(cam.matrixWorld, 0), y = V().setFromMatrixColumn(cam.matrixWorld, 1); WM.group.position.copy(b).addScaledVector(x, 1.5).addScaledVector(y, 0.5); WM.group.scale.setScalar(0.74);
-    return { smear: [34, 20], island: 1, notes: N.scene, focus: 4, blur: 0, overlay: g => lenses(g, { n: 15, ang: 0.42, t: c.t, v: 3.4, len: [160, 620], w: [3, 12], alpha: 0.85, seed: 4, keep: [W * 0.42, H * 0.5, 300] }) };
+    return { smear: [58, 34], island: 1, notes: N.scene, focus: 4, blur: 0, overlay: g => lenses(g, { n: 15, ang: 0.42, t: c.t, v: 3.4, len: [160, 620], w: [3, 12], alpha: 0.85, seed: 4, keep: [W * 0.42, H * 0.5, 300] }) };
   }).cue(0, 'whoosh').cue(0.1, 'letters');
 
   // 3 ---- He hears it: the eyes first, then the head ------------------------------------------------------------------------------------------------------------------
@@ -82,18 +82,25 @@ export async function build(S, timing, q) {
   }).cue(0.02, 'whine').cue(0.1, 'turn');
 
   // 4 ---- The ball in his eyes ------------------------------------------------------------------------------------------------------------------------------------------
-  K.shot('eyes', BEAT - 0.1, c => {
-    const t = c.lt, u = t / c.dur; theo(c, LOOK, { macro: 1, lookX: -0.25, lookY: 0.05, lid: lerp(0.2, 0.36, ease(up(u, 0.45, 0.8))), mirror: lerp(0.16, 1, u ** 1.7), glint: 1 }, { wind: 1, windDir: [1, 0, -0.2], swing: [0, 0, 0.12] }); B.group.visible = false; T.stick.dir = [-0.85, 0.5]; shade(lerp(-0.62, -0.36, u), [-0.9, 0.36, 0.5]); T.headAt(HEAD);
+  K.shot('eyes', BEAT, c => {
+    const t = c.lt, u = t / c.dur; theo(c, LOOK, { macro: 1, lookX: -0.25, lookY: 0.05, lid: lerp(0.2, 0.36, ease(up(u, 0.45, 0.8))), mirror: lerp(0.14, 0.62, u ** 1.5), glint: 1 }, { wind: 1, windDir: [1, 0, -0.2], swing: [0, 0, 0.12] }); B.group.visible = false; T.stick.dir = [-0.85, 0.5]; shade(lerp(-0.62, -0.36, u), [-0.9, 0.36, 0.5]); T.headAt(HEAD);
     film(cam, c, frame([HEAD.x - 0.05, HEAD.y + 0.012, HEAD.z], 0.23, -50, 1, 20, -3), { leave: [0.2, 0.35], creep: 0.12, seed: 9 }); return { focus: 0.65, blur: 12, range: 0.5 };
   }).cue(0, 'hold');
 
-  // 5 ---- Two drawings, one white, one black: only the stripe keeps its colour --------------------------------------------------------------------------------------------
+  // 5 ---- One eye, almost no sound: the square lies in it, the ball grows until it fills it; his lid sinks, he is not impressed ------------------------------------------------
+  K.shot('iris', 1.5 * BEAT - 0.1, c => {
+    const t = c.lt, u = t / c.dur; theo(c, LOOK, { macro: 1, deep: 1, bags: 0, zoom: [-0.305, 0.03, 0.3], lookX: -0.1 - 0.12 * ease(up(t, 0.06, 0.15)), lookY: 0.05, lid: lerp(0.16, 0.34, ease(up(t, 0.2, 0.36))), mirror: lerp(0.2, 1, u ** 2), glint: 1 }, { wind: 1, windDir: [1, 0, -0.2], swing: [0, 0, 0.12] }); B.group.visible = false; T.stick.dir = [-0.85, 0.5]; shade(-0.2, [-0.9, 0.36, 0.5]); T.headAt(HEAD);
+    const e = V(-0.305, 0.03, 0.952).applyMatrix4(T.skull.matrixWorld); film(cam, c, frame(e.toArray(), 0.064, -56, 2, 20, 4), { enter: [0.12, 0.2], leave: [0.16, 0.4], creep: 0.2, seed: 15 }); return { focus: cam.position.distanceTo(e), blur: 8, range: 0.6, hero: false };
+  }).cue(0, 'hush');
+
+  // 6 ---- Two drawings, one white, one black: only the stripe keeps its colour --------------------------------------------------------------------------------------------
   K.shot('ink', 0.1, c => {
     const neg = c.lt > 0.0499; theo(c, calm, {}, { wind: 1, windDir: [1, 0, 0], swing: [0, 0, 0.2] }); stick(); T.comb(B.center(), 0.53); film(cam, c, frame([-0.24, 1.42, 0], neg ? 1.7 : 1.5, 4, 2, 28, neg ? -4 : 3), { breath: 0 }); K.mode(neg ? 2 : 1); LIGHT.uMode.value.w = 1; const p = K.px([HEAD.x - 0.13, HEAD.y, HEAD.z]);
-    return { hero: false, overlay: g => { mangaLines(g, p[0], p[1], { n: 80, color: neg ? '#F6F2FF' : '#15101F', seed: c.i + 1, r0: [0.5, 0.8] }); } };
+    P.group.visible = C.group.visible = false; RY.userData.set(p[0] / W * 2 - 1, 1 - p[1] / H * 2, { seed: 3 + Math.floor(c.lt * 30), ...(neg ? { ink: '#F3EEFF', paper: '#2C2150' } : {}) });
+    return { hero: false };
   });
 
-  // 6 ---- The blow: the picture is thrown back, the force runs through him into the ground ----------------------------------------------------------------------------
+  // 7 ---- The blow: the picture is thrown back, the force runs through him into the ground ----------------------------------------------------------------------------
   K.shot('blow', 3 * BEAT, c => {
     const t = c.lt, w = Math.exp(-t * 3.2); theo(c, calm, { lid: 0.42 }, { wind: 1.3 * w, windDir: [1, 0, 0], swing: [0, 0, 0.3 * Math.exp(-t * 5) * Math.cos(t * 22)] }); stick(); T.comb(B.center(), 0.53); C.show('duck'); const h = HEAD.clone(); T.stick.halo(t > 0.12 ? 0.008 : 0);
     M.sun({ center: [0, 0.8, 0], size: 5 }); film(cam, c, frame([-0.12, 1.3, 0], 1.55, 6, 6, 32, -2), { crash: [0, 0.75, 0.35], hit: [[0, 1.5]], seed: 11, lens: 0.45 });
@@ -102,7 +109,7 @@ export async function build(S, timing, q) {
     const p = K.px([h.x - 0.1, h.y, h.z]), z = Math.exp(-t * 9) * 0.5; return { notes: N.scene, zoomBlur: [p[0] / W, 1 - p[1] / H, z], island: 1, flash: ['#FFFFFF', t < 0.017 ? 0.75 : 0], overlay: g => { if (t < 0.12) sparks(g, p[0], p[1], { n: 22, r: [160, 640], w: 26, k: 1 - 0.4 * up(t, 0, 0.12), out: up(t, 0.04, 0.12), seed: 3 }); } };
   }).cue(0, 'impact').cue(0.24, 'force').say('ball', 0.45);
 
-  // 7 ---- "And the only thing that breaks is the ball." One take: cracks, the fall, a slow way to his face ----------------------------------------------------------------
+  // 8 ---- "And the only thing that breaks is the ball." One take: cracks, the fall, a slow way to his face ----------------------------------------------------------------
   const D7 = 4 * BEAT, ask = 2 * BEAT + 0.08, back = 3 * BEAT + 0.03, end7 = D7 + 0.56;
   const eyes7 = gaze([[0, [0.1, 0]], [0.2, [-2.3, 0.15]], [ask, [0.1, 0.05]], [back, [-2.3, 0.2]], [D7 + 0.12, [-2.1, -1.1]], [end7, [0, 0.02]]], { seed: 6 });
   const turn7 = track([[0, calm], [0.24, plus(calm, { head: [0, -13, 0] })], [ask + 0.03, plus(calm, { head: [2, -2, -3] })], [back + 0.03, plus(calm, { head: [0, -14, 1] })], [D7 + 0.13, plus(calm, { head: [7, -16, 0] })], [end7, plus(calm, { head: [1, 3, -2] })]]);

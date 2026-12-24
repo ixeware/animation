@@ -56,9 +56,11 @@ def sfx():
     # the way down: air that rushes by, the tube that grows, a deep roar
     w = CUE['whoosh'][0]; K.put(X.swing(0.32, 23, 300, 3200, 0.6), w - 0.2, -14).put(X.rush(0.9, 7), w, -14).put(X.flyby(0.9, 9, 0.62, 520), w - 0.05, -9).put(np.sin(glide(240, 620, 0.26, 0.8)) * np.hanning(ns(0.26)), w, -24, 0.1).put(L.chain(0.7, 26, 9), w, -25, -0.3)
     # it comes: a whine that climbs through three shots; his head; a hush in the close-up, where only the heart is left
-    a, z = CUE['whine'][0] - 0.75, HIT - 0.075; d = z - a; u = np.linspace(0, 1, ns(d)); f = 900 * 2 ** (u * 0.95); ph = 2 * np.pi * np.cumsum(f) / SR; K.put((np.sin(ph) + 0.35 * np.sin(2.01 * ph) + 0.4 * bp(noise(d, 5), 1200, 5200)) * u ** 2.2, a, -20)
+    h = SH['iris']; a, z = CUE['whine'][0] - 0.75, h; d = z - a; u = np.linspace(0, 1, ns(d)); f = 900 * 2 ** (u * 0.95); ph = 2 * np.pi * np.cumsum(f) / SR; K.put((np.sin(ph) + 0.35 * np.sin(2.01 * ph) + 0.4 * bp(noise(d, 5), 1200, 5200)) * u ** 2.2, a, -20)
     t = SH['hears']; K.put(X.swing(0.2, 25, 700, 2600, 0.2), CUE['turn'][0] - 0.02, -19).put(X.cloth(0.25, 7), t + 0.12, -24).put(X.pop(1500, 8), t + 0.05, -28)
-    t = SH['eyes']; K.put(X.swing(0.3, 27, 240, 1500, 0.9), t - 0.05, -16).put(S.heart(), t + 0.02, -13).put(S.sub(0.3, 40, 74), t, -14); K.cut(z, 0.012)
+    t = SH['eyes']; K.put(X.swing(0.3, 27, 240, 1500, 0.9), t - 0.05, -16).put(S.sub(0.36, 40, 74), t, -14); K.cut(h, 0.02)
+    # one eye: the world is gone, only his heart, a thin tone and a breath of air that is drawn in
+    e = HIT - 0.072; K.put(S.heart(), h + 0.03, -16).put(S.heart(), h + 0.27, -18).put(lp(np.sin(ph[-ns(0.4):] * 0.5), 900) * np.hanning(ns(0.4)), h + 0.02, -30).put(X.pop(1500, 41), h + 0.22, -30).put(X.suck(0.3, 43), e - 0.3, -23); K.cut(e, 0.012)
     # nothing for four frames; the blow
     K.put(L.blast(2.6, 5, 1.0), HIT, -1.0).put(S.sub(1.1, 78, 24), HIT, -4).put(norm(bp(noise(0.5, 31), 260, 1050)) * decay(0.5, 0.075), HIT, -5).put(room(L.clang(122, 2.2, 0.7, 7), 0.3, 1.8), HIT, -9, -0.15).put(hp(noise(0.2, 33), 2600) * decay(0.2, 0.02), HIT, -8)
     K.put(L.wall(1.9, 11, 0.8, 0.05), HIT + 0.03, -7).put(X.rush(0.9, 13), HIT + 0.05, -14).put(L.grit(1.2, 60, (260, 1900), 9, 1.3), HIT + 0.22, -14).put(X.ringing(1.2, 2500), HIT + 0.1, -33)
@@ -79,9 +81,9 @@ def sfx():
 
 # ---- music: drums that run at him; a hole; a low wait with single plucks; a hole; two notes and a full stop --------------------------------------------------
 def music():
-    M.tune(293.66); Q = M.Band(0, DUR); b = Q.b; p = BEAT; z = SH['eyes'] + 0.05
+    M.tune(293.66); Q = M.Band(0, DUR); b = Q.b; p = BEAT; z = SH['iris']
     S.drums(b, 0, z, p, 3, 1.0, (0, 1.5, 2, 3, 3.5), (1, 3)); S.bassline(b, 0, z, p, [38, 38, 41], 0.36); S.ostinato(b, 0, z, [(50, 3), (50, 3), (51, 4), (53, 3)], p / 4, 0.1, per=8, rise_=S.ramp(0, z, 0.7, 1.35), f=3000, seed=5)
-    Q.hit(0, 1.0, (38, 50, 57, 62)); [Q.stab(k * p, (50, 53, 57) if k < 4 else (51, 55, 58), 0.07 + 0.008 * k, 0.24, 0.1, 2300) for k in (1.5, 3, 4, 5.5)]; Q.hit(4 * p, 0.9, (39, 51, 58, 63), 2); Q.roll(5 * p, z, 0.1, 0.6); Q.trem(6 * p, z + 0.1, 0.03, (62, 63), 15); Q.rise(3.6 * p, HIT - 0.09, 0.5); Q.cut(z, 0.05, 0.1); Q.cut(HIT - 0.09, 0.015, 0.0)
+    Q.hit(0, 1.0, (38, 50, 57, 62)); [Q.stab(k * p, (50, 53, 57) if k < 4 else (51, 55, 58), 0.07 + 0.008 * k, 0.24, 0.1, 2300) for k in (1.5, 3, 4, 5.5)]; Q.hit(4 * p, 0.9, (39, 51, 58, 63), 2); Q.roll(5 * p, z, 0.1, 0.6); Q.trem(6 * p, z, 0.03, (62, 63), 15); Q.rise(4 * p, z, 0.5); Q.cut(z, 0.02, 0.0)
     Q.hit(HIT, 1.7, (26, 38, 50, 57, 62), 6); Q.boom(HIT, 1.0); Q.low(HIT, SH['breaks'] + 0.3, 0.1, 0.02, 0.5)
     a = SH['breaks'] - 0.0; g = HIT + 3 * p
     for k, (n, v) in enumerate(((38, 1), (None, 0), (45, 0.7), (None, 0), (39, 1), (None, 0), (46, 0.7), (None, 0))):      # eighths from the eleventh beat to the fall
@@ -91,12 +93,12 @@ def music():
     Q.air(g, FALL - 0.08, 0.03, (57, 62, 63), 700, 0.4, 0.02); Q.trem(g + 2 * p, FALL - 0.08, 0.026, (74, 75), 13, 3000, 0.5, 0.01); Q.rise(g + 2 * p, FALL - 0.08, 0.35); Q.cut(FALL - 0.08, 0.015, 0.0)
     Q.hit(FALL, 1.2, (38, 50, 57, 62, 65), 8); Q.cut(FALL + 0.5, 0.25, 0.25); e = FALL + 2 * p; [Q.add(M.pizz(n, 0.6, 21 + i), e + i * p / 2, 0.85).add(M.upright(n - 24), e + i * p / 2, 0.75) for i, n in enumerate((69, 62))]; Q.add(M.kit('kick'), e + p / 2, 0.9).stab(e + p / 2, (50, 57, 62), 0.09, 0.3, 0.12, 2200)
     y = Q.done(rms=-24, room=(1.3, 0.14))[:N]
-    for a, z in ((HIT - 0.075, HIT), (FALL - 0.065, FALL)): i, k, j = ns(a), ns(0.01), ns(z); y[i:i + k] *= np.linspace(1, 0, k)[:, None]; y[i + k:j] = 0      # where there is nothing, there is no hall either
+    for a, z in ((SH['iris'] + 0.02, HIT), (FALL - 0.065, FALL)): i, k, j = ns(a), ns(0.01), ns(z); y[i:i + k] *= np.linspace(1, 0, k)[:, None]; y[i + k:j] = 0      # where there is nothing, there is no hall either
     return y
 
 
 def main():
-    v, fx, mu = voice(), sfx(), music(); duck = S.envelope(v.mean(1))[:, None]; tt = np.arange(N) / SR; ride = db(np.interp(tt, [0, SH['eyes'], HIT, SH['breaks'], FALL, FALL + 0.6, DUR], [1.5, 1.5, 2, 6.5, 6, 5, 6]))[:, None]
+    v, fx, mu = voice(), sfx(), music(); duck = S.envelope(v.mean(1))[:, None]; tt = np.arange(N) / SR; ride = db(np.interp(tt, [0, SH['iris'] - 0.2, SH['iris'], HIT, SH['breaks'], FALL, FALL + 0.6, DUR], [1.5, 1.5, 6, 2, 6.5, 6, 5, 6]))[:, None]
     n1, n2 = VO['ball'], VO['ball'] + 1.857      # "And" and "is": two small words in the tail of a big noise
     low = db(np.interp(tt, [n1 - 0.06, n1 + 0.01, n1 + 0.16, n1 + 0.3, n2 - 0.05, n2, n2 + 0.17, n2 + 0.22], [0, -4.5, -4.5, 0, 0, -6, -6, 0]))[:, None]
     mu = mu * ride * (1 - 0.42 * duck); fx = fx * low * (1 - 0.32 * duck); bus = fx + mu; bus = bus - 0.5 * duck * signal.sosfiltfilt(S.sos('band', [280, 4200], 1), bus, axis=0); bus = np.stack([hp(bus[:, k], 26) for k in range(2)], 1); pre = v + bus; k = ns(0.12); pre[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.3

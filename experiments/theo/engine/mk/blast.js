@@ -4,6 +4,7 @@
 //   const IK = makeInkStar({ r: 3 });  scene.add(IK);  IK.userData.set(0..1, fade)
 //   const SL = makeSlabs({ r: 2.2, n: 16, color, shade });  scene.add(SL);  SL.userData.set(t)              t: seconds since the blow
 //   cloudWall(X, t, { at, r: [1.6, 4], n, high })     X: the effects of the scene (makeFx)
+//   makeInkRays()     the paper of a black-and-white frame with heavy rays behind the figures
 //   overlay: lenses(g, { ... }), mangaLines(g, cx, cy, { ... }), sparks(g, x, y, { ... })
 import * as THREE from 'three';
 import { cel, hull, rgb, LIGHT, SHADOW_LAYER, smoothNormals } from './cel.js';
@@ -49,5 +50,19 @@ const lens = (g, x, y, l, w, a) => { const c = Math.cos(a), s = Math.sin(a), nx 
 export function lenses(g, { n = 16, ang = 0, t = 0, v = 2.4, len = [160, 620], w = [3, 15], color = '#FFFFFF', alpha = 1, seed = 1, keep = null, band = [0, 1] } = {}) { const r = srand(seed), D = W * 1.5; g.save(); g.fillStyle = color; g.globalAlpha = alpha; const c = Math.cos(ang), s = Math.sin(ang); for (let i = 0; i < n; i++) { const a = r(), b = lerp(band[0], band[1], r()), l = lerp(len[0], len[1], r() ** 1.6), q = lerp(w[0], w[1], r() ** 1.5), sp = lerp(0.7, 1.3, r()), u = (((a + t * v * sp) % 1) + 1) % 1 * D - D * 0.17, o = (b - 0.5) * H * 1.15, x = W / 2 + c * (u - W / 2) - s * o, y = H / 2 + s * (u - W / 2) + c * o; if (keep && Math.hypot(x + c * l / 2 - keep[0], y + s * l / 2 - keep[1]) < keep[2] + l * 0.4) continue; lens(g, x, y, l, q, ang); } g.restore(); }
 // lines that run to a point from the edges, for a black-and-white frame
 export function mangaLines(g, cx, cy, { n = 90, r0 = [0.34, 0.6], color = '#15101F', seed = 1, w = [4, 26], sx = 1.5 } = {}) { const r = srand(seed); g.save(); g.fillStyle = color; for (let i = 0; i < n; i++) { const a = (i + r()) / n * 6.2832, d0 = H * lerp(r0[0], r0[1], r()), d1 = W * 1.2, q = lerp(w[0], w[1], r() ** 2.2), c = Math.cos(a), s = Math.sin(a), x0 = cx + c * d0 * sx, y0 = cy + s * d0; g.beginPath(); g.moveTo(x0, y0); g.lineTo(cx + c * d1 - s * q, cy + s * d1 + c * q); g.lineTo(cx + c * d1 + s * q, cy + s * d1 - c * q); g.fill(); } g.restore(); }
+// the ground of a black-and-white frame: nothing but heavy rays that run to the place of the blow, behind the figures (hide the place itself).
+//   const RY = makeInkRays(); scene.add(RY);   RY.userData.set(nx, ny, { seed, ink, paper, n, r })     nx, ny: the place on the screen, -1..1;  RY.visible = false after it
+export function makeInkRays() {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthWrite: false, uniforms: { uC: { value: new THREE.Vector4(0, 0, 0, 72) }, uR: { value: new THREE.Vector4(0.34, 0.8, 0.0014, 0.0082) }, uInk: { value: rgb('#15101F') }, uPaper: { value: rgb('#FBF8F0') } },
+    vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = vec4( position.xy, 0.99999, 1.0 ); }',
+    fragmentShader: `uniform vec4 uC, uR; uniform vec3 uInk, uPaper; varying vec2 vP;
+      float h( float x ) { return fract( sin( x * 127.1 + uC.z * 31.7 ) * 43758.5453 ); }
+      void main() { vec2 d = ( vP - uC.xy ) * vec2( ${(W / H).toFixed(4)}, 1.0 ); float r = length( d ), a = atan( d.y, d.x ) / 6.28319 + 0.5, s = 0.0, aa = 0.0004 / max( r, 0.05 );
+        for ( int k = -1; k <= 1; k ++ ) { float i = mod( floor( a * uC.w ) + float( k ), uC.w ), c = ( i + 0.5 + ( h( i ) - 0.5 ) * 0.8 ) / uC.w, q = abs( a - c ); q = min( q, 1.0 - q ); float r0 = mix( uR.x, uR.y, h( i * 1.7 + 3.0 ) ), w = mix( uR.z, uR.w, pow( h( i * 2.3 + 7.0 ), 1.4 ) ) * clamp( ( r - r0 ) / 1.1, 0.0, 1.0 ); s = max( s, 1.0 - smoothstep( w - aa, w + aa, q ) ); }
+        gl_FragColor = vec4( mix( uPaper, uInk, s ), 1.0 ); }` }));
+  m.frustumCulled = false; m.renderOrder = -20; m.visible = false;
+  m.userData.set = (nx, ny, { seed = 1, ink = '#15101F', paper = '#FBF8F0', n = 72, r = [0.34, 0.8] } = {}) => { const u = m.material.uniforms; u.uC.value.set(nx, ny, seed, n); u.uR.value.x = r[0]; u.uR.value.y = r[1]; u.uInk.value.copy(rgb(ink)); u.uPaper.value.copy(rgb(paper)); m.visible = true; return m; };
+  return m;
+}
 // a small hard star at the place of the blow
 export function sparks(g, x, y, { n = 14, r = [60, 260], w = 9, color = '#FFFFFF', color2 = '#FFD36B', seed = 1, from = 0, to = 6.2832, k = 1, out = 0 } = {}) { const q = srand(seed); g.save(); for (let i = 0; i < n; i++) { const a = lerp(from, to, (i + q()) / n), l = lerp(r[0], r[1], q()) * k, s0 = l * (0.18 + 0.8 * out); g.fillStyle = q() < 0.35 ? color2 : color; lens(g, x + Math.cos(a) * s0, y + Math.sin(a) * s0, l - s0, w * (1 - out) * lerp(0.6, 1.3, q()), a); } g.restore(); }
