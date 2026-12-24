@@ -5,8 +5,8 @@ import { TS, makeBed } from '../../engine/mk/bed.js';
 
 export default async K => {
   const Q = await pocketOf(K), { P, PH, L, X, R, B, TN, Y0, XH, cam, T6, J, M, N, A, AH } = Q, { shot, word, cuts } = K, PRS = Q.props, FB = makeBed({ blanket: false, seed: 6 }), LY = { x: 1.32, y: 0, z: 1.66, yaw: 262, side: 1, turn: 80 };
-  const lie = (c, o = {}) => { T6.lightFrom([0.4, 0.8, -0.6], { lit: '#C8C2F4', shade: '#5A509C', ...o }); PH.on(T6); lay(T6, LY, MV.lieS); T6.face({ ...THEO.asleep, drool: 0 }).apply(c.t); T6.lightFrom(null); };
-  const room = (o = {}) => { Q.night({ lit: '#ACA8EE', shade: '#5C509C', ...o }); R.pendant(60, 0); }, big = (c, at, pose, face, k, o = {}) => Q.noon(c, at, pose, face, k, { from: [0.1, 1, 0.3], ...o });
+  const lie = (c, o = {}) => { T6.lightFrom([0.4, 0.8, -0.6], { lit: '#C8C2F4', shade: '#5A509C', ...o }); PH.on(T6); lay(T6, { ...LY, y: (LY.y || 0) + 0.055 }, MV.lieS); T6.face({ ...THEO.asleep, drool: 0 }).apply(c.t); T6.lightFrom(null); };
+  const room = (o = {}) => { Q.night({ lit: '#ACA8EE', shade: '#5C509C', ...o }); R.pendant(60, 0); }, big = (c, at, pose, face, k, o = {}) => Q.noon(c, at, pose, face, k, { tied: 1, from: [0.1, 1, 0.3], ...o });
   const moth = (c, at, pose, face, o = {}) => { M.lightFrom(o.from || [0.5, 0.6, 0.6], { lit: '#F3EDFF', shade: '#7D72B6' }); AH.show(c, M, at, pose, face, o); M.lightFrom(null); return M; };
   const bedAt = (p, r = [0, 0, 0]) => { PH.on(FB); FB.group.position.set(...p); FB.group.rotation.set(r[0] * DEG, r[1] * DEG, r[2] * DEG, 'YXZ'); return FB; };
   // the watch in the corner; it runs from T0 on, whatever is cut

@@ -12,6 +12,7 @@ export async function pocketOf(K) {
   if (K.pocketKit) return K.pocketKit;
   const VO = await K.place('void'), PS = await K.place('street'), P = await K.place('laundry'), PH = await K.place('home'), { L, X } = P, { R, T: TN, B, Y0 } = PH, XH = PH.X, cam = K.cam, WD = await berthaOf(K); K.berthaWrap();
   const T = await K.cast('theo'), TD = await K.cast('theoDay'), T6 = await K.cast('theo6'), T11 = await K.cast('theo11'), J = await K.cast('june'), M = await K.cast('mother'), N = await K.cast('noon'), HOLE = makeBuzzHole();
+  N.tied = await K.cast('noon', { sleeve: { w: [0.017, 0.09], bag: 0.06, to: 1.32, drop: 0.55 } }, 'noonTied');
   const Q = { VO, PS, P, PH, L, X, R, TN, B, Y0, XH, cam, WD, T, TD, T6, T11, J, M, N, HOLE, X7: 2.07, A: actors(K, P), AH: actors(K, PH), AS: actors(K, PS), AV: actors(K, VO) };
   // the shop on the last morning: the sun comes in through the window, number seven has a hole where its buzzer was
   Q.day = (o = {}) => { P.light('day', { key: [-0.38, 0.62, 0.7], lit: '#FFF2DC', shade: '#9A8AC2', ...o }); L.clock(9, 0); L.dryer(7).set({ on: 0 }); L.jar.fill(9); P.on(HOLE); HOLE.at([Q.X7 + 0.2, 1.545, -3.585], { k: 1 }); return Q; };
