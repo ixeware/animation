@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { cel, rgb, hull, SHADOW_LAYER } from './cel.js';
 import { piece, merge, cyl, sph, box, lathe, extr, poly, cable, STEEL } from './gear.js';
 import { canvasTex, paint, tint } from './build.js';
-import { thing, PINK } from './wash.js';
+import { thing, PINK, ticketFront } from './wash.js';
 import * as D from './draw2d.js';
 import { PJ } from './theo.js';
 import { clamp, lerp, DEG, srand, smooth as sm0 } from '../util.js';
@@ -49,7 +49,9 @@ export function makeSlip({ lines = null, note = null, size = null, w = 0.07, h =
   // where the pen touches the paper when k of the text stands: along the line, with the small up and down of writing
   S.tip = (k, lift = 0) => { A ||= layout(g, px, ph, lines, o); const c = clamp(k) * A.n; let q = A.L[0]; for (const l of A.L) if (l.i0 <= c) q = l; const u = clamp((c - q.i0) / Math.max(1, q.t.length)), x = q.x + q.w * u, y = q.y + A.rot * q.w * u + A.s * 0.16 * Math.sin(c * 5.1) + A.s * 0.06; return S.world((x / px - 0.5) * w, (0.5 - y / ph) * h, 0.0006 + lift); };
   const base = new THREE.PlaneGeometry(w, h, nx, ny), geo = base.toNonIndexed(), P = geo.attributes.position, B = P.array.slice(), r = srand(seed * 7 + 3), J = new Map(); for (let i = 0; i < P.count; i++) { const key = B[i * 3].toFixed(4) + ',' + B[i * 3 + 1].toFixed(4); if (!J.has(key)) J.set(key, [(r() - 0.5) * 0.7, (r() - 0.5) * 0.7, r() - 0.5]); } const JJ = Array.from({ length: P.count }, (_, i) => J.get(B[i * 3].toFixed(4) + ',' + B[i * 3 + 1].toFixed(4)));
-  geo.setAttribute('aR', new THREE.BufferAttribute(B.slice(), 3)); const m = new THREE.Mesh(geo, cel({ color: '#ffffff', shade: '#A77FB4', map: tx, side: D2, at: -0.12 })); m.frustumCulled = false; G.add(m); S.mesh = m; let cr = null;
+  geo.setAttribute('aR', new THREE.BufferAttribute(B.slice(), 3)); const m = new THREE.Mesh(geo, cel({ color: '#ffffff', shade: '#A77FB4', map: tx, side: D2, at: -0.12, dye: 'if ( ! gl_FrontFacing ) discard;' })); m.frustumCulled = false; G.add(m); S.mesh = m;
+  // (its other side is the printed ticket)
+  { const f = new THREE.Mesh(geo, cel({ color: '#ffffff', shade: '#A77FB4', map: ticketFront(1100 + seed * 37, w, h), mapT: [-1, 1, 1, 0], side: D2, at: -0.12, dye: 'if ( gl_FrontFacing ) discard;' })); f.frustumCulled = false; G.add(f); } let cr = null;
   S.crumple = f => { const key = typeof f === 'number' ? f : null; if (key !== null && key === cr) return S; cr = key; const X = P.array; for (let i = 0; i < P.count; i++) { const x = B[i * 3], y = B[i * 3 + 1], k = typeof f === 'number' ? f : f(x / w + 0.5, y / h + 0.5), j = JJ[i], a = jag * (0.06 + 0.94 * k); X[i * 3] = x * (1 - 0.24 * k) + j[0] * a * 0.6 * k; X[i * 3 + 1] = y * (1 - 0.24 * k) + j[1] * a * 0.6 * k; X[i * 3 + 2] = j[2] * a + k * 0.01; } P.needsUpdate = true; geo.computeVertexNormals(); return S; };
   S.write(1); return S.crumple(0.02);
 }
