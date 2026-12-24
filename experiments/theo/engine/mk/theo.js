@@ -75,6 +75,8 @@ export async function makeTheo(o = {}) {
   if (!pj) sneakers(A, { C, k });
 
   // ---- pen: the strokes on arms, hands, neck, cloth ----------------------------------------------------------------------------------------
+  // where the collar stands round it the neck is a little thinner: a head that turns does not push it through the cloth
+  { const z0 = H('neck').z; for (let i = 0; i < P0.length; i += 3) { const x = P0[i], y = P0[i + 1], z = P0[i + 2] - z0, q = Math.hypot(x, z), s = y < cl - 0.17 * k ? 0 : 0.012 * k * smooth(clamp((cl + 0.088 * k - y) / (0.035 * k))) * smooth(clamp((0.12 * k - Math.abs(x)) / (0.03 * k))); if (s <= 0 || q < 1e-4) continue; const m = Math.max(0.3, 1 - s / q); P0[i] = x * m; P0[i + 2] = z0 + z * m; } }
   refine(A, { name: 'arms', levels: o.fine ?? 1 });
   const sf = new Surf(A, 'arms'), L = new Layer(A, 'arms', { surf: sf, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } });
   for (const S of ['L', 'R']) { handInk(L, sf, A, S, { ink: C.line, dark: C.night, w: 1.25 }); if (!o.kid) armInk(L, sf, A, S, { ink: C.line, dark: C.line, w: 1.15, veins: 0, sign: o.strain ? '#4A3B82' : null }); }
