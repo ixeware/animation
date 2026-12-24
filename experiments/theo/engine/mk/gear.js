@@ -101,7 +101,19 @@ export function katana({ k = 1, len = 0.72, bare = true, sheath = false } = {}) 
 }
 
 // the middle of a closed fist in the world (after T.apply())
-export function grip(T, S, out = 0.024) { T.grips ||= {}; const g = (T.grips[S] ||= (() => { const o = new THREE.Object3D(); hold(T, S, o, { out }); return o; })()); return g.getWorldPosition(V()); }
+// T.haft: the radius of that handle at k = 1; with it the fists close round it as far as it lets them (see clasp), as long as T.grips.L and .R are visible
+export function grip(T, S, out = 0.024) { T.grips ||= {}; const g = (T.grips[S] ||= (() => { const o = new THREE.Object3D(); hold(T, S, o, T.haft ? { r: T.haft * (T.h || T).k } : { out }); return o; })()); return g.getWorldPosition(V()); }
+// Both fists on one handle of the radius T.haft: the hands turn in place until it lies along the hollow of both, and the pose P (in the figure's own frame) is taken again. pose: what poses the figure.
+// dir: the way of the handle in the world, when it is not the line between the two fists; then the near hand moves onto that line
+export function twoFists(T, P, pose, { near = 'L', dir = null } = {}) {
+  const A = T.h || T, r = A.rig, F = near === 'L' ? 'R' : 'L', Q = { ...P }, q = new THREE.Quaternion(), root = A.root, C = { L: clasp(T, 'L', T.haft * A.k), R: clasp(T, 'R', T.haft * A.k) }, d = dir && V(...dir).normalize().applyQuaternion(q.setFromRotationMatrix(new THREE.Matrix4().extractRotation(root.matrixWorld)).invert()); pose(Q);
+  for (let n = 0; n < 3; n++) {
+    const g = {}; for (const S of ['L', 'R']) { const i = r.i['hand' + S]; g[S] = C[S].c.clone().applyQuaternion(r.R[i]).add(r.P[i]); } const y = d ? d.clone() : g[near].clone().sub(g[F]); if (y.length() < 0.03 * A.k) return Q; y.normalize(); if (d) g[near].sub(g[F]).projectOnVector(y).add(g[F]);
+    for (const S of ['L', 'R']) { const R = r.R[r.i['hand' + S]], ax = C[S].ax.clone().applyQuaternion(R), R1 = new THREE.Quaternion().setFromUnitVectors(ax, y.clone().multiplyScalar(ax.dot(y) < 0 ? -1 : 1)).multiply(R); Q['hand' + S] = g[S].clone().sub(C[S].c.clone().applyQuaternion(R1)).toArray(); Q['palm' + S] = r.rest['pn' + S].clone().applyQuaternion(R1).toArray(); Q['fingers' + S] = r.rest['fd' + S].clone().applyQuaternion(R1).toArray(); Q['hold' + S] = true; }
+    pose(Q);
+  }
+  return Q;
+}
 // a long thing in both hands: its handle (local y, the heavy end at -y) goes through both fists. near: the hand closer to the heavy end, end: how much of the handle stands out behind the far hand (m),
 // face: where its local x looks (world). Call it once a frame after T.apply(), or let T.after do it
 export function wield(T, obj, { near = 'L', end = 0.12, face = [0, 0, 1], dir = null } = {}) {
@@ -129,7 +141,7 @@ export function stoneHammer({ k = 1, h = 1.02, s = [0.62, 0.46, 0.46] } = {}) {
 }
 // a silver tray with a cup of tea; the tray lies in the xz plane at y = 0
 export function tray({ k = 1, r = 0.15, cup: c = true } = {}) { const G = grp(k); piece(G, lathe([[0, 0.002], [r * 0.8, 0.002], [r * 0.9, 0.006], [r, 0.02], [r * 1.02, 0.018], [r * 0.93, -0.002], [r * 0.8, -0.006], [0, -0.006]], 44), ['#D9DBE8', '#8B8CAE'], { w: 0.0026, max: 9, side: THREE.DoubleSide, dye: `float d = length( R.xz ); float l = pen( d - ${f5(r * 0.8)}, 0.002 ); base = mix( base, ${vec('#9A9BB8')}, l );` }); if (c) { const q = teacup(); q.position.y = 0.004; G.add(q); G.userData.cup = q; } return G; }
-export function teacup({ k = 1, r = 0.044, col = ['#FBF9FC', '#B7AECB'] } = {}) { const G = grp(k); piece(G, lathe([[0, 0], [r * 0.9, 0.001], [r * 1.5, 0.008], [r * 1.52, 0.006], [r * 0.95, -0.003], [0, -0.003]], 34), col, { w: 0.0018, max: 7, side: THREE.DoubleSide }); piece(G, lathe([[r * 0.45, 0.004], [r * 0.5, 0.01], [r * 0.78, 0.024], [r * 0.96, 0.045], [r, 0.064], [r * 0.96, 0.064], [r * 0.9, 0.046], [r * 0.7, 0.026], [0, 0.018]], 34), col, { w: 0.002, max: 8, side: THREE.DoubleSide, dye: `float l = pen( R.y - 0.057, 0.0026 ); base = mix( base, ${vec(GOLD[0])}, l );` }); piece(G, new THREE.TorusGeometry(0.015, 0.0038, 8, 16, Math.PI * 1.25).rotateZ(-Math.PI * 0.62).translate(r * 1.08, 0.038, 0), col, { w: 0.0016, max: 6 }); piece(G, new THREE.CircleGeometry(r * 0.9, 26).rotateX(-Math.PI / 2).translate(0, 0.053, 0), ['#A9602E', '#7A3E28'], { w: 0 }); return G; }
+export function teacup({ k = 1, r = 0.044, col = ['#FBF9FC', '#B7AECB'] } = {}) { const G = grp(k); piece(G, lathe([[0, 0], [r * 0.9, 0.001], [r * 1.5, 0.008], [r * 1.52, 0.006], [r * 0.95, -0.003], [0, -0.003]], 34), col, { w: 0.0022, max: 8, side: THREE.DoubleSide, dye: `float l = pen( length( R.xz ) - ${f5(r * 1.32)}, 0.0026 ); base = mix( base, ${vec(GOLD[0])}, l );` }); piece(G, lathe([[r * 0.45, 0.004], [r * 0.5, 0.01], [r * 0.78, 0.024], [r * 0.96, 0.045], [r, 0.064], [r * 0.96, 0.064], [r * 0.9, 0.046], [r * 0.7, 0.026], [0, 0.018]], 34), col, { w: 0.002, max: 8, side: THREE.DoubleSide, dye: `float l = pen( R.y - 0.057, 0.0026 ); base = mix( base, ${vec(GOLD[0])}, l );` }); piece(G, new THREE.TorusGeometry(0.015, 0.0038, 8, 16, Math.PI * 1.25).rotateZ(-Math.PI * 0.62).translate(r * 1.08, 0.038, 0), col, { w: 0.0016, max: 6 }); piece(G, new THREE.CircleGeometry(r * 0.9, 26).rotateX(-Math.PI / 2).translate(0, 0.053, 0), ['#A9602E', '#7A3E28'], { w: 0 }); return G; }
 
 // ---- the night shift: gloves, ropes, whips, coat hangers, lint ------------------------------------------------------------------------------------------------------------
 // a boxing glove: the knuckles look along +z, the cuff at -z, the back of the hand is +y, the thumb on the side `side` (x)
