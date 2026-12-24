@@ -51,6 +51,11 @@ export function actors(K, P) {
     const h = T.h || T, r = h.rig, q = { ...pose, hip: [...pose.hip] }, k = T.root.scale.y, sd = [...S]; T.root.scale.setScalar(1);
     for (let i = 0; i < n; i++) { put(T, {}, fit(T)(q)); const hy = T.at('hips').y / q.hip[1]; let d = 0; for (const s of sd) { const f = q['foot' + s]; d += (T.at('sh' + s).y - knee * h.k) / sd.length; q['foot' + s] = [f[0], f[1] - (T.at('toe' + s).y - r.H[r.i['toe' + s]].y) / hy, f[2]]; } q.hip[1] -= d / hy; }
     T.root.scale.setScalar(k); return q; };
+  // feet that stand on the floor of the figure: a foot whose toe joint or ankle has gone under it is lifted (a lunge on the ball of the foot, a wide step). Gives the pose for show()
+  A.feet = (T, pose, { n = 3 } = {}) => {
+    const h = T.h || T, r = h.rig, q = { ...pose }, k = T.root.scale.y; T.root.scale.setScalar(1);
+    for (let i = 0; i < n; i++) { put(T, {}, fit(T)(q)); const hy = T.at('hips').y / q.hip[1]; for (const s of ['L', 'R']) { const f = q['foot' + s], d = Math.max(r.H[r.i['toe' + s]].y - T.at('toe' + s).y, 0.86 * r.H[r.i['foot' + s]].y - T.at('foot' + s).y); if (d > 0) q['foot' + s] = [f[0], f[1] + d / hy, f[2]]; } }
+    T.root.scale.setScalar(k); return q; };
   // hands that really touch: jobs [{ S: 'R', bone: 'f13R', to: T => place }]; the wrists are moved until the bones lie there. Gives the pose for show()
   A.reach = (T, at, pose, jobs, n = 3) => { const q = { ...pose }, h = {}; for (let i = 0; i < n; i++) { put(T, at, fit(T)(q)); for (const j of jobs) { const w = h[j.S] || (h[j.S] = T.at('hand' + j.S).clone()); w.add(j.to(T).clone().sub(T.at(j.bone))); q['hand' + j.S + 'w'] = w.toArray(); } } return q; };
   // a finger on the lips, two hands over the mouth: places in front of the face (up, out in metres from the tip of the nose)

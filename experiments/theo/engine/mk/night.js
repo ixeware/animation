@@ -11,13 +11,14 @@ import { cel, hull, paintc, SHADOW_LAYER } from './cel.js';
 import { builder, mat, paint, halo, pool, canvasTex, tint, mixh, Strokes, taper } from './build.js';
 import { piece, cable, merge } from './gear.js';
 import { skyDome, Heap, house } from './town.js';
+import { stoneGeo } from './fx.js';
 import { clamp, lerp, DEG, srand } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D2 = THREE.DoubleSide, LN = '#1E1430', G9 = 9.81, _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = V(1, 1, 1), _p = V();
 const mix4 = (x, y, z, rx, ry, rz, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), V(sx, sy, sz));
 const inst = (geo, m, n, w = 0.03, max = 9) => { const q = new THREE.InstancedMesh(geo, m, n); q.frustumCulled = false; q.layers.enable(SHADOW_LAYER); hull(q, { w, min: 1.1, max, color: LN }); q.userData.put = (i, M) => q.setMatrixAt(i, M); q.userData.end = c => { q.count = c; q.instanceMatrix.needsUpdate = true; const h = q.userData.hullMesh; if (h) { h.count = c; h.instanceMatrix = q.instanceMatrix; h.frustumCulled = false; } }; return q; };
 // a stone with corners
-export const lump = (r = 0.4, seed = 1, sq = 0.75) => { const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, q = srand(seed * 31 + 7), M = new Map(); for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(x => Math.round(x * 500)).join(); if (!M.has(k)) M.set(k, 0.74 + 0.5 * q()); const s = M.get(k); p.setXYZ(i, p.getX(i) * s, p.getY(i) * s * sq, p.getZ(i) * s); } g.computeVertexNormals(); return g; };
+export const lump = (r = 0.4, seed = 1, sq = 0.75) => stoneGeo(seed * 7 + 2).scale(r * 1.05, r * 1.25 * sq, r * 1.05);
 
 // ---- the lamp ---------------------------------------------------------------------------------------------------------------------------------------------------------
 export function makePost() {
