@@ -3,7 +3,7 @@
 //   the tip looks along +z, the hot sole along -y.   I.hot(k) the red lamp.
 //   makeSock({ col, band }), makeShoe(), makeCoin(), makeTicket({ no, back }), makeWad(), makeBin().fill(k): the same .at() and .in();  sock.flop(a, b): bent at the heel and the cuff (radians)
 import * as THREE from 'three';
-import { cel, hull, hullMat, paintc, rgb, SHADOW_LAYER } from './cel.js';
+import { cel, hull, hullMat, paintc, rgb, smoothNormals, SHADOW_LAYER } from './cel.js';
 import { piece, merge, cyl, sph, box, lathe, extr, grip } from './gear.js';
 import { mat, canvasTex, tint, mixh } from './build.js';
 import { clamp, lerp, DEG, srand, smooth } from '../util.js';
@@ -75,7 +75,11 @@ export function makeJeans({ col = ['#4F73AE', '#2F3F78'], s = [0.36, 0.05, 0.44]
 }
 // a towel that folds in half: .fold(0 .. 1); it lies on y = 0, the hinge along z in its middle
 export function makeTowel({ w = 0.3, d = 0.4, h = 0.018, col = ['#5E8FB8', '#38507E'], band = '#F6ECD6' } = {}) {
-  const G = new THREE.Group(), half = () => { const g = new THREE.BoxGeometry(w, h, d, 10, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + 0.002 * Math.sin(p.getX(i) * 60 + p.getZ(i) * 9)); g.computeVertexNormals(); return g; }, dye = `float s = max( band( R.z, ${(d * 0.36).toFixed(3)}, ${(d * 0.4).toFixed(3)} ), band( R.z, ${(-d * 0.4).toFixed(3)}, ${(-d * 0.36).toFixed(3)} ) ); base = mix( base, vec3( ${rgb(band).toArray().map(x => x.toFixed(3)).join(', ')} ), s );`, A = new THREE.Group(), B = new THREE.Group(); G.add(A, B); piece(A, half().translate(-w / 2, h / 2, 0), col, { w: 0.0026, max: 10, dye }); piece(B, half().translate(w / 2, h / 2, 0), col, { w: 0.0026, max: 10, dye }); const T = thing(G); T.fold = k => { B.rotation.z = k * Math.PI * 0.985; B.position.y = h * k; return T; }; return T;
+  const G = new THREE.Group(), half = (n = 10) => { const g = new THREE.BoxGeometry(w, h, d, n, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + 0.002 * Math.sin(p.getX(i) * 60 + p.getZ(i) * 9)); g.computeVertexNormals(); return g; }, dye = `float s = max( band( R.z, ${(d * 0.36).toFixed(3)}, ${(d * 0.4).toFixed(3)} ), band( R.z, ${(-d * 0.4).toFixed(3)}, ${(-d * 0.36).toFixed(3)} ) ); base = mix( base, vec3( ${rgb(band).toArray().map(x => x.toFixed(3)).join(', ')} ), s );`, A = new THREE.Group(), B = new THREE.Group(); G.add(A, B); piece(A, half().translate(-w / 2, h / 2, 0), col, { w: 0.0026, max: 10, dye }); const M = piece(B, half(34).translate(w / 2, h / 2, 0), col, { w: 0.0026, max: 10, dye }), g0 = M.geometry, R0 = Float32Array.from(g0.attributes.position.array), T = thing(G), NS = 136, C = new Float32Array((NS + 1) * 3); let was = -1;
+  // fold(0..1): the bend runs from the free edge to the fold. edge(z): the free edge now, in the world (z: along it, -d/2 .. d/2)
+  T.fold = k => { if (Math.abs(k - was) < 1e-4) return T; was = k; const W = lerp(0.11, 1, Math.pow(Math.sin(Math.PI * clamp(k)), 0.7)), s0 = lerp(1 + W / 2, -W / 2 * 0.98, clamp(k)), an = s => Math.PI * smooth((s - s0) / W + 0.5); let x = 0, y = 0; for (let i = 0; i <= NS; i++) { const a = an(i / NS), m = an((i + 0.5) / NS); C.set([x, y, a], i * 3); x += Math.cos(m) * w / NS; y += Math.sin(m) * w / NS; }
+    const P = g0.attributes.position; for (let i = 0; i < P.count; i++) { const u = clamp(R0[i * 3] / w) * NS, j = Math.min(NS - 1, Math.floor(u)), f = u - j, q = o => lerp(C[j * 3 + o], C[(j + 1) * 3 + o], f), a = q(2), v = R0[i * 3 + 1] - h / 2; P.setXYZ(i, q(0) - Math.sin(a) * v, h / 2 + q(1) + Math.cos(a) * v, R0[i * 3 + 2]); } P.needsUpdate = true; g0.computeVertexNormals(); smoothNormals(g0); g0.attributes.normal.needsUpdate = true; if (g0.attributes.aSN) g0.attributes.aSN.needsUpdate = true; return T; };
+  T.edge = (z = 0) => { G.updateMatrixWorld(true); return G.localToWorld(V(C[NS * 3], h / 2 + C[NS * 3 + 1], z)); }; T.fold(0); return T;
 }
 // a laundry ticket: pink paper, printed in front; back: lines written by hand (canvas text), else empty; the middle of the paper is the origin, its front looks along +z
 export const PINK = ['#F3A9B4', '#B06A92'];
