@@ -70,6 +70,7 @@ const KINDS = {
   leaf: { geo: [1, 2, 3].map(s => () => featherGeo(s)), color: ['#8CBF6E', '#4E7F5E'], cols: ['#ffffff', '#D8F0A8', '#A8D89A'], ink: '#1E3A34', side: THREE.DoubleSide, hull: 0.02 },
   rock: { geo: [1, 2, 3].map(s => () => rockGeo(s)), color: ['#B39C80', '#6E5A50'], cols: ['#ffffff', '#EAD9C4', '#C9B6A8'], hull: 0.03, ink: '#2A1A20' },
   stone: { geo: [1, 2, 3].map(s => () => rockGeo(s)), color: ['#F1E3CC', '#A794C8'], cols: ['#ffffff', '#F6DFC8', '#E4D3E4'], hull: 0.026, ink: '#33264E' },
+  steel: { geo: [4, 5, 6].map(s => () => rockGeo(s)), color: ['#D3D8E4', '#6D7095'], cols: ['#ffffff', '#E3E7F1', '#C6CCDD'], hull: 0.034, ink: '#1E1836' },
   iron: { geo: [4, 5].map(s => () => rockGeo(s)), color: ['#6A6880', '#2E2A40'], cols: ['#ffffff', '#D4D0E2', '#A9A3BE'], hull: 0.03, ink: '#14101C' },
   board: { geo: [1, 2, 3].map(s => () => boardGeo(s)), color: ['#E3C391', '#8E6A62'], cols: ['#ffffff', '#F3D9B4', '#D3AE84'], hull: 0.02, ink: '#3A2028' },
   timber: { geo: [4, 5, 6].map(s => () => boardGeo(s, { len: 1, w: 0.2, t: 0.12 })), color: ['#96623F', '#55323A'], cols: ['#ffffff', '#E8C9AE', '#C79C80'], hull: 0.02, ink: '#2A1620' },

@@ -119,7 +119,7 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
     cam.near = (p.near ?? 0.05) * ck.nearK; cam.far = p.far ?? 400;
     if (ck.jitter) cam.setViewOffset(W, H, ck.jitter[0], ck.jitter[1], W, H); else if (cam.view && cam.view.enabled) cam.clearViewOffset();
     cam.updateMatrixWorld(); cam.updateProjectionMatrix(); LIGHT.uPx.value = 2 * Math.tan(cam.fov * Math.PI / 360) / H;
-    const heroes = p.hero !== false && M.heroes.size ? hero.before(M.heroes, scene) : 0;
+    const lit = M.heroes.size ? hero.before(M.heroes, scene) : 0, heroes = p.hero !== false ? lit : 0;      // his light turns to the camera in every picture, with the mask or without
     if (p.shadow !== false && M.sunSize > 0) shadowPass(scene); else LIGHT.uShP.value.x = 0;
     const bg = rgb(p.bg || M.bg); r.setRenderTarget(sceneRT); r.setClearColor(new THREE.Color().setRGB(bg.x, bg.y, bg.z, THREE.LinearSRGBColorSpace), 1); r.clear(); scene.userData.cull?.(cam); r.render(scene, cam);
     if (p.over) { r.clearDepth(); r.render(p.over, cam); }

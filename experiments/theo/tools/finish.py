@@ -5,7 +5,7 @@
 
 Takes build/<ep>/video.mp4 (render.mjs) and build/<ep>/mix.wav (tools/sound.py), lays re-rendered shots over the picture,
 fades the last third of a second to black (the file is an excerpt; the film itself goes on) and encodes H.264 in two passes
-with AAC sound: 1920x1080, 30 fps, bt709, moov atom in front.
+with AAC sound: 1920x1080, bt709, moov atom in front, at the rate of the render (30 fps; 60 after render.mjs --fps 60).
 
 Re-rendered shots: a file build/<ep>/patches/<first frame>.mp4, made with
     node render.mjs --ep <ep> --from <s> --to <s> --out patches/0375.mp4
@@ -18,13 +18,17 @@ A final file is made only from renders whose frames were checked and signed off 
 import json, subprocess, sys, tempfile
 from pathlib import Path
 
-FPS = 30
 HERE = Path(__file__).resolve().parent.parent
 
 
 def frames(p):
     out = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', str(p)], capture_output=True, text=True, check=True)
     return int(out.stdout.strip().split(',')[0])
+
+
+def rate(p):
+    out = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', str(p)], capture_output=True, text=True, check=True)
+    a, b = out.stdout.strip().split(',')[0].split('/'); return round(int(a) / int(b))
 
 
 def checked(p):
@@ -37,7 +41,7 @@ def main():
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     kbps = int(opt('--kbps', 8000))
     video, mix = build / 'video.mp4', build / 'mix.wav'
-    n = frames(video); dur = n / FPS
+    FPS = rate(video); n = frames(video); dur = n / FPS
     patches = sorted((build / 'patches').glob('*.mp4')) if (build / 'patches').is_dir() else []
     stale = [p.name for p in patches if p.stat().st_mtime < video.stat().st_mtime]
     if stale: sys.exit(f'patches older than video.mp4 (delete them or render them again): {", ".join(stale)}')

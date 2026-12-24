@@ -3,10 +3,12 @@
 //   const P = makePlaza();  scene.add(P.group);  P.update(t)                         flags in the wind
 //   P.show({ left: false })                                                                  a wing that would stand before the camera goes
 //   P.light(M, { ... })                                                                            the sun of the place: high, from the left, in front
+//   P.clouds([[180, 14, 60]])                                                                        the clouds of one shot, where the picture needs them
 //   P.places(n)                                                                                       where people may stand: seats for makeCrowd()
 import * as THREE from 'three';
 import { cel, hull, rgb, SHADOW_LAYER, smoothNormals, part } from './cel.js';
-import { skyDome, Heap, M4, BOX, PRISM } from './town.js';
+import { Heap, M4, BOX, PRISM } from './town.js';
+import { noonSky } from './arena.js';
 import { canvasTex, tint, sliver, blot } from './tex.js';
 import { clamp, lerp, srand, noise1, DEG } from '../util.js';
 
@@ -48,7 +50,7 @@ function front(H, at, { n = 9, r, bay = 3.2, low = 4.3, up = 3.7, deep = 0.55, s
 }
 
 export function makePlaza({ seed = 8, flags = true, half = 14.4, back = -11.5 } = {}) {
-  const G = new THREE.Group(), P = { group: G }, r = srand(seed), H = new Heap(), HL = new Heap(), HR = new Heap(); G.add(P.sky = skyDome({ top: '#2F66C2', mid: '#79B4EE', low: '#E9F1F6', h0: 0.45 }));
+  const G = new THREE.Group(), P = { group: G }, r = srand(seed), H = new Heap(), HL = new Heap(), HR = new Heap(); G.add(P.sky = noonSky({ top: '#2F66C2', mid: '#79B4EE', low: '#E9F1F6', seed: 6, n: 26 }));
   // floor, with a position of its own for the pattern
   const fg = new THREE.CircleGeometry(60, 96).rotateX(-Math.PI / 2); fg.setAttribute('aR', fg.attributes.position.clone()); fg.setAttribute('aF', new THREE.BufferAttribute(new Float32Array(fg.attributes.position.count * 2), 2)); P.floor = new THREE.Mesh(fg, cel({ color: '#ffffff', shade: '#ffffff', at: 0.05, dye: RINGS })); P.floor.frustumCulled = false; G.add(P.floor);
   front(H, m => M4(0, 0, back).multiply(m), { n: 9, r }); front(HR, m => M4(half + 0.55, 0, 0.6, -Math.PI / 2).multiply(m), { n: 7, r }); front(HL, m => M4(-half - 0.55, 0, 0.6, Math.PI / 2).multiply(m), { n: 7, r });
@@ -59,6 +61,9 @@ export function makePlaza({ seed = 8, flags = true, half = 14.4, back = -11.5 } 
     H.add(new THREE.CylinderGeometry(1.35, 1.35, 0.2, 40).rotateX(Math.PI / 2), b(M4(0, 13.6, 2.05)), '#FFF7E0', 0); const f = V(0, 13.6, 2.2), cl = (a, l, w) => H.s.add([f.clone(), f.clone().add(V(Math.sin(a) * l, Math.cos(a) * l, 0))].map(p => p.applyMatrix4(b(M4(0, 0, 0)))), { w, color: PZ.iron }); cl(0.9, 0.7, 3); cl(-0.7, 1.05, 2); for (let i = 0; i < 12; i++) { const a = i / 6 * Math.PI; H.s.add([1.08, 1.26].map(q => V(Math.sin(a) * q, 13.6 + Math.cos(a) * q, 2.18).applyMatrix4(b(M4(0, 0, 0)))), { w: 1.6, color: PZ.iron }); } const rim = []; for (let i = 0; i <= 40; i++) { const a = i / 20 * Math.PI; rim.push(V(Math.sin(a) * 1.36, 13.6 + Math.cos(a) * 1.36, 2.16).applyMatrix4(b(M4(0, 0, 0)))); } H.s.add(rim, { w: 2, color: PZ.iron }); }
   for (const [x, z, w, h, c] of [[-9, back - 8, 9, 10.5, '#F2D9BE'], [-1.5, back - 9, 6, 11.4, '#E9C7B6'], [17, back - 6, 8, 10, '#F4E3C6'], [-19, back - 5, 7, 11, '#E8CDB8']]) { H.add(BOX, M4(x, h / 2, z, 0, [w, h, 6]), c, 1, PZ.line); H.add(PRISM, M4(x, h, z, 0, [w + 0.8, 2.6, 6.8]), PZ.roof2, 1, '#5A2A48'); for (let i = 0; i < 3; i++) H.add(BOX, M4(x + (i - 1) * w * 0.28, h - 1.3, z + 3.02, 0, [0.9, 1.3, 0.08]), i % 2 ? PZ.glass : '#6C86B8', 0.8, PZ.line); }
   G.add(P.back = H.mesh({ lw: 0.03 }), P.left = HL.mesh({ lw: 0.03 }), P.right = HR.mesh({ lw: 0.03 }));
+  // the sky of one shot: P.clouds([[azimuth (deg, 180: behind the long front, 90: on the right hand of who looks there), elevation (deg), height (m, 300 m away)], ...]);  P.clouds() puts the common sky back
+  const sky0 = P.sky.clouds.map(p => ({ p, at: p.position.clone(), q: p.quaternion.clone(), s: p.scale.clone() })), heaps = P.sky.clouds.filter((_, i) => i % 5 < 3);
+  P.clouds = (list = null) => { for (const o of sky0) { o.p.visible = !list; o.p.position.copy(o.at); o.p.quaternion.copy(o.q); o.p.scale.copy(o.s); } (list || []).forEach(([a, e, h], i) => { const p = heaps[i], k = h / p.geometry.parameters.height; p.visible = true; p.position.setFromSphericalCoords(300 + i, (90 - e) * DEG, a * DEG); p.lookAt(0, 0, 0); p.scale.set(i % 2 ? -k : k, k, 1); }); return P; };
   P.show = ({ back = true, left = true, right = true } = {}) => { P.back.visible = back; P.left.visible = left; P.right.visible = right; return P; };      // a wing that stands between the camera and the action goes
   // cypresses in the corners, round bushes in pots
   const leaf = cel({ color: '#5E9E6C', shade: '#35617A', at: 0.1 }), leaf2 = cel({ color: '#86B85E', shade: '#4C7F72', at: 0.1 }), pot = cel({ color: '#D07A4C', shade: '#8E4C62', at: 0.1 }), lump = (rad, h, k, sd) => { const g = new THREE.SphereGeometry(1, 28, 30), A = g.attributes.position; for (let i = 0; i < A.count; i++) { const x = A.getX(i), y = A.getY(i), z = A.getZ(i), u = (y + 1) / 2, w = k ? Math.pow(1 - u, 0.72) * Math.pow(Math.min(1, u * 5), 0.5) * 1.5 : Math.sqrt(Math.max(0, 1 - y * y)), l = Math.hypot(x, z) || 1, b = 1 + 0.13 * Math.sin(Math.atan2(z, x) * 5 + y * 9 + sd) * Math.sin(y * 13 + sd * 2); A.setXYZ(i, x / l * w * rad * b, u * h, z / l * w * rad * b); } g.computeVertexNormals(); return g; };

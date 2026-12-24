@@ -48,20 +48,21 @@ export async function build(S, timing, q) {
   // the arc the ball will take, from `left` seconds before the blow to his head
   const arc = (from, to = 0.045, n = 9) => { T.headAt(HEAD); return Array.from({ length: n }, (_, i) => { const a = -A0 * Math.sin(w0 * lerp(from, to, i / (n - 1))); return [HEAD.x - 0.62 + L * Math.sin(a) + 0.02, HEAD.y - 0.02 + L * (1 - Math.cos(a)), HEAD.z - 0.1]; }); };
   K.world('square', { scene: sc, reset: c => {
-    P.light(M); M.sun({ center: [0, 1, 0], size: 6 }); P.update(c.t); N.begin(); X.begin(); C.show('watch'); B.reset(); B.group.visible = true; T.root.visible = true; T.pocket(1); T.dent(); T.cast(); T.stick.dir = null; T.stick.halo(0); P.show(); BL.mesh.visible = false; IK.userData.set(0); SL.userData.set(-1);
+    P.light(M); M.sun({ center: [0, 1, 0], size: 6 }); P.update(c.t); N.begin(); X.begin(); C.show('watch'); B.reset(); B.group.visible = true; T.root.visible = true; T.pocket(1); T.dent(); T.cast(); T.stick.dir = null; T.stick.halo(0); P.show().clouds(); BL.mesh.visible = false; IK.userData.set(0); SL.userData.set(-1);
   }, end: () => X.end() }); K.in('square');
   const theo = (c, Pose, E, o = {}) => { put(T, { yaw: 0 }, alive(Pose, c.t, { k: 0.5 })); T.face({ ...THEO.deadpan, ...E }).apply(c.t, o); return T; }, calm = TP.pocket;
 
   // 1 ---- "Five tons of steel." The ball falls into the picture and jerks at its chain; the elephant that weighs the same is drawn beside it ------------------
   K.shot('five', 4 * BEAT, c => {
-    const t = c.lt, at = V(1.0, 7.62, -3), fall = t < 0.15 ? 2.6 * (1 - (t / 0.15) ** 2) : -0.12 * Math.exp(-(t - 0.15) * 8) * Math.sin((t - 0.15) * 34), sw = 0.032 * Math.sin(t * 2.1 + 0.6);
+    const t = c.lt, at = V(1.0, 7.62, -3), fall = t < 0.15 ? 1.12 * (1 - (t / 0.15) ** 2) : -0.12 * Math.exp(-(t - 0.15) * 8) * Math.sin((t - 0.15) * 34), sw = 0.032 * Math.sin(t * 2.1 + 0.6);
     theo(c, calm, {}); B.swing(sw, [at.x, at.y + fall + 9, at.z], 9); M.sun({ center: at.toArray(), size: 3 });
     film(cam, c, frame([0, 7.38, -3], 2.62, 8, -27, 34), { hit: [[0.15, 0.9]], glide: [[0.3, 1.0, 1.1, { pan: [0.03, -0.02], roll: -1.2 }]], leave: [0.34, 0.5], seed: 2 });
+    P.clouds([[208, 11.5, 62], [175, 18.5, 66], [161, 25, 60], [226, 14, 48]]);
     const k = 0.35, e = ELE.group; e.scale.setScalar(k); face(ELE, cam, { yaw: 24, pitch: 6 }); e.position.set(-0.88, 7.07, -3); e.rotateZ(0.05 * Math.sin(t * 2.1 - 0.5)); const g = up(t, 0.44, 0.98); ELE.show({ grow: g * 1.05, boil: Math.floor(t * 8) }); SG.group.visible = false; SG.show({ grow: up(t, 0.4, 0.7), boil: Math.floor(t * 8) });
-    face(W5, cam, { roll: 5, yaw: -16 }).show(t - 0.03); face(WT, cam, { roll: 5, yaw: -16 }).show(t - 0.44, { each: 0.034 }); const x = V().setFromMatrixColumn(cam.matrixWorld, 0), y = V().setFromMatrixColumn(cam.matrixWorld, 1), o = V(0.2, 6.66, -2.6); W5.group.position.copy(o).addScaledVector(x, -0.47).addScaledVector(y, -0.06); WT.group.position.copy(o).addScaledVector(x, 0.15);
+    face(W5, cam, { roll: 5, yaw: -16 }).show(t + 0.05); face(WT, cam, { roll: 5, yaw: -16 }).show(t - 0.44, { each: 0.034 }); const x = V().setFromMatrixColumn(cam.matrixWorld, 0), y = V().setFromMatrixColumn(cam.matrixWorld, 1), o = V(0.2, 6.66, -2.6); W5.group.position.copy(o).addScaledVector(x, -0.47).addScaledVector(y, -0.06); WT.group.position.copy(o).addScaledVector(x, 0.15);
     const c0 = V(at.x, at.y + fall, at.z); face(jerk, cam); jerk.group.position.copy(c0).addScaledVector(V().setFromMatrixColumn(cam.matrixWorld, 2), 0.3); jerk.show({ grow: up(t, 0.15, 0.22), boil: Math.floor(t * 12), out: up(t, 0.34, 0.5) });
     return { focus: 5.2, blur: 7, range: 0.3, notes: N.scene };
-  }).say('steel').cue(0, 'chain').cue(0.15, 'jerk').cue(0.03, 'pop').cue(0.44, 'letters').cue(0.44, 'chalk');
+  }).say('steel').cue(0, 'chain').cue(0.15, 'jerk').cue(0, 'pop').cue(0.44, 'letters').cue(0.44, 'chalk');
 
   // 2 ---- "Forty miles…" We fly behind the ball; its way is drawn to his head ------------------------------------------------------------------------------------
   K.shot('miles', 2 * BEAT, c => {
@@ -102,15 +103,20 @@ export async function build(S, timing, q) {
   }).cue(0, 'impact').cue(0.24, 'force').say('ball', 0.45);
 
   // 7 ---- "And the only thing that breaks is the ball." One take: cracks, the fall, a slow way to his face ----------------------------------------------------------------
-  const D7 = 4 * BEAT, eyes7 = gaze([[0, [0.1, 0]], [0.2, [-2.3, 0.15]], [D7 + 0.12, [-2.1, -1.1]], [D7 + 0.55, [0, 0.02]]], { seed: 6 }), turn7 = track([[0, calm], [0.24, plus(calm, { head: [0, -13, 0] })], [D7 + 0.55, plus(calm, { head: [1, 3, -2] })]]), lid7 = step([[0, 0.42], [0.16, 0.3], [2.0, 0.42]], 0.12);
+  const D7 = 4 * BEAT, ask = 2 * BEAT + 0.08, back = 3 * BEAT + 0.03, end7 = D7 + 0.56;
+  const eyes7 = gaze([[0, [0.1, 0]], [0.2, [-2.3, 0.15]], [ask, [0.1, 0.05]], [back, [-2.3, 0.2]], [D7 + 0.12, [-2.1, -1.1]], [end7, [0, 0.02]]], { seed: 6 });
+  const turn7 = track([[0, calm], [0.24, plus(calm, { head: [0, -13, 0] })], [ask + 0.03, plus(calm, { head: [2, -2, -3] })], [back + 0.03, plus(calm, { head: [0, -14, 1] })], [D7 + 0.13, plus(calm, { head: [7, -16, 0] })], [end7, plus(calm, { head: [1, 3, -2] })]]);
+  const lid7 = step([[0, 0.42], [0.16, 0.3], [ask, 0.47], [back, 0.26], [end7 - 0.02, 0.42]], 0.12), brow7 = step([[0, 0], [ask + 0.04, 0.1], [back, 0.02], [end7 + 0.14, 0.09]], 0.16), print = [['bolt', -0.76, 0.18, 0.075, 0.2, 1], ['bolt', -0.72, -0.12, 0.078, -0.3, 1], ['dirt', -0.6, 0.03, 0.17, -0.5, 0.75]];
   K.shot('breaks', 2.6, c => {
-    const t = c.lt; theo(c, turn7(t), { ...eyes7(t), lid: lid7(t), browL: step([[0, 0], [D7 + 0.68, 0.09]], 0.2)(t) }, { blink: blinks(t, [D7 + 0.52, D7 + 0.86]), wind: 0.08 + 0.4 * Math.exp(-Math.max(0, t - D7) * 4) * (t > D7), windDir: [1, 0, 0.2] }); stick(); const b = B.center().clone();
+    const t = c.lt; theo(c, turn7(t), { ...eyes7(t), lid: lid7(t), browL: brow7(t), macro: 0.45 * ease(up(t, 1.2, 2.1)), marks: t > D7 ? print : [] }, { blink: blinks(t, [ask + 0.16, end7 - 0.04, end7 + 0.3]), wind: 0.08 + 0.4 * Math.exp(-Math.max(0, t - D7) * 4) * (t > D7), windDir: [1, 0, 0.2] }); stick(); const b = B.center().clone();
     B.crack(clamp(0.13 * ease(up(t, 0, 0.1)) + 0.33 * ease(up(t, BEAT / 2, BEAT / 2 + 0.12)) + 0.22 * ease(up(t, 2 * BEAT, 2 * BEAT + 0.1)) + 0.45 * ease(up(t, 3 * BEAT, 3 * BEAT + 0.24)))); if (t < D7) T.comb(b, 0.53); else B.burst(t - D7, { away: [-1.9, 0.5, 0.35], keep: { x: 0, z: 0, r: 0.27 } });
     M.sun({ center: [-0.3, 1.2, 0], size: 2.6 }); film(cam, c, frame([-0.42, 1.5, 0], 1.42, 3, 2, 26), { glide: [[0.95, 1.35, 1.62, { pan: [0.56, 0.02], roll: 1 }]], hit: [[D7, 0.3], [D7 + 0.48, 0.4]], seed: 13 });
     const m = up(t, 0.3, 0.62), e = up(t, 3 * BEAT, 3 * BEAT + 0.25); face(mark, cam).show({ grow: m, boil: Math.floor(t * 8), out: e }); mark.group.position.set(HEAD.x - 0.36, HEAD.y + 0.05, HEAD.z + 0.5);
+    // every crack throws chips of steel at the camera's side
+    [BEAT / 2, 2 * BEAT, 3 * BEAT].forEach((tc, i) => X.shards(t - tc, { kind: 'steel', at: [HEAD.x - 0.3, HEAD.y + [0.02, 0.24, -0.16][i], HEAD.z + 0.34], n: 7 + 4 * i, size: [0.007, 0.021 + 0.004 * i], dir: [-0.5, 0.5, 0.8], spread: 1, gap: [0, 1.25], speed: [0.5, 1.7], up: [0.4, 1.9], life: 1.2, seed: 21 + i }));
     // what the blow has left: the star, the slabs, the rest of the cloud; specks in the sun
     IK.userData.set(1); SL.userData.set(t + 1.05); C.show('after'); cloudWall(X, t + 1.04, { at: [0, 0, -0.6], r: [1.5, 5.4], n: 30, high: 0.95, time: 0.8, life: 3.1, front: 0 }); X.motes({ at: [0, 1.4, 0.2], box: [4, 2, 2.6], n: 46, size: 0.008, t, drift: [0.12, -0.05, 0.03], seed: 3 });
-    return { focus: 3.1, blur: 17, range: 0.2, notes: N.scene };
+    return { focus: cam.position.distanceTo(HEAD) - 0.1, blur: 17, range: 0.2, notes: N.scene };
   }).cue(BEAT / 2, 'crack').cue(2 * BEAT, 'crack').cue(3 * BEAT, 'crack').cue(D7, 'fall').cue(D7 + 0.5, 'land');
   return K.done();
 }

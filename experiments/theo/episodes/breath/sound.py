@@ -51,7 +51,7 @@ def sfx():
     # the ball falls into its chain: air, links, a clang that rings on
     j = CUE['jerk'][0]; K.put(X.swing(0.24, 21, 2600, 320, 0.8), 0, -12, 0.3).put(L.chain(0.22, 60, 3), 0.0, -17, 0.3).put(room(L.lay(1.8, (0, L.clang(168, 1.7, 0.5, 2), 1), (0, X.punch(1.1, 4, 0.7), 1), (0.03, L.chain(0.7, 30, 5), 0.35)), 0.2), j, -7, 0.25).put(L.creak(0.6, 4, 30, 54), j + 0.32, -24, 0.3)
     # drawn things: a pop for every letter, chalk for the elephant
-    K.put(X.pop(520, 3), CUE['pop'][0], -15, -0.2); [K.put(X.pop(560 + 70 * i, 5 + i), CUE['letters'][0] + 0.034 * i, -17, -0.1 + 0.08 * i) for i in range(4)]; [K.put(X.pop(640 + 55 * i, 15 + i), CUE['letters'][1] + 0.03 * i, -17, 0.1 + 0.08 * i) for i in range(5)]
+    K.put(X.pop(520, 3), 0.012, -15, -0.2); [K.put(X.pop(560 + 70 * i, 5 + i), CUE['letters'][0] + 0.034 * i, -17, -0.1 + 0.08 * i) for i in range(4)]; [K.put(X.pop(640 + 55 * i, 15 + i), CUE['letters'][1] + 0.03 * i, -17, 0.1 + 0.08 * i) for i in range(5)]
     c = CUE['chalk'][0]; [K.put(X.chalk(0.13), c + 0.13 * i, -20 - 2 * (i % 2), -0.45 + 0.1 * i) for i in range(4)]; K.put(L.creak(0.5, 6, 24, 40), 0.98, -25, -0.4)
     # the way down: air that rushes by, the tube that grows, a deep roar
     w = CUE['whoosh'][0]; K.put(X.swing(0.32, 23, 300, 3200, 0.6), w - 0.2, -14).put(X.rush(0.9, 7), w, -14).put(X.flyby(0.9, 9, 0.62, 520), w - 0.05, -9).put(np.sin(glide(240, 620, 0.26, 0.8)) * np.hanning(ns(0.26)), w, -24, 0.1).put(L.chain(0.7, 26, 9), w, -25, -0.3)
@@ -67,11 +67,13 @@ def sfx():
     # steel gives way, three times, each time worse; then all of it
     for i, t in enumerate(CUE['crack']):
         K.put(X.crack(21 + i, 620 + 120 * i), t, -6 - 2 * (i < 2), -0.25).put(X.crack(31 + i, 1500), t + 0.03, -11, -0.35).put(L.clang(300 - 40 * i, 0.9, 0.22, 11 + i), t, -14, -0.3).put(X.groan(0.5, 47 + i, 26, 62), t + 0.02, -17); [K.put(X.crack(41 + 7 * i + k, 1100 + 260 * k), t + 0.05 + 0.041 * k + 0.012 * (k % 3), -16 - k, -0.4 + 0.12 * k) for k in range(3 + 2 * i)]
-    K.put(X.chalk(0.26), SH['breaks'] + 0.3, -20, -0.3); K.cut(FALL - 0.07, 0.015)
+        [K.put(L.clink(2100 + 310 * k, 0.12, 0.03), t + 0.1 + 0.055 * k + 0.03 * (k % 2), -24 - k, 0.35 - 0.15 * k) for k in range(2 + i)]      # chips
+    K.put(X.chalk(0.26), SH['breaks'] + 0.3, -20, -0.3).put(X.pop(1500, 31), SH['breaks'] + 2 * BEAT + 0.24, -25, 0.1); K.cut(FALL - 0.07, 0.015)      # he blinks into the camera
     K.put(L.smash(1.3, 17, 0.8, (300, 2400)), FALL, -3.5, -0.2).put(L.clang(205, 1.6, 0.4, 19), FALL, -8, -0.25).put(L.clang(331, 1.2, 0.3, 21), FALL + 0.05, -12, -0.4).put(L.chain(0.8, 34, 13), FALL + 0.02, -15, -0.2)
+    [K.put(L.clink((1650, 2050, 2480, 1820, 2720, 2260)[i % 6], 0.35, 0.09), FALL + 0.08 + 0.034 * i + 0.02 * (i % 3), -17 - 0.6 * i, -0.6 + 0.11 * i) for i in range(12)]      # the bolts
     t = CUE['land'][0] - 0.03
     for i, (dt, fr, lv) in enumerate(((0, 92, -4.5), (0.075, 128, -7), (0.16, 110, -8), (0.25, 170, -13), (0.38, 230, -18))): K.put(room(L.lay(1.2, (0, X.punch(1.2, 51 + i, 0.62), 1), (0, L.clang(fr * 1.7, 1.1, 0.26, 23 + i), 0.5), (0.01, L.grit(0.5, 14, (300, 1800), 25 + i), 0.3)), 0.12), t + dt, lv, -0.35 + 0.12 * i)
-    K.put(X.pop(1500, 33), SH['breaks'] + 4 * BEAT + 0.86, -25)
+    K.put(X.pop(1500, 33), FALL + 0.54, -26).put(X.pop(1500, 35), FALL + 0.88, -25)
     return K.b[:N]
 
 
@@ -94,7 +96,7 @@ def music():
 
 
 def main():
-    v, fx, mu = voice(), sfx(), music(); duck = S.envelope(v.mean(1))[:, None]; tt = np.arange(N) / SR; ride = db(np.interp(tt, [0, SH['eyes'], HIT, SH['breaks'], FALL, FALL + 0.6, DUR], [1.5, 1.5, 2, 3, 2, 5, 6]))[:, None]
+    v, fx, mu = voice(), sfx(), music(); duck = S.envelope(v.mean(1))[:, None]; tt = np.arange(N) / SR; ride = db(np.interp(tt, [0, SH['eyes'], HIT, SH['breaks'], FALL, FALL + 0.6, DUR], [1.5, 1.5, 2, 6.5, 6, 5, 6]))[:, None]
     mu = mu * ride * (1 - 0.42 * duck); fx = fx * (1 - 0.32 * duck); bus = fx + mu; bus = bus - 0.5 * duck * signal.sosfiltfilt(S.sos('band', [280, 4200], 1), bus, axis=0); bus = np.stack([hp(bus[:, k], 26) for k in range(2)], 1); pre = v + bus; k = ns(0.12); pre[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.3
     mix = S.master(pre, -14.0); S.write(B / 'mix.wav', mix); g = db(-14.0 - S.lufs(pre)); q = lambda x: 20 * np.log10(S.rms(x) + 1e-9)
     for n, x in (('voice', v), ('sfx', fx), ('music', mu)): S.write(B / f'{n}.wav', x * g)
