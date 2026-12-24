@@ -90,7 +90,7 @@ export async function build(S, timing, q) {
   // 5 ---- One eye, almost no sound: the square lies in it, the ball grows until it fills it; his lid sinks, he is not impressed ------------------------------------------------
   K.shot('iris', 1.5 * BEAT - 0.1, c => {
     const t = c.lt, u = t / c.dur; theo(c, LOOK, { macro: 1, deep: 1, bags: 0, zoom: [-0.305, 0.03, 0.3], lookX: -0.1 - 0.12 * ease(up(t, 0.06, 0.15)), lookY: 0.05, lid: lerp(0.16, 0.34, ease(up(t, 0.2, 0.36))), mirror: lerp(0.2, 1, u ** 2), glint: 1 }, { wind: 1, windDir: [1, 0, -0.2], swing: [0, 0, 0.12] }); B.group.visible = false; T.stick.dir = [-0.85, 0.5]; shade(-0.2, [-0.9, 0.36, 0.5]); T.headAt(HEAD);
-    const e = V(-0.305, 0.03, 0.952).applyMatrix4(T.skull.matrixWorld); film(cam, c, frame(e.toArray(), 0.064, -56, 2, 20, 4), { enter: [0.12, 0.2], leave: [0.16, 0.4], creep: 0.2, seed: 15 }); return { focus: cam.position.distanceTo(e), blur: 8, range: 0.6, hero: false };
+    const e = V(-0.305, 0.03, 0.952).applyMatrix4(T.skull.matrixWorld); film(cam, c, frame(e.toArray(), 0.05, -56, 2, 20, 4), { enter: [0.12, 0.2], leave: [0.16, 0.4], creep: 0.2, seed: 15 }); return { focus: cam.position.distanceTo(e), blur: 8, range: 0.6, hero: false };
   }).cue(0, 'hush');
 
   // 6 ---- Two drawings, one white, one black: only the stripe keeps its colour --------------------------------------------------------------------------------------------

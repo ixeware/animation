@@ -50,7 +50,7 @@ const FOG = /* glsl */`uniform vec3 uFogCol; uniform vec4 uFogD; vec3 air( vec3 
 // a drawn frame at the moment of a hit. uMode.x: 1 ink on paper (shade: grey uMode.y; colours darker than uMode.z stay black), 2 white lines on night
 export const MODE = /* glsl */`uniform vec4 uMode;
   vec3 manga( vec3 c, vec3 base, float lit ) { if ( uMode.x < 0.5 ) return c; float L = dot( base, vec3( 0.3, 0.59, 0.11 ) );
-    if ( uMode.w > 0.5 && base.r - base.b > 0.42 && base.r > 0.55 && base.g > base.r * 0.4 ) return base * mix( 0.72, 1.0, lit );      // the one colour that stays (uMode.w: 1): his orange stripe
+    if ( uMode.w > 0.5 && base.r - base.b > 0.42 && base.r > 0.55 && base.g > base.r * 0.4 && base.g - base.b > 0.18 ) return base * mix( 0.72, 1.0, lit );      // the one colour that stays (uMode.w: 1): his orange stripe; red print and skin go to paper
     if ( uMode.x < 1.5 ) return L < uMode.z ? mix( vec3( 0.05, 0.04, 0.07 ), vec3( 0.2, 0.18, 0.24 ), lit * step( 0.08, L ) ) : mix( vec3( uMode.y ), vec3( 0.985, 0.975, 0.95 ), lit );
     return mix( vec3( 0.06, 0.045, 0.11 ), vec3( 0.19, 0.145, 0.3 ), lit ) * ( 0.7 + 0.5 * L ); }
   vec3 mangaInk( vec3 c ) { return uMode.x < 0.5 ? c : uMode.x < 1.5 ? vec3( 0.05, 0.04, 0.07 ) : vec3( 0.98, 0.96, 0.92 ); }`;
