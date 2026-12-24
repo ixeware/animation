@@ -46,6 +46,11 @@ export function actors(K, P) {
   // a place on a bone, given at rest, where it is now; the tip of the nose; how the head is turned (a quaternion)
   A.rest = (T, bone, p) => { const r = (T.h || T).rig, i = r.i[bone]; return p.clone().sub(r.H[i]).applyQuaternion(r.R[i]).add(r.P[i]).applyMatrix4(T.root.matrixWorld); };
   A.nose = T => { if (T.skull && !T.hair) { T.skull.updateWorldMatrix(true, false); return V(0, -0.1, 1).applyMatrix4(T.skull.matrixWorld); } if (!T.noseAt) for (let e = -34; e < 14; e += 3) { const h = T.hair.hit(0, e); if (h && (!T.noseAt || h.p.z > T.noseAt.z)) T.noseAt = h.p.clone(); } return A.rest(T, 'head', T.noseAt); };
+  // a pose on one knee ('R', 'L') or on both ('LR'), by measure: the hips go up or down until the knee lies on the floor, the foot behind it stands on the ball of its toes. For any size (A.size) and any place
+  A.kneel = (T, pose, S = 'R', { knee = 0.058, n = 6 } = {}) => {
+    const h = T.h || T, r = h.rig, q = { ...pose, hip: [...pose.hip] }, k = T.root.scale.y, sd = [...S]; T.root.scale.setScalar(1);
+    for (let i = 0; i < n; i++) { put(T, {}, fit(T)(q)); const hy = T.at('hips').y / q.hip[1]; let d = 0; for (const s of sd) { const f = q['foot' + s]; d += (T.at('sh' + s).y - knee * h.k) / sd.length; q['foot' + s] = [f[0], f[1] - (T.at('toe' + s).y - r.H[r.i['toe' + s]].y) / hy, f[2]]; } q.hip[1] -= d / hy; }
+    T.root.scale.setScalar(k); return q; };
   // hands that really touch: jobs [{ S: 'R', bone: 'f13R', to: T => place }]; the wrists are moved until the bones lie there. Gives the pose for show()
   A.reach = (T, at, pose, jobs, n = 3) => { const q = { ...pose }, h = {}; for (let i = 0; i < n; i++) { put(T, at, fit(T)(q)); for (const j of jobs) { const w = h[j.S] || (h[j.S] = T.at('hand' + j.S).clone()); w.add(j.to(T).clone().sub(T.at(j.bone))); q['hand' + j.S + 'w'] = w.toArray(); } } return q; };
   // a finger on the lips, two hands over the mouth: places in front of the face (up, out in metres from the tip of the nose)
