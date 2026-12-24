@@ -97,7 +97,9 @@ def music():
 
 def main():
     v, fx, mu = voice(), sfx(), music(); duck = S.envelope(v.mean(1))[:, None]; tt = np.arange(N) / SR; ride = db(np.interp(tt, [0, SH['eyes'], HIT, SH['breaks'], FALL, FALL + 0.6, DUR], [1.5, 1.5, 2, 6.5, 6, 5, 6]))[:, None]
-    mu = mu * ride * (1 - 0.42 * duck); fx = fx * (1 - 0.32 * duck); bus = fx + mu; bus = bus - 0.5 * duck * signal.sosfiltfilt(S.sos('band', [280, 4200], 1), bus, axis=0); bus = np.stack([hp(bus[:, k], 26) for k in range(2)], 1); pre = v + bus; k = ns(0.12); pre[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.3
+    n1, n2 = VO['ball'], VO['ball'] + 1.857      # "And" and "is": two small words in the tail of a big noise
+    low = db(np.interp(tt, [n1 - 0.06, n1 + 0.01, n1 + 0.16, n1 + 0.3, n2 - 0.05, n2, n2 + 0.17, n2 + 0.22], [0, -4.5, -4.5, 0, 0, -6, -6, 0]))[:, None]
+    mu = mu * ride * (1 - 0.42 * duck); fx = fx * low * (1 - 0.32 * duck); bus = fx + mu; bus = bus - 0.5 * duck * signal.sosfiltfilt(S.sos('band', [280, 4200], 1), bus, axis=0); bus = np.stack([hp(bus[:, k], 26) for k in range(2)], 1); pre = v + bus; k = ns(0.12); pre[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.3
     mix = S.master(pre, -14.0); S.write(B / 'mix.wav', mix); g = db(-14.0 - S.lufs(pre)); q = lambda x: 20 * np.log10(S.rms(x) + 1e-9)
     for n, x in (('voice', v), ('sfx', fx), ('music', mu)): S.write(B / f'{n}.wav', x * g)
     print(f'{DUR:.2f} s: {S.lufs(mix):.1f} LUFS, true peak {S.true_peak(mix):.1f}, gain {20 * np.log10(g):+.1f} dB; before it: voice {q(v):.1f}, sfx {q(fx):.1f}, music {q(mu):.1f}; limited {100 * np.mean(np.max(np.abs(pre * g), 1) > db(-1.3)):.2f} %')
