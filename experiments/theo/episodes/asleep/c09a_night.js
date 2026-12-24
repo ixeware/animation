@@ -19,6 +19,7 @@ export const nightOf = K => (K.nightKit ||= (async () => {
   Q.street = (o = {}) => { Q.key = o.key || [-0.35, 0.8, 0.5]; PS.light('night', { near: [8.6, 7.9], key: Q.key, lit: '#CFC8F2', shade: '#5C509C', ...o }); ST.mail.visible = false; ST.clock(2, 4); };
   // white: where the skirts of the robe part over a bent hip, the kilt and the trousers under them are white as the robe itself; cream in every other shot
   const inner = lazy(() => { const N = Q.N, o = N.robe.skirt.mesh.material.uniforms, l = [N.robe.kilt.mesh, N.h.meshes.under].map(m => { const u = m.material.uniforms; return [u, u.uColor.value.clone(), u.uShade.value.clone()]; }); return on => { for (const [u, c, s] of l) { u.uColor.value.copy(on ? o.uColor.value : c); u.uShade.value.copy(on ? o.uShade.value : s); } }; });
+  Q.N.tied = await K.cast('noon', { sleeve: { w: [0.017, 0.09], bag: 0.06, to: 1.32, drop: 0.55 } }, 'noonTied');
   Q.noon = (c, A, at, pose, face = EX.smile, o = {}) => { inner()(!!o.white); return A.noon(c, Q.N, at, pose, face, { lit: '#F4F0FF', shade: '#8479BE', ...o }); };
   // the trap: her cot across the middle of the room, she lies on it, her head to the left (-x), her right hand hangs to the window (+z)
   Q.C = V(0.5, 0, -0.55); Q.cot = () => { L.cot.position.set(Q.C.x, 0, Q.C.z); L.cot.rotation.y = 90 * DEG; };
