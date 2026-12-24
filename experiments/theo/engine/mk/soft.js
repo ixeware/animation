@@ -11,8 +11,8 @@ import { Strokes, inkMat } from './ink.js';
 import { clamp, lerp, smooth, noise1, srand } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), I4 = new THREE.Matrix4();
-export const SIM = { key: '', i: 0, rate: 1, t: 0, wind: [0, 0, 0], gust: 0, floor: 0, push: [], solids: [], g: 9.8, tick: 0, frozen: false, bare: false, raw: false, near: null, free: null, ahead: new Set() };      // tick: one more with every run of a shot's function; frozen, bare: cloth stays as it is; near, free, raw: touch.js
-export const simReset = () => { SIM.rate = 1; SIM.wind = [0, 0, 0]; SIM.gust = 0; SIM.floor = 0; SIM.push = []; SIM.solids = []; SIM.g = 9.8; };
+export const SIM = { key: '', i: 0, rate: 1, t: 0, wind: [0, 0, 0], gust: 0, floor: 0, push: [], solids: [], g: 9.8, sub: 1, tick: 0, frozen: false, bare: false, raw: false, near: null, free: null, ahead: new Set() };      // tick: one more with every run of a shot's function; frozen, bare: cloth stays as it is; near, free, raw: touch.js
+export const simReset = () => { SIM.rate = 1; SIM.wind = [0, 0, 0]; SIM.gust = 0; SIM.floor = 0; SIM.push = []; SIM.solids = []; SIM.g = 9.8; SIM.sub = 1; };
 
 // ---- what cloth and hair lie on: limbs as cones, the trunk as oval slices, the skull as an egg, all measured on the skin --------------------------------------
 const pct = (a, q) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
@@ -114,11 +114,12 @@ class Sim {
   // one call per frame; a second call in the same frame repeats it with the newer pose
   advance() {
     const S = SIM, same = this.key === S.key; if (this.h) this.h.body.update(); this.ot = this.h && S.near && this.keep !== false ? others(this.h, S.near) : null;
-    if (same && this.f === S.i) { this.x.set(this._x); this.v.set(this._v); this.g0.set(this._g); this.step(S.rate / 30, this.sub); return; }
-    if (same && this.f === S.i - 1) { this._x.set(this.x); this._v.set(this.v); this.g0.set(this.g1); this._g.set(this.g0); this.f = S.i; this.step(S.rate / 30, this.sub); return; }
+    if (same && this.f === S.i) { this.x.set(this._x); this.v.set(this._v); this.g0.set(this._g); this.step(S.rate / 30, this.sub * (S.sub || 1)); return; }
+    if (same && this.f === S.i - 1) { this._x.set(this.x); this._v.set(this.v); this.g0.set(this.g1); this._g.set(this.g0); this.f = S.i; this.step(S.rate / 30, this.sub * (S.sub || 1)); return; }
     this.key = S.key; this.f = S.i; this.goals(this.g1); this.g0.set(this.g1); this.x.set(this.g1); this.v.fill(0); this.start?.(); const w = S.wind; const n0 = this.rest0 ?? 46; this.shake?.('start'); for (let i = 0; i < n0; i++) { this.solve(1 / 45, 1, i < 34 ? 0.86 : 0.95); if (i >= n0 - 24) this.shake?.(1 / (i - n0 + 25)); } this._x.set(this.x); this._v.set(this.v); this._g.set(this.g1);
   }
-  step(dt, n) { this.goals(this.g1); const h = Math.max(dt, 1e-4) / n; for (let s = 1; s <= n; s++) this.solve(h, s / n, 1); }
+  // fast limbs and flying people get more small steps, or a forearm leaves its sleeve through the cloth
+  step(dt, n) { this.goals(this.g1); if (this.h) { const { g0, g1, N } = this; let m = 0; for (let i = 0; i < N; i += 3) { const j = i * 3, a = g1[j] - g0[j], b = g1[j + 1] - g0[j + 1], c = g1[j + 2] - g0[j + 2]; m = Math.max(m, a * a + b * b + c * c); } n = Math.max(n, Math.min(10, Math.ceil(Math.sqrt(m) / 0.05))); } const h = Math.max(dt, 1e-4) / n; for (let s = 1; s <= n; s++) this.solve(h, s / n, 1); }
   solve(h, u, keep) {
     const { x, v, old: o, N, hold, links: L, g0, g1, reach } = this, S = SIM, G = S.g * this.weight, sc = this.h ? this.h.body.s : 1, dr = 1 - Math.exp(-this.drag * h), wx = S.wind[0] * this.wk, wy = S.wind[1] * this.wk, wz = S.wind[2] * this.wk, gu = S.gust * this.wk, T = S.t; o.set(x);
     for (let i = 0; i < N; i++) {
