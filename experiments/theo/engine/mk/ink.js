@@ -27,7 +27,7 @@ const VS = /* glsl */`
     #else
       vec4 mv = modelViewMatrix * p; vec3 dv = normalize( mat3( modelViewMatrix ) * d );
     #endif
-    float z = max( -mv.z, 0.01 ), px = uPx * z;
+    float z = -mv.z > 0.02 ? -mv.z : 0.25, px = uPx * z;      // an end behind the camera must not drag the line up from its floor
     float w = clamp( uW.x * aS.y, uW.y * px * min( 1.0, aS.y + 0.25 ), uW.z * px );      // the taper also thins the least width
     float fade = clamp( uW.x * aS.y / ( uW.y * px ), 0.0, 1.0 );
     vA = mix( 1.0, fade, uW.w );
