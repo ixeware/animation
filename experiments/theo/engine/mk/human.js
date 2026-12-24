@@ -103,14 +103,17 @@ export class Rig {
       const st = P['stretch' + S] || 1; this.stretch['ua2' + S] = this.stretch['fa' + S] = this.stretch['fa2' + S] = this.stretch['hand' + S] = st;
       const pole = V(...(P['elbow' + S] || [s * 0.35, -0.45, -1])), E = V(), Wr = V(); ik(Sh, tgt, this.dim.ua * st, this.dim.fa * st, pole, E, Wr);
       const fd = P['fingers' + S] ? V(...P['fingers' + S]) : Wr.clone().sub(E), pn = P['palm' + S] ? V(...P['palm' + S]) : V(-s, 0, 0.15);
+      // a stiff cuff (a boxing glove) lets the wrist bend by a few degrees only: what lies over it would leave the forearm
+      const stiff = this.stiff?.(S) || 0, cuff = () => { if (!stiff) return; const fa = Wr.clone().sub(E).normalize(), a = fd.normalize().angleTo(fa), m = stiff * DEG; if (a <= m) return; const nf = fa.applyQuaternion(new THREE.Quaternion().slerp(swing(fa, fd), m / a)); pn.applyQuaternion(swing(fd, nf)); fd.copy(nf); }; cuff();
       if (SIM.free && SIM.free(this, S, Sh, E, Wr, fd, pn, P)) ik(Sh, Wr, this.dim.ua * st, this.dim.fa * st, E.clone().sub(Sh), E, Wr);      // moved out of bodies (touch.js)
+      cuff();
       const u = E.clone().sub(Sh), f = Wr.clone().sub(E), nn = V().crossVectors(u, f); if (nn.lengthSq() < 1e-9) nn.crossVectors(u, pole); nn.normalize();
       const qu = basisQ(u, nn).multiply(this.rest['ua' + S]), qf = basisQ(f, nn).multiply(this.rest['fa' + S]);
       // half of the upper arm's twist against the shoulder is taken by its first half
       const qs = swing(this.rest['uaDir' + S].clone().applyQuaternion(R[ic]), u).multiply(R[ic]); set('ua' + S, qs.clone().slerp(qu, 0.5)); set('ua2' + S, qu); set('fa' + S, qf);
       const qh = basisQ(fd, pn).multiply(this.rest['hand' + S]); set('hand' + S, qh); set('fa2' + S, twist(qf, qh, f, 0.55));
-      let cu = P['curl' + S] ?? 0.2; if (this.held && !Array.isArray(cu)) cu = this.held[S].find(q => q.on())?.curl || cu;      // round the handle that lies in this hand (gear.js hold)
-      this.fingers(S, cu, P['thumb' + S], P['spread' + S] ?? 0, qh); if (SIM.free) { SIM.rest(this, S, P, qh, Wr); if (S === 'L') this.fk(); }
+      let cu = P['curl' + S] ?? 0.2; if (stiff) cu = 1; else if (this.held && !Array.isArray(cu)) cu = this.held[S].find(q => q.on())?.curl || cu;      // round the handle that lies in this hand (gear.js hold)
+      this.fingers(S, cu, P['thumb' + S], P['spread' + S] ?? 0, qh); if (SIM.free) { if (!stiff) SIM.rest(this, S, P, qh, Wr); if (S === 'L') this.fk(); }
     }
     return this.fk();
   }
