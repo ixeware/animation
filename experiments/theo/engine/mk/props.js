@@ -38,11 +38,13 @@ export function makeSweat(G, { n = 16, seed = 2, area = [[-52, 52], [22, 62]], c
 }
 
 // a cluster of horn loudspeakers on a bracket: n of them, faces fan out round +z. k: size of one mouth (m)
-export function makeHorns({ n = 4, k = 0.42, color = '#93A2A4', shade = '#565C7C' } = {}) {
+export function makeHorns({ n = 4, k = 0.42, color = '#93A2A4', shade = '#565C7C', pole = 0, tilt = 0 } = {}) {
   const G = new THREE.Group(), ink = '#241A30', prof = [[0.12, -0.2], [0.12, 0], [0.1, 0.02], [0.115, 0.2], [0.17, 0.42], [0.27, 0.6], [0.42, 0.74], [0.5, 0.79], [0.5, 0.82], [0.475, 0.82]].map(([r, z]) => new THREE.Vector2(r * k * 2, z * k * 2)), inn = [[0.475, 0.815], [0.39, 0.73], [0.25, 0.59], [0.15, 0.42], [0.09, 0.2], [0.001, 0.18]].map(([r, z]) => new THREE.Vector2(r * k * 2, z * k * 2));
   const body = new THREE.LatheGeometry(prof, 28).rotateX(Math.PI / 2), hole = new THREE.LatheGeometry(inn, 28).rotateX(Math.PI / 2), back = new THREE.CylinderGeometry(0.17 * k * 2, 0.15 * k * 2, 0.26 * k * 2, 18).rotateX(Math.PI / 2).translate(0, 0, -0.27 * k * 2), m0 = cel({ color, shade, at: 0.05, side: THREE.DoubleSide }), m1 = cel({ color: '#5A5570', shade: '#2B2440', at: 0.2, side: THREE.DoubleSide }), m2 = cel({ color: '#6B6F86', shade: '#3B3856', at: 0.05 }), Hw = { w: 0.012, min: 1.4, max: 12, color: ink, smooth: true };
   G.horns = []; for (let i = 0; i < n; i++) { const g = new THREE.Group(), c = i % 2, r = Math.floor(i / 2), top = n === 1; g.add(part(body, m0, { hull: Hw }), part(hole, m1), part(back, m2, { hull: Hw })); g.position.set(top ? 0 : (c ? 1 : -1) * k * 1.06, top ? 0 : (r ? -1 : 1) * k * 1.0, 0); g.rotation.set(r ? 0.16 : -0.02, (c ? 1 : -1) * (top ? 0 : 0.34), 0, 'YXZ'); G.add(g); G.horns.push(g); }
   G.add(part(new THREE.BoxGeometry(k * 0.24, k * (n > 2 ? 3 : 1.2), k * 0.24).translate(0, 0, -k * 0.5), m2, { hull: Hw }), part(new THREE.BoxGeometry(k * 2.3, k * 0.16, k * 0.16).translate(0, 0, -k * 0.4), m2, { hull: Hw }));
+  // the pole they hang on goes straight down, however far the whole is tilted
+  if (pole) { const g = new THREE.Group(); g.position.set(0, 0, -k * 0.5); g.rotation.x = -tilt; g.add(part(new THREE.CylinderGeometry(k * 0.13, k * 0.16, pole, 16).translate(0, -pole / 2, 0), m2, { hull: Hw })); for (const y of [-k * 1.9, -k * 4.4]) g.add(part(new THREE.CylinderGeometry(k * 0.19, k * 0.19, k * 0.16, 16).translate(0, y, 0), m2, { hull: Hw })); G.add(g); }
   G.userData.buzz = (t, a = 1) => { G.horns.forEach((h, i) => { h.scale.setScalar(1 + 0.05 * a * Math.sin(t * 190 + i * 2)); h.position.z = 0.03 * a * Math.sin(t * 140 + i); }); return G; }; return G;
 }
 
