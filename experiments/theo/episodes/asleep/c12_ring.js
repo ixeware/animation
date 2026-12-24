@@ -28,13 +28,14 @@ export const STAND = {
   seven: { ...MV.stand, chest: [4, 14, 0], head: [10, -12, 0], handR: [0.16, 0.96, 0.24], elbowR: [-0.8, -0.8, 0.2], palmR: [0, -0.3, -1], fingersR: [1, -0.1, 0], curlR: 0.7, handL: [0.24, 0.92, 0.1], elbowL: [0.9, -0.2, -0.6], curlL: 0.8 },
   nine9: { ...MV.stand, hip: [0, 0.81, 0], chest: [22, 0, 5], head: [6, 0, -12], handL: [0.22, 0.76, 0.18], handR: [-0.22, 0.74, 0.16], ...LOOSE },
   ten: { ...MV.stand, chest: [10, 0, 0], head: [20, 0, 0], handL: [0.24, 0.78, 0.1], handR: [-0.24, 0.78, 0.1], ...LOOSE },
-  eleven: { ...MV.stand, chest: [-2, 0, 0], handL: [0.04, 0.94, -0.18], palmL: [0, 0, -1], fingersL: [-1, 0, 0], elbowL: [1, -0.2, -0.6], handR: [-0.28, 1.12, 0.22], palmR: [0, 1, 0], fingersR: [-0.2, 0, 1], elbowR: [-0.6, -1, 0], curlR: 0.1 },
+  eleven: { ...MV.stand, chest: [-2, 0, 0], handL: [0.04, 0.94, -0.18], palmL: [0, 0, -1], fingersL: [-1, 0, 0], elbowL: [1, -0.2, -0.6], handR: [-0.28, 1.12, 0.22], palmR: [0, 1, 0], fingersR: [-0.2, 0, 1], elbowR: [-0.6, -1, 0], curlR: [0.75, 0.05, 0.05, 0.05, 0.05] },
 };
 // so many looks as faces
 export const LOOKS = { one: { ...EX.calm, slit: 0.3 }, twoa: EX.smug, twob: EX.smug, three: { ...EX.bored, browUp: 0.6 }, four: { ...EX.rage, open: 0.2 }, five: EX.stern, six: { ...EX.smug, smile: 0.5 }, seven: EX.calm, eight: { ...EX.calm, browIn: 0.5 }, nine9: { ...EX.bored, browIn: 0.8 }, ten: EX.sad, eleven: { ...EX.calm, browUpL: 0.8, slit: 0.2 } };
 
 export async function ringOf(K) {
   const P = await K.place('arena'), { T, A, B, X } = P, G = actors(K, P), N = await K.cast('noon'), CH = {}, E = { P, T, A, B, X, G, N, CH, cam: K.cam }; for (const n of NAMES) CH[n] = await K.cast(n);
+  N.tied = await K.cast('noon', { sleeve: { w: [0.017, 0.09], bag: 0.06, to: 1.32, drop: 0.55 } }, 'noonTied');
   // a stage of its own at hour h, r metres from the middle: x to the right when one looks from the middle outwards (clockwise), y up, z to the middle; yaw 0 looks to the middle, 90 to the right
   E.stage = (h, r = 9) => { const a = h * 30 * DEG, q = A.dial(h, r, 0), cx = Math.cos(a), sx = Math.sin(a), p = (x = 0, y = 0, z = 0) => [q.x + x * cx - z * sx, y, q.z + x * sx + z * cx], v = (x, y, z) => [x * cx - z * sx, y, x * sx + z * cx]; return { p, v, yaw: w => w - h * 30, at: (x, y, z, yaw = 0, o = {}) => { const g = p(x, y, z); return { x: g[0], y: g[1], z: g[2], yaw: yaw - h * 30, ...o }; }, cam: (a1, fov, roll = 0) => [...p(...a1.slice(0, 3)), ...p(...a1.slice(3, 6)), fov, roll], key: (x, y, z) => v(x, y, z) }; };
   const PIL = [B.p1, B.p2].map(p => [p, p.position.clone(), p.rotation.clone()]);
@@ -70,7 +71,7 @@ export async function ringOf(K) {
   E.cross = (g, s, p, z = 90, w = 17) => { if (s < 0) return; const q = K.px(V(...(p.toArray ? p.toArray() : p))), k = z * (1 + 0.5 * decay(s, 16)), u = clamp(s / 0.07), u2 = clamp((s - 0.05) / 0.07), j = D.boil(K.c.f, 3); D.pen(g, [[q[0] - k, q[1] - k], [q[0] + 0.1 * k, q[1] + 0.05 * k], [q[0] + k, q[1] + k]], { w, color: '#D8392F', seed: j, upto: u, lo: 0.5 }); if (u2 > 0) D.pen(g, [[q[0] + k, q[1] - k], [q[0] - 0.05 * k, q[1] + 0.1 * k], [q[0] - k, q[1] + k]], { w, color: '#D8392F', seed: j + 20, upto: u2, lo: 0.5 }); };
   // Theo asleep after the beating; Noon with his hands folded; a friend at the rail of section twelve
   E.HURT = { hurt: 2, tired: 0.6, drool: 0 }; E.sleep = (c, at, pose, face = {}, o = {}) => G.show(c, T, at, pose, { ...THEO.asleep, ...E.HURT, ...face }, { tone: -0.3, ...o });
-  E.HANDS = { handL: [0.12, 0.96, 0.18], handR: [-0.12, 0.96, 0.18], palmL: [-0.6, 0, -1], palmR: [0.6, 0, -1], fingersL: [-1, -0.2, 0], fingersR: [1, -0.2, 0] };
+  E.HANDS = { handL: [0.12, 1.07, 0.21], handR: [-0.12, 1.07, 0.21], palmL: [-0.6, 0, -1], palmR: [0.6, 0, -1], fingersL: [-1, -0.2, 0], fingersR: [1, -0.2, 0] };
   E.noon = (c, at, pose, face = EX.kind, k = 1, o = {}) => G.noon(c, N, at, pose, face, { k, wind: 0.4, ...o });
   E.seat = (c, C, ang, pose, face, { r = RAIL, y = FY, yaw = 0, dx = 0, seed = 1, live = 1, ...o } = {}) => { P.on(C); const at = A.dial(ang / 30, r, y), a = ang * DEG; put(C, { x: at.x + Math.cos(a) * dx, y, z: at.z + Math.sin(a) * dx, yaw: -ang + yaw }, alive(fit(C)(pose), c.t, { seed, k: live })); C.F.set({ gaze: [0, 0], ...face }); C.apply(c.t, o); return C; };
   // asleep in the wall at half past six: folded up in the middle of the broken boards, arms and bare feet hanging out

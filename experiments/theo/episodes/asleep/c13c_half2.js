@@ -2,7 +2,7 @@
 import { actors, smooth, V, D, THREE, put, aim, num, mixP, decay, ez, alive, MV, EX, THEO, SIM, W, H, clamp, lerp, DEG, srand, fit, ring, lightsOut } from './kit.js';
 
 export default async (K, Z) => {
-  const { E, SUN, meet, air, WIDE } = Z, { P, A, X, T, N, G, CH, cam } = E, { shot, cuts, word } = K, VO = await K.place('void'), AV = actors(K, VO), UP = await K.cast('noon', { sleeve: { to: 1.45, bag: 0.2 } }, 'noonUp'), HEAD = () => V(0, 0, 0).applyMatrix4(T.skull.matrixWorld);
+  const { E, SUN, meet, air, WIDE } = Z, { P, A, X, T, N, G, CH, cam } = E, { shot, cuts, word } = K, VO = await K.place('void'), AV = actors(K, VO), UP = N.tied, HEAD = () => V(0, 0, 0).applyMatrix4(T.skull.matrixWorld);
   K.in('arena');
   // a drop of sweat the way it is drawn on him
   Z.drop = (g, x, y, r) => { if (r < 1) return; g.save(); g.translate(x, y); g.fillStyle = '#BFE4F6'; g.strokeStyle = '#2B3E66'; g.lineWidth = Math.max(3, r * 0.2); g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, -r * 1.75); g.bezierCurveTo(r * 0.35, -r * 0.8, r, -r * 0.35, r, r * 0.25); g.bezierCurveTo(r, r * 0.85, r * 0.5, r * 1.15, 0, r * 1.15); g.bezierCurveTo(-r * 0.5, r * 1.15, -r, r * 0.85, -r, r * 0.25); g.bezierCurveTo(-r, -r * 0.35, -r * 0.35, -r * 0.8, 0, -r * 1.75); g.closePath(); g.stroke(); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.ellipse(-r * 0.36, r * 0.2, r * 0.18, r * 0.36, 0.3, 0, 7); g.fill(); g.restore(); };
