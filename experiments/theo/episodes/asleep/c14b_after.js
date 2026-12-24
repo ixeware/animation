@@ -117,9 +117,8 @@ export default async (K, Z) => {
     }, { sim: false }).cue(0.16, 'cloth_whip').cue(0.6, 'thump_soft');
     // where June stood, as June did it
     shot('towels14', d, c => {
-      const q = clamp((c.lt + 0.05) / d), JX = 1.6, Z0 = -0.95, f = ez('io', clamp(q / 0.86)), pat = ez('io', clamp((q - 0.72) / 0.2)); night({ key: [-0.3, 0.7, 0.64] }, { keep: ['table'] }); TOW.forEach((w, i) => { P.on(w); if (i < 3) w.at([0.53, L.tableH + 0.004 + 0.037 * i, Z0 + 0.02 * (i % 2)], { yaw: 90 + 2 * i }).fold(1); else w.at([1.09, L.tableH + 0.004, Z0], { yaw: 0, k: 0.9 }).fold(f); });
-      const at = { x: JX, z: Z0, yaw: -90 }, E1 = S => TOW[3].edge(S === 'L' ? 0.13 : -0.13).lerp(V(1.0, L.tableH + 0.06, Z0 + (S === 'L' ? 0.1 : -0.1)), pat); let po = { ...MV.stand, hip: [0, 0.8, 0], chest: [lerp(22, 30, f), 0, 0], head: [22, 0, 7], elbowL: [1, -0.2, -0.4], elbowR: [-1, -0.2, -0.4] }; for (const S of ['L', 'R']) { const m = S === 'L' ? 1 : -1; po = { ...po, ['palm' + S + 'w']: [lerp(-0.45, -0.1, pat), -1, -0.1 * m], ['fingers' + S + 'w']: [-1, lerp(-0.55, -0.12, pat), -0.12 * m], ['curl' + S]: [lerp(0.5, 0.2, pat), ...[0.5, 0.52, 0.55, 0.6].map(x => lerp(x, 0.12, pat))] }; po = A.pinch(T, at, po, S, E1(S)); }
-      A.show(c, T, at, po, ASLEEP); P.sun(1.4, 1, -0.9, 1.6);
+      const q = clamp((c.lt + 0.05) / d), lean = ez('io', clamp(q / 0.7)), Z0 = -0.95, at = { x: lerp(1.7, 1.59, lean), z: Z0, yaw: -90 }; night({ key: [-0.3, 0.7, 0.64] }, { keep: ['table'] }); TOW.forEach((w, i) => { P.on(w); if (i < 3) w.at([0.53, L.tableH + 0.004 + 0.037 * i, Z0 + 0.02 * (i % 2)], { yaw: 90 + 2 * i }).fold(1); else w.at([1.09, L.tableH + 0.004, Z0], { yaw: 0, k: 0.9 }); });
+      A.show(c, T, at, A.fold(T, at, TOW[3], q, { chest: [lerp(16, 31, lean), 0, 0] }, L.tableH), ASLEEP); P.sun(1.4, 1, -0.9, 1.6);
       aim(cam, [0.42, 1.24, 0.52, 1.34, 1.03, -1.0, 41, 3], [0.6, 1.2, 0.38, 1.34, 1.03, -1.0, 39, 0], c.u, { t: c.t }); return { focus: 1.75, blur: 5, range: 0.35 };
     }).cue(0.2, 'cloth_soft').cue(0.9, 'cloth_soft');
 

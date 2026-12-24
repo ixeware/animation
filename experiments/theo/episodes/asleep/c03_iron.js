@@ -18,8 +18,8 @@ export default async K => {
       night(); const on = c.lt > a * 0.55; L.clock(on ? 2 : 1, on ? 0 : 59); const k = ez('io', clamp((c.lt - 0.25) / (a - 0.25))); P.sun(5.9, 2.4, -2.5, 1.4); aim(cam, [lerp(4.05, 3.1, k), lerp(2.72, 2.5, k), lerp(-2.5, -1.7, k), 5.95, lerp(2.72, 2.35, k), lerp(-2.5, -2.55, k), 34, lerp(0, -3, k)], undefined, 0, { t: c.t }); return { focus: 2, blur: 3, range: 0.4 };
     }).say('a028', 0.1).cue(a * 0.55, 'tick');
     shot('fold', b, c => {
-      night(); L.piles.visible = false; const q = clamp(c.lt / b), lift = Math.sin(q * Math.PI); june(c, { hip: [0, 0.8, 0], chest: [18, 6 * Math.sin(q * 6), 0], head: [16, 0, 0], handL: [0.2, 1.0 + 0.1 * lift, 0.44 - 0.12 * q], handR: [-0.2, 1.0 + 0.14 * lift, 0.44 - 0.12 * q], palmL: [-0.4, -1, 0], palmR: [0.4, -1, 0], fingersL: [-0.4, -0.1, 1], fingersR: [0.4, -0.1, 1], elbowL: [1, -0.2, -0.4], elbowR: [-1, -0.2, -0.4] }, { ...EX.kind, gaze: [0, -0.5] }); P.on(TOWEL); TOWEL.at([JX - 0.52, L.tableH + 0.004, Z], { yaw: 90 }).fold(ez('io', q)); P.sun(1.4, 1, -0.9, 1.6);
-      aim(cam, [0.35, 1.2, 0.55, 1.52, 1.05, -1.0, 40, 3], [0.55, 1.16, 0.4, 1.52, 1.05, -1.0, 38, 0], c.u, { t: c.t }); return { focus: 1.9, blur: 5, range: 0.3 };
+      night(); L.piles.visible = false; const q = clamp(c.lt / b + 0.03), lean = ez('io', clamp(q / 0.7)), at = { x: lerp(1.76, 1.57, lean), z: Z, yaw: -90 }; P.on(TOWEL); TOWEL.at([1.09, L.tableH + 0.004, Z], { yaw: 0, k: 0.9 }); june(c, A.fold(J, at, TOWEL, q, { chest: [lerp(12, 31, lean), 0, 0], head: [16, 0, 0] }, L.tableH), { ...EX.kind, gaze: [0, -0.5] }, at); P.sun(1.4, 1, -0.9, 1.6);
+      aim(cam, [0.42, 1.24, 0.52, 1.34, 1.03, -1.0, 41, 3], [0.6, 1.2, 0.38, 1.34, 1.03, -1.0, 39, 0], c.u, { t: c.t }); return { focus: 1.75, blur: 5, range: 0.35 };
     });
     // 3. number seven hums
     shot('seven', d, c => {

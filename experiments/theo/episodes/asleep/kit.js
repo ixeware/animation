@@ -55,6 +55,10 @@ export function actors(K, P) {
   A.reach = (T, at, pose, jobs, n = 3) => { const q = { ...pose }, h = {}; for (let i = 0; i < n; i++) { put(T, at, fit(T)(q)); for (const j of jobs) { const w = h[j.S] || (h[j.S] = T.at('hand' + j.S).clone()); w.add(j.to(T).clone().sub(T.at(j.bone))); q['hand' + j.S + 'w'] = w.toArray(); } } return q; };
   // a finger on the lips, two hands over the mouth: places in front of the face (up, out in metres from the tip of the nose)
   // the pads of thumb and index finger at a point of the world: gives the pose for A.show
+  // who stands at `at` (yaw -90) folds the towel W lying before them, its fold at the far side: both hands take the free edge, carry it over and pat it flat. q 0..1 over the shot; returns the pose
+  A.fold = (T, at, W, q, pose = {}, top = 0.86) => {
+    const f = ez('io', clamp(q / 0.86)), pat = ez('io', clamp((q - 0.72) / 0.2)), m0 = W.fold(f).edge(0), z = m0.z; let po = { ...MV.stand, hip: [0, 0.8, 0], chest: [lerp(22, 30, f), 0, 0], head: [22, 0, 7], elbowL: [1, -0.2, -0.4], elbowR: [-1, -0.2, -0.4], ...pose }; const e = W.fold(1).edge(0).x; W.fold(f);
+    for (const S of ['L', 'R']) { const m = S === 'L' ? 1 : -1; po = { ...po, ['palm' + S + 'w']: [lerp(-0.45, -0.1, pat), -1, -0.1 * m], ['fingers' + S + 'w']: [-1, lerp(-0.55, -0.12, pat), -0.12 * m], ['curl' + S]: [lerp(0.5, 0.2, pat), ...[0.5, 0.52, 0.55, 0.6].map(x => lerp(x, 0.12, pat))] }; po = A.pinch(T, at, po, S, W.edge(0.13 * m).lerp(V(e + 0.19, top + 0.06, z + 0.1 * m), pat)); } return po; };
   A.pinch = (T, at, pose, S, to, n = 4) => { const q = { ...pose }, w = 'hand' + S + 'w'; for (let i = 0; i < n; i++) { put(T, at, fit(T)(q)); q[w] = (q[w] ? V(...q[w]) : T.at('hand' + S).clone()).add(to.clone().sub(pinch(T, S))).toArray(); } return q; };
   // a thin thing between thumb and first finger (see nip in gear.js): p: the place where the two tips hold it, along: the way it points from there, over the knuckle of the first finger, palm: where the palm looks
   // A.pen: the same for a pen whose point stands on `tip`; d: from the point to the finger tips
