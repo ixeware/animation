@@ -2,6 +2,7 @@
 //   sticker() puts it on him; the numbers are those of THEO (world/theo.js), and two more:
 //   macro  0..1   0 the plain signs of a middle shot, 1 a face that fills the frame: an iris with rings, a lid with lashes, a feathered brow, creases, pores
 //   glint  0..1   the white spot in the eye
+//   mirror 0..1   what he sees stands in his pupils and grows: a wrecking ball on its chain (MIRROR.draw may be another drawing: (g, x, y, r) in head units)
 import { drawTheoFace, LOOK } from '../../world/theo.js';
 import { drop } from '../faces.js';
 import { clamp, lerp, smooth, TAU, DEG, srand } from '../util.js';
@@ -15,6 +16,9 @@ function brush(g, pts, w, color) {
 }
 const line = (g, x0, y0, x1, y1, w, color = INK) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
 
+export const MIRROR = { draw(g, x, y, r) {
+  g.lineCap = 'butt'; line(g, x, y + r, x + r * 0.5, y + r * 9, Math.max(0.004, r * 0.16), '#8D93B4'); g.fillStyle = '#D5DAE8'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.save(); g.beginPath(); g.arc(x, y, r * 0.98, 0, TAU); g.clip(); g.fillStyle = '#F5B62F'; g.fillRect(x - r, y - r * 0.34, r * 2, r * 0.68); g.fillStyle = '#241C3E'; for (let i = -3; i < 4; i++) { g.beginPath(); const u = x + i * r * 0.46; g.moveTo(u, y - r * 0.34); g.lineTo(u + r * 0.22, y - r * 0.34); g.lineTo(u + r * 0.5, y + r * 0.34); g.lineTo(u + r * 0.28, y + r * 0.34); g.fill(); } g.fillStyle = 'rgba(86,78,140,0.62)'; g.beginPath(); g.arc(x, y, r * 1.02, 0, TAU); g.arc(x - r * 0.24, y + r * 0.26, r * 0.98, 0, TAU, true); g.fill('evenodd'); g.restore(); g.strokeStyle = '#0E0B1A'; g.lineWidth = Math.max(0.003, r * 0.1); g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.lineCap = 'round';
+} };
 export function drawFace2(g, E) {
   if ((E.sleep || 0) > 0.01 || (E.hurt || 0) > 0.01 || (E.stare || 0) > 0.01 || (E.veil || 0) > 0.01 || (E.ring || 0) > 0.01 || (E.tired || 0) > 0.01) return drawTheoFace(g, E);      // rarer faces keep their old drawing
   const M = clamp(E.macro ?? 0), blink = clamp(E.blink ?? 0), shut = clamp(E.shut || 0), gl = E.glint ?? 1; g.lineCap = g.lineJoin = 'round';
@@ -28,9 +32,9 @@ export function drawFace2(g, E) {
       g.save(); g.beginPath(); g.rect(ex - 0.4, ey - 0.5, 0.8, lidY - ey + 0.5); g.clip(); g.fillStyle = EYE; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, TAU); g.fill();
       if (M > 0.02) {      // the iris: a violet floor of light, two fine rings, a row of orange specks
         g.save(); g.beginPath(); g.ellipse(ex, ey, rx * 0.95, ry * 0.95, 0, 0, TAU); g.clip(); g.globalAlpha = M; const q = g.createLinearGradient(0, ey - ry, 0, ey + ry * 0.5); q.addColorStop(0, '#5A4C96'); q.addColorStop(0.55, '#2C2452'); q.addColorStop(1, 'rgba(23,20,43,0)'); g.fillStyle = q; g.beginPath(); g.ellipse(ex, ey, rx * 0.93, ry * 0.93, 0, 0, TAU); g.fill(); g.fillStyle = '#0E0B1A'; g.beginPath(); g.ellipse(ex, ey + ry * 0.04, rx * 0.5, ry * 0.52, 0, 0, TAU); g.fill();
-        for (const [r, w, c] of [[0.52, 0.0055, '#8C7FC4'], [0.8, 0.0035, '#6F63A6']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(ex, ey + ry * 0.04, rx * r, ry * r, 0, 0, TAU); g.stroke(); } g.fillStyle = '#FF9A3C'; for (let i = 0; i < 11; i++) { const a = lerp(2.5, 4.3, i / 10); g.beginPath(); g.arc(ex + Math.cos(a) * rx * 0.68, ey + ry * 0.04 + Math.sin(a) * ry * 0.68, 0.0032 * k, 0, TAU); g.fill(); } g.restore();
+        for (const [r, w, c] of [[0.52, 0.0055, '#8C7FC4'], [0.8, 0.0035, '#6F63A6']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(ex, ey + ry * 0.04, rx * r, ry * r, 0, 0, TAU); g.stroke(); } g.fillStyle = '#FF9A3C'; for (let i = 0; i < 11; i++) { const a = lerp(2.5, 4.3, i / 10); g.beginPath(); g.arc(ex + Math.cos(a) * rx * 0.68, ey + ry * 0.04 + Math.sin(a) * ry * 0.68, 0.0032 * k, 0, TAU); g.fill(); } if (E.mirror > 0.01) MIRROR.draw(g, ex - rx * 0.12 * (1 - E.mirror), ey - ry * 0.06, rx * lerp(0.08, 0.86, E.mirror)); g.restore();
       }
-      if (gl > 0.02 && ry > 0.05) { const gy = Math.min(ey + ry * 0.42, lidY - 0.044 * k), gx = ex + 0.024 * k; g.fillStyle = `rgba(255,255,255,${gl})`; g.beginPath(); g.ellipse(gx, gy, 0.0245 * k, 0.029 * k, 0, 0, TAU); g.fill(); if (M > 0.3) { g.fillStyle = `rgba(233,226,250,${M})`; g.beginPath(); g.ellipse(ex - rx * 0.42, ey - ry * 0.46, 0.011 * k, 0.013 * k, 0, 0, TAU); g.fill(); } }
+      if (gl > 0.02 && ry > 0.05) { const small = 1 - 0.45 * clamp(E.mirror || 0), gy = Math.min(ey + ry * 0.42, lidY - 0.044 * k), gx = ex + 0.024 * k + rx * 0.34 * clamp(E.mirror || 0); g.fillStyle = `rgba(255,255,255,${gl})`; g.beginPath(); g.ellipse(gx, gy, 0.0245 * k * small, 0.029 * k * small, 0, 0, TAU); g.fill(); if (M > 0.3) { g.fillStyle = `rgba(233,226,250,${M})`; g.beginPath(); g.ellipse(ex - rx * 0.42, ey - ry * 0.46, 0.011 * k, 0.013 * k, 0, 0, TAU); g.fill(); } }
       g.restore();
       if (lid > 0.02 || blink > 0.02) {      // the lid: a flat heavy line that reaches past the eye on both sides; from near a black leaf with lashes at its outer corner
         const half = Math.sqrt(Math.max(0, 1 - Math.pow((lidY - ey) / Math.max(ry, 1e-3), 2))) * rx + 0.03, d = s * 0.004; if (M < 0.98) { g.globalAlpha = 1 - smooth(clamp(M * 1.6 - 0.3)); line(g, ex - half, lidY - d, ex + half, lidY + d, 0.044); g.globalAlpha = 1; }

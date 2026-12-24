@@ -6,6 +6,7 @@
 //   hero: { dim: ['#colour', 0..1] }      everything but him sinks into a colour, for a drawing beside him
 //   smear / zoomBlur with island: 1       the world runs, he stays sharp
 //   hero: false                           no band and no mask in this shot
+//   sharp(thing)                          something beside him that stays sharp and bright with him (a ball that is followed)
 // How it is done: his meshes are drawn once more into a mask (part, distance), where the finished scene does not hide them; a pixel of a part whose
 // neighbour towards the light is no longer that part lies in the band. The line is a hull (cel.js) without a pen's pressure.
 import * as THREE from 'three';
@@ -48,6 +49,9 @@ export function sticker(M, T, o = {}) {
   st.halo = (w = 0, color = '#FFFFFF') => { if (!st.hl) { if (!w) return; const h1 = hullMat({ w: st.line, min: 1, max: 80, color, push: 0.32, smooth: true, wattr: true }), h2 = hullMat({ w: st.line, min: 1, max: 80, color, push: 0.32 }); st.hl = [h1, h2]; for (const h of hulls) { const i = T.wide.indexOf(h.material); if (i < 0) continue; const g = h.clone(); g.material = st.hl[i]; if (g.isSkinnedMesh) g.bind(h.skeleton, h.bindMatrix); g.userData = { hull: true, halo: true }; h.parent.add(g); (st.hm ||= []).push(g); g.layers.enable(HERO_LAYER); } for (const m of st.hl) { m.defines.HERO = 1; m.uniforms.uPart = { value: 20 }; m.uniforms.uParts = { value: new Float32Array(72).fill(20) }; } } for (const g of st.hm) g.visible = w > 0; for (const m of st.hl) { m.uniforms.uW.value.x = st.line + w; m.uniforms.uW.value.y = w > 0 ? 4.5 : 1; rgb(color, m.uniforms.uColor.value); } };
   M.heroes.add(T); return T;
 }
+
+// a thing beside him that also stays sharp while the world runs (smear, zoomBlur with island) and keeps its colours when the rest sinks (hero.dim). Once, after it is built
+export function sharp(thing, on = true) { thing.traverse(m => { const mt = m.material; for (const q of [mt].flat()) { if (!q?.uniforms?.uHero || !(q.userData.cel || q.userData.hull)) continue; if (on) m.layers.enable(HERO_LAYER); else m.layers.disable(HERO_LAYER); if (q.defines.HERO) continue; q.defines.HERO = 1; q.uniforms.uPart = { value: -21 }; q.uniforms.uParts = { value: new Float32Array(72).fill(-21) }; q.needsUpdate = true; } }); return thing; }
 
 // ---- the passes; stage.js calls them ------------------------------------------------------------------------------------------------------------------------------
 export function heroStage({ r, cam, w, h, mat, quad }) {
