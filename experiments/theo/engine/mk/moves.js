@@ -66,5 +66,5 @@ export const MV = (() => {
 // a body on the ground: x, z the place of its hips, yaw: where the head points (0: +z), side: 1 on the back, -1 on the belly, turn: rolled round its own axis (deg), y: the ground. Keys that end in w (handRw …) work here too
 const _y = new THREE.Vector3(0, 1, 0), _x = new THREE.Vector3(1, 0, 0), _q = new THREE.Quaternion();
 export function lay(T, { x = 0, y = 0, z = 0, yaw = 0, side = 1, turn = 0, thick = 0.105 } = {}, P = MV.lieB) {
-  const h = T.h || T, hy = h.rig.dim.stand, s = fit(T).s * T.root.scale.y, a = yaw * DEG, d = [Math.sin(a), Math.cos(a)]; T.root.quaternion.setFromAxisAngle(_y, a + (side > 0 ? Math.PI : 0)).multiply(_q.setFromAxisAngle(_x, side * -Math.PI / 2)).multiply(_q.setFromAxisAngle(_y, turn * DEG)); T.root.position.set(x - d[0] * hy, y + thick * s, z - d[1] * hy); T.pose(toLocal(T, fit(T)(P))); T.limp?.(side > 0); return T;
+  const h = T.h || T, hy = h.rig.dim.stand, s = fit(T).s * T.root.scale.y, a = yaw * DEG, d = [Math.sin(a), Math.cos(a)]; T.root.quaternion.setFromAxisAngle(_y, a + (side > 0 ? Math.PI : 0)).multiply(_q.setFromAxisAngle(_x, side * -Math.PI / 2)).multiply(_q.setFromAxisAngle(_y, turn * DEG)); T.root.position.set(x - d[0] * hy, y + thick * s, z - d[1] * hy); T.pose(toLocal(T, fit(T)(P))); if (T.headG) T.headG.visible = true; T.limp?.(side > 0); return T;
 }
