@@ -2,10 +2,12 @@
 //   const M = mkStage(S);  M.sun({ dir, center, size });  M.light({ key, lit, shade, rim, fog });  M.render(post) replaces S.render
 // scene.userData.cull(camera), if there is one, is called before each pass of that scene (a crowd shows only whom it sees)
 // post: { focus, blur (px at infinity), range, nearGain, glow: [strength, threshold, burn (0..1: whites may burn out)], con, sat, vig: [amount, '#colour'], tint, lift,
-//         flash: ['#colour', a], smear: [dx, dy] px, zoomBlur: [cx, cy, k], split (px), near }
+//         flash: ['#colour', a], smear: [dx, dy] px, zoomBlur: [cx, cy, k], island (0..1: a hero drawn by sticker() stays sharp in them), split (px), near,
+//         hero: false | { k, color, dim } (engine/mk/sticker.js), notes: a scene of drawings laid over the finished picture (engine/mk/explain.js), noteShade: how dark the edge under their lines is }
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { LIGHT, SHADOW_LAYER, shadowMat, rgb } from './cel.js';
+import { heroStage } from './sticker.js';
 import { W, H } from '../util.js';
 
 const VS = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }`;
@@ -52,10 +54,12 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
   const blurM = mat({ t: { value: null }, uD: { value: new THREE.Vector2() } }, /* glsl */`uniform sampler2D t; uniform vec2 uD; varying vec2 vUv;
     void main() { vec3 c = vec3( 0.0 ); float w = 0.0; for ( int i = -8; i <= 8; i ++ ) { float f = float( i ), k = exp( - f * f / 24.0 ); c += texture2D( t, vUv + uD * f ).rgb * k; w += k; } gl_FragColor = vec4( c / w, 1.0 ); }`);
   // camera smear (a whip pan) and zoom blur, both along straight lines
-  const smearM = mat({ t: { value: null }, uV: { value: new THREE.Vector4() }, uZ: { value: new THREE.Vector4() } }, /* glsl */`uniform sampler2D t; uniform vec4 uV; uniform vec4 uZ; varying vec2 vUv;
-    void main() { vec3 c = vec3( 0.0 ); float w = 0.0; vec2 dz = ( vUv - uZ.xy ) * uZ.z;
+  const smearM = mat({ t: { value: null }, tM: { value: null }, uV: { value: new THREE.Vector4() }, uZ: { value: new THREE.Vector4() } }, /* glsl */`uniform sampler2D t; uniform sampler2D tM; uniform vec4 uV; uniform vec4 uZ; varying vec2 vUv;      // uZ.w: the island
+    void main() { vec3 c = vec3( 0.0 ); float w = 0.0; vec2 dz = ( vUv - uZ.xy ) * uZ.z; vec4 own = texture2D( t, vUv ); float me = uZ.w > 0.0 ? uZ.w * texture2D( tM, vUv ).b : 0.0;
+      if ( me > 0.99 ) { gl_FragColor = own; return; }
       for ( int i = 0; i < 36; i ++ ) { float f = ( float( i ) + 0.5 ) / 36.0 - 0.5, k = 0.5 + 0.5 * cos( 6.2832 * f );      // soft ends: with equal weights a brow or an eye smears into a hard-edged tile
-        c += k * texture2D( t, vUv + uV.xy * 1.6 * f - dz * 1.3 * ( f + 0.5 ) ).rgb; w += k; } gl_FragColor = vec4( c / w, 1.0 ); }`);
+        vec2 q = vUv + uV.xy * 1.6 * f - dz * 1.3 * ( f + 0.5 ); if ( uZ.w > 0.0 ) k *= 1.0 - uZ.w * texture2D( tM, q ).b;      // his colours do not run into the world round him
+        c += k * texture2D( t, q ).rgb; w += k; } gl_FragColor = vec4( mix( w > 0.01 ? c / w : own.rgb, own.rgb, me ), 1.0 ); }`);
   const outM = mat({ t: { value: null }, tG: { value: g1.texture }, uG: { value: 0 }, uBurn: { value: 0 }, uGr: { value: new THREE.Vector4(1, 1, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uLift: { value: new THREE.Vector4(0, 0, 0, 0) }, uVig: { value: new THREE.Vector4(0.1, 0.05, 0.2, 0) },
     uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uSplit: { value: 0 }, uMono: { value: new THREE.Vector4(0, 0.5, 0, 0) }, uPx: { value: new THREE.Vector2(1 / W, 1 / H) } }, /* glsl */`
     uniform sampler2D t; uniform sampler2D tG; uniform float uG; uniform float uBurn; uniform vec4 uGr; uniform vec3 uTint; uniform vec4 uLift; uniform vec4 uVig; uniform vec4 uFlash; uniform float uSplit; uniform vec4 uMono; uniform vec2 uPx; varying vec2 vUv;
@@ -70,9 +74,13 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
       c = mix( c, uFlash.rgb, uFlash.a ); gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 );
     }`);
 
+  // drawings beside the action (engine/mk/explain.js): a layer of their own with its own depth, laid over the picture with a soft dark edge under every line
+  let noteRT = null; const noteM = mat({ t: { value: null }, tN: { value: null }, uS: { value: new THREE.Vector4(0, 0, 0.4, 0) }, uSc: { value: new THREE.Vector3(0.1, 0.06, 0.18) } }, /* glsl */`uniform sampler2D t; uniform sampler2D tN; uniform vec4 uS; uniform vec3 uSc; varying vec2 vUv;
+    void main() { vec3 c = texture2D( t, vUv ).rgb; vec4 n = texture2D( tN, vUv ); float s = 0.0; for ( int i = 0; i < 12; i ++ ) { float a = float( i ) * 2.4, r = sqrt( ( float( i ) + 0.5 ) / 12.0 ); s += texture2D( tN, vUv - uS.xy * 0.45 + vec2( cos( a ), sin( a ) ) * r * uS.xy * vec2( 1.0, -1.0 ) ).a; }
+      c = mix( c, uSc, uS.z * smoothstep( 0.0, 1.0, s / 12.0 ) ); gl_FragColor = vec4( c * ( 1.0 - n.a ) + n.rgb, 1.0 ); }`);
   const _x = new THREE.Vector3(), _y = new THREE.Vector3(), _c = new THREE.Vector3();
   const M = {
-    S, sunCam, sunSize: 10, sunCenter: new THREE.Vector3(), bg: '#C9D6EA', loc: null,
+    S, sunCam, sunSize: 10, sunCenter: new THREE.Vector3(), bg: '#C9D6EA', loc: null, heroes: new Set(),
     // where the key light comes from, and the square (metres) round a point that casts hard shadows
     sun({ dir, center, size } = {}) { if (dir) LIGHT.uKey.value.set(...dir).normalize(); if (center) M.sunCenter.set(...center); if (size) M.sunSize = size; return M; },
     light({ key, lit, shade, rim, fog, bg } = {}) {
@@ -83,6 +91,7 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
     },
     use(scene, loc = null) { M.scene = scene; M.loc = loc || scene; return M; },
   };
+  const hero = heroStage({ r, cam, w, h, mat, quad });
   const draw = (m, src, dst) => { if (m.uniforms.t && src) m.uniforms.t.value = src.texture; quad.material = m; r.setRenderTarget(dst); quad.render(r); };
 
   function shadowPass(scene) {
@@ -102,16 +111,21 @@ export function mkStage(S, { shadow = 3072, samples = 4 } = {}) {
     cam.near = (p.near ?? 0.05) * ck.nearK; cam.far = p.far ?? 400;
     if (ck.jitter) cam.setViewOffset(W, H, ck.jitter[0], ck.jitter[1], W, H); else if (cam.view && cam.view.enabled) cam.clearViewOffset();
     cam.updateMatrixWorld(); cam.updateProjectionMatrix(); LIGHT.uPx.value = 2 * Math.tan(cam.fov * Math.PI / 360) / H;
+    const heroes = p.hero !== false && M.heroes.size ? hero.before(M.heroes, scene) : 0;
     if (p.shadow !== false && M.sunSize > 0) shadowPass(scene); else LIGHT.uShP.value.x = 0;
     const bg = rgb(p.bg || M.bg); r.setRenderTarget(sceneRT); r.setClearColor(new THREE.Color().setRGB(bg.x, bg.y, bg.z, THREE.LinearSRGBColorSpace), 1); r.clear(); scene.userData.cull?.(cam); r.render(scene, cam);
     if (p.over) { r.clearDepth(); r.render(p.over, cam); }
-    let cur = sceneRT;
+    let cur = heroes ? hero.after(p, scene, sceneRT) : sceneRT;
     if ((p.blur ?? 0) > 0.05) {
       cocM.uniforms.d.value = sceneRT.depthTexture; cocM.uniforms.uNF.value.set(cam.near, cam.far); cocM.uniforms.uDof.value.set(p.focus ?? 5, p.blur, p.range ?? 0.06, p.nearGain ?? 1); draw(cocM, cur, cocRT);
       draw(tileM, cocRT, t1); draw(spreadM, t1, t2); dofM.uniforms.uMax.value = p.blur; quad.material = dofM; r.setRenderTarget(dofRT); quad.render(r); cur = dofRT;
     }
     if (p.smear || p.zoomBlur) {
-      const v = p.smear || [0, 0], z = p.zoomBlur || [0.5, 0.5, 0]; smearM.uniforms.uV.value.set(v[0] / W, v[1] / H, 0, 0); smearM.uniforms.uZ.value.set(z[0], z[1], z[2], 0); draw(smearM, cur, tmpRT); cur = tmpRT;
+      const v = p.smear || [0, 0], z = p.zoomBlur || [0.5, 0.5, 0]; smearM.uniforms.uV.value.set(v[0] / W, v[1] / H, 0, 0); smearM.uniforms.uZ.value.set(z[0], z[1], z[2], heroes ? p.island ?? 0 : 0); smearM.uniforms.tM.value = hero.mask; draw(smearM, cur, tmpRT); cur = tmpRT;
+    }
+    if (p.notes) {
+      noteRT ||= new THREE.WebGLRenderTarget(w, h, { ...byte, samples, depthBuffer: true }); LIGHT.uHero.value.set(0, cam.near, cam.far, 0); LIGHT.uHeroZ.value = sceneRT.depthTexture; r.setRenderTarget(noteRT); r.setClearColor(0x000000, 0); r.clear(); r.render(p.notes, cam); LIGHT.uHeroZ.value = null;
+      const dst = cur === tmpRT ? dofRT : tmpRT, sh = p.noteShade ?? 0.42; noteM.uniforms.tN.value = noteRT.texture; noteM.uniforms.uS.value.set(9 / W, -9 / H, sh, 0); draw(noteM, cur, dst); cur = dst;
     }
     const gl = p.glow || [0, 0.92];
     if (gl[0] > 0) { brightM.uniforms.uThr.value = gl[2] ? gl[1] : Math.max(gl[1], 0.976); draw(brightM, cur, g1); blurM.uniforms.uD.value.set(4.0 / W, 0); draw(blurM, g1, g2); blurM.uniforms.uD.value.set(0, 4.0 / H); draw(blurM, g2, g1); }

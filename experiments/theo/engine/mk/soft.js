@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { cel, hull, hullMat, SHADOW_LAYER } from './cel.js';
 import { Strokes, inkMat } from './ink.js';
-import { clamp, lerp, smooth, noise1, srand } from '../util.js';
+import { clamp, lerp, smooth, noise1, srand, FPS } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), I4 = new THREE.Matrix4();
 export const SIM = { key: '', i: 0, rate: 1, t: 0, wind: [0, 0, 0], gust: 0, floor: 0, push: [], solids: [], g: 9.8, sub: 1, tick: 0, frozen: false, bare: false, raw: false, near: null, free: null, ahead: new Set() };      // tick: one more with every run of a shot's function; frozen, bare: cloth stays as it is; near, free, raw: touch.js
@@ -114,8 +114,8 @@ class Sim {
   // one call per frame; a second call in the same frame repeats it with the newer pose
   advance() {
     const S = SIM, same = this.key === S.key; if (this.h) this.h.body.update(); this.ot = this.h && S.near && this.keep !== false ? others(this.h, S.near) : null;
-    if (same && this.f === S.i) { this.x.set(this._x); this.v.set(this._v); this.g0.set(this._g); this.step(S.rate / 30, this.sub * (S.sub || 1)); return; }
-    if (same && this.f === S.i - 1) { this._x.set(this.x); this._v.set(this.v); this.g0.set(this.g1); this._g.set(this.g0); this.f = S.i; this.step(S.rate / 30, this.sub * (S.sub || 1)); return; }
+    if (same && this.f === S.i) { this.x.set(this._x); this.v.set(this._v); this.g0.set(this._g); this.step(S.rate / FPS, this.sub * (S.sub || 1)); return; }
+    if (same && this.f === S.i - 1) { this._x.set(this.x); this._v.set(this.v); this.g0.set(this.g1); this._g.set(this.g0); this.f = S.i; this.step(S.rate / FPS, this.sub * (S.sub || 1)); return; }
     this.key = S.key; this.f = S.i; this.goals(this.g1); this.g0.set(this.g1); this.x.set(this.g1); this.v.fill(0); this.start?.(); const w = S.wind; const n0 = this.rest0 ?? 46; this.shake?.('start'); for (let i = 0; i < n0; i++) { this.solve(1 / 45, 1, i < 34 ? 0.86 : 0.95); if (i >= n0 - 24) this.shake?.(1 / (i - n0 + 25)); } this._x.set(this.x); this._v.set(this.v); this._g.set(this.g1);
   }
   // fast limbs and flying people get more small steps, or a forearm leaves its sleeve through the cloth

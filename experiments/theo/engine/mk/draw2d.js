@@ -1,9 +1,9 @@
 // What is drawn on the picture itself: focus wedges, dry brush, stars, lettering, cards, measures, the paper of the diagrams, an eye
 // in full frame. All of it boils: the seed changes every third frame, as if each drawing had been made three times.
-import { W, H, TAU, srand, rr, clamp, lerp, smooth, overshoot } from '../util.js';
+import { W, H, FPS, TAU, srand, rr, clamp, lerp, smooth, overshoot } from '../util.js';
 
 export const C2 = { ink: '#17101F', paper: '#F6ECD6', cream: '#FFFBF0', orange: '#F28A1E', red: '#D8392F', violet: '#9C93C0', night: '#120C1C', gold: '#F6C24A' };
-export const boil = (f, k = 3) => Math.floor(f / k) % 997;
+export const boil = (f, k = 3) => Math.floor(f * 30 / FPS / k) % 997;
 
 // a pen line through points, swelling and thinning, a little unsure of itself
 export function pen(g, pts, { w = 6, color = C2.ink, seed = 1, wob = 1.6, a = 0.15, b = 0.3, lo = 0.25, upto = 1, rough = 1 } = {}) {

@@ -29,6 +29,7 @@ export const LIGHT = {
   uFogCol: { value: v3(0.8, 0.8, 0.9) }, uFogD: { value: new THREE.Vector4(1e6, 1, 0, 0) },      // starts at (m), length (m), most, -
   uShMap: { value: null }, uShMat: { value: new THREE.Matrix4() }, uShP: { value: new THREE.Vector4(0, 1 / 2048, 0.02, 0.0006) },      // on, texel, normal bias (m), depth bias
   ...WARP,
+  uHero: { value: new THREE.Vector4(0, 0.05, 400, 0) }, uHeroZ: { value: null },      // the pass that draws the mask of a sticker (engine/mk/sticker.js): on, near, far; the depth of the finished scene
   uPx: { value: 1 / 1080 }, uTime: { value: 0 }, uMode: { value: new THREE.Vector4(0, 0.8, 0.16, 0) },      // uPx: (2 tan(fov / 2)) / H: metres per pixel at 1 m
 };
 
@@ -49,9 +50,28 @@ const FOG = /* glsl */`uniform vec3 uFogCol; uniform vec4 uFogD; vec3 air( vec3 
 // a drawn frame at the moment of a hit. uMode.x: 1 ink on paper (shade: grey uMode.y; colours darker than uMode.z stay black), 2 white lines on night
 export const MODE = /* glsl */`uniform vec4 uMode;
   vec3 manga( vec3 c, vec3 base, float lit ) { if ( uMode.x < 0.5 ) return c; float L = dot( base, vec3( 0.3, 0.59, 0.11 ) );
+    if ( uMode.w > 0.5 && base.r - base.b > 0.42 && base.r > 0.55 && base.g > base.r * 0.4 ) return base * mix( 0.72, 1.0, lit );      // the one colour that stays (uMode.w: 1): his orange stripe
     if ( uMode.x < 1.5 ) return L < uMode.z ? mix( vec3( 0.05, 0.04, 0.07 ), vec3( 0.2, 0.18, 0.24 ), lit * step( 0.08, L ) ) : mix( vec3( uMode.y ), vec3( 0.985, 0.975, 0.95 ), lit );
     return mix( vec3( 0.06, 0.045, 0.11 ), vec3( 0.19, 0.145, 0.3 ), lit ) * ( 0.7 + 0.5 * L ); }
   vec3 mangaInk( vec3 c ) { return uMode.x < 0.5 ? c : uMode.x < 1.5 ? vec3( 0.05, 0.04, 0.07 ) : vec3( 0.98, 0.96, 0.92 ); }`;
+
+// a hero drawn as a sticker: every vertex knows its part (head, hair, trunk, an arm, a leg, a finger), and in the mask pass the paint gives part, distance, 1
+// instead of a colour; an outline gives minus its part. What stands before the hero in the finished scene hides him there too
+const HERO_V = /* glsl */`
+  #ifdef HERO
+    flat varying float vPart; uniform float uPart;
+    #ifdef USE_SKINNING
+      uniform float uParts[ 72 ];
+      float partOf() { float i = skinIndex.x, w = skinWeight.x; if ( skinWeight.y > w ) { i = skinIndex.y; w = skinWeight.y; } if ( skinWeight.z > w ) { i = skinIndex.z; w = skinWeight.z; } if ( skinWeight.w > w ) i = skinIndex.w; return uParts[ int( i + 0.5 ) ]; }
+    #else
+      float partOf() { return uPart; }
+    #endif
+  #endif`;
+const HERO_F = /* glsl */`
+  #ifdef HERO
+    flat varying float vPart; uniform vec4 uHero; uniform sampler2D uHeroZ;
+    void heroMask( float d, float s ) { float z = texelFetch( uHeroZ, ivec2( gl_FragCoord.xy ), 0 ).x, e = uHero.y * uHero.z / ( uHero.z - z * ( uHero.z - uHero.y ) ); if ( d > e * 1.01 + 0.02 ) discard; gl_FragColor = vec4( s * vPart, d, 1.0, 1.0 ); }
+  #endif`;
 
 // world position and normal of the vertex, for plain, instanced and skinned meshes
 export const VERT_WORLD = /* glsl */`
@@ -88,8 +108,12 @@ const VS = /* glsl */`
     attribute vec3 aR; attribute vec2 aF; varying vec3 vR; varying vec2 vF;
   #endif
   ${VERT_WORLD}
+  ${HERO_V}
   void main() {
     vec4 wp; vec3 wn; worldVert( position, normal, wp, wn );
+    #ifdef HERO
+      vPart = partOf();
+    #endif
     #ifdef DYE
       vR = aR; vF = aF;
     #endif
@@ -127,6 +151,9 @@ const FS = /* glsl */`
   #ifdef MASK
     uniform sampler2D uMask;
   #endif
+  #ifdef CAST
+    uniform vec4 uCast; uniform vec3 uCastD;
+  #endif
   ${SHADOW}
   ${FOG}
   ${MODE}
@@ -141,8 +168,12 @@ const FS = /* glsl */`
     //DYE
   #endif
   ${TEAR_GLSL}
+  ${HERO_F}
   void main() {
     tear();
+    #ifdef HERO
+      if ( uHero.x > 0.5 ) { heroMask( vD, 1.0 ); return; }
+    #endif
     #ifdef CAV      // aCol.x: 1 skin, 0 the inside of the mouth, with a hard edge between them
       float hole = 1.0 - stepAA( 0.5, vC.x, 0.02 ); vec3 base = uColor, own = uShade.rgb;
     #else
@@ -171,6 +202,9 @@ const FS = /* glsl */`
         lit *= mix( 1.0, sunAt( vW, n ), uTone.z );
       #endif
       lit *= 1.0 - min( dark, 1.0 );
+      #ifdef CAST      // the shadow of a ball (uCast: middle, radius; uCastD: towards its light), a clean edge at any distance
+        if ( uCast.w > 0.0 ) { vec3 cd = uCast.xyz - vW; float ct = dot( cd, uCastD ); lit *= 1.0 - ( 1.0 - stepAA( uCast.w, length( cd - uCastD * ct ), 0.0 ) ) * step( 0.0, ct ); }
+      #endif
     #endif
     #ifdef VOWN      // the shade colour of every vertex
       vec3 sh = mix( base * uShadeTint, vO, 0.75 );
@@ -199,16 +233,16 @@ const FS = /* glsl */`
 // o: color, shade (a colour of its own for the shadow; null: colour x the light's violet tint), map (texture, display colours), mapT
 // [sx, sy, ox, oy], at (N.L where the shade begins), soft, shadow (0..1: how much of the cast shadow it takes), rim (0..1), rimAt
 // [facing, direction], dye (GLSL that paints cloth by the place on the body in the rest pose: base, own, dark (0..1 more shade, 2: no lamp either), R (m), F
-// (attribute aF); helpers pen(d, w), band(x, a, b); mask: a texture for mask(uv)), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), key (its own direction of light), alpha, side
+// (attribute aF); helpers pen(d, w), band(x, a, b); mask: a texture for mask(uv)), cast (takes the shadow of a ball: uniforms uCast, uCastD), vcol (attribute aCol), shadeAttr (attribute aShade: painted shade), flat (no light at all), key (its own direction of light), alpha, side
 export function cel(o = {}) {
   const defines = {};
-  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1; if (o.vown) defines.VOWN = 1; if (o.glow) defines.GLOW = 1; if (o.mask) defines.MASK = 1;
+  if (o.map) defines.MAP = 1; if (o.vcol) defines.VCOL = 1; if (o.flat) defines.FLAT = 1; if (o.cut) defines.MAPCUT = 1; if (o.shadeAttr) defines.SHADE_ATTR = 1; if (o.shadow === 0) defines.NOSHADOW = 1; if (o.dye) defines.DYE = 1; if (o.vown) defines.VOWN = 1; if (o.glow) defines.GLOW = 1; if (o.mask) defines.MASK = 1; if (o.cast) defines.CAST = 1;
   const s = o.shade ? rgb(o.shade) : v3(), r = o.rimAt || [0.45, 0.2];
   const m = new THREE.ShaderMaterial({
     defines, vertexShader: VS, fragmentShader: o.dye ? FS.replace('//DYE', `void dye( inout vec3 base, inout vec3 own, inout float dark, vec3 R, vec2 F ) { ${o.dye} }`) : FS, side: o.side ?? THREE.FrontSide, transparent: (o.alpha ?? 1) < 1 || !!o.transparent, depthWrite: o.depthWrite ?? true,
     uniforms: { ...LIGHT, uColor: { value: rgb(o.color || '#ffffff') }, uShade: { value: new THREE.Vector4(s.x, s.y, s.z, o.shade ? 1 : 0) }, uTone: { value: new THREE.Vector4(o.at ?? 0.1, o.soft ?? 0.002, o.shadow ?? 1, 0) },
       uRimM: { value: new THREE.Vector4(o.rim ?? 1, r[0], r[1], o.rimMix ?? 0.35) }, uAlpha: { value: o.alpha ?? 1 }, uOver: { value: new THREE.Vector4(0, 0, 0, 0) }, uCav: { value: rgb(o.cav || '#43121A') },
-      map: { value: o.map || null }, uMask: { value: o.mask || null }, uMapT: { value: new THREE.Vector4(...(o.mapT || [1, 1, 0, 0])) } },
+      map: { value: o.map || null }, uMask: { value: o.mask || null }, uCast: { value: new THREE.Vector4(0, 0, 0, 0) }, uCastD: { value: v3(0, 1, 0) }, uMapT: { value: new THREE.Vector4(...(o.mapT || [1, 1, 0, 0])) } },
   });
   if (o.key) m.uniforms.uKey = { value: v3(...o.key).normalize() };      // a light of its own: folds of a white cloth are drawn the same way in every scene
   if (o.bias) { m.polygonOffset = true; m.polygonOffsetFactor = o.bias; m.polygonOffsetUnits = o.bias; }
@@ -226,7 +260,11 @@ const HVS = /* glsl */`
     attribute float aW; attribute float aHd;
   #endif
   ${VERT_WORLD}
+  ${HERO_V}
   void main() {
+    #ifdef HERO
+      vPart = partOf();
+    #endif
     vec4 wp; vec3 wn;
     #ifdef SMOOTHN
       worldVert( position, aSN, wp, wn );
@@ -239,12 +277,19 @@ const HVS = /* glsl */`
       mv.xyz += normalize( mv.xyz ) * 0.014 * step( aW, 0.0005 ); w *= aW;      // no outline at all: it lies behind the surface, or it would flicker through folded cloth
       float nr = aHd * ( 1.0 - smoothstep( 0.0005, 0.0011, px ) ); w *= 1.0 - 0.5 * nr; mv.xyz += normalize( mv.xyz ) * ( 2.0 * w + 0.0015 ) * nr;      // a hand from near: a thin line, and the shell of one finger does not come out through the crease of the next
     #endif
-    w *= 0.88 + 0.24 * sin( dot( wp.xyz, vec3( 5.1, 3.7, 4.3 ) ) ) * 0.5;      // a pen's pressure: the line swells and thins a little
+    #ifndef HERO      // a pen's pressure: the line swells and thins a little; the line round a sticker is the same everywhere
+      w *= 0.88 + 0.24 * sin( dot( wp.xyz, vec3( 5.1, 3.7, 4.3 ) ) ) * 0.5;
+    #endif
     vec3 vn = normalize( mat3( viewMatrix ) * wn );
     mv.xyz += vn * w; mv.xyz += normalize( mv.xyz ) * uW.w;
     vD = -mv.z; gl_Position = projectionMatrix * mv;
   }`;
-const HFS = /* glsl */`uniform vec3 uColor; uniform vec4 uOver; varying float vD; ${FOG} ${MODE} ${TEAR_GLSL} void main() { tear(); vec3 c = mangaInk( air( uColor, vD ) ); gl_FragColor = vec4( mix( c, uOver.rgb, uOver.a ), 1.0 ); }`;
+const HFS = /* glsl */`uniform vec3 uColor; uniform vec4 uOver; varying float vD; ${FOG} ${MODE} ${TEAR_GLSL} ${HERO_F}
+  void main() { tear();
+  #ifdef HERO
+    if ( uHero.x > 0.5 ) { heroMask( vD, - 1.0 ); return; }
+  #endif
+  vec3 c = mangaInk( air( uColor, vD ) ); gl_FragColor = vec4( mix( c, uOver.rgb, uOver.a ), 1.0 ); }`;
 // o: w (m), min, max (px), color, push (m: sinks the hull behind near neighbours, hides inner creases)
 export function hullMat(o = {}) {
   const m = new THREE.ShaderMaterial({ defines: { ...(o.smooth ? { SMOOTHN: 1 } : {}), ...(o.wattr ? { WATTR: 1 } : {}) }, vertexShader: HVS, fragmentShader: HFS, side: THREE.BackSide,

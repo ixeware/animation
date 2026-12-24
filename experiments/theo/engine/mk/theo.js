@@ -88,7 +88,7 @@ export async function makeTheo(o = {}) {
 
   // ---- head ---------------------------------------------------------------------------------------------------------------------------------
   const head = new THREE.Group(); head.position.copy(center).sub(hd); const skull = new THREE.Group(); skull.scale.setScalar(R); head.add(skull); A.attach('head', head); T.skull = skull; T.headG = head;
-  const headGeo = new THREE.SphereGeometry(1, 96, 72), hm = cel({ color: C.white, shade: C.shade, at: -0.34, shadow: 0, shadeAttr: true }); headGeo.setAttribute('aShade', new THREE.BufferAttribute(new Float32Array(headGeo.attributes.position.count), 1)); T.headMat = hm; const ball = new THREE.Mesh(headGeo, hm); ball.layers.enable(SHADOW_LAYER); ball.frustumCulled = false; skull.add(ball); T.ball = ball;
+  const headGeo = new THREE.SphereGeometry(1, 96, 72), hm = cel({ color: C.white, shade: C.shade, at: -0.34, shadow: 0, shadeAttr: true, cast: true }); headGeo.setAttribute('aShade', new THREE.BufferAttribute(new Float32Array(headGeo.attributes.position.count), 1)); T.headMat = hm; const ball = new THREE.Mesh(headGeo, hm); ball.layers.enable(SHADOW_LAYER); ball.frustumCulled = false; skull.add(ball); T.ball = ball;
   // hull widths are metres in view space, so the scale of the skull does not matter
   const outer = (m, w = 0.0085) => hull(m, { w, min: 2.2, max: 34, color: C.ink }); outer(ball, 0.0072);
   const face = new FaceDecal(decalGeo(headGeo, { zMin: 0.12, push: 0.004, ext: 1.08 }), drawTheoFace, { size: o.faceSize ?? 2048, ext: 1.08 }); face.tex.colorSpace = THREE.NoColorSpace; T.decal = face;
@@ -108,10 +108,14 @@ export async function makeTheo(o = {}) {
   Object.assign(T, {
     face(e) { E = e; return T; }, E: () => E,
     pose(P) { r.solve(P); for (const S of ['L', 'R']) T.gap[S].visible = shut(P['curl' + S]); return T; },
-    apply(t = 0, { wind = 0, windDir = [0, 0, -1], blink = 0 } = {}) {
-      T.spikes.forEach(({ m, ph, len }) => { const q = len * (0.04 + wind * 0.5), a = noise1(t * (2.2 + wind * 9) + ph, 3) * q, b = noise1(t * (2.6 + wind * 9) + ph * 2, 5) * q; m.rotation.set(windDir[2] * wind * 0.8 * len + a, b * 0.6, -windDir[0] * wind * 0.8 * len + b); });
+    apply(t = 0, { wind = 0, windDir = [0, 0, -1], blink = 0, swing = null } = {}) {
+      T.spikes.forEach(({ m, ph, len }) => { const q = len * (0.04 + wind * 0.5), a = noise1(t * (2.2 + wind * 9) + ph, 3) * q, b = noise1(t * (2.6 + wind * 9) + ph * 2, 5) * q; m.rotation.set(windDir[2] * wind * 0.8 * len + a, b * 0.6, -windDir[0] * wind * 0.8 * len + b); if (swing) { const y = 1 + 0.25 * Math.sin(ph * 2.1); m.rotation.y += swing[0] * y; m.rotation.x += swing[1] * y * len * 1.7; m.rotation.z += (swing[2] || 0) * y * len * 1.7; } });
       face.update({ ...E, blink: Math.max(blink, E.blink || 0) }); T.shrink(); A.apply(); return T;
     },
+    // the shadow of something round on his head: its middle in the world, its radius (0: none), the way to the light it comes from
+    cast(p = null, r = 0, dir = null) { const u = hm.uniforms; if (!p || r <= 0) { u.uCast.value.w = 0; return T; } u.uCast.value.set(...(p.isVector3 ? p.toArray() : p), r); if (dir) u.uCastD.value.set(...(dir.isVector3 ? dir.toArray() : dir)).normalize(); else u.uCastD.value.copy(LIGHT.uKey.value); return T; },
+    // hair gives way to a ball that touches the head: spikes that would stand in it are bent aside. After apply()
+    comb(p, r, margin = 0.006) { skull.updateWorldMatrix(true, false); const c = skull.worldToLocal((p.isVector3 ? p.clone() : V(...p))), q = (r + margin) / R, d = V(), e = V(), tq = new THREE.Quaternion(); for (const s of T.spikes) { const m = s.m; for (let it = 0; it < 14; it++) { let deep = 0; for (const u of [1, 0.75, 0.5]) { d.copy(s.tip).multiplyScalar(u).applyQuaternion(m.quaternion).add(m.position); const k = q + 0.05 - d.distanceTo(c); if (k > deep) { deep = k; e.copy(d); } } if (deep <= 0) break; const out = e.clone().sub(c).normalize(), arm = e.sub(m.position), l = arm.length(), to = arm.clone().addScaledVector(out, deep * 1.15).setLength(l); tq.setFromUnitVectors(arm.normalize(), to.normalize()); m.quaternion.premultiply(tq); } } return T; },
     // where the shade begins on the ball (N.L); less light on it draws the clean edge of the shade across the face
     tone(at = -0.34) { hm.uniforms.uTone.value.x = at; return T; },
     at: (n, v) => A.at(n, v), headAt: (v = V()) => { head.updateWorldMatrix(true, false); return v.setFromMatrixPosition(head.matrixWorld); },
@@ -138,7 +142,7 @@ function hairOf(skull, { C, R }) {
     // a pale rim along the lit side of each spike
     const S = new Strokes(), q = [], side = V(-0.6, 0.6, 0.5).normalize(); for (let j = 1; j <= 7; j++) { const u = 0.22 + 0.62 * j / 7, c = bez(V(), ct, tip, 9)[Math.min(8, Math.round(u * 8))], dd = side.clone().addScaledVector(tip.clone().normalize(), -side.dot(tip.clone().normalize())).normalize(); q.push(c.clone().addScaledVector(dd, r0 * Math.pow(1 - u, 0.72) * 0.93 + 0.02)); }
     S.add(q, { w: 1, press: taper(0.3, 0.5, 0.05), color: C.hairHi }); const l = S.mesh({ w: 0.0042, min: 0.8, max: 12, fade: 0.8 }); m.add(l);
-    return { m, ph: i * 1.7, len };
+    return { m, ph: i * 1.7, len, tip };
   }); L.cap = g0; return L;
 }
 

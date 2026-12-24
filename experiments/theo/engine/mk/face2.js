@@ -1,0 +1,62 @@
+// Theo's face for the sticker look: every stroke as heavy as the line round him, a glint that sits under the lid, and more of a drawing the closer the camera comes.
+//   sticker() puts it on him; the numbers are those of THEO (world/theo.js), and two more:
+//   macro  0..1   0 the plain signs of a middle shot, 1 a face that fills the frame: an iris with rings, a lid with lashes, a feathered brow, creases, pores
+//   glint  0..1   the white spot in the eye
+import { drawTheoFace, LOOK } from '../../world/theo.js';
+import { drop } from '../faces.js';
+import { clamp, lerp, smooth, TAU, DEG, srand } from '../util.js';
+
+const INK = '#1A1526', EYE = '#17142B', VIO = '#9C93C0';
+// a stroke that swells and thins: pts [[x, y], ...] through which it runs, w(u) its width
+function brush(g, pts, w, color) {
+  const n = 26, P = [], at = u => { const k = u * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(k)), f = k - i, p = j => pts[Math.max(0, Math.min(pts.length - 1, j))]; return [0, 1].map(q => { const [a, b, c, d] = [p(i - 1)[q], p(i)[q], p(i + 1)[q], p(i + 2)[q]]; return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))); }); };
+  for (let i = 0; i <= n; i++) P.push(at(i / n)); const L = [], R = []; P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, h = w(i / n) / 2; L.push([p[0] - dy / d * h, p[1] + dx / d * h]); R.push([p[0] + dy / d * h, p[1] - dx / d * h]); });
+  g.fillStyle = color; g.beginPath(); L.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); R.reverse().forEach(p => g.lineTo(...p)); g.closePath(); g.fill();
+}
+const line = (g, x0, y0, x1, y1, w, color = INK) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+
+export function drawFace2(g, E) {
+  if ((E.sleep || 0) > 0.01 || (E.hurt || 0) > 0.01 || (E.stare || 0) > 0.01 || (E.veil || 0) > 0.01 || (E.ring || 0) > 0.01 || (E.tired || 0) > 0.01) return drawTheoFace(g, E);      // rarer faces keep their old drawing
+  const M = clamp(E.macro ?? 0), blink = clamp(E.blink ?? 0), shut = clamp(E.shut || 0), gl = E.glint ?? 1; g.lineCap = g.lineJoin = 'round';
+  for (const s of [-1, 1]) {
+    const k = E.eyeS * 1.06, ex = s * 0.305 + E.lookX * 0.036, ey = 0.02 + E.lookY * 0.034, open = (1 - smooth(blink)) * (1 - shut), rx = 0.087 * k * lerp(1, 1.14, 1 - open), ry0 = 0.136 * E.eye * k, ry = ry0 * open, lid = clamp(E.lid), lidY = ey + ry - 2 * ry * lid, cx = s * 0.305 + E.lookX * 0.014;
+    if (E.bags > 0.01) { const y = ey - ry0 - 0.03; brush(g, [[cx - rx * 0.95, y + 0.012], [cx, y - 0.016], [cx + rx * 0.95, y + 0.012]], u => 0.016 * Math.sin(Math.PI * clamp(u, 0.06, 0.94)), `rgba(150,132,184,${0.62 * E.bags})`); }
+    if (M > 0.02) {      // the hollow of the eye, a crease over the lid, a fine line under it
+      const a = M; g.fillStyle = `rgba(176,166,206,${0.26 * a})`; g.beginPath(); g.ellipse(cx, ey, rx + 0.036, ry0 + 0.034, 0, 0, TAU); g.fill(); const yc = lerp(ey + ry0, lidY, 0.7) + 0.052; brush(g, [[cx - rx - 0.045, yc - 0.03], [cx, yc + 0.012], [cx + rx + 0.045, yc - 0.03]], u => 0.009 * a * Math.sin(Math.PI * clamp(u, 0.05, 0.95)), '#6A5E94'); brush(g, [[cx - rx * 0.7, ey - ry0 - 0.012], [cx + rx * 0.1, ey - ry0 - 0.03], [cx + rx * 0.9, ey - ry0 - 0.008]], u => 0.007 * a * Math.sin(Math.PI * clamp(u, 0.05, 0.95)), '#7E72A8');
+    }
+    if (ry > 0.02) {
+      g.save(); g.beginPath(); g.rect(ex - 0.4, ey - 0.5, 0.8, lidY - ey + 0.5); g.clip(); g.fillStyle = EYE; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, TAU); g.fill();
+      if (M > 0.02) {      // the iris: a violet floor of light, two fine rings, a row of orange specks
+        g.save(); g.beginPath(); g.ellipse(ex, ey, rx * 0.95, ry * 0.95, 0, 0, TAU); g.clip(); g.globalAlpha = M; const q = g.createLinearGradient(0, ey - ry, 0, ey + ry * 0.5); q.addColorStop(0, '#5A4C96'); q.addColorStop(0.55, '#2C2452'); q.addColorStop(1, 'rgba(23,20,43,0)'); g.fillStyle = q; g.beginPath(); g.ellipse(ex, ey, rx * 0.93, ry * 0.93, 0, 0, TAU); g.fill(); g.fillStyle = '#0E0B1A'; g.beginPath(); g.ellipse(ex, ey + ry * 0.04, rx * 0.5, ry * 0.52, 0, 0, TAU); g.fill();
+        for (const [r, w, c] of [[0.52, 0.0055, '#8C7FC4'], [0.8, 0.0035, '#6F63A6']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(ex, ey + ry * 0.04, rx * r, ry * r, 0, 0, TAU); g.stroke(); } g.fillStyle = '#FF9A3C'; for (let i = 0; i < 11; i++) { const a = lerp(2.5, 4.3, i / 10); g.beginPath(); g.arc(ex + Math.cos(a) * rx * 0.68, ey + ry * 0.04 + Math.sin(a) * ry * 0.68, 0.0032 * k, 0, TAU); g.fill(); } g.restore();
+      }
+      if (gl > 0.02 && ry > 0.05) { const gy = Math.min(ey + ry * 0.42, lidY - 0.044 * k), gx = ex + 0.024 * k; g.fillStyle = `rgba(255,255,255,${gl})`; g.beginPath(); g.ellipse(gx, gy, 0.0245 * k, 0.029 * k, 0, 0, TAU); g.fill(); if (M > 0.3) { g.fillStyle = `rgba(233,226,250,${M})`; g.beginPath(); g.ellipse(ex - rx * 0.42, ey - ry * 0.46, 0.011 * k, 0.013 * k, 0, 0, TAU); g.fill(); } }
+      g.restore();
+      if (lid > 0.02 || blink > 0.02) {      // the lid: a flat heavy line that reaches past the eye on both sides; from near a black leaf with lashes at its outer corner
+        const half = Math.sqrt(Math.max(0, 1 - Math.pow((lidY - ey) / Math.max(ry, 1e-3), 2))) * rx + 0.03, d = s * 0.004; if (M < 0.98) { g.globalAlpha = 1 - smooth(clamp(M * 1.6 - 0.3)); line(g, ex - half, lidY - d, ex + half, lidY + d, 0.044); g.globalAlpha = 1; }
+        if (M > 0.2) { g.globalAlpha = smooth(clamp(M * 1.6 - 0.3)); const bow = u => lidY + 0.02 - 0.05 * Math.pow(Math.abs(2 * u - 1), 2.2), at = u => lerp(ex - half - 0.03, ex + half + 0.03, u); brush(g, [0, 0.2, 0.5, 0.8, 1].map(u => [at(u), bow(u)]), u => 0.056 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * u - 1), 3)), 0.8) + 0.004, INK); const o = s > 0 ? 1 : 0; for (const [u, l, a] of [[0.97, 0.034, -0.1], [0.88, 0.026, 0.35]]) { const q = o ? u : 1 - u, x = at(q), y = bow(q), an = o ? a : Math.PI - a; brush(g, [[x - Math.cos(an) * 0.02, y - Math.sin(an) * 0.02], [x + Math.cos(an) * l * 0.5, y + Math.sin(an) * l * 0.5 - 0.004], [x + Math.cos(an) * l, y + Math.sin(an) * l + 0.01]], v => 0.014 * (1 - v) + 0.001, INK); } g.globalAlpha = 1; }
+      }
+    } else { const c = (E.shutCurve ?? -0.6) * 0.06, w = 0.112 * k, y = ey - 0.02; brush(g, [[ex - w, y - c * 0.5], [ex - w * 0.5, y + c * 0.35], [ex, y + c * 0.7], [ex + w * 0.5, y + c * 0.35], [ex + w, y - c * 0.5]], u => lerp(0.046, 0.05 * Math.pow(Math.max(0.02, Math.sin(Math.PI * u)), 0.5), M), INK); g.fillStyle = INK; if (M < 0.5) for (const q of [-1, 1]) { g.beginPath(); g.arc(ex + q * w, y - c * 0.5, 0.023, 0, TAU); g.fill(); } }
+    if (E.tear > 0.01 && s > 0) drop(g, ex + 0.135, ey - 0.07, 0.034, E.tear);
+    // the brow: a bar with round ends; from near a feather, thick and torn towards the nose, with a violet shade under it
+    const lift = s > 0 ? E.browL : E.browR, bi = E.browIn + E.browY + lift * 0.75, bo = E.browOut + E.browY + lift, md = (bi + bo) / 2 + 0.018 + lift * 0.35, B = [[s * 0.125, bi], [s * 0.3, md], [s * 0.47, bo]], fe = smooth(clamp(M * 1.6 - 0.3));
+    if (fe < 0.98) { g.globalAlpha = 1 - fe; g.strokeStyle = INK; g.lineWidth = 0.068; g.beginPath(); g.moveTo(...B[0]); g.quadraticCurveTo(...B[1], ...B[2]); g.stroke(); g.globalAlpha = 1; }
+    if (fe > 0.02) { g.globalAlpha = fe; const w = u => 0.07 * Math.pow(1 - u, 0.55) * Math.min(1, 0.55 + u * 6) + 0.002, C = [B[0], [s * 0.24, lerp(bi, md, 0.75)], [s * 0.36, lerp(md, bo, 0.35) + 0.008], [s * 0.5, bo - 0.008]]; brush(g, C.map(([x, y]) => [x + s * 0.012, y - 0.03]), w, 'rgba(156,147,192,0.85)'); brush(g, C, w, INK); for (const [dy, l] of [[0.022, 0.05], [0.004, 0.034], [-0.014, 0.046]]) brush(g, [[s * 0.15, bi + dy], [s * 0.125 - s * l * 0.4, bi + dy + 0.004], [s * 0.125 - s * l, bi + dy * 1.5 + 0.012]], v => 0.022 * (1 - v) + 0.001, INK); g.globalAlpha = 1; }
+  }
+  if (E.gloom > 0.01) { for (let i = 0; i < 13; i++) { const x = -0.6 + i * 0.1, y = 0.9 - Math.abs(x) * 0.35; line(g, x, y, x, y - (0.1 + 0.11 * Math.abs(Math.sin(i * 2.3))) * E.gloom - 0.22, 0.018, `rgba(70,62,110,${0.6 * E.gloom})`); } }
+  // the mouth
+  const my = -0.37 + E.mouthY, w = E.mouthW, o = E.mouthO, mx = E.mouthX || 0;
+  if (o > 0.02) {
+    const path = () => { g.beginPath(); g.moveTo(-w, my + o * 0.55); g.bezierCurveTo(-w * 0.9, my + o * 1.12, w * 0.9, my + o * 1.12, w, my + o * 0.55); g.bezierCurveTo(w * 1.12, my - o * 0.9, w * 0.5, my - o * 1.05, 0, my - o * 1.05); g.bezierCurveTo(-w * 0.5, my - o * 1.05, -w * 1.12, my - o * 0.9, -w, my + o * 0.55); g.closePath(); };
+    g.save(); path(); g.fillStyle = '#4A1826'; g.fill(); g.clip(); if (E.tongue > 0.01) { g.fillStyle = '#E2707A'; g.beginPath(); g.ellipse(0.01, my - o * 0.95, w * 0.62, o * 0.55 * E.tongue, 0, 0, TAU); g.fill(); } if (E.teeth > 0.01) { g.fillStyle = '#FBF7EE'; g.fillRect(-w * 1.2, my + o * (1.15 - 0.42 * E.teeth), w * 2.4, o * 0.6); } g.restore(); g.strokeStyle = INK; g.lineWidth = 0.046; path(); g.stroke();
+  } else {
+    const P = [[mx - w + 0.01, my + E.mouthC * 0.5], [mx - w * 0.45, my - E.mouthC * 0.25], [mx + 0.01, my - E.mouthC * 0.5], [mx + w * 0.47, my - E.mouthC * 0.25], [mx + w + 0.01, my + E.mouthC * 0.5]]; if (M < 0.98) { g.globalAlpha = 1 - M; g.strokeStyle = INK; g.lineWidth = 0.048; g.beginPath(); g.moveTo(...P[0]); g.quadraticCurveTo(mx + 0.01, my - E.mouthC * 1.5, ...P[4]); g.stroke(); g.globalAlpha = 1; }
+    if (M > 0.02) { g.globalAlpha = M; brush(g, P, u => 0.036 * Math.pow(Math.max(0, Math.sin(Math.PI * clamp(u, 0.01, 0.99))), 0.42) * lerp(1.1, 0.8, u), INK); brush(g, [[mx - w * 0.42, my - 0.066], [mx, my - 0.078], [mx + w * 0.42, my - 0.066]], u => 0.011 * Math.sin(Math.PI * u), VIO); for (const s of [-1, 1]) brush(g, [[mx + s * (w + 0.036), my + 0.03], [mx + s * (w + 0.052), my], [mx + s * (w + 0.038), my - 0.032]], u => 0.01 * Math.sin(Math.PI * u), VIO); g.globalAlpha = 1; }
+  }
+  if (M > 0.02) { const r = srand(9); g.fillStyle = `rgba(150,140,190,${0.7 * M})`; for (let i = 0; i < 26; i++) { const a = r() * TAU, d = 0.35 + 0.5 * r(), x = Math.cos(a) * d, y = Math.sin(a) * d * 0.7 - 0.12; if (Math.abs(Math.abs(x) - 0.305) < 0.17 && y > -0.2) continue; g.beginPath(); g.ellipse(x, y, 0.0035 + 0.004 * r(), 0.003 + 0.003 * r(), 0, 0, TAU); g.fill(); } }
+  if (LOOK.plaster) {      // the plaster on his left cheek
+    g.save(); g.translate(0.56, -0.2); g.rotate(-24 * DEG); g.fillStyle = '#E9C9A0'; g.strokeStyle = '#7A5648'; g.lineWidth = lerp(0.016, 0.011, M); g.beginPath(); g.roundRect(-0.135, -0.05, 0.27, 0.1, 0.045); g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(176,130,110,0.55)'; g.fillRect(-0.2, -0.06, 0.4, 0.034); g.restore(); g.stroke(); g.fillStyle = '#F6E6CA'; g.beginPath(); g.roundRect(-0.05, -0.05, 0.1, 0.1, 0.01); g.fill(); g.lineWidth *= 0.7; g.stroke(); g.fillStyle = '#A97A5C'; for (const dx of [-0.1, -0.075, 0.075, 0.1]) for (const dy of [-0.02, 0.02]) { g.beginPath(); g.arc(dx, dy, 0.0065, 0, TAU); g.fill(); } g.restore();
+  }
+  if (E.blush > 0.01) { g.fillStyle = `rgba(240,140,160,${0.42 * E.blush})`; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 0.5, -0.17, 0.12, 0.062, 0, 0, TAU); g.fill(); } }
+  if (E.sweat > 0.01) drop(g, -0.62, 0.3 - E.sweat * 0.12, 0.07, E.sweat);
+}

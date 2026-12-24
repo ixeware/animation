@@ -8,7 +8,7 @@
 //   node render.mjs --q part=night --patch 804-823,1426-1453 -> repaired shots of one part, in its frames, the last one not included -> patches/night_804.mp4 …
 //                          (the pages are opened once for all of them; tools/join.py lays them over the part)
 //                   refuses to start until the shots it renders are checked and signed off; --unchecked for a draft
-// Common: --ep ep01_save_point  --workers 4  --q k=v,k=v (extra query flags for the page)  --cols 4  --cell 480
+// Common: --fps 60  --ep ep01_save_point  --workers 4  --q k=v,k=v (extra query flags for the page)  --cols 4  --cell 480
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -27,7 +27,7 @@ const opt = k => { const i = args.indexOf('--' + k); return i < 0 ? null : (args
 const EP = opt('ep') || 'ep01_save_point';
 const BUILD = path.join(HERE, 'build', EP);
 fs.mkdirSync(BUILD, { recursive: true });
-const FPS = 30, W = 1920, H = 1080;
+const FPS = +(opt('fps') || 30), W = 1920, H = 1080;      // --fps 60: twice the frames (the page is told: ?fps=60)
 const N = +(opt('workers') || 4);
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
@@ -38,7 +38,7 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(p).pipe(res);
 }).listen(0);
 const PORT = server.address().port;
-const extra = (typeof opt('q') === 'string' ? opt('q') : '').split(',').filter(Boolean).map(s => '&' + s).join('');
+const extra = (typeof opt('q') === 'string' ? opt('q') : '').split(',').filter(Boolean).map(s => '&' + s).join('') + (FPS === 30 ? '' : '&fps=' + FPS);
 
 // --gpu: the machine's graphics card (Windows: Direct3D through ANGLE) instead of SwiftShader on the CPU; --channel msedge|chrome:
 // an installed browser instead of Playwright's own; --headed if a headless browser gets no GPU. The first page prints [gl] renderer.

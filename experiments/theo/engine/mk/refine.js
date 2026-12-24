@@ -1,6 +1,7 @@
 // Hands for a close-up: every triangle of the hands is cut into four and the new corners are pulled out onto the round of the finger (Phong tessellation), so that the outline of a
 // fingertip that fills the picture has no corners. Works on the baked body, before the person is made:
 //   refineHands(await loadHuman('c5'), 2); const A = await K.cast('tourist');
+import * as THREE from 'three';
 import { weldNormals } from './human.js';
 
 export function refineHands(asset, levels = 2, { k = 0.8, on = /^(hand|f\d\d)[LR]$/ } = {}) {
@@ -14,4 +15,24 @@ export function refineHands(asset, levels = 2, { k = 0.8, on = /^(hand|f\d\d)[LR
     for (let t = 0; t < nt; t++) { const [a, b, c] = [p.tri[t * 3], p.tri[t * 3 + 1], p.tri[t * 3 + 2]], put = (...q) => { T.push(...q); cid?.push(p.cid[t]); }; if (![a, b, c].every(main)) { put(a, b, c); continue; } const x = cut(a, b), y = cut(b, c), z = cut(c, a); put(a, x, z); put(x, b, y); put(z, y, c); put(x, y, z); }
     p.pos = Float32Array.from(pos); p.bi = Uint8Array.from(bi); p.bw = Uint8Array.from(bw); if (uv) p.uv = Float32Array.from(uv); for (const a of Object.keys(one)) p[a] = p[a].constructor.from(one[a]); p.nv = pos.length / 3; p.tri = Uint32Array.from(T); if (cid) p.cid = p.cid.constructor.from(cid);
   } return asset;
+}
+
+// A finished mesh with a rounder outline for a close-up: every triangle is cut into four and the new corners are pulled out onto the round (the old ones stay where they are, so strokes
+// drawn on it stay on it). All attributes and bones go with it, and so do its hulls. Not for a mesh whose corners are moved later (trousers with pockets, a face)
+export function roundOff(mesh, levels = 1, k = 0.85) {
+  let g = mesh.geometry; for (let l = 0; l < levels; l++) {
+    const I = g.index.array, A = g.attributes, n0 = A.position.count, P = A.position.array, N = (A.aSN || A.normal).array, mid = new Map(), E = [], tri = new Uint32Array(I.length * 4), sk = A.skinIndex, sw = A.skinWeight;
+    const at = (a, b) => { const id = a < b ? a * 1e7 + b : b * 1e7 + a; let m = mid.get(id); if (m === undefined) { m = n0 + E.length; mid.set(id, m); E.push([a, b]); } return m; };
+    for (let t = 0, j = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], x = at(a, b), y = at(b, c), z = at(c, a); for (const v of [a, x, z, x, b, y, z, y, c, x, y, z]) tri[j++] = v; }
+    const out = new THREE.BufferGeometry(); out.setIndex(new THREE.BufferAttribute(tri, 1)); out.userData = { ...g.userData };
+    for (const [name, at0] of Object.entries(A)) {
+      const s = at0.itemSize, X = at0.array, Y = new X.constructor((n0 + E.length) * s); Y.set(X); if (name === 'skinIndex' || name === 'skinWeight') { out.setAttribute(name, new THREE.BufferAttribute(Y, s, at0.normalized)); continue; }
+      E.forEach(([a, b], i) => { const j = (n0 + i) * s; for (let q = 0; q < s; q++) Y[j + q] = (X[a * s + q] + X[b * s + q]) / 2; if (name === 'normal' || name === 'aSN') { const d = Math.hypot(Y[j], Y[j + 1], Y[j + 2]) || 1; for (let q = 0; q < 3; q++) Y[j + q] /= d; } });
+      if (name === 'position') E.forEach(([a, b], i) => { const j = (n0 + i) * 3, M = [Y[j], Y[j + 1], Y[j + 2]]; for (const v of [a, b]) { let d = 0; for (let q = 0; q < 3; q++) d += (M[q] - P[v * 3 + q]) * N[v * 3 + q]; for (let q = 0; q < 3; q++) Y[j + q] -= 0.5 * k * d * N[v * 3 + q]; } });
+      out.setAttribute(name, new THREE.BufferAttribute(Y, s, at0.normalized));
+    }
+    if (sk) { const BI = out.attributes.skinIndex.array, BW = out.attributes.skinWeight.array, one = BW instanceof Float32Array ? 1 : 255; E.forEach(([a, b], i) => { const w = new Map(); for (const v of [a, b]) for (let q = 0; q < 4; q++) { const x = sw.array[v * 4 + q]; if (x) w.set(sk.array[v * 4 + q], (w.get(sk.array[v * 4 + q]) || 0) + x); } const L = [...w].sort((x, y) => y[1] - x[1]).slice(0, 4), sum = L.reduce((q, x) => q + x[1], 0) || 1; for (let q = 0; q < 4; q++) { BI[(n0 + i) * 4 + q] = L[q] ? L[q][0] : 0; BW[(n0 + i) * 4 + q] = L[q] ? (one === 1 ? L[q][1] / sum : Math.round(L[q][1] / sum * 255)) : 0; } }); }
+    g = out;
+  }
+  const old = mesh.geometry; mesh.geometry = g; for (const h of mesh.children) if (h.userData.hull && h.geometry === old) h.geometry = g; return mesh;
 }

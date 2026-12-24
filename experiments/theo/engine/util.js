@@ -4,7 +4,8 @@ import * as THREE from 'three';
 export { clamp, lerp, inv, smooth, bezier, ease, seg, env, pulse, rng, hash, noise1, track, mix as mixHex } from '../../../engine/js/core.js';
 import { clamp, lerp, rng } from '../../../engine/js/core.js';
 
-export const W = 1920, H = 1080, FPS = 30;
+// ?fps=60: the same film with twice the frames. Everything is told in seconds; what counts frames (boil) asks FPS
+export const W = 1920, H = 1080, FPS = +(new URLSearchParams(globalThis.location?.search || '').get('fps') || 30);
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const DEG = Math.PI / 180;
 export const TAU = Math.PI * 2;
