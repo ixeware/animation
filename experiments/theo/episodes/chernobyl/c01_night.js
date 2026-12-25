@@ -6,23 +6,28 @@ import { makeFire } from '../../engine/mk/fire.js';
 import { makeNotes, face as facing } from '../../engine/mk/explain.js';
 import { sparks } from '../../engine/mk/blast.js';
 import { box } from '../../engine/mk/gear.js';
-import { makeLid, makeReactorHall, makeBlock, makeCorridor, makeControlRoom, makeSwitchboard, makeDial, beam, LIGHTS } from '../../engine/mk/reactor.js';
+import { makeCorridor } from '../../engine/mk/plant.js';
+import { makeTurbineHall, makeGallery } from '../../engine/mk/halls.js';
+import { makeLid, makeReactorHall, makeBlock, makeControlRoom, makeSwitchboard, makeDial, beam, LIGHTS } from '../../engine/mk/reactor.js';
 
 const { THREE, V, put, alive, MV, EX, fit, THEO, clamp, lerp, DEG, W, H, srand, film, frame, up, ease, stage, blinks, gaze, mixP, ez, lay } = kit;
 export default async K => {
   const { M, cam } = K, T0 = K.now(), T = await K.cast('trainee'), LM = await K.cast('limper'), CH = await K.cast('limper', { dirt: 0 }, 'chief'), OP = await K.cast('operator'), BOY = await K.cast('freckle'), WK = []; for (let i = 0; i < 10; i++) WK.push(await K.cast('worker', { i }, 'worker' + i));
-  const N = makeNotes(), X = makeFx({ puffs: 3200, shards: 420, rings: 6, cam }), F = makeFire({ max: 420 }), HR = makeReactorHall(), L = makeLid(), L2 = makeLid({ seed: 9 }), B = makeBlock(), C = makeCorridor(), R = makeControlRoom(), Q = makeSwitchboard(), D = makeDial(), BEAM = beam({ L: 4.6 }), stars = B.sky.clone();
+  const N = makeNotes(), X = makeFx({ puffs: 3200, shards: 420, rings: 6, cam }), F = makeFire({ max: 420 }), HR = makeReactorHall(), L = makeLid(), L2 = makeLid({ seed: 9 }), B = makeBlock(), C = makeCorridor(), TH = makeTurbineHall(), GY = makeGallery(), R = makeControlRoom(), Q = makeSwitchboard(), D = makeDial(), BEAM = beam({ L: 4.6 }), stars = B.sky.clone();
   const w = (id, x, k = 0) => K.word(id, x, k), now = c => c.t - T0;      // the chapter's own clock
 
+  // soot on his clothes: none before the explosion, then more from shot to shot (it never changes inside one)
+  const soot = c => { const s = now(c) - c.lt; return s < 13.1 ? 0 : clamp(0.3 + (s - 13.1) / 44); };
   // ---- the places: each is lit anew at every cut, the effects go where the shot is ---------------------------------------------------------------------------------------------------
-  const place = (name, light, things, reset) => { const scene = new THREE.Scene(), st = stage(K, name, { scene, things, light: () => light(M), reset: (c, P) => { N.begin(); X.begin(); F.begin(); scene.add(X.group, F.mesh); X.group.visible = true; T.capOn(true); T.stick.crescent = 0.13; T.stick.k = 1; T.spikes.forEach(s => s.m.scale.setScalar(1)); cap(0); reset?.(c, P); }, end: () => { X.end(); F.end(); } }); return st; };
+  const place = (name, light, things, reset) => { const scene = new THREE.Scene(), st = stage(K, name, { scene, things, light: () => light(M), reset: (c, P) => { N.begin(); X.begin(); F.begin(); scene.add(X.group, F.mesh); X.group.visible = true; T.capOn(true); T.stick.crescent = 0.13; T.stick.k = 1; T.spikes.forEach(s => s.m.scale.setScalar(1)); cap(0); T.grime(soot(c)); reset?.(c, P); }, end: () => { X.end(); F.end(); } }); return st; };
   // slip 0..1: the cap slides over his eyes; lift: how high (head units) it hangs over him
   let SCALP = null; T.skull.traverse(o => { if (!SCALP && o.isMesh && o.geometry === T.spikes.cap) SCALP = o; });
   const cap = (slip = 0, lift = 0, tilt = 0) => { const G = T.cap; G.position.set(0, 0.42 - 0.02 * slip + lift, -0.03 + 0.07 * slip); G.rotation.set(-0.2 + 0.6 * slip, 0, tilt); G.scale.setScalar(1 + 0.03 * slip); SCALP.visible = slip < 0.12; };
   const hall = place('hall', LIGHTS.hall, [HR.group, L.group, stars], () => { HR.group.visible = L.group.visible = true; HR.show().broken(false).glow(0).crane(20); HR.lamps.visible = true; L.turn(0); L.jump(null).flip(0); });
   const room = place('room', LIGHTS.room, [R.group, D.group], () => { R.group.visible = true; R.clock('1:23:04').press(0).dials((i, a, b) => 0.3 + 0.25 * a + 0.012 * Math.sin(K.t * (7 + 5 * b) + i)); });
   const block = place('block', LIGHTS.night, [B.group, L2.group], () => { B.group.visible = true; B.set(0).column(0); });
-  const corr = place('corridor', LIGHTS.corridor, [C.group, BEAM.group], () => { C.group.visible = true; C.light(1); });
+  const corr = place('corridor', LIGHTS.corridor, [C.group, BEAM.group], () => { C.group.visible = true; C.light(1).beacon(0, false); });
+  const turb = place('turbine', M => TH.light(M), [TH.group], () => { TH.group.visible = true; }), gall = place('gallery', M => GY.light(M), [GY.group], () => { GY.group.visible = true; });
   const phones = place('phones', LIGHTS.room, [Q.group], () => { Q.group.visible = true; Q.rec(true).reels(K.t * 4.4).lights(i => (Math.floor(K.t * 5 + i * 1.7) % 3) !== 0); });
 
   // what is written at the bottom of the picture for two seconds
@@ -60,7 +65,7 @@ export default async K => {
 
   // 4 ---- one twenty-three --------------------------------------------------------------------------------------------------------------------------------------------------------------------
   const DESK = { ...MV.stand, hipRot: [6, 0, 0], chest: [14, 0, 0], head: [-8, 0, 0], handL: [0.27, 0.99, 0.36], handR: [-0.27, 0.99, 0.36], palmL: [0, -1, 0.2], palmR: [0, -1, 0.2], fingersL: [0, -0.2, 1], fingersR: [0, -0.2, 1], elbowL: [1, -0.2, -0.4], elbowR: [-1, -0.2, -0.4], curlL: 0.25, curlR: 0.25 };
-  const crew = (c, { x = 0.78, face = EX.calm, head = [0, 0], pose = {} } = {}) => { [[CH, x, 0.72, 180], [WK[1], -1.3, 0.76, 184], [WK[4], 2.5, 0.78, 174]].forEach(([A, x, z, yaw], i) => { room.on(A); put(A, { x, z, yaw }, alive(fit(A)({ ...DESK, head: [-6 + head[1], head[0] * (i === 1 ? -1 : 1), 0], ...pose }), c.t, { k: 0.8, seed: i * 2 })); mask(A, face, c); }); };
+  const crew = (c, { x = 0.78, face = EX.calm, head = [0, 0], pose = {} } = {}) => { [[CH, x, 0.72, 180], [WK[1], -1.3, 0.76, 184], [WK[4], 2.5, 0.78, 174]].forEach(([A, x, z, yaw], i) => { room.on(A); A.grime(0); put(A, { x, z, yaw }, alive(fit(A)({ ...DESK, head: [-6 + head[1], head[0] * (i === 1 ? -1 : 1), 0], ...pose }), c.t, { k: 0.8, seed: i * 2 })); mask(A, face, c); }); };
   K.in('room');
   K.shot('clock', 1.6, c => {
     const t = c.lt; crew(c, { head: [0, -8] }); R.clock(t < 0.95 ? '1:23:04' : '1:23:05'); M.sun({ center: [0, 1.4, -1], size: 5 });
@@ -124,5 +129,5 @@ export default async K => {
     const r = srand(11); for (let i = 0; i < 30; i++) X.piece(i % 3 ? 'rock' : 'steel', i, [lerp(-0.95, 0.95, r()), BY + lerp(0.85, 2.0, r()) + 0.12 * u * (0.5 + r()), RZ + lerp(-0.5, 0.75, r())], [r() * 6 + t * (r() - 0.5), r() * 6 + t * (r() - 0.5), r() * 6], lerp(0.008, 0.03, r() ** 2)); X.motes({ at: [0, BY + 1.4, RZ], box: [2.4, 1.6, 1.4], n: 90, size: 0.006, t: t * 0.4, drift: [0, 0.4, 0], colors: ['#FFE2A8', '#FFFFFF'] });
     M.sun({ center: [0, BY + 1.2, ON.z], size: 2.4 }); film(cam, c, frame([0.0, BY + 1.47, ON.z], 0.92, 4, -7, 25), { creep: 0.16, seed: 75 }); return { focus: 2.05, blur: 9, range: 0.3, lift: ['#FF9A3C', 0.1 * u] };
   }).cue(0, 'silence');
-  await (await import('./c01b_night.js')).default(K, { T, LM, CH, OP, BOY, WK, N, X, F, HR, L, L2, B, C, R, Q, BEAM, stars, hall, room, block, corr, phones, place, reach, mask, cap, onRail, ON, BY, RZ, RAIL, BELOW, w, now, T0 });
+  await (await import('./c01b_night.js')).default(K, { T, LM, CH, OP, BOY, WK, N, X, F, HR, L, L2, B, C, R, Q, TH, GY, BEAM, stars, hall, room, block, corr, turb, gall, phones, place, reach, mask, cap, onRail, ON, BY, RZ, RAIL, BELOW, w, now, T0 });
 };

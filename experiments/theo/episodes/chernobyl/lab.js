@@ -11,7 +11,10 @@ import { makeFire } from '../../engine/mk/fire.js';
 import { sunStar } from '../../engine/mk/pripyat.js';
 
 import { glow } from './kit.js';
-import { makeLid, makeReactorHall, makeBlock, makeCorridor, makeControlRoom, makeSwitchboard, beam, badge, LIGHTS } from '../../engine/mk/reactor.js';
+import { makeLid, makeReactorHall, makeBlock, makeControlRoom, makeSwitchboard, beam, badge, LIGHTS } from '../../engine/mk/reactor.js';
+import { makeCorridor } from '../../engine/mk/plant.js';
+import { makeTurbineHall, makeGallery } from '../../engine/mk/halls.js';
+import { makeFx } from '../../engine/mk/fx.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export default async K => {
   const { M, cam } = K, q = K.q, set = q.get('set') || 'theo', scene = new THREE.Scene(), ground = part(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), cel({ color: '#C9C2B4' })); scene.add(ground);
@@ -45,11 +48,21 @@ export default async K => {
     for (const n of only) { S[n] = W[n](); scene.add(S[n].group); }
     const V6 = { hall: [[0, 19, 0.01, 0, 0, 0, 44, 'hall', s => s.H.show(1, 1, 1, 1, 0)], [9, 9, 21, 0, 4, -4, 52, 'hall', s => { s.H.show(1, 0, 1, 1, 1); s.L.jump((x, z, i, k) => 0.35 * Math.max(0, Math.sin(x * 0.9 + z * 0.5))); }], [-2, 8.2, -17, 0, 1, 0, 50, 'hall', s => { s.H.show(1, 1, 1, 1, 1); s.L.jump(null); s.H.glow(1); }], [0, 9, 24, 0, 9, 0, 56, 'night', s => { s.H.broken(1); s.L.top = 20; s.L.flip(0.32); s.H.glow(1, '#6FC0FF'); }], [0, 7, 24, 0, 6, 0, 56, 'night', s => { s.H.broken(1); s.L.flip(1); s.H.glow(1, '#6FC0FF'); }]],
       block: [[34, 12, 92, 0, 32, -20, 46, 'night', s => s.set(0)], [40, 16, 60, 12, 34, -20, 46, 'night', s => s.set(1)], [40, 16, 60, 12, 34, -20, 46, 'night', s => s.set(1.35)], [20, 6, 130, 4, 62, -20, 56, 'night', s => { s.set(9); s.column(1, 1.3, cam); }]],
-      corridor: [[0, 1.6, 18, 0, 1.5, 0, 52, 'corridor', s => s.light(1)], [1.4, 0.5, 6, -0.4, 1.4, -8, 56, 'alarm', s => s.light(i => (i % 3 === 1 ? 0.1 : 0.8), { col: '#FFB09A', glow: '#FF6A4A' })]],
+      corridor: [[0.4, 1.6, 9, -0.1, 1.5, 0, 52, 'corridor', s => s.light(1).beacon(0, false)], [0.12, 1.02, 7.2, -0.02, 1.32, 0, 50, 'alarm', s => s.light(i => (i % 3 === 1 ? 0.1 : 0.8), { col: '#FFB09A', glow: '#FF6A4A' }).beacon(c0.t, true)], [0.6, 1.4, -5, 2.3, 1.5, -2.2, 60, 'corridor', s => s.light(1).beacon(0, false)], [0.8, 1.4, -2, -2.3, 1.5, -0.2, 60, 'corridor', s => s.light(1)], [0.2, 1.2, 9.2, 2.2, 1.0, 6.9, 60, 'corridor', s => s.light(1)], [-0.6, 1.5, 0.4, -2.3, 1.5, 4.4, 60, 'corridor', s => s.light(1)]],
       room: [[0, 1.75, 3.4, 0, 1.7, -3, 56, 'room', s => { s.dials((i, a) => 0.2 + 0.5 * a); }], [0.5, 1.7, 0.95, 0.26, 0.95, 0.05, 40, 'room', s => { s.press(1); }], [0.2, 1.35, 0.4, 0.265, 1.0, 0.05, 30, 'room', s => { s.press(0); }]],
       phones: [[1.2, 1.6, 3.2, 0.5, 1.3, 0, 46, 'room', s => { s.rec(true); s.reels(c0.t * 4); }], [1.75, 1.35, 1.35, 2.1, 1.15, 0, 40, 'room', s => { s.rec(true); s.reels(1.2); }]],
       small: [[0.1, 1.24, 0.3, 0, 1.2, 0, 24, 'room', () => {}], [2, 1.6, 3.4, 0, 0.4, 0, 46, 'room', () => {}]] };
     let c0 = { t: 0 }; K.world('re', { scene, reset: () => {} }); K.in('re'); for (const n of only) for (const [i, v] of V6[n].entries()) K.shot(n + i, 1, c => { c0 = c; for (const k of only) S[k].group.visible = k === n; LIGHTS[v[7]](M); v[8](S[n]); M.sun({ center: v.slice(3, 6), size: Math.max(2, Math.hypot(v[0] - v[3], v[1] - v[4], v[2] - v[5]) * 0.8) }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
+  };
+  // the two places people are carried through
+  SETS.halls = async () => {
+    scene.remove(ground); const A = makeTurbineHall(), Y = makeGallery(), F = makeFire({ max: 420 }), X = makeFx({ puffs: 1600, shards: 60, rings: 2, cam }), T = await K.cast('trainee'); scene.add(A.group, Y.group, F.mesh, X.group, T.root); const C = [[0, -0.6, 0.98, 4.6, -0.4, 1.04, 0, 41, 0], [0, 1.0, 1.3, 4.6, 1.2, 1.5, 0, 52, 0.6], [1, 0.6, 1.05, 4.6, 0.4, 1.12, 0, 41, 0], [1, -1.1, 1.05, 4.6, -1.25, 1.12, 0, 52, 0.6]];
+    K.world('halls', { scene, reset: () => { F.begin(); X.begin(); }, end: () => { F.end(); X.end(); } }); K.in('halls'); for (const [i, v] of C.entries()) K.shot('h' + i, 1, c => { const a = v[0] === 0; A.group.visible = a; Y.group.visible = !a; (a ? A : Y).light(M); if (a) A.fire(F, X, c.t + v[8], { x: 0 }); else Y.wind(c.t); put(T, { x: v[4], z: 0, yaw: a ? 90 : -90 }, MV.run(0.2, { len: 0.4, lean: 18 })); T.face({ ...THEO.resolve }).apply(c.t, {}); M.sun({ center: [v[4], 0.9, 0], size: 3.4 }); look(cam, V(...v.slice(1, 4)), V(...v.slice(4, 7)), v[7]); return { focus: 4.6, blur: 4, range: 0.5, overlay: g => { if (a) F.glow(g, K.px, 0.1); } }; });
+  };
+  // white clothes: folds, seams, soot
+  SETS.worn = async () => {
+    const T = await K.cast('trainee'), L = await K.cast('limper'), Y = await K.cast('freckle'), O = await K.cast('operator'), W = await K.cast('worker', { i: 1 }), W2 = await K.cast('worker', { i: 5 }), all = [T, L, Y, O, W, W2], on = [[T, 0, 20], [T, 0.45, 200], [T, 0.8, -35], [L, 0.8, 25], [Y, 0.55, 20], [O, 0.3, 25], [W, 0.45, 20], [W2, 0.45, 205]]; for (const A of all) { scene.add(A.root); console.log('[log]', A.name, Object.keys(A.h.meshes).join(' ')); }
+    K.world('worn', { scene }); K.in('worn'); on.forEach(([A, g, yaw], i) => K.shot('w' + i, 1, c => { for (const q of all) q.root.visible = q === A; A.grime(g); put(A, { x: 0, z: 0, yaw }, { ...MV.stand, handL: [0.42, 1.02, 0.16], handR: [-0.3, 0.86, 0.1], footL: [0.17, 0.071, 0.06], footR: [-0.15, 0.071, -0.04] }); if (A === T) { T.capOn(i === 0); T.face(THEO.curious).apply(c.t, {}); } else { A.F.set({ gaze: [0, 0] }); A.apply(c.t, {}); } M.light({ ...lit, shade: '#9C90C8', bg: '#7FB4E8' }); M.sun({ center: [0, 0.9, 0], size: 1.6 }); look(cam, V(0, 1.05, 3.4), V(0, 0.86, 0), 32); }));
   };
   await SETS[set]();
 };

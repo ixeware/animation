@@ -95,7 +95,7 @@ export async function makeTheo(o = {}) {
   if (pj && !wh) toeInk(A, L, sf, { ink: C.night, line: C.line });
   L.done(); T.lines = L; T.surf = sf;
   T.gap = {}; for (const S of ['L', 'R']) { const g = T.gap[S] = new Layer(A, 'arms', { surf: sf, ink: { w: 0.001 * k, min: 0.8, max: 60, fade: 0.8 } }); fistInk(g, sf, A, S, { ink: C.night, w: 1.12, back: 0.24, from: 0.36, press: taper(0.9, 0.12, 0.02), side: 0 }).done(); }
-  folds(A, C, k, { AX, hem, hipY, shY, st, tank: tk, dk: C.fold });
+  if (!wh) folds(A, C, k, { AX, hem, hipY, shY, st, tank: tk, dk: C.fold });      // (the folds of the white suit are painted: engine/mk/worn.js)
   if (tk) { const g = A.meshes.arms.geometry, P = g.userData.rest, w = g.attributes.aW; if (w) { for (let v = 0; v < P.length / 3; v++) { const d = Math.hypot(Math.abs(P[v * 3]) - 0.25 * k, P[v * 3 + 1] - (cl - 0.15 * k), P[v * 3 + 2] * 0.7) / (0.1 * k); if (d < 1) w.array[v] *= 0.15 + 0.85 * smooth(clamp((d - 0.55) / 0.45)); } w.needsUpdate = true; }
     T.veins = makeVeins(T, { part: 'arms', surf: sf, roads: ROADS(T), size: 1.2, ...(o.veins || {}) }); }
 

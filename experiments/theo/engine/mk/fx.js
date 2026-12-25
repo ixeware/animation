@@ -9,8 +9,8 @@ import { Strokes, inkMat, taper } from './ink.js';
 import { clamp, lerp, srand, smooth, noise1, overshoot } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v = a => (a.isVector3 ? a.clone() : V(...a));
-export const DUST = { taupe: ['#B7A995', '#8E7D70', '#61524B', 0], cream: ['#F6EFE0', '#D8CDBB', '#A79A90', 1], white: ['#FFFDF6', '#E9E4EE', '#B9B1CE', 1], smoke: ['#6A5E70', '#463B52', '#2A2238', 0], cloud: ['#FFFFFF', '#E3E6F6', '#B4BCE2', 0], gold: ['#FFF3C4', '#F6C872', '#C98A4A', 0], plank: ['#F1DDB4', '#C9A97C', '#8D6A55', 1], night: ['#A99FD6', '#7F74B2', '#54498A', 0] };
-const PALS = Object.keys(DUST);
+export const DUST = { taupe: ['#B7A995', '#8E7D70', '#61524B', 0], cream: ['#F6EFE0', '#D8CDBB', '#A79A90', 1], white: ['#FFFDF6', '#E9E4EE', '#B9B1CE', 1], smoke: ['#6A5E70', '#463B52', '#2A2238', 0], cloud: ['#FFFFFF', '#E3E6F6', '#B4BCE2', 0], gold: ['#FFF3C4', '#F6C872', '#C98A4A', 0], plank: ['#F1DDB4', '#C9A97C', '#8D6A55', 1], night: ['#A99FD6', '#7F74B2', '#54498A', 0], soot: ['#5E5674', '#3E3654', '#241F38', 0], dirt: ['#CDB7A6', '#93807F', '#5C4C62', 1], ember: ['#F59A50', '#8A4252', '#37213F', 0], azure: ['#A6DCFF', '#5F7FD0', '#30397E', 0] };
+const PALS = Object.keys(DUST), UNDER = PALS.indexOf('ember') * 3;      // from here on: smoke lit from below, by what burns under it
 
 // ---- puffs -------------------------------------------------------------------------------------------------------------------------------
 const PVS = line => /* glsl */`attribute vec4 aP; varying vec3 vN; varying vec3 vW; varying float vD; varying float vP; varying float vF; uniform float uPx;
@@ -19,7 +19,7 @@ const PVS = line => /* glsl */`attribute vec4 aP; varying vec3 vN; varying vec3 
     gl_Position = projectionMatrix * mv;${line ? ' if ( aP.y < 0.01 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );' : ''} }`;      // a puff with no line has no back either
 const PFS = /* glsl */`uniform vec3 uPal[ ${PALS.length * 3} ]; uniform vec3 uKey; uniform vec3 uFogCol; uniform vec4 uFogD; uniform vec4 uMode; varying vec3 vN; varying vec3 vW; varying float vD; varying float vP; varying float vF;
   float aa( float e, float x ) { float w = max( fwidth( x ) * 0.8, 1e-4 ); return smoothstep( e - w, e + w, x ); }
-  void main() { vec3 n = normalize( vN ), k = normalize( uKey + vec3( 0.0, 0.7, 0.0 ) ); float l = dot( n, k ) + 0.045 * sin( n.x * 7.0 + n.y * 5.0 + n.z * 3.0 ); int p = int( vP + 0.5 ) * 3; vec3 a = uPal[ 0 ], b = uPal[ 1 ], c = uPal[ 2 ];
+  void main() { vec3 n = normalize( vN ), k = normalize( uKey + vec3( 0.0, 0.7, 0.0 ) ); int p = int( vP + 0.5 ) * 3; float l = ( p >= ${UNDER} ? dot( n, vec3( 0.12, - 0.93, 0.35 ) ) : dot( n, k ) ) + 0.045 * sin( n.x * 7.0 + n.y * 5.0 + n.z * 3.0 ); vec3 a = uPal[ 0 ], b = uPal[ 1 ], c = uPal[ 2 ];
     for ( int i = 0; i < ${PALS.length * 3}; i += 3 ) if ( i == p ) { a = uPal[ i ]; b = uPal[ i + 1 ]; c = uPal[ i + 2 ]; }
     vec3 o = mix( mix( c, b, aa( -0.3, l ) ), a, aa( 0.36, l ) ); o = mix( o, uFogCol, clamp( ( vD - uFogD.x ) / uFogD.y, 0.0, 1.0 ) * uFogD.z );
     if ( uMode.x > 1.5 ) o = mix( vec3( 0.07, 0.05, 0.12 ), vec3( 0.2, 0.15, 0.3 ), aa( 0.36, l ) ); else if ( uMode.x > 0.5 ) o = mix( vec3( uMode.y ), vec3( 0.98, 0.97, 0.94 ), aa( -0.3, l ) );
