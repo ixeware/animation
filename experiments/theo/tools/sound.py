@@ -1054,6 +1054,18 @@ def master(x, target, tp=-1.0):                                            # one
         ceil -= over + 0.05                                                # inter-sample peaks went over: lower the ceiling and redo
     return y * db(-max(0.0, true_peak(y) - tp))
 
+def true(x): return np.abs(signal.resample_poly(x, 4, 1, axis=0)).max(1).reshape(-1, 4).max(1)        # the peaks between the samples too: a phone and an encoder see those
+def limit(x, ceil, look=0.004):                                            # the limiter that looks at them
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    peak = true(x); n = ns(look); need = np.minimum(1, ceil / np.maximum(maximum_filter1d(peak, 2 * n + 1), 1e-9)); return x * np.minimum(uniform_filter1d(need, n), need)[:, None]
+def master_true(x, target, tp=-1.0):                                       # like master(), for dense blows: that one lowers the ceiling for the whole film when one spot goes over between two samples
+    g = target - lufs(x)
+    for _ in range(8):
+        y = limit(x * db(g), db(tp - 0.15)); d = target - lufs(y)
+        if abs(d) < 0.05: break
+        g += d
+    return y * db(-max(0.0, true_peak(y) - tp))
+
 def main():
     ep = sys.argv[1]; build = HERE / 'build' / ep; info = json.loads((build / 'cues.json').read_text()); dur = info['duration']
     if '--to' in sys.argv: dur = min(dur, float(sys.argv[sys.argv.index('--to') + 1]))      # an excerpt: the first seconds of the film

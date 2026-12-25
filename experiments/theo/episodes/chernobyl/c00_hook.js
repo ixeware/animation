@@ -130,7 +130,7 @@ export default async K => {
   const windy = { wind: 1.1, windDir: [0.1, 0, -1], swing: [0, -0.12, 0.03] };
 
   // 9 ---- one flick -------------------------------------------------------------------------------------------------------------------------------------------------------------
-  K.shot('flip', 0.45, c => {
+  K.shot('swat', 0.45, c => {
     const t = c.lt, u = ease(up(t, 0.02, 0.27)), hub = shield(c, 9 + 40 * t * t * 6, { pose: { chest: [2, -12 * (1 - u), 0] }, wheel: { blur: up(t, 0.2, 0.3), legs: t > 0.27 ? null : 1 } }); T.face({ ...THEO.deadpan, lookX: 0.5 }).apply(c.t, { wind: 0.4 + 0.7 * u, windDir: [0.1, 0, -1] }); const b = V(hub.x, hub.y + WH.R * 1.3, 0); WH.group.position.lerpVectors(b, hub, u).add(V(0, 1.4 * Math.sin(Math.PI * clamp(u)) * (1 - u), 0)); st.on(TK);
     M.sun({ center: [0, 4, 2], size: 16 }); if (t > 0.24) { saw(t - 0.24 + 0.02, { k: clamp((t - 0.24) * 8) }); X.dust(t - 0.25, { at: [HUB.x, 0.1, HUB.z], n: 40, r: [0.5, 1.6], speed: [5, 13], life: 1.4, pal: 'cream', flat: 1, lobes: 6, box: [12, 0.1, 1] }); } P.show({ front: false });
     film(cam, c, [12.5, 1.5, 13.5, -0.4, 4.2, 1, 46, 3], { hit: [[0.25, 1.3]], seed: 19, creep: 0.06 }); return { focus: 18, blur: 3, range: 0.6 };

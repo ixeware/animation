@@ -3,20 +3,19 @@
 import * as kit from './kit.js';
 import { makeFx } from '../../engine/mk/fx.js';
 import { makeFire } from '../../engine/mk/fire.js';
-import { makeNotes, face as facing, Strokes, taper } from '../../engine/mk/explain.js';
-import { lenses, sparks, mangaLines } from '../../engine/mk/blast.js';
-import { piece, merge, box, cyl, lathe } from '../../engine/mk/gear.js';
-import { fix } from '../../engine/mk/tailor.js';
-import { makeLid, makeReactorHall, makeBlock, makeCorridor, makeControlRoom, makeSwitchboard, makeDial, beam, badge, halo, girder, LIGHTS, RC } from '../../engine/mk/reactor.js';
+import { makeNotes, face as facing } from '../../engine/mk/explain.js';
+import { sparks } from '../../engine/mk/blast.js';
+import { box } from '../../engine/mk/gear.js';
+import { makeLid, makeReactorHall, makeBlock, makeCorridor, makeControlRoom, makeSwitchboard, makeDial, beam, LIGHTS } from '../../engine/mk/reactor.js';
 
-const { THREE, V, put, alive, MV, EX, fit, THEO, clamp, lerp, DEG, W, H, noise1, srand, film, frame, up, ease, stage, blinks, track, gaze, mixP, plus, ez, lay, act, num } = kit;
+const { THREE, V, put, alive, MV, EX, fit, THEO, clamp, lerp, DEG, W, H, srand, film, frame, up, ease, stage, blinks, gaze, mixP, ez, lay } = kit;
 export default async K => {
   const { M, cam } = K, T0 = K.now(), T = await K.cast('trainee'), LM = await K.cast('limper'), CH = await K.cast('limper', { dirt: 0 }, 'chief'), OP = await K.cast('operator'), BOY = await K.cast('freckle'), WK = []; for (let i = 0; i < 10; i++) WK.push(await K.cast('worker', { i }, 'worker' + i));
   const N = makeNotes(), X = makeFx({ puffs: 3200, shards: 420, rings: 6, cam }), F = makeFire({ max: 420 }), HR = makeReactorHall(), L = makeLid(), L2 = makeLid({ seed: 9 }), B = makeBlock(), C = makeCorridor(), R = makeControlRoom(), Q = makeSwitchboard(), D = makeDial(), BEAM = beam({ L: 4.6 }), stars = B.sky.clone();
   const w = (id, x, k = 0) => K.word(id, x, k), now = c => c.t - T0;      // the chapter's own clock
 
   // ---- the places: each is lit anew at every cut, the effects go where the shot is ---------------------------------------------------------------------------------------------------
-  const place = (name, light, things, reset) => { const scene = new THREE.Scene(), st = stage(K, name, { scene, things, light: () => light(M), reset: (c, P) => { N.begin(); X.begin(); F.begin(); scene.add(X.group, F.mesh); X.group.visible = true; T.capOn(true); T.stick.crescent = 0.13; cap(0); reset?.(c, P); }, end: () => { X.end(); F.end(); } }); return st; };
+  const place = (name, light, things, reset) => { const scene = new THREE.Scene(), st = stage(K, name, { scene, things, light: () => light(M), reset: (c, P) => { N.begin(); X.begin(); F.begin(); scene.add(X.group, F.mesh); X.group.visible = true; T.capOn(true); T.stick.crescent = 0.13; T.stick.k = 1; T.spikes.forEach(s => s.m.scale.setScalar(1)); cap(0); reset?.(c, P); }, end: () => { X.end(); F.end(); } }); return st; };
   // slip 0..1: the cap slides over his eyes; lift: how high (head units) it hangs over him
   let SCALP = null; T.skull.traverse(o => { if (!SCALP && o.isMesh && o.geometry === T.spikes.cap) SCALP = o; });
   const cap = (slip = 0, lift = 0, tilt = 0) => { const G = T.cap; G.position.set(0, 0.42 - 0.02 * slip + lift, -0.03 + 0.07 * slip); G.rotation.set(-0.2 + 0.6 * slip, 0, tilt); G.scale.setScalar(1 + 0.03 * slip); SCALP.visible = slip < 0.12; };
@@ -120,10 +119,10 @@ export default async K => {
   const BELOW = { key: [0.05, -0.32, 0.94], lit: '#FFD9A4', shade: '#6A4A8E', rim: 0, fog: { color: '#5A3A6E', from: 6, len: 30, k: 0.5 }, bg: '#2A1A48' };
   K.in('hall');
   K.shot('hush', 0.62, c => {
-    const t = c.lt, u = up(t, 0, 0.62); M.light(BELOW); cap(0, 0.42 + 0.34 * ease(u), 0.16 * u); T.spikes.forEach(s => { s.m.visible = true; }); onRail(c, { head: [8 - 4 * u, 0, 0], chest: [6, 0, 0], hip: [0, 0.86, 0], shrugL: 14, shrugR: 14 }, { ...THEO.dread, eye: 1.16, lookX: 0, lookY: lerp(-0.8, -0.5, u), browIn: 0.45, browOut: 0.4, mouthO: 0.05, sweat: 0 }, { k: 0.1 });
+    const t = c.lt, u = up(t, 0, 0.62); M.light(BELOW); cap(0, 0.42 + 0.34 * ease(u), 0.16 * u); T.spikes.forEach((s, i) => { s.m.visible = true; if (i < 8 || i === 10) s.m.scale.setScalar(lerp(0.02, 1, ease(up(t, 0.3, 0.6)))); });      // (his hair stands up when the cap has left it: under a low cap two spikes look like the ears of a cat)
+    onRail(c, { head: [8 - 4 * u, 0, 0], chest: [6, 0, 0], hip: [0, 0.86, 0], shrugL: 14, shrugR: 14 }, { ...THEO.dread, eye: 1.16, lookX: 0, lookY: lerp(-0.8, -0.5, u), browIn: 0.45, browOut: 0.4, mouthO: 0.05, sweat: 0 }, { k: 0.1 });
     const r = srand(11); for (let i = 0; i < 30; i++) X.piece(i % 3 ? 'rock' : 'steel', i, [lerp(-0.95, 0.95, r()), BY + lerp(0.85, 2.0, r()) + 0.12 * u * (0.5 + r()), RZ + lerp(-0.5, 0.75, r())], [r() * 6 + t * (r() - 0.5), r() * 6 + t * (r() - 0.5), r() * 6], lerp(0.008, 0.03, r() ** 2)); X.motes({ at: [0, BY + 1.4, RZ], box: [2.4, 1.6, 1.4], n: 90, size: 0.006, t: t * 0.4, drift: [0, 0.4, 0], colors: ['#FFE2A8', '#FFFFFF'] });
     M.sun({ center: [0, BY + 1.2, ON.z], size: 2.4 }); film(cam, c, frame([0.0, BY + 1.47, ON.z], 0.92, 4, -7, 25), { creep: 0.16, seed: 75 }); return { focus: 2.05, blur: 9, range: 0.3, lift: ['#FF9A3C', 0.1 * u] };
   }).cue(0, 'silence');
   await (await import('./c01b_night.js')).default(K, { T, LM, CH, OP, BOY, WK, N, X, F, HR, L, L2, B, C, R, Q, BEAM, stars, hall, room, block, corr, phones, place, reach, mask, cap, onRail, ON, BY, RZ, RAIL, BELOW, w, now, T0 });
-  void girder; void box; void cyl; void lathe; void merge; void piece; void fix; void halo; void RC; void badge; void Strokes; void taper; void lenses; void mangaLines; void noise1; void track; void gaze; void plus; void lay; void act; void num; void w;
 };
