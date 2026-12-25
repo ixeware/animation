@@ -414,7 +414,8 @@ node render.mjs --ep breath --fps 60 --workers 4                                
 node render.mjs --ep chernobyl --fps 60 --q "part=night" --stills 12.6,24.7,40.3 --cols 3 --cell 640   # part=hook | part=night; время главы, не фильма
 node render.mjs --ep chernobyl --fps 60 --cues && python3 episodes/chernobyl/sound.py --table          # метки и звук, нужны дубли голоса в build/chernobyl/voice
 node render.mjs --ep chernobyl --fps 60 --workers 4 --from 0 --to 19.1333333 --out r0.mp4              # дальше 35.2833333, 48.8166667, 61.3333333
-node render.mjs --ep chernobyl --fps 60 --join r0.mp4,r1.mp4,r2.mp4,r3.mp4 && python3 tools/finish.py chernobyl --no-fade
+node render.mjs --ep chernobyl --fps 60 --join r0.mp4,r1.mp4,r2.mp4,r3.mp4 && python3 tools/finish.py chernobyl --no-fade --kbps 14000
+python3 tools/finish.py chernobyl --no-fade --sound                                                    # переделан только звук: картинка берётся из готового файла
 ```
 
 - Проверка `--check` держит одну страницу на все места и доходит до 10 ГБ; упавшую страницу она открывает заново сама.
