@@ -5,33 +5,46 @@ import { fix } from '../../engine/mk/tailor.js';
 import { badge, beam, halo } from '../../engine/mk/reactor.js';
 import { things, sub, PC2, wallPaint, arrowSign, clock, notice, poster, radiator, coat, cabinet, fern, extinguisher, cables } from '../../engine/mk/plant.js';
 import { cel } from '../../engine/mk/cel.js';
+import { canvasTex, blot } from '../../engine/mk/tex.js';
 
-const { THREE, V, put, MV, EX, fit, THEO, clamp, lerp, DEG, W, H, srand, film, up, ease, blinks, mixP, ez, actors } = kit, INK = '#15152B';
+const { THREE, V, put, MV, EX, fit, THEO, clamp, lerp, DEG, W, H, srand, film, frame, up, ease, blinks, mixP, ez, actors } = kit, INK = '#15152B';
 export default async (K, S) => {
-  const { M, cam } = K, { T, LM, OP, BOY, X, B, Q, corr, block, phones, place, reach, mask, w, SOOT, sun, haze, debris, F, TH, GY, turb, gall } = S, A = actors(K, corr);
+  const { M, cam } = K, { T, LM, OP, BOY, X, B, Q, corr, block, phones, place, reach, mask, w, SOOT, sun, haze, debris, F, TH, GY, turb, gall, drops, headPx } = S, A = actors(K, corr);
   // his face at work: soot, jaw set
-  const WORK = { ...THEO.resolve, lid: 0.12, marks: SOOT }, STRAIN = { ...THEO.resolve, lid: 0.1, browIn: 0.12, mouthW: 0.17, mouthO: 0.07, teeth: 1, sweat: 0.8, marks: SOOT };
+  const WORK = { ...THEO.resolve, lid: 0.12, marks: SOOT }, STRAIN = { ...THEO.resolve, lid: 0.1, browIn: 0.12, mouthW: 0.17, mouthO: 0.07, teeth: 1, grit: 1, sweat: 0.8, marks: SOOT };
   // (a pose without its goals in the world)
   const free = P => Object.fromEntries(Object.entries(P).filter(([n]) => !/[LR]w$/.test(n))), face = (c, f, o = {}) => T.face(f).apply(c.t, o), shake = (t, k = 1, s = 0) => k * (0.6 * Math.sin(t * 138 + s) + 0.4 * Math.sin(t * 97 + s * 2.3));
 
   // ---- the first: a beam of iron across his legs ----------------------------------------------------------------------------------------------------------------------------------------------
   const BM = beam({ L: 3.8 }), PV = [-2.2, 1.9], ZB = 4.45; corr.add(BM.group);
+  for (const s of [-1, 1]) { const tx = canvasTex(1200, 300, (g, w, h) => { const r = srand(4); g.clearRect(0, 0, w, h); g.fillStyle = '#F4ECDC'; g.font = '250px Bebas'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('800 KG', w * 0.44, h * 0.56); g.fillRect(w * 0.76, h * 0.14, 26, h * 0.72); g.fillRect(w * 0.82, h * 0.14, 26, h * 0.72); g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 70; i++) blot(g, r, r() * w, r() * h, 34 * r() ** 2 + 4, 20 * r() ** 2 + 3, 8); for (const x of [0.2, 0.42, 0.6]) g.fillRect(w * x, 0, 7, h); }, { aniso: 8 }), m = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.28), cel({ color: '#FFFFFF', shade: '#A892B8', map: tx, cut: true, bias: -4, shadow: 0 })); m.position.set(s > 0 ? 0.62 : 0.1, 0, s * 0.045); m.rotation.y = s > 0 ? 0 : Math.PI; m.frustumCulled = false; BM.group.add(m); }
   // the beam lies on its upper end (at the wall) and on the floor; deg: how steep. at(x): where its middle is over a place on the floor
   const lay = deg => { const a = deg * DEG, c = Math.cos(a), s = Math.sin(a); BM.group.visible = true; BM.group.position.set(PV[0] + 1.9 * c, PV[1] - 1.9 * s, ZB); BM.group.rotation.set(0, 0, -a); return x => V(x, PV[1] - (x - PV[0]) * Math.tan(a), ZB); };
   K.in('corridor');
-  K.shot('beam', 1.8, c => {
-    const t = c.lt, tG = 0.6, lift = ease(up(t, 0.92, 1.42)), at = lay(lerp(26.6, 21.5, lift) + (t > 0.8 && t < 1.0 ? 0.25 * Math.sin(t * 90) : 0)), y = x => at(x).y - 0.22 / Math.cos(20 * DEG), G = [V(0.02, y(0.02) - 0.012, ZB + 0.02), V(0.4, y(0.4) - 0.012, ZB + 0.02)];
+  const under = (c, t, look = null) => {
+    const tG = 0.6, lift = ease(up(t, 0.92, 1.42)), at = lay(lerp(26.6, 21.5, lift) + (t > 0.8 && t < 1.0 ? 0.25 * Math.sin(t * 90) : 0)), y = x => at(x).y - 0.22 / Math.cos(20 * DEG), G = [V(0.02, y(0.02) - 0.012, ZB + 0.02), V(0.4, y(0.4) - 0.012, ZB + 0.02)];
     M.light({ key: [0.25, 0.75, -0.62], lit: '#CFE4FF', shade: '#5C4C92', rim: { pos: [-0.6, 3.4, 9.5], r: 60, color: '#FF8A4A', k: 0.9, at: [0.4, 0.3], mix: 0.5 }, fog: { color: '#5A4A86', from: 6, len: 20, k: 0.7 }, bg: '#3A2F62' }); S.C.beacon(c.t, true).light(i => (Math.sin(c.t * 23 + i * 2.1) > -0.2 ? 0.85 : 0.2), { col: '#FFB09A', glow: '#FF6A4A' });
     // the man: on his belly, one hand towards us; he looks round when somebody takes hold of the iron
     const turn = ease(up(t, 0.72, 0.9)), cl = 0.02 * Math.sin(t * 9); A.flat(c, LM, { x: 0.66, y: 0, z: 4.0 - 0.06 * lift, yaw: 188, side: -1 }, { ...MV.lieF, chest: [-24, 0, 0], head: [lerp(-58, -36, turn), lerp(4, -50, turn), 0], handR: [-0.16, 1.68 + cl, 0.05], fingersR: [0.05, 1, 0], palmR: [0, 0.05, 1], elbowR: [-1, 0.1, -0.3], curlR: 0.22 + 4 * cl, handL: [0.36, 1.3, 0.05], elbowL: [1, 0.1, -0.4], palmL: [0, 0, 1], fingersL: [-0.3, 1, 0], curlL: 0.3, footL: [0.12, 0.02, -0.02], footR: [-0.12, 0.0, -0.02] }, turn > 0.5 ? { ...EX.uneasy, wide: 0.8 } : { ...EX.pain, blink: 0.25 });
     // Theo: out of the depth, down, his hands under the flange, up
     corr.on(T); T.capOn(false); const zT = ZB + 0.42, z = lerp(9.4, zT, clamp(t / tG)), P0 = MV.run(z / -2.1, { len: 0.44, lean: 18 }), LOW = { ...MV.stand, hip: [0, 0.5, -0.1], hipRot: [20, 0, 0], chest: [20, 0, 0], head: [-26, 0, 0], footL: [0.17, 0.071, 0.1], footR: [-0.17, 0.071, -0.06], footRotL: [0, 14, 0], footRotR: [0, -14, 0], elbowL: [0.9, -0.5, -0.3], elbowR: [-0.9, -0.5, -0.3], palmLw: [0, 1, -0.05], palmRw: [0, 1, -0.05], fingersLw: [0, 0.12, -1], fingersRw: [0, 0.12, -1], curlL: 0.55, curlR: 0.55 }, HI = { ...LOW, hip: [0, 0.8, -0.04], hipRot: [4, 0, 0], chest: [2, 0, 0], head: [-4, 0, 0] };
     const AT = { x: lerp(-0.9, 0.21, ease(up(t, 0.15, tG))), z: Math.max(z, zT), yaw: 180 }; if (t < tG) put(T, AT, mixP(P0, free(LOW), ease(up(t, tG - 0.12, tG)))); else reach(T, AT, mixP(LOW, HI, lift), [['L', 'f31L', G[0]], ['R', 'f31R', G[1]]]);
-    face(c, t < 0.7 ? WORK : { ...STRAIN, shut: t > 0.94 && t < 1.2 ? 1 : 0, shutCurve: -0.5 }, { wind: 0.3 });
+    face(c, look || (t < 0.7 ? WORK : { ...STRAIN, shut: t > 1.2 && t < 1.34 ? 1 : 0, shutCurve: -0.5 }), { wind: 0.3 });
     const r = srand(12); for (let i = 0; i < 30; i++) { const s = r() < 0.6 ? 1 : -1, x = s > 0 ? lerp(1.2, 2.2, r()) : lerp(-2.2, -1.2, r()), h = 0.32 * r() * clamp((Math.abs(x) - 1.1) / 1.0); X.piece(i % 3 ? 'stone' : 'rock', i, [x, h, ZB + lerp(-0.9, 1.0, r())], [r() * 6, r() * 6, r() * 6], lerp(0.08, 0.34, r() ** 1.6)); } haze(c, 9, 15, 7, 8);
     X.dust(t - 0.95, { at: [1.1, 0.1, ZB], n: 10, r: [0.06, 0.2], speed: [0.6, 1.8], up: 0.4, life: 0.9, pal: 'dirt', lobes: 5, seed: 3 }); X.shards(t - 0.95, { kind: 'stone', at: [0.2, y(0.2) + 0.5, ZB], n: 14, size: [0.02, 0.07], speed: [0.4, 1.4], up: [0.2, 1.2], box: [2.6, 0.1, 0.3], seed: 5 });
-    sun([0.3, 0.7, 4.2], 3.4); film(cam, c, [0.0, 0.46, 1.62, 0.3, 0.74, 4.4, 56, -3], { hit: [[tG + 0.02, 0.5], [0.93, 0.3]], creep: 0.05, seed: 101 }); return { focus: 2.75, blur: 5, range: 0.5 };
-  }).say('a012', 0.1).cue(0.6, 'grab').cue(0.93, 'beam lifts');
+    return { G, lift }; };
+  K.shot('beam', 0.92, c => {
+    under(c, c.lt); sun([0.3, 0.7, 4.2], 3.4); film(cam, c, [0.0, 0.46, 1.62, 0.3, 0.74, 4.4, 56, -3], { hit: [[0.62, 0.5]], creep: 0.05, seed: 101 }); return { focus: 2.75, blur: 5, range: 0.5 };
+  }).say('a012', 0.1).cue(0.6, 'grab');
+  // his face over the iron: teeth, a bead of sweat, all of it trembles
+  K.shot('strain', 0.5, c => {
+    const t = c.lt, q = shake(c.t, 0.004), k = ease(up(t, 0.06, 0.2)); under(c, 0.92 + 0.2 * t, { ...STRAIN, macro: 0.55, lid: lerp(0.02, 0.16, k), mouthW: lerp(0.15, 0.22, k) + 0.004 * Math.sin(t * 130), grit: lerp(0.7, 1.25, k), mouthY: 0.02, browIn: lerp(0.2, 0.08, k), lookX: 0.1, lookY: lerp(-0.7, -0.3, k), shut: t > 0.3 ? 1 : 0, shutCurve: -0.6, sweat: 1 }); const h = T.headAt(V());
+    sun([h.x, h.y - 0.2, h.z - 0.1], 1.5); film(cam, c, frame([h.x - 0.02 + q, h.y - 0.13, h.z - 0.1], 0.74, 194, 4, 30, -5), { creep: 0.2, enter: [0.14, 0.18], hit: [[0.02, 0.3]], seed: 102 }); return { focus: 1.2, blur: 10, range: 0.35, overlay: g => { const [p, R] = headPx(T, 0.135); drops(g, p, R, t - 0.08, { n: 6, seed: 12, from: -2.75, to: -0.35, out: 0.7, r0: 1.42 }); } };
+  }).cue(0.02, 'beam lifts');
+  // and up it goes; the man under it is free
+  K.shot('rise', 0.5, c => {
+    const t = c.lt; under(c, 1.08 + 0.72 * t); sun([0.3, 0.8, 4.3], 3); film(cam, c, [1.95, 0.4, 2.62, 0.06, 0.84, 4.55, 47, 4], { creep: 0.1, enter: [0.16, 0.14], hit: [[0.3, 0.25]], seed: 104 }); return { focus: 2.7, blur: 5, range: 0.5 };
+  });
 
   // ---- through the turbine hall, over the glazed bridge: two places with a light behind them -------------------------------------------------------------------------------------------------------
   const RUN = (u, o = {}) => ({ ...MV.run(u, { len: 0.4, lean: 20, hip: 0.75, ...o }), head: [-26, 0, 0] });
@@ -88,10 +101,15 @@ export default async (K, S) => {
   const shaking = (c, pose = {}, f = {}) => { const t = c.t, q = shake(t, 0.006), q2 = shake(t + 1.7, 0.005); A.show(c, BOY, { x: 2.13 + q, z: BZ + q2, yaw: -90, roll: 60 * q }, { ...KNEES, chest: [26 + 90 * q2, 0, 0], head: [4 + 170 * q, 130 * q2, 0], ...pose }, { ...EX.fear, browIn: 1.5, teeth: 0.8, open: 0.25 + 0.12 * Math.abs(Math.sin(t * 60)), wide: 1.5, iris: 0.7, pupil: 0.8, ...f }); BOY.capOn?.(true); return BOY; };
   const flick = c => { S.C.beacon(c.t, true); M.light({ key: [-0.72, 0.6, 0.35], lit: '#FFD2B8', shade: '#66508E', rim: { pos: [0.6, 1.6, -6], r: 22, color: '#5FB4FF', k: 1, at: [0.42, 0.25], mix: 0.45 }, fog: { color: '#5A4A86', from: 5, len: 24, k: 0.72 }, bg: '#3A2F62' }); S.C.light(i => (Math.sin(c.t * 23 + i * 2.1) > -0.2 ? 0.85 : 0.2), { col: '#FFB09A', glow: '#FF6A4A', far: '#DDF0FF', farGlow: '#6FC0FF', farK: 1 }); };
   K.in('corridor');
-  K.shot('boy', 1.25, c => {
-    const t = c.lt; flick(c); shaking(c, {}, { gaze: [t > 0.86 ? 0.7 : -0.2, 0.1] }); X.shards(t - 0.5, { kind: 'stone', at: [1.7, 3.3, BZ], n: 12, size: [0.01, 0.05], speed: [0.1, 0.5], up: [0, 0], box: [0.9, 0.1, 0.9], seed: 5 }); X.motes({ at: [1.6, 0.9, BZ], box: [1.6, 1.6, 1.6], n: 60, size: 0.009, t: c.t, drift: [0, -0.25, 0.1], colors: ['#FFD2B8', '#FFFFFF', '#BFE6FF'] });
-    sun([2, 0.5, BZ], 1.5); film(cam, c, [0.82, 0.78, BZ + 0.62, 2.02, 0.56, BZ - 0.02, 40, -2], { creep: 0.09, seed: 111 }); return { focus: 1.32, blur: 7, range: 0.35 };
-  }).say('a014', 0.12).cue(0, 'shake').cue(0.8, 'steps');
+  const ditch = c => { X.motes({ at: [1.6, 0.9, BZ], box: [1.6, 1.6, 1.6], n: 60, size: 0.009, t: c.t, drift: [0, -0.25, 0.1], colors: ['#FFD2B8', '#FFFFFF', '#BFE6FF'] }); };
+  K.shot('boy', 0.55, c => {
+    const t = c.lt; flick(c); shaking(c, {}, {}); ditch(c); const a = BOY.at('f21L').clone(), b = BOY.at('f21R').clone(), p = a.clone().lerp(b, 0.5); sun(p, 0.7); film(cam, c, frame([1.76, 0.41, BZ + 0.0], 0.34, -58, 16, 26, -4), { creep: 0.14, enter: [0.18, 0.18], seed: 110 });
+    return { focus: cam.position.distanceTo(p), blur: 10, range: 0.3, overlay: g => { const r = srand(6 + Math.floor(c.t * 15)); g.save(); g.strokeStyle = '#FFFFFF'; g.lineCap = 'round'; for (const [q, s] of [[K.px(a), -1], [K.px(b), 1]]) for (let i = 0; i < 3; i++) { const x = q[0] + s * (250 + 60 * i), h = lerp(70, 130, r()); g.lineWidth = 9 - 2 * i; g.beginPath(); g.moveTo(x, q[1] - h + 20 * r()); g.quadraticCurveTo(x + s * 34, q[1], x, q[1] + h - 20 * r()); g.stroke(); } g.restore(); } };
+  }).say('a014', 0.1).cue(0, 'shake');
+  K.shot('boyface', 0.85, c => {
+    const t = c.lt, lk = ease(up(t, 0.4, 0.5)); flick(c); shaking(c, { head: [lerp(6, -3, lk) + shake(c.t, 1.6), shake(c.t + 1.7, 1.2) - 10 * lk, 0] }, { gaze: [lerp(-0.25, 0.8, lk), lerp(-0.4, 0.15, lk)] }); ditch(c); X.shards(t - 0.05, { kind: 'stone', at: [1.7, 3.3, BZ], n: 12, size: [0.01, 0.05], speed: [0.1, 0.5], up: [0, 0], box: [0.9, 0.1, 0.9], seed: 5 }); const h = BOY.at('head').clone();
+    sun([h.x, h.y - 0.1, h.z], 1.2); film(cam, c, frame([2.02, 0.7, BZ], 0.62, -62, 6, 28, 3), { creep: 0.1, enter: [0.16, 0.12], seed: 111 }); return { focus: cam.position.distanceTo(h), blur: 9, range: 0.35, overlay: g => { const [p, q] = headPx(BOY); drops(g, p, q, 0.06 + (t % 0.42), { n: 6, seed: 5 + Math.floor(t / 0.42), out: 0.7 }); } };
+  }).cue(0.36, 'steps');
   K.shot('knee', 1.4, c => {
     const t = c.lt, tK = 0.3, k = ease(up(t, tK - 0.14, tK)), x = lerp(-1.6, 1.16, ez('out', clamp(t / (tK + 0.08)))), off = ease(up(t, 0.72, 0.9)); flick(c); shaking(c, { head: [lerp(2, -8, k) + shake(c.t, 1.2), 4 * k, 0] }, { gaze: [0, k > 0.5 ? 0.3 : -0.2], wide: 0.9 });
     corr.on(T); T.capOn(false); const KN = { ...MV.stand, hip: [0, 0.235, -0.12], hipRot: [10, 0, 0], chest: [14, -6, 0], head: [-10, -38, 0], footL: [0.1, 0.06, -0.33], footR: [-0.1, 0.06, -0.33], footRotL: [74, 0, 0], footRotR: [74, 0, 0], toeL: -34, toeR: -34, kneeL: [0.22, -0.1, 1], kneeR: [-0.22, -0.1, 1], handL: [0.15, 0.4, 0.2], handR: [-0.15, 0.4, 0.2], palmL: [0, -1, 0.2], palmR: [0, -1, 0.2], fingersL: [-0.2, -0.2, 1], fingersR: [0.2, -0.2, 1], curlL: 0.3, curlR: 0.3 }, GIVE = { ...KN, chest: [20, -4, 0], head: [-12, -34, 3], handR: [-0.12, 0.56, 0.4], elbowR: [-0.6, -0.9, -0.2], palmR: [0.1, 1, 0.1], fingersR: [0.1, 0.05, 1], curlR: 0.2 }; put(T, { x, z: BZ, yaw: 90 }, k < 1 ? mixP(MV.run(x / 2.1, { len: 0.42 }), KN, k) : mixP(KN, GIVE, off)); face(c, { ...THEO.neutral, lid: 0.06, browIn: 0.34, browOut: 0.32, mouthW: 0.12, mouthC: lerp(-0.01, 0.024, off), bags: 0.5, lookX: 0.9, lookY: -0.1, marks: SOOT }, { wind: 0.4 * (1 - k), blink: blinks(t, [0.62]) });
@@ -99,7 +117,7 @@ export default async (K, S) => {
   }).cue(0.28, 'slide');
   // under his arm, like a suitcase: towards us, against the light; the last thing that passes the lens are the hands
   K.shot('suitcase', 1.4, c => {
-    const t = c.lt, z = lerp(2.4, 10.15, Math.pow(t / 1.4, 1.05)), u = z / 2.0; M.light({ key: [-0.12, 0.3, -0.95], lit: '#A9D2FF', shade: '#4B4C98', sil: ['#3A3C86', 0.25], rim: { pos: [0, 2.2, -7], r: 90, color: '#D6F0FF', k: 1, at: [0.3, 0.12], mix: 0.7 }, fog: { color: '#7FB6F2', from: 9, len: 18, k: 0.7 }, bg: '#7FB6F2' }); T.stick.crescent = 0.42; S.C.beacon(c.t, true).light(i => (Math.sin(c.t * 23 + i * 2.1) > -0.2 ? 0.9 : 0.25), { col: '#FFB09A', glow: '#FF6A4A', far: '#F2FBFF', farGlow: '#BFE6FF', farK: 1 }); haze(c, -12, -2, 9, 9); debris(7, 0, 9);
+    const t = c.lt, z = lerp(2.4, 10.15, Math.pow(t / 1.4, 1.05)), u = z / 2.0; M.light({ key: [-0.12, 0.3, -0.95], lit: '#A9D2FF', shade: '#4B4C98', sil: ['#3A3C86', 0.25], rim: { pos: [0, 2.2, -7], r: 90, color: '#D6F0FF', k: 1, at: [0.3, 0.12], mix: 0.7 }, fog: { color: '#7FB6F2', from: 9, len: 18, k: 0.7 }, bg: '#7FB6F2' }); T.stick.crescent = 0.42; S.C.rim(0.16).beacon(c.t, true).light(i => (Math.sin(c.t * 23 + i * 2.1) > -0.2 ? 0.9 : 0.25), { col: '#FFB09A', glow: '#FF6A4A', far: '#F2FBFF', farGlow: '#BFE6FF', farK: 1 }); haze(c, -12, -2, 9, 9); debris(7, 0, 9);
     corr.on(T); T.capOn(false); const P = { ...RUN(u, { len: 0.38, lean: 12 }), chest: [8, 0, -4], head: [-10, 0, 0] }; put(T, { x: 0.2, z, yaw: 0 }, P); const h = T.at('hips').clone(), bx = h.x - 0.335, by = h.y + 0.12, bz = h.z + 0.02, sq = shake(c.t, 0.016), s2 = shake(c.t + 0.6, 0.016);
     reach(T, { x: 0.2, z, yaw: 0 }, { ...P, elbowR: [-1, -0.2, -0.3], palmR: [0.5, 1, 0], fingersR: [-0.5, 0.2, 0.9], curlR: 0.35, handL: [0.3, 0.98, -0.06], curlL: 1 }, [['R', 'f31R', V(bx - 0.02, by - 0.17, bz + 0.12)]]); face(c, STRAIN, { wind: 0.5, windDir: [0, 0.2, -1] });
     A.air(c, BOY, { x: bx, y: by, z: bz, yaw: 0, pitch: 84, roll: 0 }, { ...MV.stand, hipRot: [0, 0, 0], chest: [-4, 0, 0], head: [-34, 0, 0], handL: [0.17 + sq, 1.24, 0.47], handR: [-0.17 + s2, 1.22, 0.47], elbowL: [1, 0, 0.1], elbowR: [-1, 0, 0.1], palmL: [0, -1, 0], palmR: [0, -1, 0], fingersL: [0.05, 0, 1], fingersR: [-0.05, 0, 1], curlL: 0.2 + 4 * sq, curlR: 0.2 + 4 * s2, footL: [0.1, 0.13, 0.12 + 0.05 * Math.sin(t * 13)], footR: [-0.1, 0.11, 0.17 - 0.05 * Math.sin(t * 13)], kneeL: [0.1, 0, 1], kneeR: [-0.1, 0, 1], footRotL: [40, 0, 0], footRotR: [40, 0, 0] }, { ...EX.fear, wide: 1, teeth: 0.7, open: 0.25 }); BOY.capOn?.(true); corr.on(BOY);

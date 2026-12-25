@@ -5,7 +5,7 @@ import { sunStar } from '../../engine/mk/pripyat.js';
 import { makeFx, rockGeo } from '../../engine/mk/fx.js';
 import { makeFire } from '../../engine/mk/fire.js';
 import { makeNotes, face as facing, Strokes, taper } from '../../engine/mk/explain.js';
-import { lenses, sparks } from '../../engine/mk/blast.js';
+import { lenses, sparks, makeInkRays } from '../../engine/mk/blast.js';
 import { piece, merge, box } from '../../engine/mk/gear.js';
 import { fix } from '../../engine/mk/tailor.js';
 import { MIRROR } from '../../engine/mk/face2.js';
@@ -74,14 +74,14 @@ export default async K => {
   const ARMUP = { ...MV.stand, handR: [-0.3, 1.86, 0.1], elbowR: [-1, 0.2, 0.2], curlR: 0.05, palmR: [0, 0, 1], fingersR: [0.1, 1, 0], handL: [0.3, 0.98, 0.26], elbowL: [1, -0.3, -0.2], curlL: 0.9, head: [2, 6, 0] }, REST = { ...ARMUP, handR: [-0.3, 1.0, 0.26], elbowR: [-1, -0.3, -0.2], curlR: 0.6, palmR: [0, -1, 0], fingersR: [0.2, 0, 1] }, CHOP = { ...ARMUP, handR: [-0.52, 1.3, 0.46], elbowR: [-1, 0, 0.1], palmR: [0.1, -1, 0.1], fingersR: [-0.75, -0.05, 0.6], chest: [12, 14, 0], head: [-6, -6, 0] };
   boss.tu.children[2].visible = false;
   K.shot('aim', 1.1, c => {
-    const t = c.lt, clank = x => { const u = clamp(x); return u < 1 ? ez('out', u) * 1.14 : 1.14 - 0.14 * clamp((x - 1) * 2.5); }; st.on(TK); TK.each((k, i) => k.aim(0, lerp(-5.5, 3.2, clank((t - 0.3 - 0.012 * (i % 5)) / 0.2)))); other(); P.show({ back: false }); const a = 20.5 * DEG, R0 = 24.2, p = V(Math.sin(a) * R0, 1.75, Math.cos(a) * R0), b = -7 * DEG, q = V(Math.sin(b) * 27.4, 2.05, Math.cos(b) * 27.4); M.sun({ center: [0, 1, 27], size: 13 });
+    const t = c.lt, clank = x => { const u = clamp(x); return u < 1 ? ez('out', u) * 1.14 : 1.14 - 0.14 * clamp((x - 1) * 2.5); }; st.on(TK); TK.each((k, i) => k.aim(0, lerp(-5.5, 3.2, clank((t - 0.3 - 0.012 * (i % 5)) / 0.2)))); other(); P.show({ back: false }); const a = 25.4 * DEG, R0 = 24.7, p = V(Math.sin(a) * R0, 1.42, Math.cos(a) * R0), b = -3 * DEG, q = V(Math.sin(b) * 28.4, 1.98, Math.cos(b) * 28.4); M.sun({ center: [3, 1, 27], size: 13 });
     for (const k of TK.t.slice(4, 14)) X.dust(t - 0.52, { at: LOC(k, 0, 0.25, 2.4).toArray(), n: 4, r: [0.15, 0.85], speed: [0.6, 2.4], box: [3.4, 0.1, 3], life: 0.9, pal: 'taupe', lobes: 6, flat: 1, seed: k.n * 3 });
-    film(cam, c, [...p.toArray(), ...q.toArray(), 35, -3], { glide: [[0.5, 0.6, 1.14, { pan: [0.02, 0.04] }]], hit: [[0.52, 0.6]], seed: 9 }); return { focus: 9, blur: 6, range: 0.5 };
+    film(cam, c, [...p.toArray(), ...q.toArray(), 40, -4], { glide: [[0.5, 0.6, 1.12, { pan: [0.02, 0.03] }]], hit: [[0.52, 0.6]], seed: 9 }); return { focus: 6.5, blur: 6, range: 0.55 };
   }).cue(0.3, 'servo').cue(0.52, 'clank');
 
   // 5 ---- "That's a Ferris wheel." from under it ---------------------------------------------------------------------------------------------------------------------------------
   K.shot('wheel', 1.15, c => {
-    const t = c.lt; hold(c, { yaw: 0, fork: 0 }); T.face({ ...THEO.smirk, lookX: 0.6 }).apply(c.t, { wind: 0.2 }); onTip(1, [0, 0, 0.02 * Math.sin(c.t * 2)], 3.4 + c.t * 1.35, 0, { swing: 0.12 }); P.show({ front: false }); M.sun({ center: [0, 7, 0], size: 13 });
+    const t = c.lt; hold(c, { yaw: 0, fork: 0 }); T.face({ ...THEO.smirk, lookX: 0.6 }).apply(c.t, { wind: 0.2 }); onTip(1, [0, 0, 0.02 * Math.sin(c.t * 2)], 3.4 + c.t * 1.35, 0, { swing: 0.12 }); P.show({ front: false }).clouds(true); M.sun({ center: [0, 7, 0], size: 13 });
     X.shards(t + 0.5, { kind: 'rock', at: [-0.6, 8, 0.6], n: 16, size: [0.04, 0.16], speed: [0.5, 3.4], up: [-0.5, 2], seed: 6, floor: null });
     film(cam, c, [1.6, 0.42, 4.7, -0.5, lerp(8.8, 7.0, ease(t / 1.15)), 0, 66, -7], { creep: 0.05, enter: [0.25, -0.16], seed: 11 }); return { focus: 9, blur: 3, range: 0.6, overlay: g => { const q = K.px(P.sun); sun(g, W * 0.79, H * 0.13, 44); void q; } };
   }).say('a002', 0.1).cue(0, 'creak').cue(0.4, 'creak');
@@ -95,9 +95,10 @@ export default async K => {
   }).cue(0.34, 'chalk').cue(0.1, 'pulse');
 
   // 7 ---- "They fire." ---------------------------------------------------------------------------------------------------------------------------------------------------------
+  const WEDGE = makeInkRays(); scene.add(WEDGE); st.all.add(WEDGE); const LIFT = { ...ARMUP, handR: [-0.3, 1.84, 0.16], fingersR: [0.12, 1, 0.1] }, POINT = { ...ARMUP, handR: [-0.17, 1.47, 0.6], elbowR: [-1, -0.4, 0.1], palmR: [0.2, -1, 0], fingersR: [0.16, 0.02, 1], curlR: [0.8, 0, 1, 1, 1], chest: [14, 10, 0], head: [-8, -4, 0] };
   K.shot('order', 0.5, c => {
-    const t = c.lt, k = ease(up(t, 0.16, 0.3)); st.on(TK); other(); boss.group.updateMatrixWorld(true); st.on(CO); put(CO, inHatch(CO, boss), fit(CO)(kit.mixP(ARMUP, CHOP, k))); CO.F.set({ ...EX.shout, open: lerp(0.2, 1.15, ease(up(t, 0.1, 0.22))), gaze: [0, 0] }); CO.apply(c.t, {}); P.show({ back: false }); M.sun({ center: boss.group.position.toArray(), size: 5 });
-    film(cam, c, camAt(boss, [-0.25, 2.5, 2.35], [0.42, 2.66, 0], 31, 4), { crash: [0.16, 0.3, 1.3], hit: [[0.28, 0.7]], seed: 15 }); return { focus: 2.4, blur: 14, range: 0.2, zoomBlur: [0.5, 0.45, 0.16 * Math.exp(-Math.max(0, t - 0.16) * 12) * (t > 0.16)] };
+    const t = c.lt, k = ease(up(t, 0.15, 0.27)), y = k * (1 + 0.12 * Math.sin(Math.PI * up(t, 0.24, 0.4))), at = (boss.group.updateMatrixWorld(true), inHatch(CO, boss)); st.on(CO); put(CO, at, fit(CO)(kit.mixP(LIFT, POINT, clamp(y, 0, 1)))); CO.F.set({ ...EX.shout, open: lerp(0.25, 1.25, ease(up(t, 0.08, 0.2))) * (1 + 0.05 * Math.sin(t * 90)), gaze: [0, 0] }); CO.apply(c.t, {}); P.group.visible = false; const h = CO.at('head').clone(); M.light({ key: [-0.1, 0.62, -0.78], lit: '#FFEEDC', shade: '#93304E', rim: 0, fog: { color: '#E5381F', from: 90, len: 90, k: 0 }, bg: '#E5381F' }); M.sun({ center: h.toArray(), size: 1.4 });
+    film(cam, c, frame([h.x, h.y + 0.035, h.z], 0.62, at.yaw + 20, -7, 30, 7), { crash: [0.15, 0.26, 1.24], hit: [[0.26, 0.7]], creep: 0.08, seed: 15 }); const q = K.px(h); WEDGE.userData.set(q[0] / W * 2 - 1, 1 - q[1] / H * 2, { seed: 2 + Math.floor(t * 20), n: 46, r: [0.62, 1.05], ink: '#260A1C', paper: '#E5381F' }); return { focus: cam.position.distanceTo(h), blur: 5, range: 0.6, zoomBlur: [0.5, 0.45, 0.12 * Math.exp(-Math.max(0, t - 0.15) * 14) * (t > 0.15)] };
   }).cue(0.1, 'shout');
 
   // 8 ---- the volley in his eye: almost no sound -------------------------------------------------------------------------------------------------------------------------------
@@ -132,13 +133,13 @@ export default async K => {
   // 9 ---- one flick -------------------------------------------------------------------------------------------------------------------------------------------------------------
   K.shot('swat', 0.45, c => {
     const t = c.lt, u = ease(up(t, 0.02, 0.27)), hub = shield(c, 9 + 40 * t * t * 6, { pose: { chest: [2, -12 * (1 - u), 0] }, wheel: { blur: up(t, 0.2, 0.3), legs: t > 0.27 ? null : 1 } }); T.face({ ...THEO.deadpan, lookX: 0.5 }).apply(c.t, { wind: 0.4 + 0.7 * u, windDir: [0.1, 0, -1] }); const b = V(hub.x, hub.y + WH.R * 1.3, 0); WH.group.position.lerpVectors(b, hub, u).add(V(0, 1.4 * Math.sin(Math.PI * clamp(u)) * (1 - u), 0)); st.on(TK);
-    M.sun({ center: [0, 4, 2], size: 16 }); if (t > 0.24) { saw(t - 0.24 + 0.02, { k: clamp((t - 0.24) * 8) }); X.dust(t - 0.25, { at: [HUB.x, 0.1, HUB.z], n: 40, r: [0.5, 1.6], speed: [5, 13], life: 1.4, pal: 'cream', flat: 1, lobes: 6, box: [12, 0.1, 1] }); } P.show({ front: false });
+    M.sun({ center: [0, 4, 2], size: 16 }); if (t > 0.24) { saw(t - 0.24 + 0.02, { k: clamp((t - 0.24) * 8) }); X.dust(t - 0.25, { at: [HUB.x, 0.1, HUB.z], n: 40, r: [0.5, 1.6], speed: [5, 13], life: 1.4, pal: 'cream', flat: 1, lobes: 6, box: [12, 0.1, 1] }); } P.show({ front: false }).clouds(true);
     film(cam, c, [12.5, 1.5, 13.5, -0.4, 4.2, 1, 46, 3], { hit: [[0.25, 1.3]], seed: 19, creep: 0.06 }); return { focus: 18, blur: 3, range: 0.6 };
   }).cue(0, 'flick').cue(0.25, 'slam');
 
   // 10 ---- the first volley, from behind the tanks -----------------------------------------------------------------------------------------------------------------------------------
   K.shot('volley', 0.7, c => {
-    const t = c.lt; shield(c, 30 + c.lt * 55); T.face({ ...THEO.deadpan }).apply(c.t, windy); st.on(TK); saw(t + 0.3, { k: 0.8 }); volley(t - 0.03, { near: k => k.r > 35 && Math.abs(k.a) < 0.3 }); M.sun({ center: [0, 2, 22], size: 40 }); P.show({ front: false });
+    const t = c.lt; shield(c, 30 + c.lt * 55); T.face({ ...THEO.deadpan }).apply(c.t, windy); st.on(TK); saw(t + 0.3, { k: 0.8 }); volley(t - 0.03, { near: k => k.r > 35 && Math.abs(k.a) < 0.3 }); M.sun({ center: [0, 2, 22], size: 40 }); P.show({ front: false }).clouds(true);
     film(cam, c, [3.4, 5.6, 47, -0.2, 3.2, 0, 34, -1], { hit: [[0.05, 1.5], [0.12, 0.8]], seed: 21, creep: 0.05 }); return { focus: 42, blur: 2, range: 0.7, flash: ['#FFF0C8', t < 0.05 ? 0 : 0.3 * Math.exp(-(t - 0.05) * 22)], overlay: g => { F.glow(g, K.px, 0.12); } };
   }).cue(0.04, 'volley').cue(0.2, 'rim');
 
@@ -211,7 +212,7 @@ export default async K => {
   // 19 ---- "Ten years ago ...": the wheel runs backwards, day goes out, the camera falls into its hub --------------------------------------------------------------------------------------
   const PCT = ['90%', '60%', '30%', '0%'].map((s, i) => N.word(s, { size: 1.5, fill: i < 3 ? '#9BEF3A' : '#F4F1FA', top: i < 3 ? '#D8FF7A' : '#FFFFFF', side: i < 3 ? '#1E4A1E' : '#3A3452' }));
   K.shot('hub', 2.2, c => {
-    const t = c.lt, L = c.dur, z = Math.pow(clamp((t - 0.7) / (L - 0.7)), 2.3), night = ease(up(t, 0.4, L - 0.3)); food.show('fork'); calm(c, { yaw: 0 }); T.face({ ...THEO.deadpan }).apply(c.t, { wind: 0.2 }); const sp = 9 - 2.6 * t * t; onTip(1, [0, 0, 0], sp, 0, { swing: 0.2 * t }); const hub = WH.group.position; P.show({ front: false }); M.sun({ center: [hub.x, hub.y, hub.z], size: 12 });
+    const t = c.lt, L = c.dur, z = Math.pow(clamp((t - 0.7) / (L - 0.7)), 2.3), night = ease(up(t, 0.4, L - 0.3)); food.show('fork'); calm(c, { yaw: 0 }); T.face({ ...THEO.deadpan }).apply(c.t, { wind: 0.2 }); const sp = 9 - 2.6 * t * t; onTip(1, [0, 0, 0], sp, 0, { swing: 0.2 * t }); const hub = WH.group.position; P.show({ front: false }).clouds(true); M.sun({ center: [hub.x, hub.y, hub.z], size: 12 });
     PCT.forEach((w, i) => { const a = 0.1 + i * 0.35, b = i < 3 ? a + 0.35 : 9; if (t < a || t >= b || cam.position.z < hub.z + 10.6) return; facing(w, cam).show(t - a + 0.12, { each: 0 }); const e = i < 3 ? 0 : ease(up(t, 0.9, 1.5)); w.group.position.set(lerp(hub.x + 1.1, hub.x + 0.52, e), lerp(hub.y - 1.0, hub.y - 0.05, e), hub.z + 8.5); w.group.scale.setScalar(1.1 * (1 + 0.35 * Math.exp(-(t - a) * 22))); });
     const A0 = [hub.x + 3.2, hub.y - 3.4, hub.z + 21, hub.x + 0.2, hub.y - 0.6, hub.z, 40, 0], A9 = [hub.x, hub.y, hub.z + 3.4, hub.x, hub.y, hub.z, 40, 0], A = A0.map((v, i) => lerp(v, A9[i], z)); film(cam, c, A, { breath: 0.3, seed: 43, roll: -30 * z }); return { notes: N.scene, focus: cam.position.distanceTo(hub) - 1, blur: 3, range: 0.7, zoomBlur: [0.5, 0.5, 0.26 * z * z * (1 - up(t, L - 0.12, L))], lift: ['#0B1030', 0.0], overlay: g => { if (night <= 0) return; g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${lerp(255, 104, night)},${lerp(255, 116, night)},${lerp(255, 190, night)})`; g.fillRect(0, 0, W, H); g.restore(); } };
   }).say('a005', 0.02).cue(0, 'rewind').cue(1.5, 'fall');

@@ -3,10 +3,12 @@ import * as kit from './kit.js';
 import { face as facing, Strokes, taper } from '../../engine/mk/explain.js';
 import { lathe } from '../../engine/mk/gear.js';
 import { LIGHTS } from '../../engine/mk/reactor.js';
+import { LIGHT } from '../../engine/mk/cel.js';
+import { MIRROR } from '../../engine/mk/face2.js';
 
-const { V, put, alive, MV, EX, fit, THEO, clamp, lerp, srand, film, frame, up, ease, blinks, mixP, plus, ez } = kit;
+const { V, W, H, DEG, put, alive, MV, EX, fit, THEO, clamp, lerp, srand, film, frame, up, ease, blinks, gaze, mixP, plus, ez } = kit;
 export default async (K, S) => {
-  const { M, cam } = K, { T, CH, WK, N, X, F, HR, L, L2, B, C, stars, hall, block, corr, mask, cap, onRail, ON, BY, RZ, RAIL, w } = S;
+  const { M, cam } = K, { T, CH, WK, N, X, F, HR, L, L2, B, C, stars, hall, block, corr, mask, cap, onRail, ON, BY, RZ, RAIL, w, drops, headPx, RY } = S; hall.scene.add(RY); hall.all.add(RY);
   const SOOT = [['soot', -0.44, -0.24, 0.3, 0.2, 0.95], ['soot', 0.52, 0.34, 0.24, -0.6, 0.85], ['soot', 0.3, -0.46, 0.2, 1.0, 0.8]], sun = (p, size) => M.sun({ center: p.isVector3 ? p.toArray() : p, size });
   // the hall afterwards: no roof, stars, light out of the shaft
   const ruin = (glow = '#6FC0FF', k = 1) => { LIGHTS.night(M); HR.broken(true).glow(k, glow); stars.visible = true; };
@@ -19,7 +21,10 @@ export default async (K, S) => {
     hall.on(T); cap(0, 0.3 + 7 * v, -1.4 * v); T.cap.position.z -= 5 * v; T.spikes.forEach(s => { s.m.visible = true; }); const k = ease(up(t, 0.12, 0.24)); put(T, { ...ON, z: ON.z - 0.42 * k }, k > 0 ? SHIELD : RAIL); T.face({ ...THEO.scream }).apply(c.t, { wind: 1.2 * k, windDir: [0, 0.2, -1] });
     for (let i = 0; i < 26; i++) { const a = (i + r()) / 26 * 6.283, q = 7.3 + 1.4 * r(); F.burst(v - 0.02 - 0.2 * r(), { at: [Math.sin(a) * q, 0.4 + 2.4 * r(), Math.cos(a) * q], size: lerp(1.1, 3.0, r()), life: 0.5, seed: i, rise: 7 }); }
     X.shards(v, { kind: 'stone', at: [0, 0.3, 0], n: 44, r0: 7.4, size: [0.15, 0.9], speed: [2, 9], up: [6, 17], seed: 3, floor: null }); X.shards(v, { kind: 'steel', at: [0, 0.3, 0], n: 26, r0: 7, size: [0.1, 0.4], speed: [2, 12], up: [8, 20], seed: 5, floor: null }); X.dust(v, { at: [0, 0.3, 0], n: 30, r: [0.6, 2.0], speed: [7, 16], up: 4, life: 1.2, pal: 'taupe', lobes: 6, box: [12, 0.2, 12], seed: 7 });
-    sun([0, 4, -8], 18); film(cam, c, [1.15, BY + 2.05, -20.0, 0.75, BY - 0.6, -8, 56, 0], { hit: [[0.02, 0.8], [0.1, 2.2]], lens: 1, seed: 81 }); return { focus: 9, blur: 4, range: 0.7, flash: ['#FFF0C8', v > 0 ? 0.55 * Math.exp(-v * 16) : 0], overlay: g => { F.glow(g, K.px, 0.1); } };
+    sun([0, 4, -8], 18); film(cam, c, [1.15, BY + 2.05, -20.0, 0.75, BY - 0.6, -8, 56, 0], { hit: [[0.02, 0.8], [0.1, 2.2]], lens: 1, seed: 81 }); if (v > 0 && v < 0.0999) {      // six frames drawn differently: he and the lid, nothing else
+      const neg = v > 0.0499; HR.group.visible = X.group.visible = F.mesh.visible = stars.visible = false; film(cam, c, neg ? [1.5, BY + 1.75, -20.9, 0.5, BY - 0.4, -9, 50, -6] : [1.15, BY + 2.0, -20.6, 0.7, BY - 0.5, -8, 53, 3], { breath: 0 }); const q = K.px(V(0, L.group.position.y, 0)); F.begin(); X.begin(); RY.userData.set(q[0] / W * 2 - 1, 1 - q[1] / H * 2, { seed: 3 + Math.floor(v * 30), n: 84, r: [0.5, 0.95], ...(neg ? { ink: '#FFE9C0', paper: '#2A174A' } : {}) }); K.mode(neg ? 2 : 1); LIGHT.uMode.value.w = 1; return { hero: false };
+    }
+    F.mesh.visible = true; return { focus: 9, blur: 4, range: 0.7, flash: ['#FFF0C8', v > 0 ? 0.7 * Math.exp(-Math.max(0, v - 0.1) * 14) : 0], overlay: g => { F.glow(g, K.px, 0.1); } };
   }).cue(0.02, 'floor').cue(0.1, 'blast');
 
   // 13 ---- the walls fill like a sail ------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -41,7 +46,7 @@ export default async (K, S) => {
 
   // 15 ---- a thousand tons, slowly ------------------------------------------------------------------------------------------------------------------------------------------------------------------
   const W1K = N.word('1,000', { size: 3.3 }), WTN = N.word('TONS', { size: 3.3 });
-  const smokeRound = (t, k = 1) => { const r = srand(21); for (let i = 0; i < 15; i++) { const a = r() * 6.283, d = 8 + 5 * r(), rr = lerp(0.8, 2.0, r()) * k; X.cloud(Math.sin(a) * d, 0.5 + 0.25 * Math.sin(t + i), Math.cos(a) * d - 1, rr, i % 3 ? 'night' : 'smoke', a, 1, 7); } };
+  const smokeRound = (t, k = 1, lit = 'ember', dark = 'coal') => { const r = srand(21); for (let i = 0; i < 13; i++) { const a = r() * 6.283, d = 8 + 5 * r(), rr = lerp(0.8, 2.0, r()) * k; X.cloud(Math.sin(a) * d, 0.5 + 0.25 * Math.sin(t + i), Math.cos(a) * d - 1, rr, i % 3 === 1 ? lit : dark, a, 1, 7); } };
   const inAir = (t, seed = 0) => { const r = srand(31 + seed); for (let i = 0; i < 46; i++) { const a = r() * 6.283, d = lerp(3, 13, r()), y = lerp(1, 24, r()) + 0.35 * t * (r() - 0.3); X.piece(i % 3 ? 'stone' : 'steel', i, [Math.sin(a) * d, y, Math.cos(a) * d * 0.8 - 1], [r() * 6 + t * (r() - 0.5) * 1.4, r() * 6 + t * (r() - 0.5), r() * 6], lerp(0.1, 0.55, r() ** 2)); } X.motes({ at: [0, 10, 2], box: [30, 22, 22], n: 130, size: 0.09, t: t * 0.5, drift: [0.2, 1.2, 0], colors: ['#FFC878', '#FF9A4A', '#FFF0C8'] }); };
   K.in('hall');
   K.shot('flip', 2.9, c => {
@@ -61,8 +66,8 @@ export default async (K, S) => {
 
   // 17 ---- it comes down on its edge and stays there ---------------------------------------------------------------------------------------------------------------------------------------------------
   K.shot('jam', 1.3, c => {
-    const t = c.lt, v = t - 0.2, u = t < 0.2 ? lerp(0.79, 0.9, ez('in', t / 0.2)) : 0.9 + 0.1 * clamp(v / 0.62); ruin('#8FC8FF', lerp(0.5, 0.9, up(t, 0.3, 1.2))); L.flip(u).jump(null); L.group.rotation.z = v > 0 ? 0.02 * Math.sin(v * 60) * Math.exp(-v * 5) : 0; smokeRound(c.t);
-    X.dust(v, { at: [0, 0.2, 1], n: 36, r: [0.5, 1.9], speed: [6, 15], up: 1.2, life: 1.9, pal: 'night', flat: 1, lobes: 7, box: [12, 0.1, 5], seed: 3 }); X.dust(v, { at: [0, 0.3, 3], n: 12, r: [0.3, 1.1], speed: [2, 9], up: 5, life: 1.5, pal: 'night', lobes: 6, seed: 8 }); X.shards(v, { kind: 'stone', at: [0, 0.4, 3], n: 46, r0: 3, size: [0.08, 0.55], speed: [2, 9], up: [4, 14], seed: 6 }); const r = srand(8); if (v > 0 && v < 0.5) for (let i = 0; i < 30; i++) { const a = lerp(-0.4, 3.5, r()), s = lerp(8, 22, r()), l = lerp(0.6, 1.8, r()) * (1 - v / 0.5), d = V(Math.cos(a), Math.sin(a) * 0.9 + 0.1, 0.4 * (r() - 0.3)).normalize(), p = V((r() - 0.5) * 6, 0.4, 4 + r()).addScaledVector(d, s * v); p.y -= 4.9 * v * v; if (p.y > 0.05) X.line([p.clone().addScaledVector(d, -l), p], { w: 0.07, color: r() < 0.5 ? '#FFD36B' : '#FFF6DC', press: taper(0.7, 0.1, 0.02) }); }
+    const t = c.lt, v = t - 0.2, u = t < 0.2 ? lerp(0.79, 0.9, ez('in', t / 0.2)) : 0.9 + 0.1 * clamp(v / 0.62); ruin('#8FC8FF', lerp(0.5, 0.9, up(t, 0.3, 1.2))); L.flip(u).jump(null); L.group.rotation.z = v > 0 ? 0.02 * Math.sin(v * 60) * Math.exp(-v * 5) : 0; smokeRound(c.t, 0.8, 'azure', 'coal');
+    X.dust(v, { at: [0, 0.2, 1], n: 30, r: [0.4, 1.5], speed: [6, 15], up: 1.2, life: 1.6, pal: 'dusk', flat: 1, lobes: 7, box: [12, 0.1, 5], seed: 3 }); X.dust(v, { at: [0, 0.3, 3], n: 12, r: [0.3, 1.0], speed: [2, 9], up: 5, life: 1.3, pal: 'azure', lobes: 6, seed: 8 }); X.shards(v, { kind: 'stone', at: [0, 0.4, 3], n: 46, r0: 3, size: [0.08, 0.55], speed: [2, 9], up: [4, 14], seed: 6 }); const r = srand(8); if (v > 0 && v < 0.5) for (let i = 0; i < 30; i++) { const a = lerp(-0.4, 3.5, r()), s = lerp(8, 22, r()), l = lerp(0.6, 1.8, r()) * (1 - v / 0.5), d = V(Math.cos(a), Math.sin(a) * 0.9 + 0.1, 0.4 * (r() - 0.3)).normalize(), p = V((r() - 0.5) * 6, 0.4, 4 + r()).addScaledVector(d, s * v); p.y -= 4.9 * v * v; if (p.y > 0.05) X.line([p.clone().addScaledVector(d, -l), p], { w: 0.07, color: r() < 0.5 ? '#FFD36B' : '#FFF6DC', press: taper(0.7, 0.1, 0.02) }); }
     sun([0, 5, 2], 13); film(cam, c, [8.6, 1.35, 17.5, 0.2, 5.8, 0, 52, -3], { hit: [[0.2, 2.4], [0.42, 0.7]], glide: [[0.5, 0.8, 1.1]], seed: 91 }); return { focus: 17, blur: 2, range: 0.7, zoomBlur: [0.5, 0.6, 0.1 * Math.exp(-Math.abs(v) * 20)] };
   }).cue(0.2, 'jam').cue(0.24, 'coin ring');
 
@@ -75,11 +80,12 @@ export default async (K, S) => {
   }).say('a010', 0.1).cue(w('a010', 'glows') + 0.04, 'column');
 
   // 19 ---- his face in that light ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  const BLUE = { key: [0.25, 0.45, 0.86], lit: '#BFE6FF', shade: '#4458AC', rim: 0, fog: { color: '#2C4A9E', from: 6, len: 40, k: 0.5 }, bg: '#16245E' };
+  const BLUE = { key: [0.82, 0.3, 0.42], lit: '#BFE6FF', shade: '#4458AC', rim: 0, fog: { color: '#2C4A9E', from: 6, len: 40, k: 0.5 }, bg: '#16245E' };
   K.in('hall');
+  const PILLAR = (g, x, y, r) => { g.save(); g.beginPath(); g.arc(x, y, r * 1.02, 0, 7); g.clip(); g.fillStyle = '#10205E'; g.fillRect(x - 2 * r, y - 2 * r, 4 * r, 4 * r); g.fillStyle = '#0B1238'; g.fillRect(x - 2 * r, y - 2 * r, 4 * r, 1.35 * r); for (const [w, c] of [[0.62, '#2C6CF0'], [0.4, '#6FC0FF'], [0.2, '#FFFFFF']]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - w * r * 0.7, y - r * 0.62); g.lineTo(x + w * r * 0.7, y - r * 0.62); g.lineTo(x + w * r * 1.15, y + 2 * r); g.lineTo(x - w * r * 1.15, y + 2 * r); g.fill(); } g.restore(); };
   K.shot('blue', 0.62, c => {
-    const t = c.lt; ruin('#6FC0FF', 1); M.light(BLUE); T.capOn(false); onRail(c, { head: [lerp(-14, 2, ease(up(t, 0.34, 0.5))), lerp(10, -22, ease(up(t, 0.34, 0.5))), 3], chest: [2, 0, 0] }, { ...THEO.dread, sweat: 0, eye: 1.14, lookX: lerp(0.1, -0.7, ease(up(t, 0.24, 0.34))), lookY: lerp(0.7, 0, ease(up(t, 0.24, 0.34))), marks: SOOT }, { wind: 0.35, windDir: [0, 0.6, -0.4], k: 0.8 });
-    X.motes({ at: [0, BY + 1.4, RZ], box: [2.6, 1.8, 2], n: 60, size: 0.012, t: c.t, drift: [0.1, 0.5, 0], colors: ['#BFE6FF', '#FFFFFF', '#FFC878'] }); sun([0, BY + 1.2, ON.z], 7); film(cam, c, frame([0.03, BY + 1.43, ON.z], 0.76, 20, -4, 26, -2), { enter: [0.2, 0.14], seed: 95 }); return { focus: 1.85, blur: 8, range: 0.3 };
+    const t = c.lt, DRAW = MIRROR.draw; MIRROR.draw = PILLAR; ruin('#6FC0FF', 1); M.light(BLUE); T.capOn(false); onRail(c, { head: [lerp(-14, 2, ease(up(t, 0.34, 0.5))), lerp(10, -22, ease(up(t, 0.34, 0.5))), 3], chest: [2, 0, 0] }, { ...THEO.dread, sweat: 0, eye: 1.14, lookX: lerp(0.1, -0.7, ease(up(t, 0.24, 0.34))), lookY: lerp(0.35, 0, ease(up(t, 0.24, 0.34))), marks: SOOT, macro: 0.55, mirror: 0.75 * (1 - ease(up(t, 0.26, 0.34))), glint: 0.8 }, { wind: 0.35, windDir: [0, 0.6, -0.4], k: 0.8 }); MIRROR.draw = DRAW;
+    X.motes({ at: [0, BY + 1.4, RZ], box: [2.6, 1.8, 2], n: 60, size: 0.012, t: c.t, drift: [0.1, 0.5, 0], colors: ['#BFE6FF', '#FFFFFF', '#FFC878'] }); sun([0, BY + 1.2, ON.z], 7); film(cam, c, frame([0.02, BY + 1.49, ON.z], 0.64, 16, -3, 25, -2), { enter: [0.2, 0.16], seed: 95 }); return { focus: 1.28, blur: 11, range: 0.3, overlay: g => { const [p, q] = headPx(T, 0.135); drops(g, p, q, t - 0.3, { n: 5, seed: 4, from: -2.5, to: -0.7, out: 0.6, r0: 1.42 }); } };
   }).cue(0.3, 'shouts');
 
   // 20 ---- everybody runs -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,13 +104,24 @@ export default async (K, S) => {
 
   // 21 ---- he does as well, for three steps ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
   const AGAINST = [[0, -1.25, 0.2, 4.6], [1, 1.2, -0.8, 4.4], [2, -1.75, -2.4, 4.8], [3, 1.7, -3.4, 4.7], [4, -0.98, -4.6, 4.5], [5, 1.02, -5.8, 4.9], [6, -1.62, -7.2, 4.6], [7, 1.55, -8.2, 4.8], [8, -0.95, -9.4, 4.7], [9, 1.05, -10.6, 4.9], [10, -1.5, -11.6, 4.8]];
-  K.shot('wrong', 2.45, c => {
-    const t = c.lt, tA = 0.5, tB = 1.12, z = t < tA ? 0.55 + 4.2 * t : t < tA + 0.3 ? 2.65 + 0.42 * ez('out', (t - tA) / 0.3) : t < tB ? 3.07 : 3.07 - 0.2 * ease((t - tB) / 0.1) - 4.6 * Math.max(0, t - tB - 0.05); alarm(c); haze(c); debris(); for (const [i, x, z0, v] of AGAINST) { const q = z0 + v * t; if (q < 6.4) runs(c, all[i], x, q, v, i, FACES[i]); else runs(c, all[i], x, q - 6.4 - 13, v, i, FACES[i]); }
-    corr.on(T); T.capOn(false); const SK = { ...MV.leanB, hip: [0, 0.76, -0.06], hipRot: [-10, 0, 0], chest: [-16, 0, 0], head: [16, 0, 0], handL: [0.4, 1.08, 0.12], handR: [-0.4, 1.04, 0.1], footL: [0.13, 0.071, 0.3], footR: [-0.14, 0.071, -0.12], curlL: 0.3, curlR: 0.3 }, lk = ease(up(t, 0.6, 0.76)), back = ease(up(t, 1.02, 1.22)), run1 = MV.run(z / 2.1 + 0.2), run2 = MV.run(-z / 2.1 + 0.55, { len: 0.44, lean: 20 }), brake = ease(up(t, tA, tA + 0.12)), go = ease(up(t, tB + 0.02, tB + 0.2));
-    const P = mixP(mixP(run1, plus(SK, { head: [0, -44 * lk, 4 * lk], chest: [0, -24 * lk, 0] }), brake), run2, go); put(T, { x: 0.02, z, yaw: -180 * back }, P); T.face(t < 0.56 ? { ...THEO.dread, marks: SOOT } : t < 1.0 ? { ...THEO.dread, lookX: -1, open: 0.1, marks: SOOT } : { ...THEO.resolve, lookX: -0.5, lid: 0.1, marks: SOOT }).apply(c.t, { wind: 0.4, windDir: [0, 0, -Math.cos(back * Math.PI)], blink: blinks(t, [0.6]) });
-    X.dust(t - tA, { at: [0.02, 0.05, 2.9], n: 8, r: [0.05, 0.2], speed: [0.6, 2.2], life: 0.7, pal: 'dirt', lobes: 5, flat: 1, seed: 3 }); X.dust(t - tB - 0.06, { at: [0.02, 0.05, 3.0], n: 9, r: [0.06, 0.24], speed: [0.8, 2.8], dir: [0, 0.3, 1], spread: 0.6, life: 0.8, pal: 'dirt', lobes: 5, flat: 1, seed: 5 });
-    sun([0, 1, 1], 7); film(cam, c, [-0.1, 1.22, 5.75, 0.02, 1.26, 0, 40, -2], { hit: [[tA + 0.02, 0.4]], glide: [[tB, 0.9, 1.12]], seed: 99 }); return { focus: clamp(5.75 - z, 1.6, 8), blur: 6, range: 0.35, zoomBlur: [0.5, 0.48, 0.05 * up(t, 1.5, 2.4)] };
-  }).cue(0.5, 'skid').say('a011', 0.72).cue(1.16, 'steps');
+  // one run, seen three times: he brakes; he looks back; he goes. t: the time on the whole way
+  const way = (c, t, look = null) => {
+    const tA = 0.5, tB = 1.12, z = t < tA ? 0.55 + 4.2 * t : t < tA + 0.3 ? 2.65 + 0.42 * ez('out', (t - tA) / 0.3) : t < tB ? 3.07 : 3.07 - 0.2 * ease((t - tB) / 0.1) - 4.6 * Math.max(0, t - tB - 0.05); alarm(c); haze(c); debris(); for (const [i, x, z0, v] of AGAINST) { const q = z0 + v * t; if (q < 6.4) runs(c, all[i], x, q, v, i, FACES[i]); else runs(c, all[i], x, q - 6.4 - 13, v, i, FACES[i]); }
+    corr.on(T); T.capOn(false); const SK = { ...MV.leanB, hip: [0, 0.76, -0.06], hipRot: [-10, 0, 0], chest: [-16, 0, 0], head: [16, 0, 0], handL: [0.4, 1.08, 0.12], handR: [-0.4, 1.04, 0.1], footL: [0.13, 0.071, 0.3], footR: [-0.14, 0.071, -0.12], curlL: 0.3, curlR: 0.3 }, lk = ease(up(t, 0.72, 0.86)), back = ease(up(t, 1.02, 1.22)), run1 = MV.run(z / 2.1 + 0.2), run2 = MV.run(-z / 2.1 + 0.55, { len: 0.44, lean: 20 }), brake = ease(up(t, tA, tA + 0.12)), go = ease(up(t, tB + 0.02, tB + 0.2));
+    const P = mixP(mixP(run1, plus(SK, { head: [-6 * lk, -44 * lk, 4 * lk], chest: [6 * lk, -24 * lk, 0] }), brake), run2, go); put(T, { x: 0.02, z, yaw: -180 * back }, P); T.face(look || (t < 0.72 ? { ...THEO.dread, marks: SOOT } : t < 1.0 ? { ...THEO.dread, lookX: -1, open: 0.1, marks: SOOT } : { ...THEO.resolve, lookX: -0.5, lid: 0.1, marks: SOOT })).apply(c.t, { wind: 0.4, windDir: [0, 0, -Math.cos(back * Math.PI)], blink: blinks(t, [0.68]) }); return z; };
+  K.shot('wrong', 0.68, c => {
+    const t = c.lt, z = way(c, t); X.dust(t - 0.5, { at: [0.02, 0.05, 2.9], n: 10, r: [0.05, 0.22], speed: [0.6, 2.4], life: 0.7, pal: 'dirt', lobes: 5, flat: 1, seed: 3 });
+    sun([0, 1, 1.6], 6); film(cam, c, [-0.62, 0.42, 5.35, 0.04, 1.06, 1.6, 44, -4], { hit: [[0.52, 0.4]], seed: 99 }); return { focus: clamp(5.35 - z, 1.6, 8), blur: 6, range: 0.35 };
+  }).cue(0.5, 'skid');
+  // the way he looks: at the door, back over his shoulder, and the fear goes out of his face
+  K.shot('doubt', 0.56, c => {
+    const t = c.lt, m = ease(up(t, 0.34, 0.46)), gz = gaze([[0, [0.1, 0.1]], [0.06, [-1, 0.1]], [0.3, [-1, 0.0]]], { seed: 4 })(t); way(c, 0.56 + 0.46 * ease(t / 0.56), { ...mixP({ ...THEO.dread, sweat: 0 }, { ...THEO.resolve, lid: 0.14 }, m), ...gz, macro: 0.5, marks: SOOT }); const h = T.headAt(V());
+    sun([h.x, h.y - 0.1, h.z], 1.6); film(cam, c, frame([h.x + 0.04, h.y - 0.05, h.z], 0.6, -12, -3, 27, 3), { creep: 0.14, enter: [0.14, 0.14], seed: 100 }); return { focus: 1.25, blur: 12, range: 0.25, overlay: g => { const [p, q] = headPx(T, 0.135); if (t < 0.34) drops(g, p, q, t - 0.02, { n: 5, seed: 8, from: -2.4, to: -0.6, out: 0.7, r0: 1.42 }); } };
+  }).say('a011', 0.06);
+  K.shot('against', 1.35, c => {
+    const t = c.lt + 1.1, z = way(c, t); X.dust(t - 1.18, { at: [0.02, 0.05, 3.0], n: 9, r: [0.06, 0.24], speed: [0.8, 2.8], dir: [0, 0.3, 1], spread: 0.6, life: 0.8, pal: 'dirt', lobes: 5, flat: 1, seed: 5 });
+    sun([0, 1, 1], 7); film(cam, c, [-0.1, 1.22, 5.75, 0.02, 1.26, 0, 40, -2], { glide: [[0.02, 0.9, 1.12]], seed: 101 }); return { focus: clamp(5.75 - z, 1.6, 8), blur: 6, range: 0.35, zoomBlur: [0.5, 0.48, 0.05 * up(t, 1.5, 2.4)] };
+  }).cue(0.06, 'steps');
 
   await (await import('./c01c_night.js')).default(K, { ...S, SOOT, sun, haze, debris });
 };

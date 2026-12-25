@@ -9,7 +9,7 @@ import { Strokes, inkMat, taper } from './ink.js';
 import { clamp, lerp, srand, smooth, noise1, overshoot } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v = a => (a.isVector3 ? a.clone() : V(...a));
-export const DUST = { taupe: ['#B7A995', '#8E7D70', '#61524B', 0], cream: ['#F6EFE0', '#D8CDBB', '#A79A90', 1], white: ['#FFFDF6', '#E9E4EE', '#B9B1CE', 1], smoke: ['#6A5E70', '#463B52', '#2A2238', 0], cloud: ['#FFFFFF', '#E3E6F6', '#B4BCE2', 0], gold: ['#FFF3C4', '#F6C872', '#C98A4A', 0], plank: ['#F1DDB4', '#C9A97C', '#8D6A55', 1], night: ['#A99FD6', '#7F74B2', '#54498A', 0], soot: ['#5E5674', '#3E3654', '#241F38', 0], dirt: ['#CDB7A6', '#93807F', '#5C4C62', 1], ember: ['#F59A50', '#8A4252', '#37213F', 0], azure: ['#A6DCFF', '#5F7FD0', '#30397E', 0] };
+export const DUST = { taupe: ['#B7A995', '#8E7D70', '#61524B', 0], cream: ['#F6EFE0', '#D8CDBB', '#A79A90', 1], white: ['#FFFDF6', '#E9E4EE', '#B9B1CE', 1], smoke: ['#6A5E70', '#463B52', '#2A2238', 0], cloud: ['#FFFFFF', '#E3E6F6', '#B4BCE2', 0], gold: ['#FFF3C4', '#F6C872', '#C98A4A', 0], plank: ['#F1DDB4', '#C9A97C', '#8D6A55', 1], night: ['#A99FD6', '#7F74B2', '#54498A', 0], soot: ['#5E5674', '#3E3654', '#241F38', 0], dirt: ['#CDB7A6', '#93807F', '#5C4C62', 1], ember: ['#F59A50', '#8A4252', '#37213F', 0], azure: ['#A6DCFF', '#5F7FD0', '#30397E', 0], dusk: ['#8C93C8', '#565C98', '#2E3066', 0], coal: ['#6E5A78', '#43365A', '#241E3E', 0] };
 const PALS = Object.keys(DUST), UNDER = PALS.indexOf('ember') * 3;      // from here on: smoke lit from below, by what burns under it
 
 // ---- puffs -------------------------------------------------------------------------------------------------------------------------------

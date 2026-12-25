@@ -161,7 +161,7 @@ export function litter(B, n = 40, { x = [-2.2, 2.2], z = [-10, 8], seed = 5 } = 
 
 // ---- the corridor: runs along z from -L/2 to L/2, the shaft lies at its far end, -z ------------------------------------------------------------------------------------------------
 export function makeCorridor({ L = 46, W = 4.6, H = 3.5, seed = 6 } = {}) {
-  const G = new THREE.Group(), z = L / 2, bay = W, n = Math.round(L / bay), B = things(G), noSh = m => { m.layers.disable(SHADOW_LAYER); return m; }, plane = (geo, map, at) => { const m = new THREE.Mesh(geo, cel({ color: '#FFFFFF', map, at })); m.frustumCulled = false; G.add(m); return m; };
+  const G = new THREE.Group(), z = L / 2, bay = W, n = Math.round(L / bay), B = things(G), noSh = m => { m.layers.disable(SHADOW_LAYER); return m; }, PL = [], plane = (geo, map, at) => { const m = new THREE.Mesh(geo, cel({ color: '#FFFFFF', map, at })); m.frustumCulled = false; G.add(m); PL.push(m.material); return m; };
   // floor, walls and ceiling: bays of four different paints
   const fl = [1, 2, 3].map(s => floorPaint({ w: W, l: bay, seed: s })), wl = [1, 2, 3, 4].map(s => wallPaint({ w: bay, h: H, seed: s, text: s === 3 ? 'UNIT 4' : null, soot: 0.62 })), cl = [1, 2].map(s => ceilingPaint({ w: W, l: bay, seed: s, holes: s }));
   const batch = (N, f) => { const by = new Map(); for (let i = 0; i < n; i++) { const [g, k] = f(i); if (!by.has(k)) by.set(k, []); by.get(k).push(g); } return [...by].map(([k, l]) => [k, merge(l)]); };
@@ -195,5 +195,6 @@ export function makeCorridor({ L = 46, W = 4.6, H = 3.5, seed = 6 } = {}) {
   // k 0..1 how bright, one number or a function of the lamp's number; col: the lamps' own colour; far: the light in the doorway
   C.light = (k = 1, { col = '#FFF8E2', glow = '#FFEFC4', far = '#CFE8FF', farGlow = '#8CCBFF', farK = 0.8, onFloor = 1 } = {}) => { lamps.forEach((m, i) => { const q = clamp(typeof k === 'function' ? k(i) : k); m.material.color.setStyle(col, THREE.SRGBColorSpace).multiplyScalar(lerp(0.16, 1, q)); halos[i].material.color.set(glow); halos[i].material.opacity = 0.5 * q; pools[i].visible = q > 0.3 && onFloor > 0; pools[i].traverse(o => { if (o.isMesh) o.material.color.set(glow); }); }); end.material.color.setStyle(far, THREE.SRGBColorSpace); eh.material.color.set(farGlow); eh.material.opacity = farK; return C; };
   C.beacon = (t = 0, on = true) => { BL.forEach(({ dome, h, g, c }, i) => { const a = t * 7.4 + i * 1.7, f = on ? Math.max(0, Math.cos(a)) : 0; dome.material.color.setStyle(on ? mixh('#B02A2A', '#FF7A5A', f) : '#7C2030', THREE.SRGBColorSpace); h.material.opacity = on ? 0.35 + 0.65 * f : 0; g.visible = !!on; g.rotation.y = a; c.material.uniforms.k.value = on ? 1 : 0; }); return C; };
+  C.rim = (k = 1) => { for (const m of PL) m.uniforms.uRimM.value.x = k; return C; };
   return C.light(1).beacon(0, false);
 }
