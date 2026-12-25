@@ -26,6 +26,8 @@ export function stage(K, name, { scene = new THREE.Scene(), light = null, things
   const all = new Set(), P = { name, scene, all, on(T) { const r = T.root || T.group || T; if (!all.has(r)) all.add(r); if (!r.parent || (T.root && r.parent !== scene)) scene.add(r); r.visible = true; return T; }, add(...L) { for (const o of L) { const r = o.root || o.group || o; all.add(r); scene.add(r); } return P; } }; P.add(...things);
   K.world(name, { scene, reset: c => { for (const r of all) r.visible = false; light?.(c); reset?.(c, P); }, end, ...(post ? { post } : {}) }); return P;
 }
+// how far the mouth is open while somebody's own line is heard: s seconds since it began (one swing for every syllable, nothing between the words)
+export const lips = (K, id, s) => { for (const [w, a, b] of K.line(id).words || []) if (s >= a - 0.02 && s < b) { const n = Math.max(1, (w.match(/[aeiouy]+/gi) || [1]).length); return 0.12 + 0.6 * Math.abs(Math.sin(Math.PI * clamp((s - a + 0.02) / (b - a)) * n)); } return 0; };
 // the place on the ground under a thing, for its shadow on uneven sets
 export const flat = v => V(v.x, 0, v.z);
 void put; void fit; void alive;
