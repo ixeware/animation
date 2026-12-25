@@ -8,7 +8,10 @@ import { sparks } from '../../engine/mk/blast.js';
 import { box } from '../../engine/mk/gear.js';
 import { makeCorridor } from '../../engine/mk/plant.js';
 import { makeTurbineHall, makeGallery } from '../../engine/mk/halls.js';
-import { makeLid, makeReactorHall, makeBlock, makeControlRoom, makeSwitchboard, makeDial, beam, LIGHTS } from '../../engine/mk/reactor.js';
+import { makeReactorHall } from '../../engine/mk/hall4.js';
+import { makeBlock } from '../../engine/mk/station.js';
+import { makeLid, makeSwitchboard, beam, LIGHTS } from '../../engine/mk/reactor.js';
+import { makeControlRoom, makeDial } from '../../engine/mk/control.js';
 
 const { THREE, V, put, alive, MV, EX, fit, THEO, clamp, lerp, DEG, W, H, srand, film, frame, up, ease, stage, blinks, gaze, mixP, ez, lay } = kit;
 export default async K => {
@@ -23,9 +26,9 @@ export default async K => {
   // slip 0..1: the cap slides over his eyes; lift: how high (head units) it hangs over him
   let SCALP = null; T.skull.traverse(o => { if (!SCALP && o.isMesh && o.geometry === T.spikes.cap) SCALP = o; });
   const cap = (slip = 0, lift = 0, tilt = 0) => { const G = T.cap; G.position.set(0, 0.42 - 0.02 * slip + lift, -0.03 + 0.07 * slip); G.rotation.set(-0.2 + 0.6 * slip, 0, tilt); G.scale.setScalar(1 + 0.03 * slip); SCALP.visible = slip < 0.12; };
-  const hall = place('hall', LIGHTS.hall, [HR.group, L.group, stars], () => { HR.group.visible = L.group.visible = true; HR.show().broken(false).glow(0).crane(20); HR.lamps.visible = true; L.turn(0); L.jump(null).flip(0); });
-  const room = place('room', LIGHTS.room, [R.group, D.group], () => { R.group.visible = true; R.clock('1:23:04').press(0).dials((i, a, b) => 0.3 + 0.25 * a + 0.012 * Math.sin(K.t * (7 + 5 * b) + i)); });
-  const block = place('block', LIGHTS.night, [B.group, L2.group], () => { B.group.visible = true; B.set(0).column(0); });
+  const hall = place('hall', LIGHTS.hall, [HR.group, L.group, stars], () => { HR.group.visible = L.group.visible = true; HR.show().broken(false).glow(0).crane(20).pools(true); HR.lamps.visible = HR.loader.visible = HR.craneG.visible = true; L.turn(0); L.jump(null).flip(0); });
+  const room = place('room', LIGHTS.room, [R.group, D.group], () => { R.group.visible = true; R.clock('1:23:04').press(0).alarm(0).dials((i, a, b) => 0.3 + 0.25 * a + 0.012 * Math.sin(K.t * (7 + 5 * b) + i)); });
+  const block = place('block', LIGHTS.night, [B.group, L2.group], () => { B.group.visible = true; B.set(0).column(0).trucks(false).letters().water(K.t); });
   const corr = place('corridor', LIGHTS.corridor, [C.group, BEAM.group], () => { C.group.visible = true; C.light(1).beacon(0, false); });
   const turb = place('turbine', M => TH.light(M), [TH.group], () => { TH.group.visible = true; }), gall = place('gallery', M => GY.light(M), [GY.group], () => { GY.group.visible = true; });
   const phones = place('phones', LIGHTS.room, [Q.group], () => { Q.group.visible = true; Q.rec(true).reels(K.t * 4.4).lights(i => (Math.floor(K.t * 5 + i * 1.7) % 3) !== 0); });
@@ -74,7 +77,7 @@ export default async K => {
 
   // 5 ---- the plant -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   K.in('block');
-  K.shot('block', 1.15, c => { M.sun({ center: [0, 20, -10], size: 90 }); film(cam, c, [46, 9, 84, -6, 33, -20, 47, 0], { creep: 0.07, enter: [0.3, -0.12], seed: 59 }); return { focus: 100, blur: 0.5, range: 1 }; }).cue(0, 'plant');
+  K.shot('block', 1.15, c => { M.sun({ center: [0, 20, -10], size: 90 }); film(cam, c, [47, 3.4, 99, -7, 23.5, -20, 50, 0], { creep: 0.07, enter: [0.3, -0.12], seed: 59 }); return { focus: 100, blur: 0.5, range: 1 }; }).cue(0, 'plant');
 
   // 6 ---- a safety test: the cubes jump like the keys of a piano ------------------------------------------------------------------------------------------------------------------------------
   const keys = (t, k = 1) => (x, z, i, q) => { const p = 0.27, s = t / p + q.b, n = Math.floor(s), u = s - n, on = Math.sin(n * 12.9898 + i * 4.1414 + Math.floor((x + 9) / 1.2) * 2.3) > 0.25 ? 1 : 0.06; return k * on * lerp(0.35, 0.95, q.a) * 4 * u * (1 - u) * 0.62; };
@@ -124,7 +127,7 @@ export default async K => {
   const BELOW = { key: [0.05, -0.32, 0.94], lit: '#FFD9A4', shade: '#6A4A8E', rim: 0, fog: { color: '#5A3A6E', from: 6, len: 30, k: 0.5 }, bg: '#2A1A48' };
   K.in('hall');
   K.shot('hush', 0.62, c => {
-    const t = c.lt, u = up(t, 0, 0.62); M.light(BELOW); cap(0, 0.42 + 0.34 * ease(u), 0.16 * u); T.spikes.forEach((s, i) => { s.m.visible = true; if (i < 8 || i === 10) s.m.scale.setScalar(lerp(0.02, 1, ease(up(t, 0.3, 0.6)))); });      // (his hair stands up when the cap has left it: under a low cap two spikes look like the ears of a cat)
+    const t = c.lt, u = up(t, 0, 0.62); M.light(BELOW); HR.pools(false); cap(0, 0.42 + 0.34 * ease(u), 0.16 * u); T.spikes.forEach((s, i) => { s.m.visible = true; if (i < 8 || i === 10) s.m.scale.setScalar(lerp(0.02, 1, ease(up(t, 0.3, 0.6)))); });      // (his hair stands up when the cap has left it: under a low cap two spikes look like the ears of a cat)
     onRail(c, { head: [8 - 4 * u, 0, 0], chest: [6, 0, 0], hip: [0, 0.86, 0], shrugL: 14, shrugR: 14 }, { ...THEO.dread, eye: 1.16, lookX: 0, lookY: lerp(-0.8, -0.5, u), browIn: 0.45, browOut: 0.4, mouthO: 0.05, sweat: 0 }, { k: 0.1 });
     const r = srand(11); for (let i = 0; i < 30; i++) X.piece(i % 3 ? 'rock' : 'steel', i, [lerp(-0.95, 0.95, r()), BY + lerp(0.85, 2.0, r()) + 0.12 * u * (0.5 + r()), RZ + lerp(-0.5, 0.75, r())], [r() * 6 + t * (r() - 0.5), r() * 6 + t * (r() - 0.5), r() * 6], lerp(0.008, 0.03, r() ** 2)); X.motes({ at: [0, BY + 1.4, RZ], box: [2.4, 1.6, 1.4], n: 90, size: 0.006, t: t * 0.4, drift: [0, 0.4, 0], colors: ['#FFE2A8', '#FFFFFF'] });
     M.sun({ center: [0, BY + 1.2, ON.z], size: 2.4 }); film(cam, c, frame([0.0, BY + 1.47, ON.z], 0.92, 4, -7, 25), { creep: 0.16, seed: 75 }); return { focus: 2.05, blur: 9, range: 0.3, lift: ['#FF9A3C', 0.1 * u] };

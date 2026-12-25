@@ -113,7 +113,7 @@ export default async (K, S) => {
   const HERE = { x: 14.66, z: 64.21, yaw: 12 };
   K.in('block');
   K.shot('out', 1.15, c => {
-    const t = c.lt; B.set(9).column(0.95 + 0.05 * Math.sin(c.t * 40), c.t, cam); NIGHT(); block.on(T); T.capOn(false); BD.group.visible = true; put(T, HERE, breathe(c)); face(c, { ...THEO.deadpan, lid: 0.16, browIn: 0.33, browOut: 0.31, mouthO: 0.045 + 0.02 * Math.sin(c.t * 7.2), mouthW: 0.09, lookX: lerp(0, -0.3, ease(up(t, 0.55, 0.65))), lookY: lerp(0.1, -0.9, ease(up(t, 0.55, 0.65))), sweat: 0.4, marks: SOOT }, { wind: 0.4, windDir: [1, 0.1, 0.2], blink: blinks(t, [0.5]) });
+    const t = c.lt; B.set(9).column(0.95 + 0.05 * Math.sin(c.t * 40), c.t, cam).trucks(true, c.t).letters(i => (i % 5 === 2 ? 0 : 1)); NIGHT(); block.on(T); T.capOn(false); BD.group.visible = true; put(T, HERE, breathe(c)); face(c, { ...THEO.deadpan, lid: 0.16, browIn: 0.33, browOut: 0.31, mouthO: 0.045 + 0.02 * Math.sin(c.t * 7.2), mouthW: 0.09, lookX: lerp(0, -0.3, ease(up(t, 0.55, 0.65))), lookY: lerp(0.1, -0.9, ease(up(t, 0.55, 0.65))), sweat: 0.4, marks: SOOT }, { wind: 0.4, windDir: [1, 0.1, 0.2], blink: blinks(t, [0.5]) });
     const r = srand(5); for (let i = 0; i < 8; i++) { const a = r() * 6.283, d = 13 * Math.sqrt(r()); X.cloud(B.top.x + Math.sin(a) * d, B.top.y + 3 + ((c.t * 5 + r() * 16) % 16), B.top.z + Math.cos(a) * d, lerp(1.6, 4, r()), 'smoke', a, 1, 7); } X.motes({ at: [14.8, 1.4, 64.2], box: [3, 2, 2], n: 70, size: 0.012, t: c.t, drift: [0.4, -0.3, 0], colors: ['#BFE6FF', '#FFFFFF', '#FFC878'] });
     sun([14.66, 1, 64.2], 2.2); film(cam, c, [15.4, 0.98, 65.8, 14.9, 1.33, 64.07, 45, 2], { creep: 0.05, seed: 117 }); return { focus: 1.75, blur: 5, range: 0.4, lift: ['#4FA8FF', 0.05] };
   }).say('a015', 0.12);

@@ -11,7 +11,10 @@ import { makeFire } from '../../engine/mk/fire.js';
 import { sunStar } from '../../engine/mk/pripyat.js';
 
 import { glow } from './kit.js';
-import { makeLid, makeReactorHall, makeBlock, makeControlRoom, makeSwitchboard, beam, badge, LIGHTS } from '../../engine/mk/reactor.js';
+import { makeReactorHall } from '../../engine/mk/hall4.js';
+import { makeBlock } from '../../engine/mk/station.js';
+import { makeLid, makeSwitchboard, beam, badge, LIGHTS } from '../../engine/mk/reactor.js';
+import { makeControlRoom } from '../../engine/mk/control.js';
 import { makeCorridor } from '../../engine/mk/plant.js';
 import { makeTurbineHall, makeGallery } from '../../engine/mk/halls.js';
 import { makeFx } from '../../engine/mk/fx.js';
