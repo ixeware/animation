@@ -11,6 +11,7 @@ import { makeFire } from '../../engine/mk/fire.js';
 import { sunStar } from '../../engine/mk/pripyat.js';
 
 import { glow } from './kit.js';
+import { makeLid, makeReactorHall, makeBlock, makeCorridor, makeControlRoom, makeSwitchboard, beam, badge, LIGHTS } from '../../engine/mk/reactor.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export default async K => {
   const { M, cam } = K, q = K.q, set = q.get('set') || 'theo', scene = new THREE.Scene(), ground = part(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), cel({ color: '#C9C2B4' })); scene.add(ground);
@@ -38,5 +39,17 @@ export default async K => {
   SETS.gauge = async () => { const A = makeGauge(); A.group.position.y = 1; scene.add(A.group); around([[0, 5, 0.6, 30, 1], [35, 20, 0.6, 30, 1]], i => { A.level(9, i ? 0.5 : 0); }); };
   SETS.square = async () => { const P = await K.place('pripyat'), A = makeTanks(); scene.remove(ground); scene.add(P.group, A.group); const C = [[0, 1.2, 4.2, 0, 1.6, 0, 40], [0, 2.4, -5, 0, 2.6, 10, 50], [-20, 14, 44, 0, 3, 0, 42], [28, 3, 14, 0, 3, -6, 45], [0, 40, 52, 0, 0, 0, 45], [-3, 1.5, -2, -30, 6, -40, 45]];
     K.world('sq', { scene, reset: () => { P.light(M); M.sun({ center: [0, 2, 8], size: 30 }); } }); K.in('sq'); for (const [i, q] of C.entries()) K.shot('q' + i, 1, c => { P.show({ front: ![0, 2, 4].includes(i) }); look(cam, V(...q.slice(0, 3)), V(...q.slice(3, 6)), q[6]); return { blur: 0, overlay: g => { const s = K.px(P.sun); if (i === 0 || i === 5) sunStar(g, s[0] ?? s.x, s[1] ?? s.y, 40); } }; }); };
+  // the block, the night of the test: [camera, target, fov, light, what to set]
+  SETS.reactor = async () => {
+    scene.remove(ground); const only = (q.get('what') || 'hall.block.corridor.room.phones').split('.'), W = { hall: () => { const g = new THREE.Group(), H = makeReactorHall(), L = makeLid(); g.add(H.group, L.group); return { group: g, H, L }; }, block: makeBlock, corridor: makeCorridor, room: makeControlRoom, phones: makeSwitchboard, small: () => { const g = new THREE.Group(), b = beam(), c = badge(); c.group.position.set(0, 1.2, 0); b.group.position.set(0, 0.4, 0); g.add(b.group, c.group); return { group: g, b, c }; } }, S = {};
+    for (const n of only) { S[n] = W[n](); scene.add(S[n].group); }
+    const V6 = { hall: [[0, 19, 0.01, 0, 0, 0, 44, 'hall', s => s.H.show(1, 1, 1, 1, 0)], [9, 9, 21, 0, 4, -4, 52, 'hall', s => { s.H.show(1, 0, 1, 1, 1); s.L.jump((x, z, i, k) => 0.35 * Math.max(0, Math.sin(x * 0.9 + z * 0.5))); }], [-2, 8.2, -17, 0, 1, 0, 50, 'hall', s => { s.H.show(1, 1, 1, 1, 1); s.L.jump(null); s.H.glow(1); }], [0, 9, 24, 0, 9, 0, 56, 'night', s => { s.H.broken(1); s.L.top = 20; s.L.flip(0.32); s.H.glow(1, '#6FC0FF'); }], [0, 7, 24, 0, 6, 0, 56, 'night', s => { s.H.broken(1); s.L.flip(1); s.H.glow(1, '#6FC0FF'); }]],
+      block: [[34, 12, 92, 0, 32, -20, 46, 'night', s => s.set(0)], [40, 16, 60, 12, 34, -20, 46, 'night', s => s.set(1)], [40, 16, 60, 12, 34, -20, 46, 'night', s => s.set(1.35)], [20, 6, 130, 4, 62, -20, 56, 'night', s => { s.set(9); s.column(1, 1.3, cam); }]],
+      corridor: [[0, 1.6, 18, 0, 1.5, 0, 52, 'corridor', s => s.light(1)], [1.4, 0.5, 6, -0.4, 1.4, -8, 56, 'alarm', s => s.light(i => (i % 3 === 1 ? 0.1 : 0.8), { col: '#FFB09A', glow: '#FF6A4A' })]],
+      room: [[0, 1.75, 3.4, 0, 1.7, -3, 56, 'room', s => { s.dials((i, a) => 0.2 + 0.5 * a); }], [0.5, 1.7, 0.95, 0.26, 0.95, 0.05, 40, 'room', s => { s.press(1); }], [0.2, 1.35, 0.4, 0.265, 1.0, 0.05, 30, 'room', s => { s.press(0); }]],
+      phones: [[1.2, 1.6, 3.2, 0.5, 1.3, 0, 46, 'room', s => { s.rec(true); s.reels(c0.t * 4); }], [1.75, 1.35, 1.35, 2.1, 1.15, 0, 40, 'room', s => { s.rec(true); s.reels(1.2); }]],
+      small: [[0.1, 1.24, 0.3, 0, 1.2, 0, 24, 'room', () => {}], [2, 1.6, 3.4, 0, 0.4, 0, 46, 'room', () => {}]] };
+    let c0 = { t: 0 }; K.world('re', { scene, reset: () => {} }); K.in('re'); for (const n of only) for (const [i, v] of V6[n].entries()) K.shot(n + i, 1, c => { c0 = c; for (const k of only) S[k].group.visible = k === n; LIGHTS[v[7]](M); v[8](S[n]); M.sun({ center: v.slice(3, 6), size: Math.max(2, Math.hypot(v[0] - v[3], v[1] - v[4], v[2] - v[5]) * 0.8) }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
+  };
   await SETS[set]();
 };
