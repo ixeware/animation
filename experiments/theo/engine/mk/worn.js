@@ -5,17 +5,17 @@ import * as THREE from 'three';
 import { rgb } from './cel.js';
 import { lerp, clamp, srand } from '../util.js';
 
-const XW = 0.95, YH = 1.76, S = 580, vec = c => `vec3( ${rgb(c).toArray().map(x => x.toFixed(4)).join(', ')} )`;
+const XW = 0.95, YH = 1.76, S0 = 580, vec = c => `vec3( ${rgb(c).toArray().map(x => x.toFixed(4)).join(', ')} )`;
 const CODE = (ink, inkS, skin) => `uniform sampler2D uWornT; uniform vec4 uWorn, uWornZ;
   void worn( inout vec3 base, inout vec3 own, inout float dark, vec3 R ) {
-    float z0 = uWornZ.x + uWornZ.z * max( 0.0, abs( R.x ) - uWornZ.y ), g = uWorn.z; vec2 q = vec2( R.x / ${XW.toFixed(3)} * 0.25 + 0.25, R.y / ${YH.toFixed(3)} ); vec3 m = textureGrad( uWornT, q + vec2( R.z > z0 ? 0.0 : 0.5, 0.0 ), dFdx( q ), dFdy( q ) ).rgb * ( 1.0 - uWornZ.w );
+    float z0 = uWornZ.x + uWornZ.z * max( 0.0, abs( R.x ) - uWornZ.y ), g = uWorn.z; vec2 q = vec2( R.x / uWorn.x * 0.25 + 0.25, R.y / uWorn.y ); vec3 m = textureGrad( uWornT, q + vec2( R.z > z0 ? 0.0 : 0.5, 0.0 ), dFdx( q ), dFdy( q ) ).rgb * ( 1.0 - uWornZ.w );
     ${skin ? '' : `vec3 w = clamp( fwidth( m ) * 0.75, 0.03, 0.3 ); dark = max( dark, smoothstep( 0.5 - w.r, 0.5 + w.r, m.r ) ); float l = smoothstep( 0.26, 0.6, m.g ) * 0.92; base = mix( base, ${ink ? vec(ink) : 'own * 0.7'}, l ); own = mix( own, ${inkS ? vec(inkS) : 'own * 0.6'}, l );`}
     if ( g > 0.0 ) { vec3 p = R + uWorn.w; float n = noise3( p * vec3( 13.0, 9.0, 13.0 ) ) * 0.44 + noise3( p * vec3( 34.0, 24.0, 34.0 ) ) * 0.2 + ${skin ? '0.12' : 'm.b * 0.42'}, a = stepAA( 0.98 - 0.56 * g, n, 0.0 ), b = stepAA( 1.12 - 0.56 * g, n, 0.0 ); base = mix( base, base * ${vec('#C6BCCB')}, a * 0.9 ); own = mix( own, own * ${vec('#B8AEC4')}, a * 0.9 ); base = mix( base, base * ${vec('#8E8496')}, b * 0.9 ); own = mix( own, own * ${vec('#8A8098')}, b * 0.9 ); }
   }`;
 
-function paint(J, k, { seed = 1, coat = {}, legs = true, trunk = true, pocket = true, arms = 2, back: num = '' } = {}) {
-  const cv = document.createElement('canvas'), W = Math.round(XW * 4 * S), H = Math.round(YH * S); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#000000'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
-  const r = srand(seed * 17 + 3), j = a => (r() - 0.5) * a, R = '#FF0000', G = '#00FF00', side = b => g.setTransform(S, 0, 0, -S, S * XW * (b ? 3 : 1), H);
+function paint(J, k, { zoom = 1, seed = 1, coat = {}, legs = true, trunk = true, pocket = true, arms = 2, back: num = '' } = {}) {
+  const cv = document.createElement('canvas'), S = S0 / zoom, W = Math.round(XW * 4 * S0), H = Math.round(YH * S0); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#000000'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+  const r = srand(seed * 17 + 3), j = a => (r() - 0.5) * a, R = '#FF0000', G = '#00FF00', side = b => g.setTransform(S, 0, 0, -S, S0 * XW * (b ? 3 : 1), H);
   const curve = (a, c, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, v = 1 - u; return [v * v * a[0] + 2 * u * v * c[0] + u * u * b[0], v * v * a[1] + 2 * u * v * c[1] + u * u * b[1]]; }), nor = (P, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
   const blade = (P, w0, w1, col) => { g.fillStyle = col; g.beginPath(); const n = P.length - 1, A = [], B = []; P.forEach((p, i) => { const u = i / n, q = nor(P, i); A.push([p[0] + q[0] * w0(u), p[1] + q[1] * w0(u)]); B.push([p[0] - q[0] * w1(u), p[1] - q[1] * w1(u)]); }); A.concat(B.reverse()).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.closePath(); g.fill(); };
   // a fold: a (where the cloth is caught) over c to b (where it runs out); w: how wide its shade is; the ink runs along one edge of it
@@ -47,7 +47,7 @@ function paint(J, k, { seed = 1, coat = {}, legs = true, trunk = true, pocket = 
 }
 
 export function worn(T, { cloth = [], skin = [], seed = 1, ink = '#554D7E', inkS = '#38315C', only = '', ...o } = {}) {
-  const A = T.h, J = T.J || (n => A.rig.H[A.rig.i[n]]), k = o.k ?? T.k ?? 1, tex = paint(J, k, { seed, ...o }), U = { uWornT: { value: tex }, uWorn: { value: new THREE.Vector4(XW, YH, 0, (seed * 3.7) % 11) }, uWornZ: { value: new THREE.Vector4() } };
+  const A = T.h, J = T.J || (n => A.rig.H[A.rig.i[n]]), k = o.k ?? T.k ?? 1, zoom = Math.max(1, (J('neck').y + 0.12 * k) / YH), tex = paint(J, k, { zoom, seed, ...o }), U = { uWornT: { value: tex }, uWorn: { value: new THREE.Vector4(XW * zoom, YH * zoom, 0, (seed * 3.7) % 11) }, uWornZ: { value: new THREE.Vector4() } };
   { const a = J('uaL'), w = J('handL'), h = J('thL'); U.uWornZ.value.set((h.z + J('chest').z) / 2, a.x, (w.z - a.z) / Math.max(0.05, w.x - a.x), 0); }
   const patch = (mesh, sk, legs) => { if (!mesh) return; const m = mesh.material, g = mesh.geometry; if (!m?.userData?.cel || m.userData.worn) return; m.userData.worn = true; if (!g.attributes.aR) { const X = g.userData.rest || g.attributes.position.array; if (X.length !== g.attributes.position.array.length) return; g.setAttribute('aR', new THREE.BufferAttribute(Float32Array.from(X), 3)); } if (!g.attributes.aF) g.setAttribute('aF', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); let f = m.fragmentShader; if (!m.defines.DYE) { m.defines.DYE = 1; f = f.replace('//DYE', 'void dye( inout vec3 base, inout vec3 own, inout float dark, vec3 R, vec2 F ) {}'); }
     f = f.replace('  void main() {\n    tear();', `${CODE(ink, inkS, sk)}\n  void main() {\n    tear();`).replace('dye( base, own, dark, vR, vF );', `dye( base, own, dark, vR, vF ); ${only && !sk ? `if ( ${only} ) ` : ''}worn( base, own, dark, vR );${legs ? ` if ( abs( vR.x ) < ${(0.07 * k).toFixed(4)} && abs( vR.y - ${(J('thL').y - 0.1 * k).toFixed(4)} ) < ${(0.2 * k).toFixed(4)} ) dark = dark < 0.5 ? -2.0 : 2.0;` : ''}`); m.fragmentShader = f; Object.assign(m.uniforms, U); if (legs) m.side = THREE.DoubleSide; m.needsUpdate = true; };      // wide steps turn cloth between the legs inside out: without its back side one looks through it

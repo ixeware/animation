@@ -90,6 +90,176 @@
    "by": "nar",
    "text": "You've had this job for eighty-three minutes.",
    "quiet_after": 0.5
+  },
+  {
+   "id": "a016",
+   "by": "nar",
+   "text": "Four people are already on the right side of the last steel door."
+  },
+  {
+   "id": "a017",
+   "by": "nar",
+   "text": "Lucky runs the shift. He has never lost a coin toss."
+  },
+  {
+   "id": "a018",
+   "by": "nar",
+   "text": "The Doctor can tell you, to the minute, when you're going to die."
+  },
+  {
+   "id": "a019",
+   "by": "nar",
+   "text": "The Colonel can hear a heartbeat through a wall."
+  },
+  {
+   "id": "a020",
+   "by": "nar",
+   "text": "And Latch builds doors that nobody can open.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a021",
+   "by": "nar",
+   "text": "One valve is still open. If nobody shuts it, reactor three goes next."
+  },
+  {
+   "id": "a022a",
+   "by": "nar",
+   "text": "Lucky takes out a coin."
+  },
+  {
+   "id": "a022b",
+   "by": "lucky",
+   "text": "Heads, I go back in. Tails, you do.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a023",
+   "by": "nar",
+   "text": "Tails. He almost looks sorry.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a024",
+   "by": "nar",
+   "text": "The valve is red-hot. You close it with your bare hands.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a025",
+   "by": "nar",
+   "text": "You run back. The door is shut.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a026",
+   "by": "nar",
+   "text": "You knock.",
+   "quiet_after": 2
+  },
+  {
+   "id": "a027",
+   "by": "nar",
+   "text": "The Colonel hears you. He turns up the radio.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a028",
+   "by": "nar",
+   "text": "The Doctor checks her watch, and writes down your time of death. One forty-one a.m. You're still knocking.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a029",
+   "by": "lucky",
+   "text": "There's four of us. There's one of him. Do the math.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a030",
+   "by": "nar",
+   "text": "After two hours, you stop knocking for help. You just knock twice.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a031",
+   "by": "nar",
+   "text": "It means good night. Your sister Vera is eight. Her bed is on the other side of your wall."
+  },
+  {
+   "id": "a032",
+   "by": "nar",
+   "text": "She put a bandage on your cheek before work, just in case. You promised her the new Ferris wheel. It opens on May first.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a033",
+   "by": "nar",
+   "text": "Day nine. You should be dead. Instead, you're hungry."
+  },
+  {
+   "id": "a034",
+   "by": "nar",
+   "text": "There's a black fungus growing on the walls. That part's real. Some scientists think it eats radiation, the way a plant eats light."
+  },
+  {
+   "id": "a035",
+   "by": "nar",
+   "text": "You eat the wall.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a036",
+   "by": "nar",
+   "text": "In the morning there's a dent in the door. It has your knuckles in it.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a037",
+   "by": "nar",
+   "text": "The gauge on your belt wakes up. It isn't measuring the room anymore. It's measuring you."
+  },
+  {
+   "id": "a038",
+   "by": "nar",
+   "text": "They send a robot down to look around. Robots don't last long in here. That part's real.",
+   "quiet_after": 4
+  },
+  {
+   "id": "a039",
+   "by": "nar",
+   "text": "Lucky looks at the last picture it took. Then he orders more concrete.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a040",
+   "by": "nar",
+   "text": "Thousands of brave people build that tomb. None of them knows there's somebody inside. In November, the last piece of sky closes.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a041",
+   "by": "nar",
+   "text": "There's a lump of melted reactor down here, called the Elephant's Foot. Three minutes next to it can kill you. You use it as a pillow.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a042",
+   "by": "nar",
+   "text": "Above your head hangs the lid. Every morning, you push it. Every morning, it stays.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a043",
+   "by": "nar",
+   "text": "April. Ten percent. You're filling up. A thin green line comes up on the back of your hand.",
+   "quiet_after": 1
+  },
+  {
+   "id": "a044",
+   "by": "nar",
+   "text": "You knock on the wall one more time. It opens.",
+   "quiet_after": 3
   }
  ]
 }

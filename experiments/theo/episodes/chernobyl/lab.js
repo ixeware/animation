@@ -1,4 +1,8 @@
 // Things of the episode alone, one view per second:  node render.mjs --ep chernobyl --q part=lab,set=theo --stills 0,1,2 --cols 3 --cell 640 --dir lab
+import { makeSplit } from '../../engine/mk/bunker.js';
+import { makeValveRoom, makeTossCoin } from '../../engine/mk/valve.js';
+import { makeFlat, FL } from '../../engine/mk/flat.js';
+import { actors } from './kit.js';
 import * as THREE from 'three';
 import { cel, part, emit } from '../../engine/mk/cel.js';
 import { put } from '../../engine/mk/act.js';
@@ -36,6 +40,18 @@ export default async K => {
     const P = { ...MV.stand, handL: [0.36, 0.84, 0.1], handR: [-0.36, 0.84, 0.1], elbowL: [1, 0, -0.5], elbowR: [-1, 0, -0.5] };
     views(C.length, (i, c) => { const [yaw, y, d, fov] = C[i]; put(T, { yaw }, fit(T)(P)); T.F.set({ gaze: [0, 0], ...ex }); T.apply(c.t, {}); look(cam, V(0, y, d), V(0, y - 0.02, 0), fov); });
   };
+  // several people, a row for each: whole from the front, from the side and from behind, the face from the front and in three quarters
+  SETS.cast = async () => {
+    const L = (q.get('who') || 'lucky.doctor.colonel.latch.vera').split('.'), F = []; for (const w of L) { const [n, i] = w.split('-'), A = await K.cast(n, i ? { i: +i } : {}, w); scene.add(A.root); F.push(A); }
+    const P = { ...MV.stand, handL: [0.36, 0.84, 0.1], handR: [-0.36, 0.84, 0.1], elbowL: [1, 0, -0.5], elbowR: [-1, 0, -0.5] }, face = (q.get('face') || '').split('.');
+    K.world('cast', { scene, reset: () => { M.light(lit); } }); K.in('cast'); F.forEach((A, j) => [[22, 0.52, 1.18], [92, 0.52, 1.18], [186, 0.52, 1.18], [0, 0.92, 0.36], [36, 0.92, 0.36]].forEach(([yaw, h, high], i) => K.shot('c' + j + '_' + i, 1, c => { for (const B of F) B.root.visible = B === A; const tall = A.at('head').y > 0 ? A.h.rig.dim.shoulderY * 1.22 : 1.8, ey = A.F?.L ? A.F.L.ey : tall * 0.94; put(A, { x: 0, z: 0, yaw }, fit(A)(P)); A.F.set({ gaze: [0, 0], ...(EX[face[j] || face[0]] || {}) }); A.apply(c.t, {}); const y = i < 3 ? tall * h : ey, f = 24, H = i < 3 ? tall * high : tall * 0.27, d = H / 2 / Math.tan(f * Math.PI / 360); M.sun({ center: [0, y, 0], size: H * 0.7 }); look(cam, V(0, y, d), V(0, y, 0), f); return { blur: 0 }; })));
+  };
+  // parts of people from near: [who, yaw, bone or height, shift, height of the frame, feeling]
+  SETS.near = async () => {
+    const F = {}, L = q.get('of').split('_').map(x => x.split('.')); for (const [w] of L) if (!F[w]) { const [n, i] = w.split('-'); F[w] = await K.cast(n, i ? { i: +i } : {}, w); scene.add(F[w].root); }
+    const P = { ...MV.stand, handL: [0.26, 1.02, 0.3], handR: [-0.26, 1.02, 0.3], elbowL: [1, -0.2, -0.5], elbowR: [-1, -0.2, -0.5], palmL: [0, -1, 0], palmR: [0, -1, 0], fingersL: [-0.4, 0, 1], fingersR: [0.4, 0, 1] };
+    K.world('near', { scene, reset: () => { M.light(lit); } }); K.in('near'); L.forEach(([w, yaw, bone, H, e], i) => K.shot('n' + i, 1, c => { for (const k in F) F[k].root.visible = k === w; const A = F[w]; put(A, { x: 0, z: 0, yaw: +yaw }, fit(A)(P)); A.F.set({ gaze: [0, 0], ...(EX[e] || {}) }); A.apply(c.t, {}); const p = bone === 'face' ? V(0, A.F.L.ey - 0.02, 0) : A.at(bone).clone(), h = +H / 100, d = h / 2 / Math.tan(12 * Math.PI / 180); M.sun({ center: p.toArray(), size: h * 0.9 }); look(cam, V(p.x, p.y, p.z + d), p, 24); return { blur: 0 }; }));
+  };
   SETS.wheel = async () => { const W = makeWheel(); scene.add(W.group); W.group.position.y = -W.yb; const C = [[0, 0, 20, 40, {}], [35, 8, 22, 40, { spin: 0.3 }], [70, 0, 22, 40, { spin: 0.5 }], [10, -6, 5, 40, {}], [20, 4, 20, 40, { spin: 1, hang: 0, blur: 1, legs: 1 }], [15, 0, 9, 24, { spin: 0.12 }]];
     views(C.length, (i, c) => { const [yaw, dy, d, fov, o] = C[i], y0 = -W.yb, a = yaw * Math.PI / 180, t = i === 3 ? V(0, 0.8, 0) : i === 5 ? V(0, y0 - W.R, 0) : V(0, y0, 0); W.set(o); M.sun({ center: [0, 7, 0], size: 9 }); look(cam, V(t.x + Math.sin(a) * d, t.y + dy * 0.6, Math.cos(a) * d), t, fov); }); };
   // a thing at the origin from several sides: [yaw, pitch, distance, fov, height of the target]
@@ -68,6 +84,23 @@ export default async K => {
   SETS.worn = async () => {
     const T = await K.cast('trainee'), L = await K.cast('limper'), Y = await K.cast('freckle'), O = await K.cast('operator'), W = await K.cast('worker', { i: 1 }), W2 = await K.cast('worker', { i: 5 }), all = [T, L, Y, O, W, W2], on = [[T, 0, 20], [T, 0.45, 200], [T, 0.8, -35], [L, 0.8, 25], [Y, 0.55, 20], [O, 0.3, 25], [W, 0.45, 20], [W2, 0.45, 205]]; for (const A of all) { scene.add(A.root); console.log('[log]', A.name, Object.keys(A.h.meshes).join(' ')); }
     K.world('worn', { scene }); K.in('worn'); on.forEach(([A, g, yaw], i) => K.shot('w' + i, 1, c => { for (const q of all) q.root.visible = q === A; A.grime(g); put(A, { x: 0, z: 0, yaw }, { ...MV.stand, handL: [0.42, 1.02, 0.16], handR: [-0.3, 0.86, 0.1], footL: [0.17, 0.071, 0.06], footR: [-0.15, 0.071, -0.04] }); if (A === T) { T.capOn(i === 0); T.face(THEO.curious).apply(c.t, {}); } else { A.F.set({ gaze: [0, 0] }); A.apply(c.t, {}); } M.light({ ...lit, shade: '#9C90C8', bg: '#7FB4E8' }); M.sun({ center: [0, 0.9, 0], size: 1.6 }); look(cam, V(0, 1.05, 3.4), V(0, 0.86, 0), 32); }));
+  };
+  // the wall with the steel door: cut open, from his side, from theirs; [camera, target, fov, light, what to set]
+  SETS.split = async () => {
+    scene.remove(ground); const Z = makeSplit(); scene.add(Z.group); const C = [[0.2, 1.75, 9.2, 0.2, 1.5, 0.5, 23.5, 'cut', () => Z.mode('cut').fall(2).tint('#7D86D8', '#FFFFFF')], [4.9, 1.6, 0.7, 0.3, 1.25, 0, 44, 'dark', t => Z.mode('full').fall(0).alarm(t, true)], [5.2, 1.5, -0.9, 0.3, 1.25, 0.2, 46, 'dark', t => { Z.mode('full').fall(0).alarm(t, true); Z.door.open(104).bolts(1); }], [-4.7, 1.6, 1.0, 0, 1.45, -0.2, 50, 'warm', () => Z.mode('full')], [0.75, 1.15, -2.1, 1.1, 1.12, 0.6, 52, 'warm', () => { Z.mode('full'); Z.door.open(100).bolts(i => (i > 6 ? 1 : 0)); }], [-1.0, 1.15, -0.72, -1.02, 1.02, -1.72, 40, 'warm', () => Z.mode('full')], [-2.0, 1.9, 1.6, -2.6, 1.5, -2.3, 60, 'warm', () => Z.mode('full')], [0.9, 1.42, 0.35, 0.36, 1.38, 0.06, 40, 'dark', () => { Z.mode('full'); Z.door.dent(1).prints(3); }], [0.74, 1.4, 0.12, 0.36, 1.375, 0.055, 36, 'dent', () => { Z.mode('full'); Z.door.dent(1); }]], pick = (q.get('of') || '0.1.2.3.4.5.6.7').split('.').map(Number);
+    K.world('split', { scene, reset: () => { Z.mode('full').tint().fall(0).clock(1, 24).lamp(1).alarm(0, false); Z.door.open(0).bolts(1).wheel(0).dent(0).prints(0); } }); K.in('split'); for (const i of pick) K.shot('s' + i, 1, c => { const v = C[i]; Z.light(M, v[7] === 'dent' ? 'dark' : v[7]); if (v[7] === 'dent') M.light({ key: [0.42, 0.86, 0.3], lit: '#D6E2FF', shade: '#5A5596', rim: 0, fog: { color: '#2E2C62', from: 40, len: 14, k: 0.1 }, bg: '#1C1A44' }); v[8](c.t + 0.4); M.sun({ center: v.slice(3, 6), size: Math.max(2, Math.hypot(v[0] - v[3], v[1] - v[4], v[2] - v[5]) * 0.8) }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
+  };
+  // the valve and his hands on it; the coin
+  SETS.valve = async () => {
+    scene.remove(ground); const R = makeValveRoom(), T = await K.cast('trainee'), A = actors(K, { on: q => { if (!q.root.parent) scene.add(q.root); } }), C2 = makeTossCoin({ r: 0.4 }); scene.add(R.group, C2.group, T.root); const at = { x: 0, z: -0.98, yaw: 0 }, pick = (q.get('of') || '0.1.2.3.4.5').split('.').map(Number);
+    const grip = (P, a, b) => { let E = { ...P }; for (const [S, d] of [['L', a], ['R', b]]) { const g = R.rim(d), s = S === 'L' ? 1 : -1; put(T, at, fit(T)(E)); E = A.hold(T, S, E, { p: g.p, along: g.along.clone().multiplyScalar(-s), palm: g.out.clone().negate(), r: R.r }); } return E; }, LEAN = { ...MV.stand, hip: [0, 0.8, -0.02], chest: [24, 0, 0], head: [-2, 0, 0], elbowL: [1, 0.1, -0.4], elbowR: [-1, 0.1, -0.4], footL: [0.2, 0.071, 0.16], footR: [-0.2, 0.071, -0.2] };
+    const V8 = [[0, 1.35, 2.6, 0, 1.2, -0.6, 46, 1], [0.5, 1.5, 0.75, 0, 1.12, -0.4, 40, 1], [0, 2.1, 0.35, 0, 1.0, -0.35, 40, 1], [0, 1.35, 2.6, 0, 1.2, -0.6, 46, 0], [0, 0, 1.6, 0, 0, 0, 36, 2], [-1.6, 1.3, 0.8, 0, 1.15, -0.7, 44, 1]];
+    K.world('valve', { scene }); K.in('valve'); for (const i of pick) K.shot('v' + i, 1, c => { const v = V8[i], hot = v[7]; R.group.visible = T.root.visible = v[7] < 2; C2.group.visible = v[7] === 2; R.heat(hot === 1 ? 1 : 0).light(M, hot === 1 ? 1 : 0); C2.group.rotation.set(0.35, 0.5, 0.1); if (v[7] === 2) M.light(lit); put(T, at, grip(LEAN, -25, 205)); T.face(THEO.resolve).apply(c.t, {}); M.sun({ center: v[7] === 2 ? [0, 0, 0] : [0, 1.1, -0.5], size: 1.6 }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
+  };
+  // the two rooms with one wall between them
+  SETS.flat = async () => {
+    scene.remove(ground); const R = makeFlat(); scene.add(R.group); const C = [[0, 1.5, 9.2, 0, 1.35, 0, 24, 'cut', 'eve'], [-1.0, 1.35, 1.7, -2.3, 1.45, -2, 52, 'full', 'eve'], [-2.36, 1.6, -0.4, -2.36, 1.75, -4, 48, 'full', 'eve'], [-3.0, 1.3, 1.5, -0.5, 0.9, -1.0, 50, 'full', 'eve'], [0.6, 1.4, 1.6, 2.3, 1.1, -1.4, 56, 'full', 'eve'], [0, 1.5, 9.2, 0, 1.35, 0, 24, 'cut', 'night']], pick = (q.get('of') || '0.1.2.3.4.5').split('.').map(Number);
+    K.world('flat', { scene }); K.in('flat'); for (const i of pick) K.shot('f' + i, 1, c => { const v = C[i]; R.mode(v[7]).tint(v[7] === 'cut' ? '#8E9AE6' : '#FFFFFF', '#FFFFFF').wheel(c.t).light(M, v[8]); M.sun({ center: v.slice(3, 6), size: 4 }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
   };
   await SETS[set]();
 };

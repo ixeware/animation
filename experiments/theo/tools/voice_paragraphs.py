@@ -34,7 +34,7 @@ def main():
             k0, k1 = int(max(0, a - 0.05) / 0.005), int((z + 0.05) / 0.005); s = np.convolve(db[k0:k1], np.ones(9) / 9, 'same') if k1 - k0 > 12 else db[k0:k1]
             low = np.where(s < s.min() + 3)[0]; return (k0 + low[len(low) // 2]) * 0.005 + 0.01
         while i < len(b):
-            hit = next(((k, t) for k, t in L if b[i:i + len(t)] == t and k not in [g[0] for g in got]), None)
+            hit = max(((k, t) for k, t in L if b[i:i + len(t)] == t and k not in [g[0] for g in got]), key=lambda q: len(q[1]), default=None)      # the longest: "You knock." is also the beginning of another line
             if not hit: i += 1; continue
             j = i + len(hit[1]); a = gap(W[i - 1][2], W[i][1]) if i else max(0, W[0][1] - 0.2); z = gap(W[j - 1][2], W[j][1]) if j < len(W) else len(x) / 48000
             got.append((hit[0], a, z)); i = j
