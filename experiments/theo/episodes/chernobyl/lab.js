@@ -2,6 +2,8 @@
 import { makeSplit } from '../../engine/mk/bunker.js';
 import { makeValveRoom, makeTossCoin } from '../../engine/mk/valve.js';
 import { makeFlat, FL } from '../../engine/mk/flat.js';
+import { makeCellar, makeRover, makeChunk } from '../../engine/mk/cellar.js';
+import { makeTomb, makePlugWall, makeRoofTop } from '../../engine/mk/tomb.js';
 import { actors } from './kit.js';
 import * as THREE from 'three';
 import { cel, part, emit } from '../../engine/mk/cel.js';
@@ -101,6 +103,17 @@ export default async K => {
   SETS.flat = async () => {
     scene.remove(ground); const R = makeFlat(); scene.add(R.group); const C = [[0, 1.5, 9.2, 0, 1.35, 0, 24, 'cut', 'eve'], [-1.0, 1.35, 1.7, -2.3, 1.45, -2, 52, 'full', 'eve'], [-2.36, 1.6, -0.4, -2.36, 1.75, -4, 48, 'full', 'eve'], [-3.0, 1.3, 1.5, -0.5, 0.9, -1.0, 50, 'full', 'eve'], [0.6, 1.4, 1.6, 2.3, 1.1, -1.4, 56, 'full', 'eve'], [0, 1.5, 9.2, 0, 1.35, 0, 24, 'cut', 'night']], pick = (q.get('of') || '0.1.2.3.4.5').split('.').map(Number);
     K.world('flat', { scene }); K.in('flat'); for (const i of pick) K.shot('f' + i, 1, c => { const v = C[i]; R.mode(v[7]).tint(v[7] === 'cut' ? '#8E9AE6' : '#FFFFFF', '#FFFFFF').wheel(c.t).light(M, v[8]); M.sun({ center: v.slice(3, 6), size: 4 }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
+  };
+  // the cellar under the lid: [camera, target, fov, light, what to set]; the robot, the piece of plaster
+  SETS.cellar = async () => {
+    scene.remove(ground); const R = makeCellar(), T = await K.cast('trainee'); scene.add(R.group, T.root); const NEST = R.nest, C = [[0.6, 1.5, 5.6, 0.9, 1.75, -2, 50, 'ember', t => R.ember(1, t).fungus(1, NEST, t).tally(9), [-1.2, 0.3, 20]], [0.6, 1.5, 5.6, 0.9, 1.75, -2, 50, 'day', t => R.ember(0.7, t).sky(1, t).fungus(0.4, NEST, t), [1.4, 0.2, -30]], [2.3, 0.95, 0.9, 2.55, 0.85, -3, 44, 'ember', t => R.ember(1, t).fungus(1, NEST, t)], [2.0, 1.3, -3.55, 1.0, 1.42, -5.1, 46, 'ember', t => R.ember(1, t).fungus(1, NEST, t)], [-2.9, 1.25, 3.9, -3.7, 1.35, -1, 44, 'dark', t => R.ember(0.25, t).fungus(1, null, t), [-3.8, 0.1, 30]], [-1.9, 1.25, -1.75, -2.3, 1.05, -3.6, 42, 'ember', t => R.ember(1, t).tally(8.5)], [2.2, 0.9, 1.6, 6.6, 6.4, 0.3, 62, 'day', t => R.sky(1, t)], [1.0, 1.4, -3.4, -2.2, 1.4, 5, 56, 'ember', t => R.ember(1, t), [-1.6, 0.6, 180]]], pick = (q.get('of') || '0.1.2.3.4.5.6.7').split('.').map(Number);
+    K.world('cellar', { scene, reset: () => { R.ember(1, 0).sky(0).fungus(1).tally(0); } }); K.in('cellar'); for (const i of pick) K.shot('c' + i, 1, c => { const v = C[i]; T.root.visible = !!v[9]; if (v[9]) { put(T, { x: v[9][0], z: v[9][1], yaw: v[9][2] }, MV.stand); T.face(THEO.neutral).apply(c.t, {}); } R.light(M, v[7]); v[8](c.t); M.sun({ center: v.slice(3, 6), size: Math.max(2, Math.hypot(v[0] - v[3], v[1] - v[4], v[2] - v[5]) * 0.8) }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
+  };
+  SETS.rover = async () => { const R = makeRover(), P = makeChunk(); scene.add(R.group, P.group); P.group.position.set(0, 1.6, 0); around([[28, 14, 2.0, 30, 0.34], [90, 6, 2.0, 30, 0.34], [150, 18, 2.0, 30, 0.34], [10, 0, 0.5, 30, 1.6], [30, 10, 0.5, 30, 1.6], [10, 0, 0.5, 30, 1.6]], i => { R.drive(i * 0.02).neck(i === 0 ? -20 : 0, i === 2 ? -10 : 8).lamp(i === 1 ? 0 : 1); P.bites(i === 5 ? 3 : i === 4 ? 1 : 0); }); };
+  // the sarcophagus, its wall with the block, the roof: [camera, target, fov, which, what to set]
+  SETS.tomb = async () => {
+    scene.remove(ground); const TB = makeTomb(), PW = makePlugWall(), RT = makeRoofTop(), all = { TB, PW, RT }; for (const k in all) scene.add(all[k].group); const C = [[-18, 5, 112, 0, 30, 0, 40, 'TB', () => TB.set(0).move(1).light(M, 'eve')], [30, 4, 104, -4, 30, 0, 42, 'TB', () => TB.set(1).light(M, 'night')], [1.6, 1.5, 6.4, 0.1, 1.35, 0, 42, 'PW', () => PW.light(M).block(0)], [2.4, 1.5, 4.6, 0, 0.9, 0.4, 40, 'PW', () => PW.light(M).block(1.3)], [0.4, 1.3, 7.2, 0, 1.9, -4, 44, 'RT', () => RT.light(M)], [-40, 3, 92, -12, 9, 40, 40, 'TB', () => TB.set(0).move(2).light(M, 'eve')]], pick = (q.get('of') || '0.1.2.3.4.5').split('.').map(Number);
+    K.world('tomb', { scene }); K.in('tomb'); for (const i of pick) K.shot('t' + i, 1, c => { const v = C[i]; for (const k in all) all[k].group.visible = k === v[7]; v[8](c.t); const far = v[7] === 'TB'; M.sun({ center: far ? [0, 20, 20] : v.slice(3, 6), size: far ? 90 : Math.max(3, Math.hypot(v[0] - v[3], v[1] - v[4], v[2] - v[5]) * 0.9) }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
   };
   await SETS[set]();
 };
