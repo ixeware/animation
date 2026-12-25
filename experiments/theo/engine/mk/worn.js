@@ -1,6 +1,6 @@
 // Cloth that somebody has worked in: folds with a shade side and an ink line, seams and pockets, and soot that grows from shot to shot.
 // Everything is painted once on a front and a back view of the figure in its rest pose (metres, a mask: R shade of a fold, G ink, B where dirt sits first) and laid over all its clothes in the shader.
-//   worn(T, { cloth: ['jacket', 'pants'], skin: ['arms'], seed, coat: { hem, pocket }, ink });   T.grime(k)   0 clean .. 1 black with soot
+//   worn(T, { cloth: ['jacket', 'pants'], skin: ['arms'], seed, coat: { hem, pocket }, ink });   T.grime(k)   0 clean .. 1 black with soot;  T.folds(on);  back: '07' a number stencilled between the shoulders
 import * as THREE from 'three';
 import { rgb } from './cel.js';
 import { lerp, clamp, srand } from '../util.js';
@@ -8,12 +8,12 @@ import { lerp, clamp, srand } from '../util.js';
 const XW = 0.95, YH = 1.76, S = 580, vec = c => `vec3( ${rgb(c).toArray().map(x => x.toFixed(4)).join(', ')} )`;
 const CODE = (ink, inkS, skin) => `uniform sampler2D uWornT; uniform vec4 uWorn, uWornZ;
   void worn( inout vec3 base, inout vec3 own, inout float dark, vec3 R ) {
-    float z0 = uWornZ.x + uWornZ.z * max( 0.0, abs( R.x ) - uWornZ.y ), g = uWorn.z; vec2 q = vec2( R.x / ${XW.toFixed(3)} * 0.25 + 0.25, R.y / ${YH.toFixed(3)} ); vec3 m = textureGrad( uWornT, q + vec2( R.z > z0 ? 0.0 : 0.5, 0.0 ), dFdx( q ), dFdy( q ) ).rgb;
+    float z0 = uWornZ.x + uWornZ.z * max( 0.0, abs( R.x ) - uWornZ.y ), g = uWorn.z; vec2 q = vec2( R.x / ${XW.toFixed(3)} * 0.25 + 0.25, R.y / ${YH.toFixed(3)} ); vec3 m = textureGrad( uWornT, q + vec2( R.z > z0 ? 0.0 : 0.5, 0.0 ), dFdx( q ), dFdy( q ) ).rgb * ( 1.0 - uWornZ.w );
     ${skin ? '' : `vec3 w = clamp( fwidth( m ) * 0.75, 0.03, 0.3 ); dark = max( dark, smoothstep( 0.5 - w.r, 0.5 + w.r, m.r ) ); float l = smoothstep( 0.26, 0.6, m.g ) * 0.92; base = mix( base, ${ink ? vec(ink) : 'own * 0.7'}, l ); own = mix( own, ${inkS ? vec(inkS) : 'own * 0.6'}, l );`}
     if ( g > 0.0 ) { vec3 p = R + uWorn.w; float n = noise3( p * vec3( 13.0, 9.0, 13.0 ) ) * 0.44 + noise3( p * vec3( 34.0, 24.0, 34.0 ) ) * 0.2 + ${skin ? '0.12' : 'm.b * 0.42'}, a = stepAA( 0.98 - 0.56 * g, n, 0.0 ), b = stepAA( 1.12 - 0.56 * g, n, 0.0 ); base = mix( base, base * ${vec('#C6BCCB')}, a * 0.9 ); own = mix( own, own * ${vec('#B8AEC4')}, a * 0.9 ); base = mix( base, base * ${vec('#8E8496')}, b * 0.9 ); own = mix( own, own * ${vec('#8A8098')}, b * 0.9 ); }
   }`;
 
-function paint(J, k, { seed = 1, coat = {}, legs = true, trunk = true, pocket = true, arms = 2 } = {}) {
+function paint(J, k, { seed = 1, coat = {}, legs = true, trunk = true, pocket = true, arms = 2, back: num = '' } = {}) {
   const cv = document.createElement('canvas'), W = Math.round(XW * 4 * S), H = Math.round(YH * S); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#000000'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
   const r = srand(seed * 17 + 3), j = a => (r() - 0.5) * a, R = '#FF0000', G = '#00FF00', side = b => g.setTransform(S, 0, 0, -S, S * XW * (b ? 3 : 1), H);
   const curve = (a, c, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, v = 1 - u; return [v * v * a[0] + 2 * u * v * c[0] + u * u * b[0], v * v * a[1] + 2 * u * v * c[1] + u * u * b[1]]; }), nor = (P, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
@@ -41,6 +41,7 @@ function paint(J, k, { seed = 1, coat = {}, legs = true, trunk = true, pocket = 
         else { L(o, [0.012, -0.1], [0.06, -0.125], [0.125, -0.088], 0.03); L(o, [0.01, -0.13], [0.045, -0.17], [0.09, -0.2], 0.022); line([[0.0, hip + y(0.02)], [s * 0.002, hip - y(0.1)]], 0.0026); L(kn, [-0.064, 0.03], [0, 0.012], [0.05, 0.026], 0.028); L(kn, [0.064, 0.0], [0, -0.014], [-0.05, 0.002], 0.026, 1, -1); L(kn, [-0.06, -0.035], [0, -0.052], [0.042, -0.04], 0.024); }
         L(kn, [0.032, -0.12], [0.042, -0.21], [0.012, -0.31], 0.022); L(an, [0.056, 0.035], [0, 0.014], [-0.046, 0.03], 0.024); L(an, [-0.056, 0.076], [0, 0.054], [0.04, 0.066], 0.024, 1, -1); L(an, [0.056, 0.116], [0, 0.096], [-0.034, 0.106], 0.02);
         soot(kn[0], kn[1], 0.13 * k, back ? 0.35 : 0.95); soot(an[0], an[1] + y(0.02), 0.16 * k, 0.9); if (back) soot(s * 0.08 * k, hip - y(0.06), 0.13 * k, 0.7); } }
+    if (back && num) { g.save(); g.translate(0, cl - 0.13 * k); g.scale(-1 / S, -1 / S); g.fillStyle = G; g.font = `${0.17 * k * S}px Bebas`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(num, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000000'; for (const x of [-0.041, 0.041]) g.fillRect((x - 0.0025) * k * S, -0.09 * k * S, 0.005 * k * S, 0.18 * k * S); g.restore(); for (const s of [1, -1]) { fold([s * 0.165 * k, sh + 0.012 * k], [s * 0.115 * k, cl + 0.002 * k], [s * 0.066 * k, cl - 0.004 * k], 0.026, 1, s); fold([s * 0.14 * k, sh + 0.04 * k], [s * 0.105 * k, cl + 0.03 * k], [s * 0.07 * k, cl + 0.028 * k], 0.02, 1, -s); } }
     if (trunk && back) fold([0.02 * k, cl - 0.09 * k], [0.032 * k, wst + 0.09 * k], [-0.012 * k, wst - 0.015 * k], 0.026); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
 }
@@ -51,5 +52,5 @@ export function worn(T, { cloth = [], skin = [], seed = 1, ink = '#554D7E', inkS
   const patch = (mesh, sk) => { if (!mesh) return; const m = mesh.material, g = mesh.geometry; if (!m?.userData?.cel || m.userData.worn) return; m.userData.worn = true; if (!g.attributes.aR) { const X = g.userData.rest || g.attributes.position.array; if (X.length !== g.attributes.position.array.length) return; g.setAttribute('aR', new THREE.BufferAttribute(Float32Array.from(X), 3)); } if (!g.attributes.aF) g.setAttribute('aF', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); let f = m.fragmentShader; if (!m.defines.DYE) { m.defines.DYE = 1; f = f.replace('//DYE', 'void dye( inout vec3 base, inout vec3 own, inout float dark, vec3 R, vec2 F ) {}'); }
     f = f.replace('  void main() {\n    tear();', `${CODE(ink, inkS, sk)}\n  void main() {\n    tear();`).replace('dye( base, own, dark, vR, vF );', `dye( base, own, dark, vR, vF ); ${only && !sk ? `if ( ${only} ) ` : ''}worn( base, own, dark, vR );`); m.fragmentShader = f; Object.assign(m.uniforms, U); m.needsUpdate = true; };
   for (const n of cloth) patch(A.meshes[n], false); for (const n of skin) patch(A.meshes[n], true);
-  T.grime = v => { U.uWorn.value.z = clamp(v); return T; }; return T;
+  T.grime = v => { U.uWorn.value.z = clamp(v); return T; }; T.folds = on => { U.uWornZ.value.w = on ? 0 : 1; return T; }; return T;
 }

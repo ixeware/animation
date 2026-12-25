@@ -1,13 +1,13 @@
 // Two places people are carried through on the night of the fire. Everybody runs along x at z 0, the camera stands at z 4..5 and looks to -z; three layers behind, one before the lens.
 //   const T = makeTurbineHall();  T.light(M)      machines, pipes and columns against windows full of fire; T.fire(F, X, t) flames and the smoke that is lit from below
-//   const Y = makeGallery();  Y.light(M);  Y.wind(t);  Y.beam(t, k)      a glazed bridge over the yard: blue light through the frames lies on the floor
+//   const Y = makeGallery();  Y.light(M);  Y.wind(t)      a glazed bridge over the yard: blue light through the frames lies on the floor
 import * as THREE from 'three';
 import { cel, SHADOW_LAYER } from './cel.js';
-import { merge, cyl, sph, box, lathe, extr, poly } from './gear.js';
+import { merge, cyl, sph, box, poly } from './gear.js';
 import { canvasTex, tint, sliver, blot } from './tex.js';
 import { halo } from './build.js';
-import { things, sub, PC2, PEN, INK, WEAR, valve, cables, loose, radiator, fern, extinguisher, poster, plate, peel, crack, drip, hatch, wallPaint, bench, arrowSign, clock } from './plant.js';
-import { lerp, clamp, DEG, srand } from '../util.js';
+import { things, sub, PC2, PEN, valve, cables, loose, radiator, fern, extinguisher, plate, wallPaint, arrowSign, clock } from './plant.js';
+import { lerp, srand } from '../util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...o });
 // steel plates with a tread, seams, rivets, oil; w x l metres
@@ -99,4 +99,3 @@ export function makeGallery({ seed = 4, n = 9 } = {}) {
   K.wind = t => { for (const { g, w, s, rest } of cur) { const A = g.attributes.position.array; for (let i = 0; i < A.length; i += 3) { const u = rest[i] / w + 0.5, v = (1.0 - rest[i + 1]) / 2.0, f = v ** 1.3; A[i] = rest[i] + 0.05 * f * Math.sin(t * 3 + s) + 0.03 * Math.sin(u * 16 + s) * f; A[i + 1] = -1.0 + rest[i + 1] + 0.32 * f * f; A[i + 2] = 0.03 * Math.sin(u * 21) + f * (0.55 + 0.16 * Math.sin(t * 4.2 + s * 2 + v * 3)) + 0.07 * f * Math.sin(u * 13 - t * 7 + v * 5); } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); } hang.rotation.z = 0.12 * Math.sin(t * 3.3); return K; };
   return K.wind(0);
 }
-void extr; void lathe; void INK; void WEAR; void peel; void crack; void drip; void hatch; void bench; void poster; void DEG; void clamp;

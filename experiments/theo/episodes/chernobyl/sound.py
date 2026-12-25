@@ -111,9 +111,9 @@ def sfx_night(K):
     t = off; K.put(L.powerdown(1.0, 3), t, -13); [K.put(L.tick(7 + i % 3, 1.1 - 0.05 * i), t + 0.1 + 0.055 * i, -22 - 2 * (i % 2), 0.6 * np.sin(i * 2.1)) for i in range(13)]; K.put(L.breathy(0.7, 1500, 500, 9, 0.2), t + 0.25, -27, 0.3)
     # one needle does not
     t = CUE['needle'][0]; [K.put(L.tick(11 + i, 1.5), t - 0.24 + 0.05 * i, -22) for i in range(5)]; K.put(Z.spring_needle(0.5, 3), t, -10).put(X.quake(SH['hush'] - t, 107), t, -14); K.put(X.crack(47, 2600), CUE['crack'][0], -8, 0.1).put(L.shatter(0.7, 9, 20, 0.6), CUE['crack'][0] + 0.01, -14, 0.1)
-    t = CUE['alarm'][0]; K.put(Z.klaxon(z - t, 3), t, -12).put(Z.panic(0.4, 3, 17), t + 0.1, -21, -0.3)
-    # half a second of nothing. A tone in the ear, one stone that turns in the air
-    K.cut(z, 0.006).put(L.beep(5200, 0.4) * np.hanning(ns(0.4)), z + 0.03, -44)
+    t = CUE['alarm'][0]; K.put(Z.klaxon(z - t, 3), t, -12).put(Z.panic(0.4, 3, 17), t + 0.1, -21, -0.3); f = SH['faces']; [K.put(L.gasp(0.3, 5 + i), f + 0.02 + 0.05 * i, -13 - 2 * i, (0.0, 0.35, 0.55)[i]) for i in range(3)]
+    # half a second of nothing. A tone in the ear, one stone that turns in the air; then one eye, and only his blood
+    d = CUE['floor'][0] - z; K.cut(z, 0.006).put(L.beep(5200, d) * np.hanning(ns(d)), z + 0.03, -44); p = SH['pupil']; K.put(S.heart(), p + 0.05, -14).put(X.quake(CUE['floor'][0] - p, 113) * np.linspace(0, 1, ns(CUE['floor'][0] - p))[:, None] ** 2, p, -23)
     # the floor goes up; a building goes out; the lid is over it
     f, b = CUE['floor'][0], CUE['blast'][0]; K.cut(f - 0.075, 0.02).put(X.suck(b - f), f, -12).put(Z.thick(Z.explosion(3.2, 3, 1.1), 4, 0.35), b, -1.5).put(Z.lid_bell(2.4, 61, 5, 0.7), b, -9).put(S.steam(1.2, 5), b + 0.02, -17).put(X.pop(420, 13), b + 0.1, -22)
     a, t = CUE['swell'][0], CUE['burst out'][0]; K.cut(a, 0.03, 0.18).put(Z.panels(t - a, 5), a, -8).put(X.suck(t - a), a, -9).cut(t - 0.05, 0.01).put(Z.thick(Z.explosion(4.2, 13, 1.5), 6, 0.3), t, 0).put(L.shatter(1.6, 11, 60), t + 0.03, -14).put(L.wall(2.4, 15, 1.0, 0.05), t + 0.05, -13)
@@ -141,6 +141,7 @@ def sfx_night(K):
     t = CUE['carry'][2]; K.cut(t, 0.02, 0.1).put(X.swing(0.35, 55, 400, 3200, 0.8), t - 0.05, -11).put(L.walk('shoe', 9, 0.15, None, None, 41), t + 0.04, -10).put(L.grit(1.0, 24, (400, 2400), 13), t + 0.1, -20).put(X.flyby(0.5, 57, 0.6, 800), t + 0.95, -13)
     # outside; and what the badge says
     t, z = SH['out'], DUR; K.cut(t, 0.06, 0.0).put(Z.column(1.3, 7), t, -26, 0.4).put(X.wind(z - t, 103, 360), t, rms=-38).put(X.pant(0.5, 91), t + 0.15, -22).put(X.pant(0.45, 93), t + 0.75, -25).put(Z.crickets(1.1, 7), t, rms=-46); t = CUE['badge'][0]; K.put(X.swing(0.3, 59, 500, 1900, 0.4), t - 0.12, -19).put(X.cloth(0.2, 27), t, -26)
+    w = CUE['wipe'][0]; K.put(L.lay(0.5, (0, X.cloth(0.44, 29), 1), (0.03, L.grit(0.34, 30, (900, 4600), 15, 1.0), 0.4)), w - 0.03, -9, 0.05)      # three fingers over plastic, with what lay on it
     s = SH['badge'] - 0.1; K.put(Z.geiger(z - s, lambda u: 5 + 9 * u + 240 * max(0, (u - 0.42) / 0.58) ** 2.2, 33, 0.15), s, -7.5)
 def sfx(): K = Track(); sfx_hook(K); sfx_night(K); K.cut(DUR - 0.03, 0.02); return K.b[:N]
 
