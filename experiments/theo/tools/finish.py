@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Last step: picture + sound -> the file to hand over.
 
-    python3 tools/finish.py ep01_save_point [--out file.mp4] [--kbps 8000] [--no-fade] [--unchecked] [--sound]
+    python3 tools/finish.py ep01_save_point [--out file.mp4] [--kbps 8000] [--no-fade] [--unchecked] [--sound] [--video build/<ep>/p2.mp4 --mix build/<ep>/mix_2.wav]
 
 Takes build/<ep>/video.mp4 (render.mjs) and build/<ep>/mix.wav (tools/sound.py), lays re-rendered shots over the picture,
 fades the last third of a second to black (the file is an excerpt; the film itself goes on) and encodes H.264 in two passes
 with AAC sound: 1920x1080, bt709, moov atom in front, at the rate of the render (30 fps; 60 after render.mjs --fps 60).
 --sound: only mix.wav is new, the picture is copied out of the finished file (seconds instead of minutes).
+--video, --mix: a part of a long film instead of the whole; finished parts are put in a row by tools/chain.py without coding their pictures again.
 
 Re-rendered shots: a file build/<ep>/patches/<first frame>.mp4, made with
     node render.mjs --ep <ep> --from <s> --to <s> --out patches/0375.mp4
@@ -70,9 +71,9 @@ def main():
     a = sys.argv[1:]; ep = a[0]; build = HERE / 'build' / ep
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     kbps = int(opt('--kbps', 8000))
-    video, mix = build / 'video.mp4', build / 'mix.wav'
+    video, mix = Path(opt('--video', build / 'video.mp4')), Path(opt('--mix', build / 'mix.wav'))
     FPS = rate(video); n = frames(video); dur = n / FPS
-    patches = sorted((build / 'patches').glob('*.mp4')) if (build / 'patches').is_dir() else []
+    patches = sorted((build / 'patches').glob('*.mp4')) if (build / 'patches').is_dir() and '--video' not in a else []
     stale = [p.name for p in patches if p.stat().st_mtime < video.stat().st_mtime]
     if stale: sys.exit(f'patches older than video.mp4 (delete them or render them again): {", ".join(stale)}')
     draft = [p.name for p in [video, *patches] if not checked(p)]

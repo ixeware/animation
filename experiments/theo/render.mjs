@@ -2,7 +2,7 @@
 //   node render.mjs --stills 0.5,3.2,5.3            -> build/<ep>/stills/t*.jpg + sheet.jpg
 //   node render.mjs --shots [--per 2] [--pick 3,4,9] -> one (or --per N) frame of every shot, labelled sheet(s)
 //   node render.mjs --eval "S.camera.position.toArray()" --at 2.3   -> render that frame, print the expression (S: the stage)
-//   node render.mjs --check [--per 2] [--pick 3,4] [--from 0 --to 10] -> build/<ep>/check: the frame check that every render needs
+//   node render.mjs --check [--per 2] [--pick 3,4] [--from 0 --to 10] -> build/<ep>/check (check_<part> with --q part=...): the frame check that every render needs
 //   node render.mjs --check-ok --note "what was looked at"            -> sign the check off (after looking at its pictures)
 //   node render.mjs [--from 0 --to 10] [--out video.mp4] -> silent video + cues.json   (--cues: only cues.json)
 //   node render.mjs --q part=night --patch 804-823,1426-1453 -> repaired shots of one part, in its frames, the last one not included -> patches/night_804.mp4 …
@@ -82,7 +82,8 @@ function sheet(files, labels, out, cols, cell) {
 }
 // ---- frame check ----------------------------------------------------------------------------------------------------------
 // A render is allowed only for shots that were checked with exactly these sources (see README, "Проверка кадров").
-const CHECK = path.join(BUILD, 'check'), APPROVED = path.join(BUILD, 'check_ok.json');
+const PART = new URLSearchParams(extra).get('part'), OF = PART ? '_' + PART.replace(/[^\w.-]/g, '-') : '';      // every --q part=... keeps its own check and sign-off, so that two can run side by side
+const CHECK = path.join(BUILD, 'check' + OF), APPROVED = path.join(BUILD, `check_ok${OF}.json`);
 function sourcesHash() {      // everything a frame is made of: engine, sets, the episode, the page and its flags
   const files = [path.join(HERE, 'index.html')];
   const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(p); } };
