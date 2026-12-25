@@ -2,7 +2,7 @@
 //   sticker() puts it on him; the numbers are those of THEO (world/theo.js), and two more:
 //   macro  0..1   0 the plain signs of a middle shot, 1 a face that fills the frame: an iris with rings, a lid with lashes, a feathered brow, creases, pores
 //   glint  0..1   the white spot in the eye
-//   mirror 0..1   what he sees stands in his pupils and grows: a wrecking ball on its chain (MIRROR.draw may be another drawing: (g, x, y, r) in head units)
+//   mirror 0..1   what he sees stands in his pupils and grows: a wrecking ball on its chain (MIRROR.draw may be another drawing: (g, x, y, r) in head units; MIRROR.scene(g, { ex, ey, rx, ry, m }) a whole picture for the one deep eye instead of the arena, y up)
 //   deep   0..1   one eye fills the frame (with zoom: [x, y, half] in head units, the part of the face that gets all the pixels; his eyes stand at x = -0.305 and 0.305):
 //          fibres, the rings of the floor and the arches mirrored in it, what flies at him with its bolts and its tail of speed, a wet edge, more lashes
 //   marks  [[kind, x, y, size, turn (rad), strength 0..1], ...]   what the blows leave on him (head units, 1 = radius of the head): 'bolt' the print of a bolt,
@@ -41,13 +41,15 @@ function deepEye(g, ex, ey, rx, ry, D, m) {
   const E2 = (x, y, a, b, r = 0) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); }; g.save(); g.globalAlpha = D; E2(ex, ey, rx, ry); g.clip();
   const q = g.createLinearGradient(0, ey + ry, 0, ey - ry); q.addColorStop(0, '#0B0816'); q.addColorStop(0.42, '#1B1538'); q.addColorStop(0.72, '#43367E'); q.addColorStop(1, '#8172C4'); g.fillStyle = q; g.fillRect(ex - rx, ey - ry, 2 * rx, 2 * ry);
   const r = srand(12); for (let i = 0; i < 64; i++) { const a = i / 64 * TAU + 0.05 * r(), k0 = lerp(0.5, 0.66, r()), k1 = lerp(0.8, 0.97, r()); brush(g, [[ex + Math.cos(a) * rx * k0, ey + Math.sin(a) * ry * k0], [ex + Math.cos(a + 0.02) * rx * (k0 + k1) / 2, ey + Math.sin(a + 0.02) * ry * (k0 + k1) / 2], [ex + Math.cos(a) * rx * k1, ey + Math.sin(a) * ry * k1]], u => 0.0021 * Math.sin(Math.PI * clamp(u, 0.05, 0.95)), r() < 0.5 ? 'rgba(150,136,214,0.5)' : 'rgba(18,14,36,0.6)'); }
+  if (MIRROR.scene) MIRROR.scene(g, { ex, ey, rx, ry, m, D }); else {
   // the square in it: the arches on the horizon, the rings of the floor
   const hy = ey - ry * 0.2; g.strokeStyle = 'rgba(206,196,244,0.5)'; g.lineWidth = 0.0015; for (let i = -3; i <= 3; i++) { const x = ex + i * rx * 0.27, w = rx * 0.1; g.beginPath(); g.moveTo(x - w, hy); g.lineTo(x - w, hy + ry * 0.1); g.arc(x, hy + ry * 0.1, w, Math.PI, 0, true); g.lineTo(x + w, hy); g.stroke(); } g.beginPath(); g.moveTo(ex - rx, hy); g.lineTo(ex + rx, hy); g.stroke();
   for (const [k, w, c] of [[0.92, 0.0042, 'rgba(255,190,150,0.42)'], [0.66, 0.0022, 'rgba(236,228,255,0.5)'], [0.4, 0.0036, 'rgba(255,190,150,0.5)'], [0.18, 0.002, 'rgba(236,228,255,0.6)']]) { g.strokeStyle = c; g.lineWidth = w; E2(ex, ey - ry * 0.6, rx * k, ry * k * 0.24); g.stroke(); }
+  }
   g.strokeStyle = '#9A8CD6'; g.lineWidth = 0.0045; E2(ex, ey, rx * 0.965, ry * 0.965); g.stroke(); g.strokeStyle = 'rgba(16,12,34,0.9)'; g.lineWidth = 0.0035; E2(ex, ey, rx * 0.9, ry * 0.9); g.stroke();
   g.fillStyle = '#FF9A3C'; for (let i = 0; i < 9; i++) { const a = lerp(2.62, 3.9, i / 8); E2(ex + Math.cos(a) * rx * 0.8, ey + Math.sin(a) * ry * 0.8, 0.0021, 0.0021); g.fill(); }
   // the thing: lines of speed that run to it from the horizon, then the ball
-  if (m > 0.01) { const R = rx * lerp(0.1, 0.98, m), bx = ex - rx * 0.1 * (1 - m), by = ey + ry * lerp(0.02, -0.06, m); for (let i = 0; i < 15; i++) { const a = i / 15 * TAU + 0.3 * r(), l = R * lerp(1.25, 2.3, r()); brush(g, [[bx + Math.cos(a) * R * 1.08, by + Math.sin(a) * R * 1.08], [bx + Math.cos(a) * (R + l) / 2, by + Math.sin(a) * (R + l) / 2], [bx + Math.cos(a) * l, by + Math.sin(a) * l]], u => R * 0.06 * Math.sin(Math.PI * clamp(u, 0.04, 0.96)), 'rgba(255,255,255,0.8)'); } MIRROR.draw(g, bx, by, R, true); }
+  if (m > 0.01 && !MIRROR.scene) { const R = rx * lerp(0.1, 0.98, m), bx = ex - rx * 0.1 * (1 - m), by = ey + ry * lerp(0.02, -0.06, m); for (let i = 0; i < 15; i++) { const a = i / 15 * TAU + 0.3 * r(), l = R * lerp(1.25, 2.3, r()); brush(g, [[bx + Math.cos(a) * R * 1.08, by + Math.sin(a) * R * 1.08], [bx + Math.cos(a) * (R + l) / 2, by + Math.sin(a) * (R + l) / 2], [bx + Math.cos(a) * l, by + Math.sin(a) * l]], u => R * 0.06 * Math.sin(Math.PI * clamp(u, 0.04, 0.96)), 'rgba(255,255,255,0.8)'); } MIRROR.draw(g, bx, by, R, true); }
   // the shadow of the lid, a wet edge below
   const sh = g.createLinearGradient(0, ey + ry, 0, ey + ry * 0.1); sh.addColorStop(0, 'rgba(10,7,22,0.85)'); sh.addColorStop(1, 'rgba(10,7,22,0)'); g.fillStyle = sh; g.fillRect(ex - rx, ey, 2 * rx, ry); brush(g, [[ex - rx * 0.72, ey - ry * 0.68], [ex - rx * 0.3, ey - ry * 0.92], [ex + rx * 0.3, ey - ry * 0.93]], u => 0.0055 * Math.sin(Math.PI * clamp(u, 0.03, 0.97)), 'rgba(236,240,255,0.85)');
   g.restore();

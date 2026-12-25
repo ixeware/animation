@@ -1227,11 +1227,14 @@
    "height": 0.5,
    "proportions": 0.6,
    "targets": {
-    "head/head-round": 0.4,
-    "eyes/eye-scale": 0.95,
-    "eyes/eye-height2": 0.6,
+    "head/head-round": 0.5,
+    "eyes/eye-scale": 1.6,
+    "eyes/eye-height2": 0.9,
     "nose/nose-scale-horiz": 0.2,
-    "armslegs/hand-scale": 0.8
+    "armslegs/hand-scale": 0.9,
+    "head/head-scale-horiz": 0.9,
+    "head/head-scale-vert": 0.8,
+    "head/head-scale-depth": 0.9
    }
   }
  ]
