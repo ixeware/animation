@@ -118,7 +118,8 @@ def sfx_wall(K):
     K.put(X.pop(820, 3), c['eyes open'][0], -21).put(X.pop(940, 5), c['eyes open'][0] + 0.05, -23); t = c['belly'][0]; K.put(Z.thick(Z.stomach(0.72, 5), 2), t, -4.5).put(L.grit(0.8, 20, (500, 3000), 7, 1.2, 1), c['pebbles'][0] + 0.12, -17, 0.3).put(X.quake(0.6, 19), t, -19)
     # it grows
     t = c['grow'][0]; K.cut(SH['fungus1'], 0.04, 0.1).put(growing(1.5, 5, 70), t, -15).put(growing(1.6, 9, 46), SH['fungus2'], -20, -0.3).put(L.stamp(7, 1.2), c['stamp'][0], -8, 0.1)
-    t = SH['fungus3']; K.put(X.leather(3.0, 17), t, -27).put(growing(2.6, 13, 34), t, -25, -0.4).put(rustle(0.9, 5), c['rustle'][0], -17, -0.2).put(Z.fire(3.0, 15), t, rms=-41); [K.put(X.chalk(0.34), a, -18, 0.3 - 0.4 * i) for i, a in enumerate(c['chalk'][1:3])]
+    t = SH['fungus3']; K.put(X.leather(3.0, 17), t, -27).put(growing(2.6, 13, 34), t, -25, -0.4).put(rustle(0.9, 5), c['rustle'][0], -17, -0.2).put(Z.fire(3.0, 15), t, rms=-41); [K.put(X.chalk(0.34), a, -18, (-0.45, 0.25)[i]) for i, a in enumerate(c['chalk'][1:3])]
+    [K.put(X.swing(0.28, 51 + i, 900, 3000, 0.9), a - 0.27, -24, 0.3 * (-1) ** i).put(lay(0.3, (0, X.pop(300 + 45 * (i % 4), 5 + i), 1), (0.035, X.pop(520 + 70 * (i % 4), 9 + i), 0.6)), a, -16, 0.25 * (-1) ** i) for i, a in enumerate(c['swallow'])]      # it swallows
     K.cut(SH['fungus4'], 0.03, 0.2).put(rustle(0.45, 9, 44), c['turn to him'][0] - 0.04, -10).put(X.swing(0.3, 23, 500, 2100, 0.2), c['turn to him'][0], -20).cut(c['turn to him'][0] + 0.55, 0.1, 0.05)
     # you eat the wall
     K.cut(SH['bite'], 0.02, 0.0)
@@ -357,7 +358,7 @@ def music():
 
 # ---- the desk -----------------------------------------------------------------------------------------------------------------------------------------------------
 RIDE = dict(doctor1=3, doctor2=4, colonel1=-1, colonel2=-2, coin1=8, coin2=8, coin3=7, toss=3, sorry=6, look=4, palms=6, split1=4, radio=2, watch=2, write=2, split2=2, stillk=3, hours=4, vera=3, wallsplit=2, bandage=1, circle=2, promise=2,
-            nine2=5, nine3=5, fungus1=3, fungus2=3, fungus3=4, fungus4=4, dent1=2, dent2=2, dent3=8, robot1=7, robot2=2, robot3=2, photo2=2, foot1=5, foot2=4, foot3=12, foot4=2, stays=4, april=4, filling=2, vein1=6, vein2=8, knock3=9, out1=1, out2=3, out3=1)
+            nine2=5, nine3=5, fungus1=3, fungus2=3, fungus3=4, feed=4, fungus4=4, dent1=2, dent2=2, dent3=8, robot1=7, robot2=2, robot3=2, photo2=2, foot1=5, foot2=4, foot3=12, foot4=2, stays=4, april=4, filling=2, vein1=6, vein2=8, knock3=9, out1=1, out2=3, out3=1)
 def ride():                                                                    # the hand on the music's fader: dB for every shot, moved on the cut
     P = [(0, RIDE.get(next(iter(SH)), 0))]
     for (a, t0), (b, t1) in zip(list(SH.items()), list(SH.items())[1:]): P += [(t1 - 0.03, RIDE.get(a, 0)), (t1 + 0.03, RIDE.get(b, 0))]
