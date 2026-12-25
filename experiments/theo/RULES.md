@@ -163,10 +163,14 @@
 
 ```sh
 cd experiments/theo && npm install && pip install numpy scipy
+# всё новое в 60 кадрах в секунду: ключ --fps 60 в каждой команде render.mjs
 node render.mjs --ep <серия> --stills 1.0,2.5 --cols 4 --cell 480 --dir p1 --q "part=hook"   # кадры на просмотр, ~25 штук за 30 с
 node render.mjs --ep <серия> --check --q "part=hook"                                         # кадры каждого плана и подозрительные места
 node render.mjs --ep <серия> --check-ok --note "что просмотрено" --q "part=hook"
 node render.mjs --ep <серия> --workers 4 --q "part=hook" --out hook.mp4                       # 0,3–0,4 с на кадр, минута за 11 минут
+# много мест в одном фильме: кусками по 13–20 с, иначе страницы съедают память (границы на склейках)
+node render.mjs --ep <серия> --fps 60 --workers 4 --from 0 --to 19.1333333 --out r0.mp4
+node render.mjs --ep <серия> --fps 60 --join r0.mp4,r1.mp4,r2.mp4                              # -> video.mp4, подпись проверки сохраняется
 node render.mjs --ep <серия> --cues && python3 episodes/<серия>/sound.py                      # метки всей серии и сведение
 node render.mjs --ep breath --fps 60 --stills 1.2,2.4                                        # сцена в 60 кадров в секунду, ключ --fps нужен в каждой команде
 python3 tools/finish.py <серия>                                                              # файл для YouTube
