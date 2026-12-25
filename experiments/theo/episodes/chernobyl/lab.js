@@ -5,6 +5,9 @@ import { put } from '../../engine/mk/act.js';
 import { THEO } from '../../engine/mk/theo.js';
 import { MV } from '../../engine/mk/moves.js';
 import { look } from '../../engine/stage.js';
+import { makeWheel, makeTank, makeTanks, makeSign, makeCucumber, makeFork, makeGauge } from '../../engine/mk/zone.js';
+
+import { sunStar } from '../../engine/mk/pripyat.js';
 
 const glow = T => { T.stick.halo(0.006, '#74F21E'); for (const g of T.stick.hm) emit(g, { k: 1, color: '#7DF228' }); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -17,5 +20,15 @@ export default async K => {
     const P = { ...MV.stand, handL: [0.42, 0.86, 0.14], handR: [-0.42, 0.86, 0.14], elbowL: [1, 0, -0.5], elbowR: [-1, 0, -0.5], curlL: 0.8, curlR: 0.8 }, P2 = { ...MV.stand, handL: [0.52, 1.5, 0.28], elbowL: [1, -0.5, 0], curlL: 1, palmL: [-1, 0.1, 0.2], fingersL: [0, 1, 0.1], handR: [-0.62, 1.62, 0.1], elbowR: [-1, -0.4, -0.1], curlR: [0.7, 0, 1, 1, 1], palmR: [0.2, 0, 1], fingersR: [0, 1, 0] };
     views(C.length * 2, (i, c) => { const [yaw, y, d, fov] = C[i % C.length]; put(T, { yaw }, i < C.length ? P : P2); T.face({ ...THEO.smirk }).apply(c.t, {}); T.veins?.set({ grow: 1, k: +(q.get('k') ?? 1) }); if (T.h.asset.name === 'theo90') glow(T); look(cam, V(0, y, d), V(0, y - 0.02, 0), fov); });
   };
+  SETS.wheel = async () => { const W = makeWheel(); scene.add(W.group); W.group.position.y = -W.yb; const C = [[0, 0, 20, 40, {}], [35, 8, 22, 40, { spin: 0.3 }], [70, 0, 22, 40, { spin: 0.5 }], [10, -6, 5, 40, {}], [20, 4, 20, 40, { spin: 1, hang: 0, blur: 1, legs: 1 }], [15, 0, 9, 24, { spin: 0.12 }]];
+    views(C.length, (i, c) => { const [yaw, dy, d, fov, o] = C[i], y0 = -W.yb, a = yaw * Math.PI / 180, t = i === 3 ? V(0, 0.8, 0) : i === 5 ? V(0, y0 - W.R, 0) : V(0, y0, 0); W.set(o); M.sun({ center: [0, 7, 0], size: 9 }); look(cam, V(t.x + Math.sin(a) * d, t.y + dy * 0.6, Math.cos(a) * d), t, fov); }); };
+  // a thing at the origin from several sides: [yaw, pitch, distance, fov, height of the target]
+  const around = (C, f) => views(C.length, (i, c) => { const [yaw, p, d, fov, ty = 0] = C[i], a = yaw * Math.PI / 180, b = p * Math.PI / 180, r = f?.(i, c); M.sun({ center: [0, ty, 0], size: d * 0.4 }); look(cam, V(Math.sin(a) * Math.cos(b) * d, ty + Math.sin(b) * d, Math.cos(a) * Math.cos(b) * d), V(0, ty, 0), fov); return r; });
+  SETS.tank = async () => { const T = makeTank({ n: 9 }); scene.add(T.group); around([[40, 14, 14, 30, 1.2], [90, 5, 14, 30, 1.2], [0, 6, 13, 30, 1.2], [215, 30, 14, 30, 1.2], [20, 4, 7.5, 40, 1.6], [25, 50, 13, 30, 1.2]], i => { T.aim(i === 5 ? 30 : 0, i === 5 ? 10 : 2); }); };
+  SETS.sign = async () => { const S = makeSign(); scene.add(S.group); S.tilt(5); around([[0, 0, 5.6, 34, 1.8], [35, 5, 5.6, 34, 1.8], [0, 0, 2.6, 34, 2.3]]); };
+  SETS.food = async () => { const g = new THREE.Group(), C = makeCucumber(), F = makeFork(); scene.add(g); g.position.y = 1; g.add(C.group, F.group); F.group.position.set(0.005, -0.13, 0.012); C.group.rotation.x = 0.3; around([[0, 0, 0.75, 30, 1], [40, 10, 0.75, 30, 1], [-30, -8, 0.75, 30, 1], [0, 0, 0.75, 30, 1]], i => { C.bites(i === 3 ? 2 : i === 2 ? 3 : 1); }); };
+  SETS.gauge = async () => { const A = makeGauge(); A.group.position.y = 1; scene.add(A.group); around([[0, 5, 0.6, 30, 1], [35, 20, 0.6, 30, 1]], i => { A.level(9, i ? 0.5 : 0); }); };
+  SETS.square = async () => { const P = await K.place('pripyat'), A = makeTanks(); scene.remove(ground); scene.add(P.group, A.group); const C = [[0, 1.2, 4.2, 0, 1.6, 0, 40], [0, 2.4, -5, 0, 2.6, 10, 50], [-20, 14, 44, 0, 3, 0, 42], [28, 3, 14, 0, 3, -6, 45], [0, 40, 52, 0, 0, 0, 45], [-3, 1.5, -2, -30, 6, -40, 45]];
+    K.world('sq', { scene, reset: () => { P.light(M); M.sun({ center: [0, 2, 8], size: 30 }); } }); K.in('sq'); for (const [i, q] of C.entries()) K.shot('q' + i, 1, c => { P.show({ front: ![0, 2, 4].includes(i) }); look(cam, V(...q.slice(0, 3)), V(...q.slice(3, 6)), q[6]); return { blur: 0, overlay: g => { const s = K.px(P.sun); if (i === 0 || i === 5) sunStar(g, s[0] ?? s.x, s[1] ?? s.y, 40); } }; }); };
   await SETS[set]();
 };

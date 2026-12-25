@@ -171,6 +171,8 @@ const FS = /* glsl */`
     varying vec3 vR; varying vec2 vF;
     float pen( float d, float w ) { float f = max( fwidth( d ), 1e-6 ), h = max( w * 0.5, f * 0.55 ); return 1.0 - smoothstep( h - f * 0.55, h + f * 0.55, abs( d ) ); }      // a line where d = 0, w wide (m)
     float band( float x, float a, float b ) { return stepAA( a, x, 0.0 ) * ( 1.0 - stepAA( b, x, 0.0 ) ); }
+    float hs3( vec3 p ) { p = fract( p * 0.3183099 + vec3( 0.71, 0.113, 0.419 ) ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+    float noise3( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( hs3( i ), hs3( i + vec3( 1, 0, 0 ) ), f.x ), mix( hs3( i + vec3( 0, 1, 0 ) ), hs3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( hs3( i + vec3( 0, 0, 1 ) ), hs3( i + vec3( 1, 0, 1 ) ), f.x ), mix( hs3( i + vec3( 0, 1, 1 ) ), hs3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }      // 0..1, one bump per metre: noise3( R * 3.0 )
     #ifdef MASK      // patterns painted on a soft mask (engine/mk/pattern.js): a crisp edge at any distance
       vec4 mask( vec2 q ) { vec4 m = texture2D( uMask, q ), w = max( fwidth( m ) * 0.75, vec4( 0.004 ) ); return smoothstep( 0.5 - w, 0.5 + w, m ); }
     #endif
