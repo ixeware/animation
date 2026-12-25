@@ -4,6 +4,7 @@ import { makeValveRoom, makeTossCoin } from '../../engine/mk/valve.js';
 import { makeFlat, FL } from '../../engine/mk/flat.js';
 import { makeCellar, makeRover, makeChunk } from '../../engine/mk/cellar.js';
 import { makeTomb, makePlugWall, makeRoofTop } from '../../engine/mk/tomb.js';
+import { makeDesk } from '../../engine/mk/desk.js';
 import { actors } from './kit.js';
 import * as THREE from 'three';
 import { cel, part, emit } from '../../engine/mk/cel.js';
@@ -105,6 +106,12 @@ export default async K => {
     K.world('flat', { scene }); K.in('flat'); for (const i of pick) K.shot('f' + i, 1, c => { const v = C[i]; R.mode(v[7]).tint(v[7] === 'cut' ? '#8E9AE6' : '#FFFFFF', '#FFFFFF').wheel(c.t).light(M, v[8]); M.sun({ center: v.slice(3, 6), size: 4 }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
   };
   // the cellar under the lid: [camera, target, fov, light, what to set]; the robot, the piece of plaster
+  // Lucky's desk at night: --q part=lab,set=desk,of=0.1.2.3
+  SETS.desk = async () => {
+    scene.remove(ground); const R = makeDesk(), T = await K.cast('lucky'); scene.add(R.group, T.root); const A = actors(K, { on: x => x, scene }), pick = (q.get('of') || '0.1.2.3').split('.').map(Number), SITD = { ...MV.stand, hip: [0, 0.5, 0], hipRot: [6, 0, 0], chest: [6, 0, 0], head: [6, 0, 0], footL: [0.12, 0.071, 0.44], footR: [-0.12, 0.071, 0.4], kneeL: [0.2, 0.4, 1], kneeR: [-0.2, 0.4, 1], handL: [0.24, 0.79, 0.42], handR: [-0.24, 0.79, 0.4], palmL: [0, -1, 0], palmR: [0, -1, 0], fingersL: [-0.3, 0, 1], fingersR: [0.3, 0, 1], curlL: 0.3, curlR: 0.3 };
+    const C = [[0.5, 1.55, 1.75, 0.0, 1.05, -0.5, 40], [0.1, 1.42, -0.25, 0.0, 0.78, 0.1, 40], [-0.5, 1.2, 0.9, 0.46, 0.86, 0.02, 34], [0.0, 1.3, 1.1, 0.0, 1.3, -0.6, 34]];
+    K.world('desk', { scene, reset: () => 0 }); K.in('desk'); for (const i of pick) K.shot('d' + i, 1, c => { const v = C[i]; R.light(M); R.flip(i === 1 ? c.lt : 0); T.root.visible = i !== 1; A.show(c, T, { x: 0, z: -0.72, yaw: 0 }, SITD, EX.calm); M.sun({ center: v.slice(3, 6), size: 1.6 }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
+  };
   SETS.cellar = async () => {
     scene.remove(ground); const R = makeCellar(), T = await K.cast('trainee'); scene.add(R.group, T.root); const NEST = R.nest, C = [[0.6, 1.5, 5.6, 0.9, 1.75, -2, 50, 'ember', t => R.ember(1, t).fungus(1, NEST, t).tally(9), [-1.2, 0.3, 20]], [0.6, 1.5, 5.6, 0.9, 1.75, -2, 50, 'day', t => R.ember(0.7, t).sky(1, t).fungus(0.4, NEST, t), [1.4, 0.2, -30]], [2.3, 0.95, 0.9, 2.55, 0.85, -3, 44, 'ember', t => R.ember(1, t).fungus(1, NEST, t)], [2.0, 1.3, -3.55, 1.0, 1.42, -5.1, 46, 'ember', t => R.ember(1, t).fungus(1, NEST, t)], [-2.9, 1.25, 3.9, -3.7, 1.35, -1, 44, 'dark', t => R.ember(0.25, t).fungus(1, null, t), [-3.8, 0.1, 30]], [-1.9, 1.25, -1.75, -2.3, 1.05, -3.6, 42, 'ember', t => R.ember(1, t).tally(8.5)], [2.2, 0.9, 1.6, 6.6, 6.4, 0.3, 62, 'day', t => R.sky(1, t)], [1.0, 1.4, -3.4, -2.2, 1.4, 5, 56, 'ember', t => R.ember(1, t), [-1.6, 0.6, 180]]], pick = (q.get('of') || '0.1.2.3.4.5.6.7').split('.').map(Number);
     K.world('cellar', { scene, reset: () => { R.ember(1, 0).sky(0).fungus(1).tally(0); } }); K.in('cellar'); for (const i of pick) K.shot('c' + i, 1, c => { const v = C[i]; T.root.visible = !!v[9]; if (v[9]) { put(T, { x: v[9][0], z: v[9][1], yaw: v[9][2] }, MV.stand); T.face(THEO.neutral).apply(c.t, {}); } R.light(M, v[7]); v[8](c.t); M.sun({ center: v.slice(3, 6), size: Math.max(2, Math.hypot(v[0] - v[3], v[1] - v[4], v[2] - v[5]) * 0.8) }); look(cam, V(...v.slice(0, 3)), V(...v.slice(3, 6)), v[6]); return { blur: 0 }; });
