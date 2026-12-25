@@ -75,8 +75,9 @@ export function makeDesk({ seed = 5 } = {}) {
   // the print: a white edge, the picture; its back
   const PW = 0.24, PH = 0.165, P = new THREE.Group(), pv = new THREE.Group(); P.add(pv); G.add(P); const pm = cel({ color: '#FFFFFF', shade: '#B4A2BE', rim: 0, at: 0.02 }), bk = cel({ color: '#F1E8D6', shade: '#A596B4', rim: 0, at: 0.02 }); piece(pv, box(PW, 0.0008, PH), ['#FBF7EC', '#B4A6C2'], { w: 0.0012, max: 7, ink: INK, dye: null }); const front = new THREE.Mesh(new THREE.PlaneGeometry(PW * 0.93, PH * 0.9).rotateX(-Math.PI / 2).translate(0, 0.0007, 0), pm), rear = new THREE.Mesh(new THREE.PlaneGeometry(PW * 0.98, PH * 0.97).rotateX(Math.PI / 2).translate(0, -0.0007, 0), bk); for (const m of [front, rear]) { m.frustumCulled = false; m.renderOrder = 2; m.layers.enable(SHADOW_LAYER); pv.add(m); }
   D.at = V(-0.02, Y + 0.0045, 0.06); D.size = [PW, PH]; D.photo = tex => { const m = cel({ color: '#FFFFFF', shade: '#B4A2BE', rim: 0, at: 0.02, map: tex }); front.material = m; return D; };
-  D.flip = (k = 0, yaw = 0) => { const a = Math.PI * k; P.position.copy(D.at); P.rotation.set(0, yaw * Math.PI / 180, 0); pv.rotation.set(0, 0, 0); pv.position.set(0, 0, 0); pv.rotation.x = a; pv.position.y = Math.sin(a) * PH / 2; pv.position.z = -Math.cos(a) * PH / 2 + PH / 2 - PH * k; P.updateMatrixWorld(true); return D; };
-  D.edge = (u = 0) => pv.localToWorld(V(u * PW / 2, 0, PH / 2)); D.flip(0);
+  // side 1: its far edge comes up and over, -1: the near one
+  let lift = 1; D.flip = (k = 0, yaw = 0, side = 1) => { const a = Math.PI * k; lift = side; P.position.copy(D.at); P.rotation.set(0, yaw * Math.PI / 180, 0); pv.rotation.set(0, 0, 0); pv.position.set(0, 0, 0); pv.rotation.x = a * side; pv.position.y = Math.sin(a) * PH / 2; pv.position.z = side * (-Math.cos(a) * PH / 2 + PH / 2 - PH * k); P.updateMatrixWorld(true); return D; };
+  D.edge = (u = 0, v = 0) => pv.localToWorld(V(u * PW / 2, 0, -lift * (PH / 2 - v))); D.normal = () => V(0, 1, 0).transformDirection(pv.matrixWorld); D.flip(0);      // the edge that comes up (v: metres into the sheet), the way the picture looks
   D.light = (M, o = {}) => { M.light({ key: [-0.62, 0.62, 0.42], lit: '#FFE3B0', shade: '#5E4A86', rim: 0, fog: { color: '#2E3A6A', from: 2.2, len: 5, k: 0.42 }, bg: '#1E1A44', ...o }); return D; };
   return D;
 }

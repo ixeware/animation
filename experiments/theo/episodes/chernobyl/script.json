@@ -256,9 +256,15 @@
    "quiet_after": 1
   },
   {
-   "id": "a044",
+   "id": "a044a",
    "by": "nar",
-   "text": "You knock on the wall one more time. It opens.",
+   "text": "You knock on the wall one more time.",
+   "quiet_after": 2.3
+  },
+  {
+   "id": "a044b",
+   "by": "nar",
+   "text": "It opens.",
    "quiet_after": 3
   }
  ]

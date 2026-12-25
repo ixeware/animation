@@ -9,12 +9,14 @@ import { makeSplit } from '../../engine/mk/bunker.js';
 import { piece, merge, lathe, cyl } from '../../engine/mk/gear.js';
 import { makeGauge } from '../../engine/mk/zone.js';
 import { fix } from '../../engine/mk/tailor.js';
+import { Surf } from '../../engine/mk/skin.js';
+import { webbing } from '../../engine/mk/body.js';
 
 const { THREE, V, put, alive, MV, EX, fit, THEO, clamp, lerp, DEG, W, H, srand, film, frame, up, ease, stage, blinks, gaze, mixP, ez, actors } = kit;
 export default async K => {
   const { M, cam } = K, T = await K.cast('trainee'), N = makeNotes(), X = makeFx({ puffs: 3000, shards: 420, rings: 6, cam }), F = makeFire({ max: 300 }), C = makeCellar(), R = makeRover(), CH = makeChunk(), S = makeSplit(), w = (id, x, k = 0) => K.word(id, x, k);
   // the gauge on his belt, and the same one in his hand
-  const GA = makeGauge(), GB = makeGauge(); { const J = T.h.rig, hip = J.H[J.i.hips]; fix(T, 'hips', GA.group, V(0.02, hip.y + 0.115, 0.205)); }
+  const GA = makeGauge(), GB = makeGauge(); { const J = T.h.rig, hip = J.H[J.i.hips]; fix(T, 'hips', GA.group, V(0.02, hip.y + 0.115, 0.205)); const jg = T.h.meshes.jacket.geometry, was = jg.userData.rest; jg.userData.rest = Float32Array.from(jg.attributes.aR.array); const Sf = new Surf(T.h, 'jacket'), P = []; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, q = Sf.near(V(Math.sin(a) * 0.21, hip.y + 0.115, Math.cos(a) * 0.17), 0.3); if (q) P.push(q.p.clone()); } webbing(T.h, 'jacket', P, { name: 'belt', w: 0.036, t: 0.004, lift: 0.004, closed: true, n: 72, taut: 3, mat: { color: '#8A5638', shade: '#4E2E3A', at: 0.04 }, outline: { w: 0.0018, min: 0.8, max: 8 } }); jg.userData.rest = was; }
   const place = (name, light, things, reset) => { const scene = new THREE.Scene(); return stage(K, name, { scene, things, light, reset: (c, P) => { N.begin(); X.begin(); F.begin(); scene.add(X.group, F.mesh); X.group.visible = true; T.capOn(false); T.stick.crescent = 0.13; T.stick.k = 1; T.grime(0.95); GA.group.visible = true; GA.level(0, 0); reset?.(c, P); }, end: () => { X.end(); F.end(); } }); };
   const NAIL = new THREE.Group(); piece(NAIL, lathe([[0, 0], [0.0035, 0.018], [0.0042, 0.03], [0.0042, 0.112], [0.0115, 0.113], [0.0115, 0.118], [0, 0.119]], 12), ['#B9714E', '#5A344E'], { w: 0.0013, max: 8, ink: '#1B1933' });
   const cell = place('cellar', () => C.light(M, 'ember'), [C.group, R.group, CH.group, GB.group, NAIL], c => { C.group.visible = true; C.ember(1, c.t).sky(0).fungus(0.35, null, c.t).tally(9).shake(); }), A = actors(K, cell);
@@ -51,6 +53,8 @@ export default async K => {
     HUM.forEach((o, i) => { const u = ((t - G0) * 2.6 + i * 0.33); o.group.visible = false; if (t < G0 || t > G0 + 0.68) return; facing(o, cam, { roll: 4 }).show({ grow: ease(up(t, G0 + i * 0.05, G0 + 0.14 + i * 0.05)), boil: Math.floor(t * 24), out: up(t, G0 + 0.52, G0 + 0.68) }); o.group.position.copy(b).add(V(-0.02, 0.24 + 0.03 * Math.sin(u * 6), 0)); });
     const h = T.headAt(); sun([LY.x + 0.4, 0.2, LY.z], 1.3); film(cam, c, [LY.x + 0.5, 1.36, LY.z + 1.08, LY.x + 0.42, 0.1, LY.z - 0.02, 38, -3], { creep: 0.07, enter: [0.16, 0.12], glide: [[G0 - 0.12, 0.7, 1.05, { pan: [-0.22, 0.02] }]], hit: [[G0, 0.35], [G0 + 0.3, 0.25]], seed: 305 }); void h; return { notes: N.scene, focus: 1.62, blur: 4, range: 0.5 };
   }).cue(0.2, 'eyes open').cue(1.02, 'belly').cue(1.05, 'pebbles');
+  K.photo = !!K.q?.get('photo');      // --q "part=wall,photo=1": the robot's last picture without signs on it, for the print on Lucky's desk
   let R0; await (await import('./c03a_wall.js')).default(K, R0 = { T, N, X, F, C, R, CH, S, GA, GB, A, AS, cell, split, place, sun, fc, me, dir, closer, FIST, NAIL, LY, DEAD, w });
+  await (await import('./c03b_wall.js')).default(K, R0); await (await import('./c03c_wall.js')).default(K, R0);
   void merge; void cyl; void CEL; void V; void put; void fit; void EX; void W; void H; void mixP; void gaze; void frame;
 };
