@@ -5,7 +5,8 @@
 
 Reads build/<ep>/film.json (the shots of the whole film with their parts), takes f_<part>.mp4 of every part in the order of
 the film, lays over them the repaired shots build/<ep>/patches/<part>_<first frame of the patch in its part>.mp4, checks that
-every part has as many frames as the film wants, and encodes every part once: H.264 at constant quality, 1920x1080, 30 fps,
+every part has as many frames as the film wants, and encodes every part once: H.264 at constant quality, 1920x1080, at the rate
+of the renders (30, or 60 after render.mjs --fps 60),
 bt709 (the renders are bt601, so the colours are converted, not only relabelled). Then the parts are joined without another
 encoding and get the sound of build/<ep>/mix.wav, moov atom in front.
 --light also makes <out>_light.mp4, 1280x720 at that quality, to look at on a phone.  --parts makes an excerpt with the sound of
@@ -36,6 +37,11 @@ def run(*a): subprocess.run([str(x) for x in a], check=True)
 def frames(p):
     q = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', str(p)], capture_output=True, text=True, check=True)
     return int(q.stdout.strip().split(',')[0])
+
+
+def rate(p):
+    q = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', str(p)], capture_output=True, text=True, check=True)
+    a, b = q.stdout.strip().split(',')[0].split('/'); return round(int(a) / int(b))
 
 
 def right(p):                                                                  # encoded here before: its colours are bt709 already
@@ -117,12 +123,15 @@ def compare(film, at, src, patches, a, b):
 
 
 def main():
-    a = sys.argv[1:]; ep = a[0]; B = HERE / 'build' / ep; opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
+    global FPS; a = sys.argv[1:]; ep = a[0]; B = HERE / 'build' / ep; opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     src = Path(opt('--src', B)); film = json.loads((B / 'film.json').read_text()); lcrf = opt('--light'); P = {}
     for s in film['shots']: q = P.setdefault(s['part'], [s['t0'], s['t1']]); q[1] = max(q[1], s['t1'])
     names = opt('--parts').split(',') if opt('--parts') else list(P); t0, t1 = P[names[0]][0], P[names[-1]][1]; bad = 0; jobs = []
     hold = Path(opt('--keep') or tempfile.mkdtemp(prefix='join_')); hold.mkdir(parents=True, exist_ok=True)
     if hold.resolve() == src.resolve(): sys.exit('--keep has to be another folder than --src')
+    R = {rate(q) for p in names for q in (src / f'f_{p}.mp4', src / f'{p}.mp4') if q.exists()}
+    if len(R) > 1: sys.exit(f'the parts have different rates: {sorted(R)}')
+    if R: FPS = R.pop()
     for p in names:
         f = next((q for q in (src / f'f_{p}.mp4', src / f'{p}.mp4') if q.exists()), src / f'f_{p}.mp4'); want = round(P[p][1] * FPS) - round(P[p][0] * FPS)
         if not f.exists(): print(f'{p}: no render'); bad += 1; continue

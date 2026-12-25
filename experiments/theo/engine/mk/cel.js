@@ -220,7 +220,7 @@ const FS = /* glsl */`
       #ifndef NOSHADOW
         lit *= mix( 1.0, sunAt( vW, n ), uTone.z );
       #endif
-      lit *= 1.0 - min( dark, 1.0 );
+      lit *= 1.0 - clamp( dark, 0.0, 1.0 );
       #ifdef CAST      // the shadow of a ball (uCast: middle, radius; uCastD: towards its light), a clean edge at any distance
         if ( uCast.w > 0.0 ) { vec3 cd = uCast.xyz - vW; float ct = dot( cd, uCastD ); lit *= 1.0 - ( 1.0 - stepAA( uCast.w, length( cd - uCastD * ct ), 0.0 ) ) * step( 0.0, ct ); }
       #endif
@@ -242,8 +242,8 @@ const FS = /* glsl */`
       float rim = 0.0; if ( uRimK > 0.0 ) { vec3 rd = uRimP.xyz - vW; float rl = length( rd ); vec3 rn = uRimP.w > 0.0 ? rd / max( rl, 1e-4 ) : uRimDir;      // a lamp at a place (uRimP.w: how far it reaches) or a direction
         vec3 nr = n; if ( uRimS.w > 0.0 ) { vec3 bd = vW - uRimS.xyz; float bl = length( bd ); nr = normalize( mix( n, bd / max( bl, 1e-4 ), uRimS.w * ( 1.0 - smoothstep( 0.24, 0.34, bl ) ) ) ); }
         rim = stepAA( uRimAt.x, 1.0 - max( dot( n, v ), 0.0 ), 0.01 ) * stepAA( uRimAt.y, dot( nr, rn ), 0.01 ) * ( uRimP.w > 0.0 ? 1.0 - smoothstep( uRimP.w * 0.86, uRimP.w, rl ) : 1.0 ); }
-      c = mix( c, mix( base * uRimCol * 1.5, uRimCol, uRimAt.z * mix( 0.25, 1.0, smoothstep( 0.05, 0.32, dot( base, vec3( 0.3, 0.59, 0.11 ) ) ) ) ), rim * uRimK * uRimM.x * ( 1.0 - clamp( dark - 1.0, 0.0, 1.0 ) ) );      // black hair and ink stay black under the lamp
-           // dark 2: the lamp does not reach it either
+      c = mix( c, mix( base * uRimCol * 1.5, uRimCol, uRimAt.z * mix( 0.25, 1.0, smoothstep( 0.05, 0.32, dot( base, vec3( 0.3, 0.59, 0.11 ) ) ) ) ), rim * uRimK * uRimM.x * ( 1.0 - clamp( abs( dark ) - 1.0, 0.0, 1.0 ) ) );      // black hair and ink stay black under the lamp
+           // dark 2: the lamp does not reach it either; -2: only the lamp does not
     #endif
     #ifdef CAV
       c = mix( c, uCav, hole );

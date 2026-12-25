@@ -8,6 +8,8 @@
 //   node render.mjs --q part=night --patch 804-823,1426-1453 -> repaired shots of one part, in its frames, the last one not included -> patches/night_804.mp4 …
 //                          (the pages are opened once for all of them; tools/join.py lays them over the part)
 //                   refuses to start until the shots it renders are checked and signed off; --unchecked for a draft
+//   node render.mjs --join r0.mp4,r1.mp4,r2.mp4   -> video.mp4 out of ranges (--from a --to b --out r0.mp4): a page keeps the textures of every place
+//                          it has seen (2.5 GB and more), so a film with many places is rendered in ranges of about 15 s, four workers each
 // Common: --fps 60  --ep ep01_save_point  --workers 4  --q k=v,k=v (extra query flags for the page)  --cols 4  --cell 480
 import { createRequire } from 'node:module';
 import http from 'node:http';
@@ -224,6 +226,11 @@ try {
     checkOk();
   } else if (opt('check')) {
     await check();
+  } else if (typeof opt('join') === 'string') {
+    const L = opt('join').split(',').map(f => ({ f, j: readJson(path.join(BUILD, f + '.json')) })), h = sourcesHash(), list = path.join(BUILD, 'join.txt'), outFile = path.join(BUILD, typeof opt('out') === 'string' ? opt('out') : 'video.mp4');
+    L.forEach((q, i) => { if (!q.j) throw new Error(`${q.f}: no such range`); if (q.j.hash !== h) throw new Error(`${q.f} was rendered from other sources`); if (i && Math.round(q.j.from * FPS) !== Math.round(L[i - 1].j.to * FPS)) throw new Error(`${q.f} does not begin where ${L[i - 1].f} ends`); });
+    fs.writeFileSync(list, L.map(q => `file '${path.join(BUILD, q.f).split(path.sep).join('/')}'`).join('\n')); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', outFile]); fs.unlinkSync(list);
+    fs.writeFileSync(outFile + '.json', JSON.stringify({ hash: h, checked: L.every(q => q.j.checked), from: L[0].j.from, to: L.at(-1).j.to, time: new Date().toISOString() })); console.log(`video -> ${outFile} out of ${L.length} ranges, ${L[0].j.from}..${L.at(-1).j.to} s${L.every(q => q.j.checked) ? '' : '  (DRAFT: not checked)'}`);
   } else if (typeof opt('patch') === 'string') {
     const part = new URLSearchParams(extra).get('part') || EP, dir = path.join(BUILD, 'patches'), t0 = Date.now(), work = [], runs = opt('patch').split(',').map(q => q.split('-').map(Number)); fs.mkdirSync(dir, { recursive: true });
     if (!opt('unchecked')) { console.error('A repaired shot is a draft until somebody has looked at it: add --unchecked and look at it afterwards.'); process.exit(2); }

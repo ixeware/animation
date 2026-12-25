@@ -55,7 +55,7 @@ def main():
         f0 = int(p.stem); k = frames(p); inputs += ['-i', str(p)]
         graph.append(f'[{i + 1}:v]setpts=PTS+{f0}/({FPS}*TB)[p{i}]'); graph.append(f'[{cur}][p{i}]overlay=eof_action=pass:repeatlast=0[v{i}]'); cur = f'v{i}'
         print(f'patch {p.name}: frames {f0}..{f0 + k - 1} ({f0 / FPS:.2f}-{(f0 + k) / FPS:.2f} s)')
-    tail = [] if '--no-fade' in a else [f'fade=t=out:st={dur - 0.3:.4f}:d=0.3']
+    tail = ['colormatrix=bt601:bt709'] + ([] if '--no-fade' in a else [f'fade=t=out:st={dur - 0.3:.4f}:d=0.3'])      # the render is bt601: converted, not only labelled, or orange turns red
     graph.append(f'[{cur}]' + ','.join(tail + ['format=yuv420p']) + '[v]')
     ai = len(patches) + 1
     common = ['-filter_complex', ';'.join(graph), '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-b:v', f'{kbps}k', '-maxrate', f'{int(kbps * 1.5)}k', '-bufsize', f'{kbps * 2}k',
