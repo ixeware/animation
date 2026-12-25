@@ -23,7 +23,7 @@ export function feast(T, { S = 'L', slide = 0.052, turn = 0, tilt = 0, lean = 0,
 export function still(cam, A) { const c = new THREE.PerspectiveCamera(A[6], W / H, 0.05, 900); look(c, V(...A.slice(0, 3)), V(...A.slice(3, 6)), A[6], A[7] || 0); c.updateMatrixWorld(true); c.at = (x, y, d) => { const t = Math.tan(c.fov * DEG / 2) * d; return V((x / 1671 * 2 - 1) * t * W / H, (1 - y / 941 * 2) * t, -d).applyMatrix4(c.matrixWorld); }; return c; }
 // a place of the film: everything that may stand in it is put away at every cut, a shot shows what it needs
 export function stage(K, name, { scene = new THREE.Scene(), light = null, things = [], reset = null, end = null, post = null } = {}) {
-  const all = new Set(), P = { name, scene, all, on(T) { const r = T.root || T.group || T; if (!all.has(r)) { all.add(r); if (!r.parent) scene.add(r); } r.visible = true; return T; }, add(...L) { for (const o of L) { const r = o.root || o.group || o; all.add(r); scene.add(r); } return P; } }; P.add(...things);
+  const all = new Set(), P = { name, scene, all, on(T) { const r = T.root || T.group || T; if (!all.has(r)) all.add(r); if (!r.parent || (T.root && r.parent !== scene)) scene.add(r); r.visible = true; return T; }, add(...L) { for (const o of L) { const r = o.root || o.group || o; all.add(r); scene.add(r); } return P; } }; P.add(...things);
   K.world(name, { scene, reset: c => { for (const r of all) r.visible = false; light?.(c); reset?.(c, P); }, end, ...(post ? { post } : {}) }); return P;
 }
 // the place on the ground under a thing, for its shadow on uneven sets

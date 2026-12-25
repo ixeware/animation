@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { person, pants, top, boots, hands, skirt, pleats, V, f4, vec, Hair, Layer, Surf, limbLine, dark, taper } from '../wear.js';
 import { fix, gloves, studs, tank } from '../tailor.js';
 import { makeExtra } from '../crowd.js';
+import { loadHuman } from '../human.js';
 import { under, webbing } from '../body.js';
 import { cel, hull } from '../cel.js';
 import { piece, merge, cyl, sph, box, lathe, extr, poly } from '../gear.js';
@@ -145,7 +146,7 @@ export async function makeLimper(o = {}) {
 export async function makeFreckle(o = {}) {
   const C = { skin: '#F6CFB2', shade: '#C4917C', ink: '#1C141A', line: '#B87A62', dark: '#6A3830', ...(o.C || {}) }, k = o.k ?? 1, H = ['#C9642E', '#7E3430'];
   const dots = `vec2 q = R.xy * 150.0, i = floor( q ); vec2 h = fract( sin( vec2( dot( i, vec2( 127.1, 311.7 ) ), dot( i, vec2( 269.5, 183.3 ) ) ) ) * 43758.5453 ); float r = length( fract( q ) - 0.25 - 0.5 * h ), sz = 0.12 + 0.14 * h.x, on = ( 1.0 - stepAA( sz, r, 0.0 ) ) * step( 0.32, h.y ) * band( R.y, EY - 0.044, EY - 0.008 ) * step( abs( R.x ), 0.054 ) * step( 0.05, R.z ); base = mix( base, ${vec('#D68B62')}, on * 0.9 ); own = mix( own, ${vec('#9A5A48')}, on * 0.9 );`;
-  const T = await person('freckle', { k, C, wide: o.wide, dye: dots.replaceAll('EY', f4(1.62 * k)), face: { rest: { browIn: 0.5, wide: 0.2 }, ink: '#4A2820', dark: '#1C1010', iris: '#5E8A6A', ring: '#22382E', brow: { h: 0.9, in: 0.9, tail: 0.4, arch: 1.0, tilt: -0.3, color: '#A2502A', line: 0.6 }, lid: { w: 1.1, wing: 0, low: 0.4 }, nose: { side: -1, w: 0.95, shade: '#E0A080' }, mouth: { w: 0.95 }, eyeGrow: 1.1, irisSize: 1.05, ...(o.face || {}) } });
+  const T = await person('freckle', { k, C, wide: o.wide, dye: dots.replaceAll('EY', f4((await loadHuman('freckle')).eyes.L.c[1] * k)), face: { rest: { browIn: 0.5, wide: 0.2 }, ink: '#4A2820', dark: '#1C1010', iris: '#5E8A6A', ring: '#22382E', brow: { h: 0.9, in: 0.9, tail: 0.4, arch: 1.0, tilt: -0.3, color: '#A2502A', line: 0.6 }, lid: { w: 1.1, wing: 0, low: 0.4 }, nose: { side: -1, w: 0.95, shade: '#E0A080' }, mouth: { w: 0.95 }, eyeGrow: 1.1, irisSize: 1.05, ...(o.face || {}) } });
   T.eyeY = T.F.L.ey; hands(T, { w: 1 }); whites(T, { dirt: o.dirt ?? 0.45, seed: 9 }); const K = T.hair = new Hair(T.F, { color: H[0], shade: H[1], hi: '#F0A868', ink: C.ink, w: 0.003, seed: 5 }); K.cap({ line: [[0, 36], [30, 32], [50, 20], [62, 0], [78, -12], [90, 0], [112, 4], [130, -16], [180, -32]], t: 0.013, jag: 9, jagN: 22, ticks: 18 }); K.done(); T.gear = { cap: whiteCap(T, K, { tip: 14, side: -7, h: 0.07 }) }; T.capOn = on => { T.gear.cap.visible = !!on; return T; };
   return T.done();
 }
@@ -163,6 +164,6 @@ export async function makeOperator(o = {}) {
 // the others of the shift: people of the crowd (crowd.js) in white, each with a cap. For crowds that run
 export const SHIFT = ['c1', 'c2', 'c4', 'c5', 'c8', 'c9', 'c3', 'c6', 'c10', 'c7'];
 export async function makeWorker(i = 0, o = {}) {
-  const body = SHIFT[i % SHIFT.length], E = await makeExtra(body, { hat: 22, pal: { outfit: Array(9).fill(WH[0]), shoes: Array(5).fill('#4A414C') }, ...o }); E.h.k ||= 1; E.k = E.h.k; E.F.S && 0;
+  const body = SHIFT[i % SHIFT.length], E = await makeExtra(body, { hat: 22, pal: { outfit: Array(9).fill(WH[0]), shoes: Array(5).fill('#4A414C') }, clothShade: WH[1], ...o }); E.h.k ||= 1; E.k = E.h.k; E.F.S && 0;
   const K = E.hair, T = { k: E.k, J: n => E.h.rig.H[E.h.rig.i[n]], h: E.h, F: E.F }; E.cap = whiteCap(T, K, { tip: 6 + (i * 5) % 9, side: (i * 7) % 11 - 5, h: 0.07 }); return E;
 }

@@ -24,7 +24,7 @@ export const mulc = (a, b) => rgb(a).multiply(rgb(b));
 // ---- shared by every material -------------------------------------------------------------------------------------------------
 export const LIGHT = {
   uKey: { value: v3(0.4, 0.8, 0.45).normalize() },
-  uLitTint: { value: v3(1, 1, 1) }, uShadeTint: { value: v3(0.62, 0.55, 0.8) },
+  uLitTint: { value: v3(1, 1, 1) }, uShadeTint: { value: v3(0.62, 0.55, 0.8) }, uSil: { value: new THREE.Vector4(0, 0, 0, 0) },      // uSil: silhouettes, the colour all shade goes to, how much
   uRimDir: { value: v3(-0.8, 0.3, 0.2).normalize() }, uRimCol: { value: v3(1, 0.62, 0.3) }, uRimK: { value: 0 }, uRimAt: { value: new THREE.Vector4(0.45, 0.2, 0.35, 0) }, uRimP: { value: new THREE.Vector4(0, 0, 0, 0) }, uRimS: { value: new THREE.Vector4(0, 0, 0, 0) },      // uRimAt: how far round the edge, how far from the lamp, how much of the lamp's own colour; uRimS: a ball (centre, share) that stands in for a head, so the lamp paints one patch on a face instead of a map of its dents
   uFogCol: { value: v3(0.8, 0.8, 0.9) }, uFogD: { value: new THREE.Vector4(1e6, 1, 0, 0) },      // starts at (m), length (m), most, -
   uShMap: { value: null }, uShMat: { value: new THREE.Matrix4() }, uShP: { value: new THREE.Vector4(0, 1 / 2048, 0.02, 0.0006) },      // on, texel, normal bias (m), depth bias
@@ -91,6 +91,7 @@ export const VERT_WORLD = /* glsl */`
     #ifdef USE_SKINNING
       mat4 bx = getBoneMatrix( skinIndex.x ), by = getBoneMatrix( skinIndex.y ), bz = getBoneMatrix( skinIndex.z ), bw = getBoneMatrix( skinIndex.w );
       mat4 sm = skinWeight.x * bx + skinWeight.y * by + skinWeight.z * bz + skinWeight.w * bw;
+      sm /= max( dot( skinWeight, vec4( 1.0 ) ), 1e-4 );      // weights kept in bytes add up to 254..256: far from the middle of the world that alone moved a corner by centimetres (a maze of shadows on a white jacket)
       sm = bindMatrixInverse * sm * bindMatrix; p = sm * p; n = ( sm * vec4( n, 0.0 ) ).xyz;
     #endif
     #ifdef USE_INSTANCING
@@ -145,7 +146,7 @@ const VS = /* glsl */`
     vec4 mv = viewMatrix * wp; vD = -mv.z; gl_Position = projectionMatrix * mv;
   }`;
 const FS = /* glsl */`
-  uniform vec3 uKey; uniform vec3 uLitTint; uniform vec3 uShadeTint; uniform vec3 uRimDir; uniform vec3 uRimCol; uniform float uRimK; uniform vec4 uRimAt; uniform vec4 uRimP; uniform vec4 uRimS;
+  uniform vec3 uKey; uniform vec3 uLitTint; uniform vec3 uShadeTint; uniform vec4 uSil; uniform vec3 uRimDir; uniform vec3 uRimCol; uniform float uRimK; uniform vec4 uRimAt; uniform vec4 uRimP; uniform vec4 uRimS;
   uniform vec3 uColor; uniform vec4 uShade; uniform vec4 uTone; uniform vec4 uRimM; uniform float uAlpha; uniform vec4 uOver; uniform vec3 uCav;
   varying vec3 vN; varying vec3 vW; varying vec3 vC; varying vec2 vUv; varying float vD;
   #ifdef MAP
@@ -229,7 +230,7 @@ const FS = /* glsl */`
     #else
       vec3 sh = mix( base * uShadeTint, own, uShade.a );
     #endif
-    vec3 c = mix( sh, base * uLitTint, lit );
+    sh = mix( sh, uSil.rgb, uSil.a ); vec3 c = mix( sh, base * uLitTint, lit );
     #ifdef GLOW      // a light of its own: windows at night, a lit hall
       c = base;
     #endif
