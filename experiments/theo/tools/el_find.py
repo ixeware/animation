@@ -2,16 +2,20 @@
 """Candidates for a part from the ElevenLabs voice library: their cards and previews, for casting without spending credits.
 
   set ELEVENLABS_API_KEY in the environment, then:   python el_find.py casting.json
+  or keep the key in a text file on this computer:   python el_find.py casting.json --keys keys.txt      (the first key in it is used)
 
 casting.json: { "out": "voices_ep03", "keep": 14, "parts": { "june": [ { "gender": "female", "age": "old", "accent": "american", "search": "grandmother" }, ... ] } }
 Every query is one GET /v1/shared-voices, sorted by use. Writes <out>/voices.json (all cards found, best first), the previews of the first `keep`
 voices of each part and <out>.zip. The key is read from the environment only and is never written or printed. Standard library only.
 """
-import json, os, sys, time, urllib.parse, urllib.request, urllib.error, zipfile
+import json, os, re, sys, time, urllib.parse, urllib.request, urllib.error, zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 API = 'https://api.elevenlabs.io'
 KEY = os.environ.get('ELEVENLABS_API_KEY', '')
+if '--keys' in sys.argv:
+    raw = open(sys.argv[sys.argv.index('--keys') + 1], 'rb').read(); text = raw.decode('utf-16') if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else raw.decode('utf-8-sig', 'replace')
+    KEY = (re.findall(r'(?<![A-Za-z0-9_])sk_[A-Za-z0-9]{20,}', text) or [''])[0]
 FIELDS = ('voice_id', 'public_owner_id', 'name', 'gender', 'age', 'accent', 'descriptive', 'use_case', 'category', 'description', 'usage_character_count_1y', 'cloned_by_count', 'rate', 'fiat_rate', 'free_users_allowed', 'live_moderation_enabled', 'featured', 'notice_period', 'preview_url', 'verified_languages')
 
 
@@ -34,6 +38,15 @@ def main():
     for part, queries in spec['parts'].items():
         got = {}
         for q in queries:
+            if 'pages' in q:      # {"gender": "female", "pages": 12, "want": {"age": ["old"], "words": ["grandm", "elderly"]}}: go through the most used voices and sift them here, for the days when the service answers a search with nothing
+                q = dict(q); n, want = q.pop('pages'), q.pop('want', {}); found = 0
+                for k in range(n):
+                    d = get(API + '/v1/shared-voices?' + urllib.parse.urlencode({'page_size': 100, 'page': k, 'language': 'en', 'sort': 'usage_character_count_1y', **q})); v = d.get('voices') if isinstance(d, dict) else None
+                    for x in v or []:
+                        text = ' '.join(str(x.get(f) or '') for f in ('name', 'description', 'descriptive')).lower(); hits = [w for w in want.get('words', []) if w in text]
+                        if (x.get('age') in want.get('age', [])) or hits: found += 1; got.setdefault(x['voice_id'], {**{f: x.get(f) for f in FIELDS}, 'queries': []})['queries'] += hits + ([x.get('age')] if x.get('age') in want.get('age', []) else [])
+                    if not v: log.append({'part': part, 'query': {**q, 'page': k}, 'found': 0, 'error': None if v is not None else d}); break
+                log.append({'part': part, 'query': {**q, 'pages': n, 'want': want}, 'found': found, 'error': None}); continue
             p = {'page_size': 60, 'language': 'en', 'sort': 'usage_character_count_1y', **q}; d = get(API + '/v1/shared-voices?' + urllib.parse.urlencode(p)); v = d.get('voices') if isinstance(d, dict) else None
             log.append({'part': part, 'query': q, 'found': len(v or []), 'error': None if v is not None else d})
             for x in v or []: got.setdefault(x['voice_id'], {**{k: x.get(k) for k in FIELDS}, 'queries': []})['queries'].append(q.get('search') or q.get('descriptives') or '')

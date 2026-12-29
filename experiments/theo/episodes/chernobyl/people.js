@@ -9,6 +9,7 @@ const theo = (o, st = {}) => async (oo, M) => { const T = await makeTheo({ ...o,
 const SKIN = ['skin', 'hands'], COAT = { cloth: ['coat', 'pants', 'coatCollar', 'coatCuffL', 'coatCuffR'], skin: SKIN, coat: { hem: -0.09 } };
 export const CAST = {
   atom: theo({ wear: 'tank' }, { color: '#B9F45A', band: 0.02, round: false }),      // ninety percent
+  sweater30: theo({ wear: 'sweater', asset: 'theo30', bare: true }), sweater50: theo({ wear: 'sweater', asset: 'theo50' }), sweater70: theo({ wear: 'sweater', asset: 'theo70', loose: 0.7 }),      // the years between: his body fills the sweater
   trainee: async (o, M) => worn(await theo({ wear: 'whites' })(o, M), { cloth: ['jacket', 'pants', 'collar', 'cuffL', 'cuffR'], skin: ['arms'], seed: 4 }),
   yellow: async o => worn(await makeSuitman(o), { cloth: ['suit', 'pants'], ink: '#8A4E16', inkS: '#5A2E16', seed: 21, back: '07' }).grime(0.5),
   crew: async o => worn(await makeCrew(o.i || 0, o), { cloth: ['over', 'pants'], ink: '#2F3456', inkS: '#1D2039', seed: 31 + (o.i || 0) }).grime(0.42),

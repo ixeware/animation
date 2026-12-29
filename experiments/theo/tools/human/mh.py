@@ -313,8 +313,17 @@ def compact(P, W, tri, extra=()):
     return P[used], W[used], m[tri], [e[used] if e is not None else None for e in extra], used
 
 
+def body(D, s, RW):
+    if s.get('mix'):      # a body between two others: "mix": [name, name, share of the second]; the pen lines of the second come along, thinner
+        a, b, t = s['mix']; (Pa, Ha, Ta, _), (Pb, Hb, Tb, cr) = body(D, D.specs[a], RW), body(D, D.specs[b], RW); P = Pa * (1 - t) + Pb * t; mid = lambda x, y: {k: np.asarray(x[k]) * (1 - t) + np.asarray(y[k]) * t for k in y}; X = Pb[:13380] * 0.1; go = (P - Pb)[:13380] * 0.1; out = []
+        for c in cr:
+            q = np.array(c); i = ((q[:, None, :3] - X[None]) ** 2).sum(2).argmin(1); q[:, :3] += go[i]; q[:, 3] *= max(0.0, t * 1.5 - 0.5); out.append([[float(x) for x in r] for r in q])
+        return P, mid(Ha, Hb), mid(Ta, Tb), out if t > 0.45 else []
+    P = shape(D, s); H, TL = joints(D, P); P, cr = swell(D, P, H, TL, RW, s['swell'], **s.get('swellOpt', {})) if s.get('swell') else (P, []); return P, H, TL, cr
+
+
 def bake(D, s, RW):
-    P = shape(D, s); H, TL = joints(D, P); P, cr = swell(D, P, H, TL, RW, s['swell'], **s.get('swellOpt', {})) if s.get('swell') else (P, []); parts = []; hide = np.zeros(len(P), bool); reg = D.a['regions']
+    P, H, TL, cr = body(D, s, RW); parts = []; hide = np.zeros(len(P), bool); reg = D.a['regions']
     floor = P[:13380, 1].min()
     cloth = []
     for item in s.get('wear', []):
@@ -388,7 +397,7 @@ def write(path, D, s, RW, morphs):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--data', required=True); ap.add_argument('--spec', required=True); ap.add_argument('--out', required=True); ap.add_argument('--only'); ap.add_argument('--say', action='store_true')
     o = ap.parse_args(); spec = json.load(open(o.spec)); D = Data(o.data); RW = rig_weights(D); os.makedirs(o.out, exist_ok=True)
-    base = spec.get('base', {})
+    base = spec.get('base', {}); D.specs = {p['name']: {**base, **p} for p in spec['people']}
     for s in spec['people']:
         if o.only and s['name'] not in o.only.split(','): continue
         s = {**base, **s, **({'say': 1} if o.say else {})}; ex = s.get('exprRace', 'caucasian'); morphs = {k: {n.replace('RACE', ex): w for n, w in v.items()} for k, v in {**spec.get('morphs', {}), **s.get('morphs', {})}.items()} if s.get('face', True) else {}

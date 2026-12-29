@@ -8,7 +8,7 @@
   silence between two lines. Sentences that are no line of the script (the lead-in) are left out. `say` in picks.json gives the
   spoken form of a token the dictionary does not know ("1986": "N AY N T IY N EY T IY S IH K S").
 """
-import base64, io, json, os, sys, wave
+import base64, io, json, os, re, sys, wave
 import numpy as np
 from voice_takes import ROOT, align, bare, ff, loudness, start, takes, tokens
 
@@ -33,8 +33,9 @@ def main():
             """the quietest place between two words, a..z in seconds"""
             k0, k1 = int(max(0, a - 0.05) / 0.005), int((z + 0.05) / 0.005); s = np.convolve(db[k0:k1], np.ones(9) / 9, 'same') if k1 - k0 > 12 else db[k0:k1]
             low = np.where(s < s.min() + 3)[0]; return (k0 + low[len(low) // 2]) * 0.005 + 0.01
+        m = re.search(r'(\d+)-(\d+)', name); near = [(k, t) for k, t in L if not m or int(m[1]) <= int(re.sub(r'\D', '', k)) <= int(m[2])]      # nar_45-51_s1: only the lines of this paragraph (a short one may stand in the script twice)
         while i < len(b):
-            hit = max(((k, t) for k, t in L if b[i:i + len(t)] == t and k not in [g[0] for g in got]), key=lambda q: len(q[1]), default=None)      # the longest: "You knock." is also the beginning of another line
+            hit = max(((k, t) for k, t in near if b[i:i + len(t)] == t and k not in [g[0] for g in got]), key=lambda q: len(q[1]), default=None)      # the longest: "You knock." is also the beginning of another line
             if not hit: i += 1; continue
             j = i + len(hit[1]); a = gap(W[i - 1][2], W[i][1]) if i else max(0, W[0][1] - 0.2); z = gap(W[j - 1][2], W[j][1]) if j < len(W) else len(x) / 48000
             got.append((hit[0], a, z)); i = j

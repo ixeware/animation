@@ -1415,6 +1415,10 @@
     "neck/neck-scale-horiz": -0.2,
     "armslegs/hand-scale": 0.35
    }
-  }
+  },
+  {"name": "theo30", "mix": ["theo", "theo90", 0.3]},
+  {"name": "theo50", "mix": ["theo", "theo90", 0.52]},
+  {"name": "theo70", "mix": ["theo", "theo90", 0.76]},
+  {"name": "nadia", "face": true, "male": 0, "age": 76, "muscle": 0.52, "weight": 0.62, "height": 0.06, "proportions": 0.3, "cup": 0.62, "firm": 0.15, "targets": {"head/head-round": 0.55, "head/head-age": 0.75, "head/head-fat": 0.15, "cheek/cheek-bones": 0.85, "cheek/cheek-volume": 0.35, "chin/chin-width": 0.25, "chin/chin-prominent": 0.45, "chin/chin-height": -0.2, "nose/nose-scale-horiz": 0.5, "nose/nose-point-width": 0.7, "nose/nose-point-up": 0.25, "nose/nose-hump": 0.1, "eyes/eye-scale": 0.55, "eyes/eye-bag": 0.55, "eyes/eye-height2": 0.3, "mouth/mouth-scale-horiz": 0.1, "mouth/mouth-laugh-lines": 1.0, "head/head-scale-horiz": 0.42, "head/head-scale-vert": 0.32, "head/head-scale-depth": 0.36, "armslegs/lowerarm-muscle": 0.6, "armslegs/hand-scale": 0.75, "armslegs/foot-scale": 0.5, "torso/torso-scale-horiz": 0.25}}
  ]
 }

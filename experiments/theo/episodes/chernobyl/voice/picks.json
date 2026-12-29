@@ -1,9 +1,19 @@
 {
  "read": {
-  "1986.": "nineteen eighty-six."
+  "1986.": "nineteen eighty-six.",
+  "1986": "nineteen eighty-six",
+  "1986,": "nineteen eighty-six,",
+  "1996.": "nineteen ninety-six.",
+  "1996": "nineteen ninety-six"
  },
  "say": {
-  "1986": "N AY N T IY N EY T IY S IH K S"
+  "1986": "N AY N T IY N EY T IY S IH K S",
+  "1996": "N AY N T IY N N AY N T IY S IH K S",
+  "lyuba": "L Y UW B AH",
+  "lyuba's": "L Y UW B AH Z",
+  "nadia's": "N AA D Y AH Z",
+  "windowsill": "W IH N D OW S IH L",
+  "flamethrower": "F L EY M TH R OW ER"
  },
  "takes": {
   "a001": "a001_nar_2",
@@ -50,7 +60,9 @@
   "a041": "a041_nar_4",
   "a042": "a042_nar_4",
   "a043": "a043_nar_5",
-  "a044": "a044_nar_5"
+  "a044": "a044_nar_5",
+  "a044a": "a044_nar_5",
+  "a044b": "a044_nar_5"
  },
  "pace": {
   "a001": 1.08,
@@ -97,7 +109,9 @@
   "a041": 1.07,
   "a042": 1.08,
   "a043": 1.08,
-  "a044": 1.04
+  "a044": 1.04,
+  "a044a": 1.04,
+  "a044b": 1.04
  },
  "voices": {
   "lucky": "lucky_roger"

@@ -1,6 +1,6 @@
 {
  "title": "CHERNOBYL, 10 years",
- "note": "The first two chapters of episode 4 (0 and I). The whole script: project files, episodes/ep04_chernobyl/script.md.",
+ "note": "Episode 4, all lines. The whole script: project files, episodes/ep04_chernobyl/script.md.",
  "lines": [
   {
    "id": "a001",
@@ -266,6 +266,1152 @@
    "by": "nar",
    "text": "It opens.",
    "quiet_after": 3
+  },
+  {
+   "id": "a045",
+   "by": "nar",
+   "text": "Forty-nine thousand people live in your town. You run the whole way home.",
+   "quiet_after": 1.0,
+   "chapter": "IV · Three days"
+  },
+  {
+   "id": "a046",
+   "by": "nar",
+   "text": "It's empty.",
+   "quiet_after": 2.0
+  },
+  {
+   "id": "a047",
+   "by": "nar",
+   "text": "They were told to pack for three days. That was a year ago."
+  },
+  {
+   "id": "a048",
+   "by": "nar",
+   "text": "The Ferris wheel is still there. It never opened.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a049",
+   "by": "nar",
+   "text": "On your bedroom wall, in crayon, it says: KNOCK WHEN YOU'RE HOME.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a050",
+   "by": "nar",
+   "text": "You knock twice.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a051",
+   "by": "nar",
+   "text": "Something growls.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a052",
+   "by": "nar",
+   "text": "There are seven times more wolves here now than in the parks nearby. Nine of them live in your kitchen."
+  },
+  {
+   "id": "a053",
+   "by": "nar",
+   "text": "You're ninety percent human. They've come for the ninety.",
+   "quiet_after": 8.0
+  },
+  {
+   "id": "a054",
+   "by": "nar",
+   "text": "The big one bites your arm. She looks surprised. She tries the other arm.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a055",
+   "by": "nar",
+   "text": "Then she sits down. You call her Lyuba. It's short for love.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a056",
+   "by": "nar",
+   "text": "You go to find your sister. At the gate there's a radiation counter. It starts to scream."
+  },
+  {
+   "id": "a057",
+   "by": "nar",
+   "text": "You look at the wolf. It isn't the wolf.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a058",
+   "by": "nar",
+   "text": "You take a step back. It stops.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a059",
+   "by": "nar",
+   "text": "And those white specks? Don't clean your screen. That's what radiation does to film. That's you.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a060",
+   "by": "nar",
+   "text": "At night, the whole Zone is dark, except for one window.",
+   "chapter": "V · Too thin to be a ghost"
+  },
+  {
+   "id": "a061",
+   "by": "nar",
+   "text": "Six looters have found it first. An old woman with an axe is winning.",
+   "quiet_after": 3.0
+  },
+  {
+   "id": "a062",
+   "by": "nar",
+   "text": "You help anyway.",
+   "quiet_after": 4.0
+  },
+  {
+   "id": "a063a",
+   "by": "nadia",
+   "text": "You're too thin to be a ghost. Sit."
+  },
+  {
+   "id": "a063b",
+   "by": "nar",
+   "text": "The wolf sits, too.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a064",
+   "by": "nar",
+   "text": "This is Nadia. They told her the ground here would kill her. She's seventy-four. She told it to get in line."
+  },
+  {
+   "id": "a065",
+   "by": "nar",
+   "text": "She gives you a pickle. Best in the world, she says. You can't taste a thing. You tell her she's right.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a066",
+   "by": "nar",
+   "text": "The Zone gives you something, and it takes something. Ten percent gave you that fist. It took the taste of food."
+  },
+  {
+   "id": "a067",
+   "by": "nar",
+   "text": "You try not to think about a hundred.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a068a",
+   "by": "nar",
+   "text": "She shows you how she makes them."
+  },
+  {
+   "id": "a068b",
+   "by": "nadia",
+   "text": "It's all in the lid. Close it right, and it keeps for years."
+  },
+  {
+   "id": "a069",
+   "by": "nar",
+   "text": "Down in the cellar, a jar explodes.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a070",
+   "by": "nadia",
+   "text": "My husband closed that one.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a071",
+   "by": "nar",
+   "text": "Twenty percent. The green reaches your wrist, and the Zone takes the cold. Nadia knits you a sweater anyway.",
+   "quiet_after": 0.5,
+   "chapter": "VI · Twenty, thirty, forty"
+  },
+  {
+   "id": "a072",
+   "by": "nar",
+   "text": "Thirty percent. It takes your sleep, so you've got eight more hours a day."
+  },
+  {
+   "id": "a073",
+   "by": "nar",
+   "text": "There's a field full of fire trucks and helicopters, too radioactive to use again. Best gym in the world. Nobody asks how many sets you have left.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a074",
+   "by": "nar",
+   "text": "You start with an ambulance. By spring, you throw a helicopter.",
+   "quiet_after": 3.5
+  },
+  {
+   "id": "a075",
+   "by": "nar",
+   "text": "It hasn't flown that well in years.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a076",
+   "by": "nar",
+   "text": "There's one thing in these woods that no looter ever touched. In the cleanup, it grabbed what nobody else could. It's real. Look it up. They call it the Claw of Death.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a077",
+   "by": "nar",
+   "text": "They say one touch can kill you."
+  },
+  {
+   "id": "a078",
+   "by": "nar",
+   "text": "You shake its hand.",
+   "quiet_after": 2.0
+  },
+  {
+   "id": "a079",
+   "by": "nar",
+   "text": "It's the first hand you've held in four years.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a080",
+   "by": "nar",
+   "text": "Forty percent. The Zone takes pain. Good timing."
+  },
+  {
+   "id": "a081",
+   "by": "nar",
+   "text": "You arm-wrestle. It wins. It wins all year.",
+   "quiet_after": 7.0
+  },
+  {
+   "id": "a082",
+   "by": "nar",
+   "text": "Fifty percent. The green reaches your chest, and the Zone takes your heartbeat.",
+   "quiet_after": 1.0,
+   "chapter": "VII · Fifty"
+  },
+  {
+   "id": "a083a",
+   "by": "nar",
+   "text": "Nadia puts her ear to your ribs."
+  },
+  {
+   "id": "a083b",
+   "by": "nadia",
+   "text": "You hum. Like a refrigerator."
+  },
+  {
+   "id": "a084",
+   "by": "nar",
+   "text": "Then the kitchen light comes on. Then the TV. She hasn't had electricity for five years.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a085",
+   "by": "nar",
+   "text": "It's Lucky, getting a medal. The Doctor gets one. Latch gets one. The Colonel gets an army."
+  },
+  {
+   "id": "a086",
+   "by": "lucky",
+   "text": "We went back for everyone. There was nobody left.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a087",
+   "by": "nar",
+   "text": "You're the reason the TV is on.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a088",
+   "by": "nar",
+   "text": "You stand up. The flower on the windowsill dies. There's a whole city between you and him. So you sit back down.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a089",
+   "by": "nar",
+   "text": "You reach for the off switch, and it melts. So if there's a subscribe button near you, press it while you still can.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a090",
+   "by": "nar",
+   "text": "This is a radar, forty-five stories tall. For thirteen years, radios all over the world could hear it knocking. Pilots. Ships. Some guy in Ohio."
+  },
+  {
+   "id": "a091",
+   "by": "nar",
+   "text": "Now the Colonel's army is cutting it up for scrap.",
+   "quiet_after": 7.0
+  },
+  {
+   "id": "a092",
+   "by": "nar",
+   "text": "It needs ten million watts. You put your hand on the cable.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a093",
+   "by": "nar",
+   "text": "Nadia was right about the refrigerator.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a094",
+   "by": "nar",
+   "text": "At nine o'clock that night, every radio in the world knocks twice.",
+   "quiet_after": 3.0
+  },
+  {
+   "id": "a095",
+   "by": "nar",
+   "text": "Four hundred miles away, a thirteen-year-old girl sits up in bed. She knocks back.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a096",
+   "by": "nar",
+   "text": "Sixty percent. The Zone takes your breath. So you go for a walk on the bottom of the cooling pond.",
+   "chapter": "VIII · Sixty"
+  },
+  {
+   "id": "a097",
+   "by": "nar",
+   "text": "The catfish here grow longer than a man. Nobody's been fishing since 1986, so this one kept going.",
+   "quiet_after": 8.0
+  },
+  {
+   "id": "a098",
+   "by": "nar",
+   "text": "The fight takes nine hours. The fish gets tired first.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a099",
+   "by": "nar",
+   "text": "That winter, the Claw loses, too.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a100",
+   "by": "nar",
+   "text": "Seventy percent. The green reaches your neck.",
+   "chapter": "IX · Seventy"
+  },
+  {
+   "id": "a101",
+   "by": "nar",
+   "text": "Nadia's flowers die when you sit down. So she feeds you with a fork on a broom. Then a fork on a fishing rod. Nobody mentions it.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a102",
+   "by": "nar",
+   "text": "Then Lyuba's fur starts coming out. So you throw stones at her, and miss on purpose, until she leaves.",
+   "quiet_after": 2.0
+  },
+  {
+   "id": "a103",
+   "by": "nar",
+   "text": "On the first of May, you hear two knocks. They're coming from the Ferris wheel.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a104",
+   "by": "nar",
+   "text": "She's fifteen. She's been following that signal for two years. She climbed to the very top, and she knocked.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a105",
+   "by": "nar",
+   "text": "Then the step breaks.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a106",
+   "by": "nar",
+   "text": "From up there, it takes two point three seconds to hit the ground. You're two miles away."
+  },
+  {
+   "id": "a107",
+   "by": "nar",
+   "text": "You get there in two.",
+   "quiet_after": 4.0
+  },
+  {
+   "id": "a108",
+   "by": "nar",
+   "text": "You catch her by the wrist.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a109",
+   "by": "nar",
+   "text": "The only hand you've held in seven years is made of steel. This one holds you back.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a110",
+   "by": "nar",
+   "text": "Then you see the smoke.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a111",
+   "by": "nar",
+   "text": "You let go. Your fingers are burned into her wrist, all five of them."
+  },
+  {
+   "id": "a112",
+   "by": "nar",
+   "text": "She doesn't scream. She's looking at the bandage on your cheek.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a113",
+   "by": "nar",
+   "text": "You take a step back. And another one. And then you run.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a114",
+   "by": "nar",
+   "text": "That night, you try to punch it out of yourself.",
+   "quiet_after": 5.0,
+   "chapter": "X · The lid"
+  },
+  {
+   "id": "a115",
+   "by": "nar",
+   "text": "In the morning, the Zone is missing a hill.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a116",
+   "by": "nar",
+   "text": "You shut down the radar, so she'll stop looking. You spend the winter with the only hand in the world that you can't hurt.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a117",
+   "by": "nar",
+   "text": "In March, Nadia finds you. She stops where her counter tells her to, and puts down a jar."
+  },
+  {
+   "id": "a118",
+   "by": "nadia",
+   "text": "This one's from 1986. Open, it stinks up the whole house. Closed, it sleeps next to my bed. Same pickles.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a119",
+   "by": "nadia",
+   "text": "It's all in the lid, boy.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a120",
+   "by": "nar",
+   "text": "So you stop fighting it. You just close it.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a121",
+   "by": "nar",
+   "text": "No clicks. No specks.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a122",
+   "by": "nar",
+   "text": "A butterfly lands on your hand.",
+   "quiet_after": 2.0
+  },
+  {
+   "id": "a123",
+   "by": "nar",
+   "text": "At eleven seconds, you shake it off. At twelve, it would've been dead.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a124",
+   "by": "nar",
+   "text": "Eleven seconds. One turn on that Ferris wheel takes nine minutes.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a125",
+   "by": "nar",
+   "text": "Eighty percent. The Zone takes your voice. You weren't using it.",
+   "chapter": "XI · Still knocking"
+  },
+  {
+   "id": "a126",
+   "by": "nar",
+   "text": "Meanwhile, in the city, Vera shows her wrist to a doctor. It's the wrong doctor.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a127",
+   "by": "nar",
+   "text": "The Doctor measures the burn. Then she takes out an old file. One forty-one a.m.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a128a",
+   "by": "nar",
+   "text": "She picks up the phone."
+  },
+  {
+   "id": "a128b",
+   "by": "doctor",
+   "text": "Lucky. He's still knocking.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a129",
+   "by": "nar",
+   "text": "Lucky sells electricity. So he orders a lead box, your size, with a plug on the outside.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a130",
+   "by": "nar",
+   "text": "Then he sends people to fill it. You can hold the lid for forty seconds now. That's long enough to be polite."
+  },
+  {
+   "id": "a131",
+   "by": "nar",
+   "text": "A sniper shoots at you from a mile away. The bullet needs three seconds. That's plenty of time to go over and look through the scope with him.",
+   "quiet_after": 3.5
+  },
+  {
+   "id": "a132",
+   "by": "nar",
+   "text": "A man with a flamethrower burns the sweater Nadia knitted you.",
+   "quiet_after": 3.5
+  },
+  {
+   "id": "a133",
+   "by": "nar",
+   "text": "Now she has a stove.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a134",
+   "by": "nar",
+   "text": "They send a train full of soldiers. You bend the rails into a circle. It's been going around since Tuesday.",
+   "quiet_after": 3.5
+  },
+  {
+   "id": "a135",
+   "by": "nar",
+   "text": "Then they drop a nine-story building on you. You're standing where the window is.",
+   "quiet_after": 4.0
+  },
+  {
+   "id": "a136",
+   "by": "nar",
+   "text": "Every morning, there's another one tied to the gate, holding a jar of pickles. Nadia insists.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a137",
+   "by": "nar",
+   "text": "Ninety percent. The green is everywhere now. You look for what the Zone took this time. You can't find it.",
+   "quiet_after": 0.5,
+   "chapter": "XII · Ninety"
+  },
+  {
+   "id": "a138",
+   "by": "nar",
+   "text": "There's a wall down here, twenty feet thick. On the other side is reactor three. They turned it back on. That part's real."
+  },
+  {
+   "id": "a139",
+   "by": "nar",
+   "text": "Somebody mops the floor there at night. She's seventeen. The man who hired her has a limp. He didn't ask why she wanted nights."
+  },
+  {
+   "id": "a140",
+   "by": "nar",
+   "text": "At nine o'clock she puts down the mop, and knocks twice.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a141",
+   "by": "nar",
+   "text": "Nobody could hear that through twenty feet of concrete.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a142",
+   "by": "nar",
+   "text": "You knock twice.",
+   "quiet_after": 3.0
+  },
+  {
+   "id": "a143",
+   "by": "nar",
+   "text": "You'd cry. That's how you find out what the Zone took.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a144",
+   "by": "nar",
+   "text": "After that, it's every night at nine. You start knocking out a sentence. On the third night, Lucky sends sixty men."
+  },
+  {
+   "id": "a145",
+   "by": "nar",
+   "text": "You fight them with one hand. The other one's busy.",
+   "quiet_after": 12.0
+  },
+  {
+   "id": "a146",
+   "by": "nar",
+   "text": "MAY FIRST. THE WHEEL.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a147",
+   "by": "nar",
+   "text": "One of the sixty hears it, too.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a148",
+   "by": "nar",
+   "text": "In January, you can hold the lid shut for four minutes. In March, seven. On the twenty-fourth of April, nine.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a149",
+   "by": "nar",
+   "text": "And the next morning, for the first time in ten years, the big lid moves.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a150",
+   "by": "nar",
+   "text": "April twenty-sixth, 1996. Ten years to the day. Five days to go.",
+   "chapter": "XIII · Ten years"
+  },
+  {
+   "id": "a151",
+   "by": "nar",
+   "text": "Lucky comes back, with cameras. He's putting up a statue, right next to the Ferris wheel. It's you. They gave you a chin.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a152",
+   "by": "nar",
+   "text": "The Colonel brings forty tanks. For safety.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a153a",
+   "by": "nar",
+   "text": "Lucky hangs a medal on your sister."
+  },
+  {
+   "id": "a153b",
+   "by": "lucky",
+   "text": "Your brother was a hero. There was nothing we could do."
+  },
+  {
+   "id": "a154a",
+   "by": "nar",
+   "text": "She's eighteen. She leans into the microphone."
+  },
+  {
+   "id": "a154b",
+   "by": "vera",
+   "text": "Can I play something?",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a155",
+   "by": "nar",
+   "text": "The woman from the telephones kept a tape from that night."
+  },
+  {
+   "id": "a156",
+   "by": "nar",
+   "text": "It's two hours and eleven minutes of somebody knocking.",
+   "quiet_after": 3.5
+  },
+  {
+   "id": "a157",
+   "by": "vera",
+   "text": "At the end, he stops asking for help. He just does this.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a158",
+   "by": "vera",
+   "text": "That's how my brother says good night.",
+   "quiet_after": 2.0
+  },
+  {
+   "id": "a159a",
+   "by": "nar",
+   "text": "Lucky takes out his coin."
+  },
+  {
+   "id": "a159b",
+   "by": "lucky",
+   "text": "Let's leave it to luck. Heads, you go home. Tails, you stay here with him.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a160",
+   "by": "nar",
+   "text": "It goes up. It doesn't come down.",
+   "quiet_after": 3.5
+  },
+  {
+   "id": "a161",
+   "by": "nar",
+   "text": "You look at the coin. Tails. You turn it over.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a162",
+   "by": "nar",
+   "text": "Tails.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a163",
+   "by": "nar",
+   "text": "The lid is shut. You've got nine minutes before everybody here starts to die. You were saving them for May first.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a164",
+   "by": "nar",
+   "text": "Vera takes one step toward you. You take one step toward her.",
+   "quiet_after": 2.0
+  },
+  {
+   "id": "a165",
+   "by": "nar",
+   "text": "The first tank fires.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a166",
+   "by": "nar",
+   "text": "Spin something fast enough, and it's a wall.",
+   "chapter": "XIV · Nine minutes"
+  },
+  {
+   "id": "a167",
+   "by": "nar",
+   "text": "You pull the Ferris wheel out of the ground, and you put it on one finger.",
+   "quiet_after": 6.0
+  },
+  {
+   "id": "a168",
+   "by": "nar",
+   "text": "Nadia walks past forty tanks with a jar. You haven't eaten.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a169",
+   "by": "nar",
+   "text": "The pickle glows. If you run enough electricity through a pickle, it really does that. You're the electricity.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a170",
+   "by": "nar",
+   "text": "They fire. You don't put down the fork.",
+   "quiet_after": 5.0
+  },
+  {
+   "id": "a171",
+   "by": "lucky",
+   "text": "Forty tanks. One of him. Do the math.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a172",
+   "by": "nar",
+   "text": "Thirty-nine.",
+   "quiet_after": 3.0
+  },
+  {
+   "id": "a173",
+   "by": "nar",
+   "text": "You carried three people out that night. One of them hired your sister. One of them kept the tape. And one of them is in tank number nine.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a174",
+   "by": "nar",
+   "text": "Then the wolves come. Lyuba brought the family.",
+   "quiet_after": 6.0
+  },
+  {
+   "id": "a175a",
+   "by": "nar",
+   "text": "The Doctor checks her watch."
+  },
+  {
+   "id": "a175b",
+   "by": "doctor",
+   "text": "Five more minutes, and he can't touch anyone. Keep him busy.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a176",
+   "by": "nar",
+   "text": "They send six helicopters. You go and get a friend.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a177",
+   "by": "nar",
+   "text": "The Claw fits.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a178",
+   "by": "nar",
+   "text": "You catch the first helicopter. You catch the second one with the first one.",
+   "quiet_after": 7.0
+  },
+  {
+   "id": "a179",
+   "by": "nar",
+   "text": "The Colonel locks himself in his tank, and listens for your heartbeat. You haven't had one for five years.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a180",
+   "by": "nar",
+   "text": "You knock.",
+   "quiet_after": 2.0
+  },
+  {
+   "id": "a181",
+   "by": "nar",
+   "text": "He's been hearing that for ten years. He turns up the radio. Your sister has the radio.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a182",
+   "by": "nar",
+   "text": "He opens the hatch himself.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a183",
+   "by": "nar",
+   "text": "Latch comes out in a suit he built. Thirty tons. Nothing on Earth can open it.",
+   "quiet_after": 10.0
+  },
+  {
+   "id": "a184",
+   "by": "nar",
+   "text": "So you don't. You just squeeze the lock.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a185",
+   "by": "nar",
+   "text": "Nothing on Earth can open it. That includes him.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a186",
+   "by": "nar",
+   "text": "The Doctor makes it to the gate. The man checking papers has a limp. He reads hers very slowly."
+  },
+  {
+   "id": "a187",
+   "by": "limper",
+   "text": "Says here you died. One forty-one a.m.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a188",
+   "by": "nar",
+   "text": "That leaves Lucky. He's at the reactor, with one hand on the lead box and one on a button.",
+   "chapter": "XV · One twenty-three"
+  },
+  {
+   "id": "a189",
+   "by": "lucky",
+   "text": "Get in, or I open the tomb. You, or everybody. Do the math.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a190",
+   "by": "nar",
+   "text": "You do the math. You get in.",
+   "quiet_after": 2.0
+  },
+  {
+   "id": "a191",
+   "by": "nar",
+   "text": "But three hundred people heard that tape. So he presses it anyway.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a192",
+   "by": "nar",
+   "text": "You look at your clock. One minute, twenty-three seconds.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a193",
+   "by": "nar",
+   "text": "The roof comes off. The air glows blue. Everybody runs.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a194",
+   "by": "nar",
+   "text": "You run the wrong way.",
+   "quiet_after": 2.0
+  },
+  {
+   "id": "a195",
+   "by": "nar",
+   "text": "You leave Lucky with a friend.",
+   "quiet_after": 2.0
+  },
+  {
+   "id": "a196",
+   "by": "nar",
+   "text": "Almost two hundred tons of fuel have been asleep down there for ten years. They're awake.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a197",
+   "by": "nar",
+   "text": "You've spent two years learning how to keep the lid on. Now you take it off, and you let everything in.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a198",
+   "by": "nar",
+   "text": "The light comes down. The smoke comes down. 1986 runs backwards, into your hands.",
+   "quiet_after": 8.0
+  },
+  {
+   "id": "a199",
+   "by": "nar",
+   "text": "Ninety-two. Ninety-six. Ninety-nine.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a200",
+   "by": "nar",
+   "text": "The road stops clicking. The forest stops. The wheel stops.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a201",
+   "by": "nar",
+   "text": "A hundred.",
+   "quiet_after": 3.0
+  },
+  {
+   "id": "a202",
+   "by": "nar",
+   "text": "And over your head hangs the lid. A thousand tons. You've pushed it every morning for ten years.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a203",
+   "by": "nar",
+   "text": "You flip it.",
+   "quiet_after": 3.5
+  },
+  {
+   "id": "a204",
+   "by": "nar",
+   "text": "You point at him. It's his call.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a205",
+   "by": "lucky",
+   "text": "Tails.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a206",
+   "by": "nar",
+   "text": "Heads.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a207",
+   "by": "nar",
+   "text": "He's never seen one before.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a208",
+   "by": "nar",
+   "text": "It's all in the lid.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a209",
+   "by": "nar",
+   "text": "It's quiet. A man in a yellow suit looks at his counter. He hits it. Then he takes off his mask.",
+   "quiet_after": 2.0,
+   "chapter": "XVI · A hundred"
+  },
+  {
+   "id": "a210",
+   "by": "nar",
+   "text": "And Vera comes running over the stones, with her arms out. She's been running toward you for ten years.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a211",
+   "by": "nar",
+   "text": "You try to close it. It doesn't close.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a212",
+   "by": "nar",
+   "text": "The counter on her belt starts to scream.",
+   "quiet_after": 1.5
+  },
+  {
+   "id": "a213",
+   "by": "nar",
+   "text": "A hundred percent. There isn't supposed to be anything human left in there.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a214",
+   "by": "nar",
+   "text": "You take a step back.",
+   "quiet_after": 3.0
+  },
+  {
+   "id": "a215",
+   "by": "nar",
+   "text": "Lucky's still in the Claw. He's knocking. Three hundred people can hear him.",
+   "chapter": "XVII · The math"
+  },
+  {
+   "id": "a216",
+   "by": "nar",
+   "text": "But that's the Claw of Death. They do the math.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a217",
+   "by": "nar",
+   "text": "It isn't even radioactive anymore. You took that, too. You'd love to tell them. But the Zone took your voice.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a218",
+   "by": "nar",
+   "text": "It takes two hours and eleven minutes before somebody goes in for him. It's the boy from tank number nine. His hands don't shake anymore.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a219",
+   "by": "nar",
+   "text": "Somebody went back for him once.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a220",
+   "by": "nar",
+   "text": "That week, the buses come back. Three days took ten years.",
+   "quiet_after": 1.0,
+   "chapter": "XVIII · May first"
+  },
+  {
+   "id": "a221",
+   "by": "nar",
+   "text": "You watch from the roof. Three minutes next to you can kill a person. You're the Elephant's Foot now.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a222",
+   "by": "nar",
+   "text": "Nadia sends over dinner and a new sweater, by crane. You still can't taste it. You give her two thumbs up.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a223",
+   "by": "nar",
+   "text": "Your sister works at the plant, and she's done the math. If you stand as far away as the wheel is tall, the limit is nine minutes a year.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a224",
+   "by": "nar",
+   "text": "One turn.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a225a",
+   "by": "nar",
+   "text": "May first, 1996. She gets into a yellow cabin."
+  },
+  {
+   "id": "a225b",
+   "by": "vera",
+   "text": "You're ten years late.",
+   "quiet_after": 0.5
+  },
+  {
+   "id": "a226",
+   "by": "nar",
+   "text": "You promised her the first of May. You never said which year.",
+   "quiet_after": 1.0
+  },
+  {
+   "id": "a227",
+   "by": "nar",
+   "text": "You put one finger on the cable. It turns.",
+   "quiet_after": 4.0
+  },
+  {
+   "id": "a228",
+   "by": "nar",
+   "text": "At the top, she holds out her hand. So you hold out yours.",
+   "quiet_after": 3.0
+  },
+  {
+   "id": "a229",
+   "by": "nar",
+   "text": "From here, it fits.",
+   "quiet_after": 2.5
+  },
+  {
+   "id": "a230",
+   "by": "nar",
+   "text": "You saved everyone you can never touch.",
+   "quiet_after": 9.5
   }
  ]
 }
