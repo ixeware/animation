@@ -3,20 +3,22 @@
 Программа: 6 месяцев Claude Ultra бесплатно для мейнтейнеров open source ([страница программы](https://claude.com/open-source-max),
 [форма](https://claude.com/contact-sales/claude-for-oss)). Ниже — ответы на три поля формы, по-английски.
 
-Статус: текст готов, отправляет автор. Автор: «напиши текст что я даю людям этот движок чтоб они создавали свои каналы».
+Статус: текст готов, отправляет автор. Форма принимает не только цифры скачиваний: «who depends on it, or the gap it fills». Автор: «напиши текст что я даю людям этот движок чтоб они создавали свои каналы».
 
 ## Tell us about the project's reach and impact
 
 ```text
 The 64 Files engine turns code into finished vertical videos. Every scene is a 3D set drawn on canvas and rendered headlessly with Playwright; the pipeline adds an AI voice-over, procedural music and sound effects, mixes the audio and exports in 4K. Before each render, an automatic check flags text or captions over faces, text off the frame and cut-off faces, so an AI agent can check its own work. A new video is one folder: a script plus a scenes file.
 
-So far its impact is the channel it powers. I built my TikTok channel The 64 Files (@the64files, animated chess stories) entirely with this engine, starting October 12, 2026:
-- 33 videos, 27.4K followers, 1.7M likes
-- 12.1M views in the first four weeks (TikTok Analytics)
-- top video 2.2M+ views, five videos over 1M
+The clearest proof of what it can do is my own channel. I built The 64 Files on TikTok (@the64files, animated chess stories) entirely with this engine, starting October 12, 2026. In under three months:
+- 33 videos, 21M+ views
+- 27.4K followers, 1.7M likes
+- most-watched videos: 4.0M, 2.4M, 2.1M, 1.8M and 1.5M views
 - brands already sponsor videos made with it
 
-The gap it fills: people who want an educational channel without filming themselves usually end up with paid template tools or look-alike AI stock clips. This engine is free and scriptable: every frame is code, so a video can be versioned, reviewed and improved like software, in any niche, not only chess. The repo is public on GitHub (300+ commits since October), and I'm opening it up so anyone can start their own channel with it.
+I give the engine away to other creators so they can start their own channels. Until now I've shared it directly, as a zip, so there are no download counts to show. The code is also public on GitHub (300+ commits since October).
+
+The gap it fills: people who want an educational channel without filming themselves usually end up with paid template tools or look-alike AI stock clips. This engine is free and scriptable: every frame is code, so a video can be versioned, reviewed and improved like software, in any niche, not only chess.
 ```
 
 ## How will you use the subscription for your project?
@@ -25,7 +27,7 @@ The gap it fills: people who want an educational channel without filming themsel
 Claude Code is already the main developer here: I direct, and Claude writes the engine and the scenes, renders, reviews the frames and fixes what it finds. Each video is a long agent session, so usage limits decide how much I can build.
 
 With six months of Ultra, I'll turn my personal pipeline into a toolkit anyone can use to start a channel:
-1. Move the engine into a clean public repo under the MIT license, with English docs and a "make your first video" guide.
+1. Move the engine into a clean public repo under the MIT license, with English docs and a "make your first video" guide, so people no longer need a zip from me.
 2. Add starter templates for common formats (history story, top-10 list, explainer) and a command that sets up a new video folder.
 3. Make every paid step optional: a free voice option and a royalty-free sound library.
 4. Add tests and CI for the renderer and the layout check, so contributions can't break videos.
@@ -40,10 +42,10 @@ Channel: tiktok.com/@the64files. Happy to share TikTok Analytics screenshots or 
 
 ## Откуда цифры
 
-- 27,4 тыс. подписчиков, 1,7 млн лайков, 33 ролика — профиль канала 29.12.2026 (`tools/tiktok.py stats`). Список
-  роликов TikTok в этот день не отдал, поэтому общей суммы просмотров на сегодня нет.
-- 12,1 млн просмотров за первые 4 недели — TikTok Analytics за 12.10–8.11, [медиакит](media_kit.html).
-- 2,2 млн у лучшего ролика (Mittens) и пять роликов от 1 млн — на 14.11, [журнал просмотров](views_log.md).
+- 21,4 млн просмотров на 33 роликах и пять самых просматриваемых (4,0; 2,4; 2,1; 1,8; 1,5 млн) — публичные счётчики
+  TikTok на 22.12.2026, [медиакит](media_kit.html) (декабрьский).
+- 27,4 тыс. подписчиков и 1,7 млн лайков — профиль канала 29.12.2026 (`tools/tiktok.py stats`).
+- Цифр скачиваний нет: движок автор раздавал архивом напрямую (автор: «я просто зипом давал»).
 - 300+ коммитов с октября — история ветки сессии.
 
 ## Что не сходится с правилами программы
