@@ -9,22 +9,18 @@ import { makeCoach } from '../../engine/mk/gate.js';
 import { makeFlat } from '../../engine/mk/flat.js';
 import { makeCase, makeOpening, crayonText, crayonPair, specks } from '../../engine/mk/relics.js';
 import { makeExtra } from '../../engine/mk/crowd.js';
-import { makeVeins } from '../../engine/mk/veins.js';
-import { Surf } from '../../engine/mk/skin.js';
 import { halo } from '../../engine/mk/reactor.js';
 import { things, PC2 } from '../../engine/mk/plant.js';
 import { box, merge } from '../../engine/mk/gear.js';
-import { belt } from './belt.js';
+import { thin } from './thin.js';
 
 const { THREE, V, put, alive, MV, EX, fit, THEO, clamp, lerp, DEG, W, H, srand, film, frame, up, ease, stage, blinks, gaze, mixP, ez, actors } = kit;
 export default async K => {
-  const { M, cam } = K, T = await K.cast('trainee', {}, 'trainee4'), N = makeNotes(), X = makeFx({ puffs: 3400, shards: 760, rings: 8, cam }), P = await K.place('pripyat'), w = (id, x, k = 0) => K.word(id, x, k), GA = belt(T);
-  const ar = T.h.meshes.arms.geometry, was = ar.userData.rest; if (!was || was.length !== ar.attributes.aR.array.length) ar.userData.rest = Float32Array.from(ar.attributes.aR.array);
-  const VN = makeVeins(T, { part: 'arms', surf: new Surf(T.h, 'arms'), roads: [{ pts: [['hand', 'R', 0.02, 0.05], ['hand', 'R', 0.36, -0.16], ['hand', 'R', 0.7, 0.04], ['hand', 'R', 1.0, -0.2]], w: 0.0052, d: 0, twigs: 2, tip: 0.8, jag: 0.004 }], seed: 5, size: 0.62 }); ar.userData.rest = was;
+  const { M, cam } = K, { T, GA, VN, HG, LY } = await thin(K), N = makeNotes(), X = makeFx({ puffs: 3400, shards: 760, rings: 8, cam }), P = await K.place('pripyat'), w = (id, x, k = 0) => K.word(id, x, k);
   // his hand gives light by now: a small green one
-  const HG = halo('#8CF02A', 0.5, 0), sun = (p, size) => M.sun({ center: p.isVector3 ? p.toArray() : p, size }), fc = (c, f, o = {}) => T.face({ wheel: 1, ...f }).apply(c.t, o), FIST = { curlL: 1, curlR: 1 }, NIGHT = { con: 1.14, lift: ['#12305E', 0.16], vig: [0.34, '#08122E'] }, MOONLIT = [[0.4, 0.8, 0.55], { lit: '#DCEFF2', shade: '#5A6EA0' }];
+  const sun = (p, size) => M.sun({ center: p.isVector3 ? p.toArray() : p, size }), fc = (c, f, o = {}) => T.face({ wheel: 1, ...f }).apply(c.t, o), FIST = { curlL: 1, curlR: 1 }, NIGHT = { con: 1.14, lift: ['#12305E', 0.16], vig: [0.34, '#08122E'] }, MOONLIT = [[0.4, 0.8, 0.55], { lit: '#DCEFF2', shade: '#5A6EA0' }];
   const hand = (k = 1, s = 0.42) => { HG.visible = k > 0.02; if (HG.visible) { const a = T.at('handR').lerp(T.at('f31R'), 0.7); HG.position.copy(a); HG.scale.setScalar(s); HG.material.opacity = 0.62 * k; } VN.set({ grow: 1, k: 1.25 * k }); };
-  const place = (name, light, things, reset, end) => { const scene = new THREE.Scene(); return stage(K, name, { scene, things: [...things, HG], light, reset: (c, Q) => { N.begin(); X.begin(); scene.add(X.group); X.group.visible = true; T.capOn(false); T.stick.crescent = 0.13; T.stick.k = 1; T.grime(0.95); GA.group.visible = true; GA.level(1, 0); VN.set({ grow: 1, k: 0 }); reset?.(c, Q); }, end: () => { X.end(); end?.(); } }); };
+  const place = (name, light, things, reset, end) => { const scene = new THREE.Scene(); return stage(K, name, { scene, things: [...things, HG], light, reset: (c, Q) => { N.begin(); X.begin(); scene.add(X.group, HG); X.group.visible = true; T.capOn(false); T.stick.crescent = 0.13; T.stick.k = 1; T.grime(0.95); GA.group.visible = true; GA.level(1, 0); VN.set({ grow: 1, k: 0 }); reset?.(c, Q); }, end: () => { X.end(); end?.(); } }); };
   const me = (c, at, pose, k = 0.5, AA) => AA.show(c, T, at, k ? alive(pose, c.t, { k, seed: (at.x || 0) * 3 + (at.z || 0) }) : pose, {});
   // from here on the film has white specks: nobody says why before the last line of the chapter
   const shot = (name, dur, fn, k = 1) => K.shot(name, dur, c => { const r = fn(c) || {}, o = r.overlay; return { notes: N.scene, ...r, overlay: g => { o?.(g); specks(g, c.t, typeof k === 'function' ? k(c) : k); } }; });
@@ -135,7 +131,7 @@ export default async K => {
     const t = c.lt, lk = ease(up(t, 0.42, 0.56)); DARKR(); const at = { x: 0.46, z: 0.5, yaw: 172 }, E = { ...MV.stand, hip: [0.02, 0.81, 0], chest: [3, 0, -7], head: [2, 8, -13], handLw: [WX + 0.03, 1.16, 0.18], palmLw: [-1, 0, 0], fingersLw: [0, 0.94, -0.34], elbowL: [0.6, -1, 0.2], curlL: 0.08, spreadL: 0.3 }; me(c, at, E, 0.2, AH); T.lit([0.3, 0.5, -0.8], { lit: '#BFD0F0', shade: '#3E4C8A' }); fc(c, { ...THEO.neutral, eye: lerp(1.06, 1.16, lk), lookX: lerp(0.3, -1, lk), lookY: lerp(0.2, -0.05, lk), lid: lerp(0.12, 0.2, lk), browIn: lerp(0.4, 0.3, lk), browOut: lerp(0.36, 0.42, lk), mouthW: 0.08 }); hand(0.6, 0.4); words(onWall(1.35, 0.1), 0.4); EYES.visible = true; EYES.position.set(1.72, 0.86, 1.8); EYES.rotation.y = Math.PI - 0.1; EYES.scale.setScalar(1.9); const h = T.headAt(); sun(h, 0.9);
     film(cam, c, frame([h.x + 0.05, h.y - 0.02, h.z], 0.52, 176, -2, 30, 2), { creep: 0.08, enter: [0.12, 0.12], seed: 531 }); return { focus: cam.position.distanceTo(h) - 0.12, blur: 5, range: 0.4, near: 0.04, aura: [0.95, 0.75], con: 1.12, lift: ['#12305E', 0.12], vig: [0.42, '#060A20'] };
   }).say('a051', 0.03).cue(0.3, 'growl');
-  const R0 = { T, N, X, P, GA, VN, WH, MT, R, place, town, AT, home, AH, sun, fc, me, w, shot, hand, NIGHT, MOONLIT, FIST, words, onWall, DARKR, BREATH };
+  const R0 = { LY, T, N, X, P, GA, VN, WH, MT, R, place, town, AT, home, AH, sun, fc, me, w, shot, hand, NIGHT, MOONLIT, FIST, words, onWall, DARKR, BREATH };
   if (!K.q?.has('only4a')) { await (await import('./c04b_days.js')).default(K, R0); await (await import('./c04c_days.js')).default(K, R0); }
   void Strokes; void taper; void facing; void W; void H; void srand; void gaze; void PC2; void FIST; void say47;
 };
