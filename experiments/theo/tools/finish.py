@@ -13,6 +13,7 @@ Re-rendered shots: a file build/<ep>/patches/<first frame>.mp4, made with
     node render.mjs --ep <ep> --from <s> --to <s> --out patches/0375.mp4
 replaces the frames from that number on. It saves a full render when one shot changes; a full render makes them obsolete,
 so finish.py refuses patches that are older than video.mp4.
+A part of a long film (--video) takes its re-rendered shots from the folder named with --patches.
 
 A final file is made only from renders whose frames were checked and signed off (render.mjs writes that into
 <video>.json; see README, "Проверка кадров"). --unchecked makes a draft from anything, named draft.mp4.
@@ -73,8 +74,10 @@ def main():
     kbps = int(opt('--kbps', 8000))
     video, mix = Path(opt('--video', build / 'video.mp4')), Path(opt('--mix', build / 'mix.wav'))
     FPS = rate(video); n = frames(video); dur = n / FPS
-    patches = sorted((build / 'patches').glob('*.mp4')) if (build / 'patches').is_dir() and '--video' not in a else []
-    stale = [p.name for p in patches if p.stat().st_mtime < video.stat().st_mtime]
+    own = opt('--patches')                                                      # --patches <folder>: the re-rendered shots of a part of a long film, numbered in the part's own frames
+    patches = sorted(Path(own).glob('*.mp4')) if own else sorted((build / 'patches').glob('*.mp4')) if (build / 'patches').is_dir() and '--video' not in a else []
+    if own and not patches: sys.exit(f'no re-rendered shots in {own}')
+    stale = [] if own else [p.name for p in patches if p.stat().st_mtime < video.stat().st_mtime]
     if stale: sys.exit(f'patches older than video.mp4 (delete them or render them again): {", ".join(stale)}')
     draft = [p.name for p in [video, *patches] if not checked(p)]
     if draft and '--unchecked' not in a:
