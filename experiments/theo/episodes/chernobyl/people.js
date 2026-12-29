@@ -5,6 +5,8 @@ import { worn } from '../../engine/mk/worn.js';
 import { makeSuitman, makeCrew, makeLimper, makeFreckle, makeOperator, makeWorker } from '../../engine/mk/cast/zone.js';
 import { makeLucky, makeDoctor, makeColonel, makeLatch, makeVera, makeRoofman } from '../../engine/mk/cast/bosses.js';
 
+import { makeNadia } from '../../engine/mk/cast/village.js';
+
 const theo = (o, st = {}) => async (oo, M) => { const T = await makeTheo({ ...o, ...oo }); T.isTheo = true; sticker(M, T, st); return T; };
 const SKIN = ['skin', 'hands'], COAT = { cloth: ['coat', 'pants', 'coatCollar', 'coatCuffL', 'coatCuffR'], skin: SKIN, coat: { hem: -0.09 } };
 export const CAST = {
@@ -21,5 +23,5 @@ export const CAST = {
   doctor: async o => worn(await makeDoctor(o), { cloth: ['coat', 'coatSkirt'], skin: SKIN, legs: false, pocket: false, arms: 1, seed: 43 }).grime(o.dirt ?? 0.25),
   colonel: async o => worn(await makeColonel(o), { cloth: ['tunic', 'pants'], skin: SKIN, ink: '#5A4642', inkS: '#33242E', pocket: false, seed: 45 }).grime(o.dirt ?? 0.3),
   latch: async o => worn(await makeLatch(o), { cloth: ['shirt', 'pants'], skin: SKIN, ink: '#4E1E2A', inkS: '#2C1220', pocket: false, seed: 47 }).grime(o.dirt ?? 0.45),
-  vera: makeVera, roofman: async o => worn(await makeRoofman(o.i || 0, o), { cloth: ['jacket', 'pants'], skin: ['skin'], ink: null, inkS: null, pocket: false, seed: 51 + (o.i || 0) }).grime(o.dirt ?? 0.5),
+  nadia: makeNadia, vera: makeVera, roofman: async o => worn(await makeRoofman(o.i || 0, o), { cloth: ['jacket', 'pants'], skin: ['skin'], ink: null, inkS: null, pocket: false, seed: 51 + (o.i || 0) }).grime(o.dirt ?? 0.5),
 };

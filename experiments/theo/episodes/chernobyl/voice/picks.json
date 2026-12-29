@@ -114,6 +114,13 @@
   "a044b": 1.04
  },
  "voices": {
-  "lucky": "lucky_roger"
+  "lucky": "lucky_roger",
+  "nadia": "nadia_betty",
+  "vera": "vera_lily",
+  "doctor": "doctor_jessicaanne",
+  "limper": "limper_petr"
+ },
+ "tempo": {
+  "nadia": 1.06
  }
 }
