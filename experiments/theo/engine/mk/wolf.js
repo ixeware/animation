@@ -1,6 +1,6 @@
 // Wolves of the drawn look: one sculpted body under a skeleton, fur in chunky locks with their own ink, painted eyes that can shine in the dark.
 //   const W = makeWolf({ col: 'grey' | 'brown' | 'dark' | 'pale', s: 1, torn: false });   scene.add(W.group)      it stands at the origin and looks to +z, 0.92 m at the shoulder
-//   W.at(x, y, z, yaw).set(WP.stand, { t })        poses: WP.stand, stalk, sit, lie, leap, bite, howl, snarl, run(phase 0..1), limp(t);  mixW(A, B, k) between two of them
+//   W.at(x, y, z, yaw).set(WP.stand, { t })        poses: WP.stand, stalk, sit (on a floor), perch (on a tub: the tail hangs), lie, leap, bite, howl, snarl, run(phase 0..1), limp(t);  mixW(A, B, k) between two of them
 //   W.bite([x, y, z], yaw, pose)                   the same, but the wolf stands where its teeth meet at that place (height by the neck, the rest by its feet); { free: true } the whole wolf goes there (a jump)
 //   W.look('angry' | 'open' | 'calm' | 'shut' | 'soft', glint)     W.shine(k)  the eyes in the dark      W.mouth() W.brow() places in the world
 // A pose: { y, pitch (+ nose up), roll, spine: [pitch, yaw], chest: [pitch, yaw], neck: [pitch, yaw, roll], head: [pitch, yaw, roll], jaw (deg), ears [L, R] (-1 flat back .. 1 up and forward), tail: [pitch, yaw, curl],
@@ -59,7 +59,7 @@ function body() {
   // the chest, the ridge of the back, the tail
   for (const [y, z, len, w] of [[0.88, 0.40, 0.14, 0.038], [0.80, 0.42, 0.13, 0.036], [0.71, 0.40, 0.12, 0.034]]) for (const x of [-0.05, 0, 0.05]) lock(fT, [x, y, z], [x * 6, 0.05, 1], [x * 2, -1, -0.1], len, w);
   for (let i = 0; i < 11; i++) { const z = lerp(0.30, -0.50, i / 10); for (const x of i % 2 ? [-0.022, 0.026] : [0.002]) lock(fT, [x, 0.92, z], [x * 6, 1, 0], [x * 1.5, 0.06, -1], lerp(0.13, 0.1, i / 10), 0.028, { flat: 0.62, curl: -0.05 }); }
-  for (const [y, z, len, w] of [[0.80, -0.62, 0.13, 0.034], [0.70, -0.73, 0.15, 0.038], [0.58, -0.80, 0.16, 0.038], [0.46, -0.84, 0.15, 0.034]]) for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + z * 3; lock(fT, [Math.sin(a) * 0.02, y, z + Math.cos(a) * 0.02], [Math.sin(a), 0.25 * Math.cos(a), Math.cos(a)], [Math.sin(a) * 0.25, -1, -0.45 + 0.1 * Math.cos(a)], len, w, { bone: y > 0.7 ? 't0' : y > 0.5 ? 't1' : 't2', flat: 0.7 }); }
+  for (const [y, z, len, w] of [[0.80, -0.62, 0.13, 0.034], [0.70, -0.73, 0.15, 0.038], [0.58, -0.80, 0.16, 0.038], [0.46, -0.84, 0.15, 0.034]]) for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + z * 3; lock(fT, [Math.sin(a) * 0.02, y, z + Math.cos(a) * 0.02], [Math.sin(a), 0.25 * Math.cos(a), Math.cos(a)], [Math.sin(a) * 0.25, -1, -0.45 + 0.1 * Math.cos(a)], len, w, { bone: y > 0.7 ? (Math.cos(a) > 0.2 ? 't0' : undefined) : y > 0.5 ? 't1' : 't2', flat: 0.7 }); }      // (the upper ones at its root move with the coat under them: hung on the bone, their blunt ends stuck out of a lifted tail)
   // the nose, teeth, a tongue
   add(merge([sph(0.0245, [0, 1.121, 0.899], [1.12, 0.84, 0.72], 16)]), 3, { bone: 'head', w: 0.55 }); const tooth = (x, y, z, h, q, up) => new THREE.ConeGeometry(q, h, 7).translate(0, h / 2, 0).rotateX(up ? 0 : Math.PI).rotateZ(up ? 0 : 0).translate(x, y, z), up = [], lo = [];
   for (const s of [1, -1]) { up.push(tooth(s * 0.0265, 1.075, 0.862, 0.036, 0.0075, false)); lo.push(tooth(s * 0.0185, 1.066, 0.852, 0.03, 0.0065, true)); for (let i = 0; i < 5; i++) { up.push(tooth(s * (0.031 + 0.0035 * i), 1.071 - 0.001 * i, 0.832 - 0.024 * i, 0.013 + 0.003 * (i % 2), 0.0088, false)); lo.push(tooth(s * (0.0215 + 0.0035 * i), 1.071 - 0.001 * i, 0.822 - 0.024 * i, 0.012, 0.008, true)); } }
@@ -146,8 +146,9 @@ export const WP = {
   snarl: { ...P4([0.36, 0.26], [-0.50, -0.60]), y: -0.05, pitch: -5, neck: [-22, 0, 0], head: [14, 0, 0], jaw: 16, ears: [-0.7, -0.7], tail: [16, 0, 10] },
   stalk: { ...P4([0.42, 0.20], [-0.42, -0.62]), y: -0.12, pitch: -4, neck: [-34, 0, 0], head: [28, 0, 0], jaw: 6, ears: [-0.5, -0.5], tail: [4, 0, 0] },
   bite: { ...P4([0.34, 0.26], [-0.46, -0.56]), y: -0.03, neck: [0, 0, 0], head: [0, 0, 0], jaw: 27, ears: [-0.8, -0.8], tail: [18, 0, 10] },
-  sit: { ...P4([0.10, 0.08], [-0.10, -0.12, [66]]), y: -0.50, z: 0.03, pitch: 46, spine: [8, 0], chest: [-4, 0], neck: [-14, 0, 0], head: [-32, 0, 0], ears: [0.7, 0.7], tail: [30, 26, -10] },
-  lie: { ...P4([0.46, 0.44], [-0.22, -0.24, [70]]), y: -0.575, pitch: 3, neck: [-6, 0, 0], head: [2, 0, 0], ears: [0.1, 0.1], tail: [24, 30, -14] },
+  sit: { ...P4([0.10, 0.08], [-0.10, -0.12, [66]]), y: -0.50, z: 0.03, pitch: 46, spine: [8, 0], chest: [-4, 0], neck: [-14, 0, 0], head: [-32, 0, 0], ears: [0.7, 0.7], tail: [55, 26, 20] },      // on a floor: the tail lies on it (with [30, .., -10] its tip was 0.38 m under the boards)
+  perch: { ...P4([0.10, 0.08], [-0.10, -0.12, [66]]), y: -0.50, z: 0.03, pitch: 46, spine: [8, 0], chest: [-4, 0], neck: [-14, 0, 0], head: [-32, 0, 0], ears: [0.7, 0.7], tail: [30, 26, -10] },      // the same on a tub, a step: the tail hangs over the edge
+  lie: { ...P4([0.46, 0.44], [-0.22, -0.24, [70]]), y: -0.575, pitch: 3, neck: [-6, 0, 0], head: [2, 0, 0], ears: [0.1, 0.1], tail: [19, 30, 22] },
   leap: { free: true, pitch: 10, y: 0.1, spine: [-10, 0], chest: [-8, 0], neck: [4, 0, 0], head: [6, 0, 0], jaw: 34, ears: [-1, -1], tail: [54, 0, 6], fL: [0.13, 0.52, 0.74, -58, 30], fR: [-0.13, 0.46, 0.66, -50, 30], hL: [0.12, 0.42, -0.98, 30, 40], hR: [-0.12, 0.36, -0.92, 26, 40] },
   land: { ...P4([0.44, 0.38], [-0.18, -0.26, [20]]), y: -0.20, pitch: -10, neck: [10, 0, 0], head: [6, 0, 0], jaw: 12, ears: [-0.4, -0.4], tail: [40, 0, 0] },
   howl: { ...P4([0.27, 0.24], [-0.50, -0.54]), pitch: 4, neck: [34, 0, 0], head: [38, 0, 0], jaw: 20, ears: [-0.9, -0.9], tail: [6, 0, 0] },
