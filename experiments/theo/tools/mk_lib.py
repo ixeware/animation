@@ -15,7 +15,7 @@ from sound import SR, T, bp, db, decay, fade, glide, hp, lp, noise, norm, ns, pa
 def lay(d, *L):                                                              # (when, sound, gain, place left..right): each sound at peak 1 before its gain
     o = np.zeros((ns(d), 2))
     for q in L:
-        t, x, g, p = (tuple(q) + (1.0, None))[:4] if len(q) < 4 else q; x = norm(np.asarray(x, float)); x = pan(x if x.ndim == 1 else x.mean(1), p) if p is not None else stereo(x); i = ns(max(0, t)); n = min(len(x), len(o) - i)
+        t, x, g, p = tuple(q) + (1.0, None)[len(q) - 2:]; x = norm(np.asarray(x, float)); x = pan(x if x.ndim == 1 else x.mean(1), p) if p is not None else stereo(x); i = ns(max(0, t)); n = min(len(x), len(o) - i)
         if n > 0: o[i:i + n] += x[:n] * g
     return o
 def curve(d, pts): return np.interp(np.linspace(0, 1, ns(d)), [p[0] for p in pts], [p[1] for p in pts])
